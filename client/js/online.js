@@ -41,7 +41,7 @@ class Net {
     return data;
   }
   async restore() {
-    try { const me = await this.api('GET', '/api/me'); this.user = me.user; this.me = me; return me; } catch (e) { if (e.status === 401) { this.user = null; return null; } throw e; }
+    const me = await this.api('GET', '/api/session'); this.user = me.user || null; this.me = me.user ? me : null; return this.me;
   }
   on(fn) { this.handlers.add(fn); return () => this.handlers.delete(fn); }
   emit(m) { for (const fn of [...this.handlers]) { try { fn(m); } catch (e) { console.error(e); } } }

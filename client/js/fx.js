@@ -62,7 +62,7 @@ function loop() {
 }
 function spawn(list) { ensure(); parts.push(...list); if (!running) { running = true; requestAnimationFrame(loop); } }
 const R = (a, b) => a + Math.random() * (b - a);
-function P(x, y, o) { return { x, y, vx: 0, vy: 0, r: 4, life: 60, max: 60, color: '#fff', alpha: 1, drag: 0.96, grav: 0, rot: 0, vr: 0, shape: 'dot', ...o, max: o.life || 60 }; }
+function P(x, y, o) { return { x, y, vx: 0, vy: 0, r: 4, life: 60, color: '#fff', alpha: 1, drag: 0.96, grav: 0, rot: 0, vr: 0, shape: 'dot', ...o, max: o.life || 60 }; }
 
 const PRESETS = {
   spark: (x, y, n, c = '#ffd27a') => Array.from({ length: n }, () => { const a = R(0, 6.28), s = R(2, 9); return P(x, y, { vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: R(2, 5), life: R(20, 45), color: c, shape: Math.random() < 0.5 ? 'line' : 'dot', rot: a, drag: 0.9 }); }),

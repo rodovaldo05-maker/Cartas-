@@ -237,6 +237,66 @@ test('105 Roda do Destino: esquiva cancela ataque e fere o atacante', () => {
   assert.equal(hpA - C(st, a.uid).hp, 200);
 });
 
+/** responde a janela atual com a carta/efeito indicado (passando as janelas de quem não é o dono) */
+function respondWith(st, owner, uid) {
+  for (let i = 0; i < 6 && st.prompt; i++) {
+    const pr = st.prompt;
+    if (pr.kind === 'respond' && pr.player === owner) {
+      const opt = pr.options.find((o) => String(o.v).startsWith(uid) || o.uid === uid);
+      if (opt) { answer(st, { v: opt.v }); return true; }
+    }
+    if (pr.kind === 'respond') answer(st, { pass: true }); else return false;
+  }
+  return false;
+}
+
+test('039 Portão dos Mortos: gasta 1 Alma e invoca inimigo banido anulado até o fim do turno', () => {
+  const st = scenario();
+  const thiago = place(st, 1, '038'); thiago.cnt.souls = 2;
+  const trap = place(st, 1, '039', { zone: 'support', faceUp: false });
+  const ban = toZone(st, 0, '046', 'banished');
+  const a = place(st, 0, '108');
+  goBattle(st);
+  act(st, 0, (x) => x.type === 'attack' && x.uid === a.uid);
+  assert.ok(respondWith(st, 1, trap.uid), 'armadilha disponível na janela de ataque');
+  answer(st, { values: [ban.uid] });
+  settle(st);
+  const g = C(st, ban.uid);
+  assert.equal(thiago.cnt.souls, 1, 'uma Alma consumida');
+  assert.equal(g.zone, 'combat'); assert.equal(g.ctrl, 1); assert.equal(g.pos, 'def'); assert.ok(g.flags.negated);
+  st.phase = 'main2'; endTurn(st);
+  assert.equal(C(st, ban.uid).zone, 'banished', 'banido de novo no fim do turno');
+});
+
+test('071 Contrapeso Arcano: invocação por tributo inimiga permite invocar nível ≤4 da mão em defesa', () => {
+  const st = scenario();
+  place(st, 0, '046');
+  const big = toZone(st, 0, '011', 'hand');
+  const trap = place(st, 1, '071', { zone: 'support', faceUp: false });
+  const small = toZone(st, 1, '047', 'hand');
+  act(st, 0, (x) => x.type === 'summon' && x.uid === big.uid);
+  if (st.prompt?.kind === 'select' && st.prompt.player === 0) answer(st, { values: [st.prompt.options[0].v] });
+  assert.ok(respondWith(st, 1, trap.uid), 'Contrapeso disponível após invocação por tributo');
+  answer(st, { values: [small.uid] });
+  settle(st);
+  const s = C(st, small.uid);
+  assert.equal(s.zone, 'combat'); assert.equal(s.pos, 'def'); assert.equal(s.ctrl, 1);
+});
+
+test('103 Cerimônia da Lua Sangrenta: paga 600 HP, marca até 3 e causa 150 HP a cada', () => {
+  const st = scenario();
+  const z = place(st, 0, '103');
+  const t1 = place(st, 1, '009'), t2 = place(st, 1, '045');
+  const hp0 = z.hp, h1 = t1.hp, h2 = t2.hp;
+  act(st, 0, isAct(z, 'moon'));
+  answer(st, { values: [t1.uid, t2.uid] });
+  settle(st);
+  assert.equal(hp0 - C(st, z.uid).hp, 600);
+  assert.equal(h1 - C(st, t1.uid).hp, 150); assert.equal(h2 - C(st, t2.uid).hp, 150);
+  const f = st.fx.find((x) => x.k === 'zuleicaMarks');
+  assert.ok(f && f.marked.length === 2, 'marcas ativas por 3 rodadas');
+});
+
 test('determinismo: mesma semente e ações produzem o mesmo estado', () => {
   const a = playRandom(77), b = playRandom(77);
   assert.equal(JSON.stringify(a.players), JSON.stringify(b.players));

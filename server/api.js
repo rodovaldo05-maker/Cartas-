@@ -135,6 +135,15 @@ export function makeApi({ db, cfg, auth, hub, limiter, log }) {
     return { user: { ...userPublic(u), createdAt: u.created_at, showOnline: !!u.show_online, revision: u.revision }, csrf: sess.csrf, recoveryCodesLeft: Number(left.n), rulesVersion: RULES_VERSION, catalogVersion: CATALOG_VERSION };
   }, { auth: true, csrf: false });
 
+  // estado da sessão sem erro quando não autenticado (evita 401 ruidoso no carregamento do cliente)
+  r.add('GET', '/api/session', async ({ req }) => {
+    const sess = await auth.sessionFromToken(parseCookies(req.headers.cookie)[COOKIE]);
+    if (!sess) return { user: null };
+    const u = await db.get('SELECT * FROM users WHERE id = $1', [sess.user.id]);
+    const left = await db.get('SELECT COUNT(*) AS n FROM recovery_codes WHERE user_id = $1 AND used_at IS NULL', [u.id]);
+    return { user: { ...userPublic(u), createdAt: u.created_at, showOnline: !!u.show_online, revision: u.revision }, csrf: sess.csrf, recoveryCodesLeft: Number(left.n), rulesVersion: RULES_VERSION, catalogVersion: CATALOG_VERSION };
+  }, open);
+
   r.add('PATCH', '/api/me', async ({ body, sess }) => {
     const sets = []; const vals = [];
     if (body.displayName !== undefined) { vals.push(cleanDisplayName(body.displayName, sess.user.username)); sets.push(`display_name = $${vals.length}`); }

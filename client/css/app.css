@@ -145,3 +145,26 @@ table.rec th { color: var(--gold); font-family: var(--title); font-size: .8rem; 
   .detail { display: none; }
   .content { padding: 12px; }
 }
+
+/* online — complementos */
+.net-status { margin-left: auto; font-size: .85rem; color: var(--muted); }
+.net-status.on { color: var(--green); } .net-status.wait { color: var(--gold2); } .net-status.off { color: #d77; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+label.field input, label.field select { font-size: 1rem; }
+label.check { display: flex; gap: 8px; align-items: center; }
+.auth-box form { display: grid; gap: 12px; }
+.small { font-size: .82rem; }
+.panel.inner { background: rgba(0,0,0,.18); margin-top: 10px; }
+.panel + .panel, .grid2 + .panel, .panel + .grid2 { margin-top: 14px; }
+.seat { min-height: 92px; display: flex; flex-direction: column; justify-content: center; gap: 6px; transition: box-shadow .3s, border-color .3s; }
+.seat.ready { border-color: var(--green); box-shadow: 0 0 18px rgba(90, 220, 140, .25); }
+.seat-name { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; }
+.seat .avatar { width: 34px; display: inline-block; }
+.seat .avatar .card { --card-w: 34px; }
+.room .room-code { margin: 10px auto; max-width: 420px; }
+.code-input { width: 11em; font: 700 1.1rem var(--title); }
+.searching { color: var(--gold2); animation: pulse-text 1.4s infinite; }
+@keyframes pulse-text { 50% { opacity: .5; } }
+pre.codes { display: block; font: 700 1.1rem/1.7 ui-monospace, monospace; letter-spacing: .12em; background: rgba(0,0,0,.35); border: 1px dashed var(--gold); border-radius: 10px; padding: 12px 18px; text-align: center; user-select: all; }
+.online-extra p { margin: 6px 0; }
+hr { border: 0; border-top: 1px solid rgba(214,178,106,.2); margin: 14px 0; }

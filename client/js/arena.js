@@ -49,12 +49,14 @@ export class Arena {
             h('button', { class: 'btn small b-battle', onclick: () => this.doPhase('battle') }, 'Batalha ⚔'),
             h('button', { class: 'btn small b-main2', onclick: () => this.doPhase('main2') }, 'Principal 2'),
             h('button', { class: 'btn small primary b-end', onclick: () => this.doEnd() }, 'Encerrar turno'))),
-        rows('me'), h('div', { class: 'hand hand-me' }), side('me')),
+        rows('me'), h('div', { class: 'hand hand-me' }), side('me'),
+        h('button', { class: 'side-fab btn small', title: 'Menu, detalhes e registro', 'aria-label': 'Abrir painel lateral', onclick: (e) => { e.stopPropagation(); this.el.classList.toggle('side-open'); } }, '☰ ', h('span', { class: 'timer' }))),
       h('aside', { class: 'sidebar' },
         h('div', { class: 'side-top' },
           h('button', { class: 'btn small ghost', title: 'Menu', onclick: () => this.menu() }, '☰'),
           h('button', { class: 'btn small ghost b-mute', title: 'Som', onclick: () => { settings.set('muted', !settings.get('muted')); this.refreshMute(); } }, '🔊'),
-          h('span', { class: 'timer' })),
+          h('span', { class: 'timer' }),
+          h('button', { class: 'btn small ghost side-close', title: 'Fechar painel', onclick: () => this.el.classList.remove('side-open') }, '✕')),
         h('div', { class: 'detail-box' }, h('div', { class: 'detail-empty muted' }, 'Passe o cursor sobre uma carta para ver os detalhes.')),
         h('div', { class: 'chain-box' }), h('div', { class: 'log-box', role: 'log', 'aria-live': 'polite' })),
       h('div', { class: 'prompt-dock' }),
@@ -66,6 +68,7 @@ export class Arena {
     this.el.addEventListener('mouseover', (e) => { const c = e.target.closest('[data-uid]'); if (c) this.showDetail(c.dataset.uid); });
     this.el.addEventListener('contextmenu', (e) => { const c = e.target.closest('[data-uid]'); if (c) { e.preventDefault(); this.zoom(c.dataset.uid); } });
     this.refreshMute();
+    if (innerHeight > innerWidth && innerWidth < 700) toast('Dica: gire o aparelho para paisagem para ver a arena maior.', { ms: 4500 });
   }
   refreshMute() { const b = this.$('.b-mute'); if (b) b.textContent = settings.get('muted') ? '🔇' : '🔊'; }
   side(p) { return p === this.me ? 'me' : 'opp'; }
@@ -596,5 +599,5 @@ export class Arena {
     }, 700 / SPEED());
   }
   exit() { this.ctrl.leave?.(); this.destroy(); this.onExit?.(); }
-  setTimer(text, urgent = false) { const t = this.$('.timer'); if (t) { t.textContent = text || ''; t.classList.toggle('urgent', urgent); } }
+  setTimer(text, urgent = false) { for (const t of this.el.querySelectorAll('.timer')) { t.textContent = text || ''; t.classList.toggle('urgent', urgent); } }
 }

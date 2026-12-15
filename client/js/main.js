@@ -324,7 +324,9 @@ async function onlineScreen(tab) {
 (async function boot() {
   applyBodySettings();
   startBackground();
-  for (const a of await loadArts()) { try { importedArt[a.cardId] = { kind: a.kind, url: URL.createObjectURL(a.blob) }; } catch (e) { /* ignora */ } }
+  try { for (const a of await loadArts()) { try { importedArt[a.cardId] = { kind: a.kind, url: URL.createObjectURL(a.blob) }; } catch (e) { /* ignora */ } } } catch (e) { /* IndexedDB indisponível: segue sem artes importadas */ }
+  // PWA: somente quando hospedado em HTTPS (ou localhost); o pacote offline aberto como arquivo não usa service worker
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   const hash = location.hash.replace('#', '');
   go(['play', 'collection', 'decks', 'settings', 'rules', 'online', 'records'].includes(hash) ? hash : 'menu');
   if (!settings.get('tutorialDone') && !hash) {
