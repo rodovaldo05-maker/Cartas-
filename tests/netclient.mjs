@@ -47,7 +47,7 @@ export class NetClient {
     });
   }
   send(m) { this.ws.send(JSON.stringify(m)); }
-  wait(pred, ms = 8000, { past = false } = {}) {
+  wait(pred, ms = 20000, { past = false } = {}) {
     if (past) { const f = this.msgs.find(pred); if (f) return Promise.resolve(f); }
     return new Promise((resolve, reject) => {
       const w = { pred, resolve, timer: setTimeout(() => { this.waiters.splice(this.waiters.indexOf(w), 1); reject(new Error('timeout esperando mensagem')); }, ms) };

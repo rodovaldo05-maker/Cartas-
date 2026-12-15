@@ -72,7 +72,7 @@ for (const c of catalog.cards) {
   const used = calls[id] || {}; const total = Object.values(used).reduce((a, b) => a + b, 0);
   const pres = seen[id] || {}; const presTxt = Object.entries(pres).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} ${n}`).join(', ') || '—';
   const refs = refsOf(id);
-  const art = manifest[id]; const artStatus = art ? `${art.status} (${art.imageKind === 'full_card' ? 'carta completa de referência' : 'ilustração'})` : 'pendente (moldura + arte provisória por naipe)';
+  const art = (manifest.entries || []).find((x) => x.cardId === id); const artStatus = art ? `${art.status} (${art.imageKind === 'full_card' ? 'carta completa de referência' : 'ilustração'})` : 'pendente (moldura + arte provisória por naipe)';
   let status;
   const inPlay = Object.values(pres).reduce((a, b) => a + b, 0);
   const effective = Object.entries(used).filter(([k]) => /resolve|pay|\.on|^on|beforeDamage|afterHandSummon|validateOffer|^selfMod|^battleMod|^aura|^equipMod|^piercing|^immune|^untargetable|^tributeRule|^canAttack|^handSummon/.test(k)).reduce((a, [, n]) => a + n, 0);
@@ -97,7 +97,7 @@ Resumo: **${catalog.cards.length}** cartas com handler registrado · **${exercis
 
 Arte: as referências 001–004 são usadas somente para o próprio ID (status \`review\`). As demais usam a montagem modular
 (molduras, placas, ranks, estrelas, faixas e dígitos do assets.zip) com arte provisória por naipe até a importação da arte final
-(Coleção → Importar arte). Nenhuma arte final foi gerada por este projeto.
+(Coleção → carta → *Importar arte…*, salva no navegador). Nenhuma arte final foi gerada por este projeto.
 
 | ID | Carta | Naipe/Tipo | Rank · Nível | Implementação | Chamadas de handler | Eventos em jogo (fuzz) | Teste dedicado | Arte | Status |
 |---|---|---|---|---|---|---|---|---|---|

@@ -19,8 +19,11 @@ if (process.argv[1].endsWith('ai-arena.mjs')) {
   const [a = 'dificil', b = 'iniciante', n = '6'] = process.argv.slice(2);
   const w = { [a]: 0, [b]: 0, nenhum: 0 }; let ms = 0, dec = 0;
   for (let i = 0; i < Number(n); i++) {
-    const swap = i % 2 === 1;
-    const r = aiDuel(swap ? b : a, swap ? a : b, i + 1, { deckA: swap ? 'oficial_carlao' : 'oficial_roger', deckB: swap ? 'oficial_roger' : 'oficial_carlao' });
+    // alterna assento e baralhos de forma independente para não confundir nível com força do baralho
+    const swap = i % 2 === 1; const deckSwap = Math.floor(i / 2) % 2 === 1;
+    const pairs = [['oficial_roger', 'oficial_carlao'], ['oficial_alfredo', 'oficial_roger'], ['oficial_carlao', 'oficial_alfredo']];
+    const [d0, d1] = pairs[Math.floor(i / 4) % 3];
+    const r = aiDuel(swap ? b : a, swap ? a : b, i + 1, { deckA: deckSwap ? d1 : d0, deckB: deckSwap ? d0 : d1 });
     ms += r.ms; dec += r.decisions;
     const win = r.st.result?.winner;
     const name = win === null || win === undefined ? 'nenhum' : r.st.players[win].name;

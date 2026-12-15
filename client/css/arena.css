@@ -73,7 +73,8 @@
 .eq-badge { position: absolute; z-index: 9; top: -6%; right: -6%; font: 700 calc(var(--slot-w) * .14) var(--title); background: #2a2142; border: 1px solid var(--gold); border-radius: 8px; padding: 1px 4px; }
 
 /* linha central */
-.midline { grid-row: 4; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 16px; z-index: 4; }
+.midline { grid-row: 4; width: 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; row-gap: 4px; padding: 2px 16px; z-index: 4; }
+@media (max-width: 1500px) { .midline { justify-content: center; padding: 2px 8px; gap: 8px; } .turn-info { min-width: 0; } .phase-track span { padding: 4px 6px; font-size: .66rem; } .mid-btns .btn { padding-left: 11px; padding-right: 11px; } }
 .turn-info { font: 700 .95rem var(--title); color: var(--muted); min-width: 150px; }
 .turn-info .you { color: var(--gold2); }
 .phase-track { display: flex; gap: 2px; background: rgba(10,6,20,.8); border: 1px solid var(--line); border-radius: 99px; padding: 3px; }

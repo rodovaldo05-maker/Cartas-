@@ -4,9 +4,12 @@
   "private": true,
   "description": "ECLIPSE — Duelo dos Naipes: jogo de cartas estratégico com modo offline contra IA e multiplayer online autoritativo.",
   "type": "module",
-  "engines": { "node": ">=22.5" },
+  "engines": {
+    "node": ">=22.5"
+  },
   "scripts": {
     "start": "node --no-warnings server/index.js",
+    "start:env": "node --no-warnings --env-file=.env server/index.js",
     "dev": "node --no-warnings server/index.js --dev",
     "migrate": "node --no-warnings server/migrate.js",
     "build:catalog": "node scripts/build-catalog.mjs",
@@ -14,8 +17,10 @@
     "build:offline": "node scripts/build-offline.mjs",
     "test": "node --no-warnings --test tests/*.test.mjs",
     "test:e2e": "node --no-warnings scripts/e2e.mjs",
+    "smoke": "node --no-warnings scripts/smoke.mjs",
     "fuzz": "node scripts/fuzz.mjs 200",
-    "ai:arena": "node scripts/ai-arena.mjs dificil normal 20"
+    "ai:arena": "node scripts/ai-arena.mjs dificil normal 20",
+    "report:handlers": "node scripts/handler-report.mjs 300"
   },
   "dependencies": {
     "ws": "^8.18.0"

@@ -60,9 +60,25 @@ for (const c of catalog.cards) {
     const inv = inventory.find((x) => x.path === refs[c.id]);
     Object.assign(e, { imageKind: 'full_card', path: refs[c.id], visualRevision: 1, width: inv?.width, height: inv?.height, sha256: inv?.sha256, status: 'review', notes: review[c.id] });
   }
+  // arte pronta colocada pelo autor: assets/cards/NNN.(png|webp|jpg) = carta completa; assets/illustrations/NNN.* = ilustração
+  for (const [dir, kind] of [['cards', 'full_card'], ['illustrations', 'illustration']]) {
+    const f = findArt(dir, c.id);
+    if (f && !refs[c.id]) Object.assign(e, artEntry(f, kind));
+  }
   manifest.entries.push(e);
 }
-manifest.entries.push({ cardId: '096_carmesim', imageKind: null, path: null, visualRevision: 0, catalogVersion: catalog.version, status: 'pending', notes: 'Forma Carmesim da mesma instância 096 (não é carta 151). Exibida apenas com transformação ativa e carta revelada.' });
+function findArt(dir, id) {
+  for (const ext of ['png', 'webp', 'jpg', 'jpeg']) { const rel = `assets/${dir}/${id}.${ext}`; if (fs.existsSync(path.join(root, rel))) return rel; }
+  return null;
+}
+function artEntry(rel, kind) {
+  const buf = fs.readFileSync(path.join(root, rel));
+  const png = buf.slice(1, 4).toString() === 'PNG';
+  return { imageKind: kind, path: rel, visualRevision: 1, width: png ? buf.readUInt32BE(16) : null, height: png ? buf.readUInt32BE(20) : null,
+    sha256: crypto.createHash('sha256').update(buf).digest('hex'), status: 'review', notes: `Arte pronta encontrada em ${rel}; status review até a conferência visual (mude para approved no manifesto após aprovar).` };
+}
+const crimsonArt = findArt('cards', '096_carmesim') || findArt('illustrations', '096_carmesim');
+manifest.entries.push({ cardId: '096_carmesim', imageKind: null, path: null, visualRevision: 0, catalogVersion: catalog.version, status: 'pending', notes: 'Forma Carmesim da mesma instância 096 (não é carta 151). Exibida apenas com transformação ativa e carta revelada.', ...(crimsonArt ? artEntry(crimsonArt, crimsonArt.includes('/cards/') ? 'full_card' : 'illustration') : {}) });
 fs.writeFileSync(path.join(root, 'shared/art-manifest.json'), JSON.stringify(manifest, null, 1));
 fs.writeFileSync(path.join(root, 'shared/art-manifest.js'), '// Gerado por scripts/verify-assets.mjs\nexport default ' + JSON.stringify(manifest) + ';\n');
 fs.writeFileSync(path.join(root, 'shared/assets-inventory.json'), JSON.stringify(inventory, null, 1));

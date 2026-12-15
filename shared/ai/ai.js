@@ -6,9 +6,9 @@ import { stats, isActiveUnit, rankIndex, C } from '../engine/core.js';
 
 export const LEVELS = {
   iniciante: { label: 'Iniciante', noise: 0.45, simActions: false, simPrompts: false, reply: false, beam: 1, maxActions: 40 },
-  normal: { label: 'Normal', noise: 0.15, simActions: true, simPrompts: false, reply: false, beam: 1, maxActions: 50 },
-  dificil: { label: 'Difícil', noise: 0.04, simActions: true, simPrompts: true, reply: false, beam: 1, maxActions: 60 },
-  especialista: { label: 'Especialista', noise: 0, simActions: true, simPrompts: true, reply: 2, beam: 1, maxActions: 60 },
+  normal: { label: 'Normal', noise: 0.22, simActions: true, simPrompts: false, reply: false, beam: 1, maxActions: 50 },
+  dificil: { label: 'Difícil', noise: 0.03, simActions: true, simPrompts: true, reply: 2, beam: 1, maxActions: 60 },
+  especialista: { label: 'Especialista', noise: 0, simActions: true, simPrompts: true, reply: 3, beam: 1, maxActions: 60 },
   mestre: { label: 'Mestre', noise: 0, simActions: true, simPrompts: true, reply: 4, beam: 1, maxActions: 70 },
   lendario: { label: 'Lendário', noise: 0, simActions: true, simPrompts: true, reply: 6, beam: 1, maxActions: 80 },
 };

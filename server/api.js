@@ -22,7 +22,10 @@ export function makeApi({ db, cfg, auth, hub, limiter, log }) {
   const audit = (t, userId, kind, detail) => t.run('INSERT INTO audit_log (id, at, user_id, kind, detail) VALUES ($1,$2,$3,$4,$5)', [uuid(), Date.now(), userId, kind, detail ? JSON.stringify(detail) : null]);
 
   // ------------------------------------------------------------ sistema
-  r.add('GET', '/api/health', async () => ({ ok: true, db: db.kind, time: Date.now() }), open);
+  r.add('GET', '/api/health', async () => {
+    try { await db.get('SELECT 1 AS ok'); } catch { throw new HttpError(503, 'Banco de dados indisponível.', 'db_down'); }
+    return { ok: true, db: db.kind, time: Date.now() };
+  }, open);
   r.add('GET', '/api/version', async () => ({ rulesVersion: RULES_VERSION, catalogVersion: CATALOG_VERSION, passwordAlgo: PASSWORD_ALGO, net: { turnMs: cfg.turnMs, reactionMs: cfg.reactionMs, reconnectMs: cfg.reconnectMs, maxTimeouts: cfg.maxTimeouts }, roomTtlMs: cfg.roomTtlMs }), open);
 
   // ------------------------------------------------------------ contas
