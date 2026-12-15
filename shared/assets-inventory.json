@@ -1,0 +1,772 @@
+[
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Bases_de_rank/04_base_rank_prata.png",
+  "bytes": 28928,
+  "sha256": "aa1a90bf1dd4017ed3b81764cf2fc27ba6eadcca0ad8c94adaf3d2ef0f0b8100",
+  "width": 153,
+  "height": 198,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Bases_de_rank/05_base_rank_dourada.png",
+  "bytes": 43284,
+  "sha256": "ad82218390ae7657ab88da42c0cb56f3cfa963ca32b1af3d75028ed096e973a0",
+  "width": 158,
+  "height": 210,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Bases_de_rank/06_base_rank_azul.png",
+  "bytes": 49547,
+  "sha256": "fd975feeecfb6eba1c64c3eac53625d1b1fafc56f0c5d71ad03471b4e7cf36c3",
+  "width": 162,
+  "height": 218,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Bases_de_rank/07_base_rank_vermelha_dourada.png",
+  "bytes": 68279,
+  "sha256": "56a10205ae95733e3f29aee73809495bf44767a0991c3ad22d5e82725ec92a3a",
+  "width": 193,
+  "height": 251,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Bases_de_subtipo/09_base_subtipo_1.png",
+  "bytes": 22203,
+  "sha256": "9ec9f7e88d2898c7a69df3b04ac1fcccf83444030d30be65963a2916bbfb9c00",
+  "width": 242,
+  "height": 78,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Bases_de_subtipo/10_base_subtipo_2.png",
+  "bytes": 19999,
+  "sha256": "6206c7a021c60f718f8972743649b60787bd7f34367122520eddbf0e472e24f7",
+  "width": 235,
+  "height": 78,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Bases_de_subtipo/11_base_subtipo_3.png",
+  "bytes": 23947,
+  "sha256": "546368940f7a29f9baef1e9e739aa969679ba39d49c915046b0a319fd485c337",
+  "width": 240,
+  "height": 78,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Estrelas/08_base_sete_estrelas.png",
+  "bytes": 111393,
+  "sha256": "3c3f92a57c1dcd0b80a8b6d4449d664040c65faf2fd65d730874dd8cb3fe1d1a",
+  "width": 713,
+  "height": 106,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Faixas_de_texto/12_faixa_carta_de_ataque.png",
+  "bytes": 78534,
+  "sha256": "05a6e504c791b1419953c927c04c852e73866e40371cc3d060d6bc319cc57960",
+  "width": 448,
+  "height": 124,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Faixas_de_texto/13_faixa_carta_de_defesa.png",
+  "bytes": 73721,
+  "sha256": "c63ca34db6c17f21eacde38f589bad0f0823b8ce166638a759c2c9b6e46c1b30",
+  "width": 453,
+  "height": 122,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Faixas_de_texto/14_faixa_carta_de_armadilha.png",
+  "bytes": 75909,
+  "sha256": "47ad70bc098f188b4939508f5050c9ceac6769641e8f7f0e0b3bfa0eb672dc43",
+  "width": 452,
+  "height": 122,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Faixas_de_texto/15_faixa_carta_especial.png",
+  "bytes": 72845,
+  "sha256": "2ed6f6bdf91ee75da9fedcf0d9894a25f9fedddea7ced5acae7e7ba6c562830a",
+  "width": 449,
+  "height": 120,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Faixas_de_texto/16_faixa_efeito.png",
+  "bytes": 82066,
+  "sha256": "e470d94212952412ee013f02e6904ec9a81ec9a953a1a59621acb5f36ab00f70",
+  "width": 407,
+  "height": 113,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Placas_de_nome/01_placa_nome_vermelha.png",
+  "bytes": 190851,
+  "sha256": "ae39ed5b45cf478a96c047308f9f7512557b9730715242168a78f0bffdf8c1a9",
+  "width": 638,
+  "height": 169,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Placas_de_nome/02_placa_nome_azul.png",
+  "bytes": 180028,
+  "sha256": "3eb1d162f08f37ea8510cdfe1f684193637528ec0c64c9fb04ca7beef749a7f6",
+  "width": 644,
+  "height": 190,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_componentes_PNG/Placas_de_nome/03_placa_nome_marfim.png",
+  "bytes": 113202,
+  "sha256": "06287091bea317b23177306c07edaa03c81aac6761bd28daaf574bcf5eb0a1d0",
+  "width": 637,
+  "height": 154,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/01_nome_ROGER.png",
+  "bytes": 385211,
+  "sha256": "9931c8dfd21aa8fae6a71e62e3392bd611af3081776ac3f30b0337dd261dd918",
+  "width": 1195,
+  "height": 325,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/02_titulo_ASSASSINO_DAS_SOMBRAS.png",
+  "bytes": 138127,
+  "sha256": "0749d7112b42960d990371399bce4d0387d32b0a1ed4012dcbe7ae12bcfd420e",
+  "width": 1087,
+  "height": 134,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/03_CARTA_DE_ATAQUE.png",
+  "bytes": 35036,
+  "sha256": "7e60155ed0b18db5c9aef61ce685d1682684f87e83f6c3ce5c791c7b075ad1a1",
+  "width": 420,
+  "height": 81,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/04_EFEITO.png",
+  "bytes": 18621,
+  "sha256": "259c7654bcfc04fd7262fe688eca5c5ee3428ff35a96e4fb1e4937001d7de2b2",
+  "width": 204,
+  "height": 96,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/05_ATK.png",
+  "bytes": 16842,
+  "sha256": "9999df40ed709bd3d627111d87fb27dc6ce205ead5c2619724908184fbc83fbd",
+  "width": 163,
+  "height": 94,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/06_DEF.png",
+  "bytes": 14228,
+  "sha256": "eda00b7371534a870dd777c80d2fe1a5aabd07a90bd63a56abb5c691b2773164",
+  "width": 150,
+  "height": 106,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/07_HP.png",
+  "bytes": 12308,
+  "sha256": "f1032c29dfa4d50f8a2662d4b2ce414eb5a60e03ac8259793f02c3ee78c3c50a",
+  "width": 117,
+  "height": 114,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/08_PWR.png",
+  "bytes": 17930,
+  "sha256": "05aff5ca7ddf58dbffd4f977a52417f18949ff4959d3e9500591901552f8e6fc",
+  "width": 176,
+  "height": 106,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/09_rank_F.png",
+  "bytes": 9571,
+  "sha256": "726af11e5edfe8a712aaab2f47c59bb157f020fdba1e6401d81c8f39572f7949",
+  "width": 92,
+  "height": 124,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/10_rank_E.png",
+  "bytes": 8226,
+  "sha256": "46afcbec50aa3beb07559d68f1ddfddd480d5f24ea808612a034699aa474aef6",
+  "width": 81,
+  "height": 108,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/11_rank_D.png",
+  "bytes": 13618,
+  "sha256": "b25f728aded1ab4e870c0168892f71ed882d577c994f148c41d2629b1f6b2a82",
+  "width": 115,
+  "height": 126,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/12_rank_C.png",
+  "bytes": 12873,
+  "sha256": "6376a4514401dd739adfe3980ba3c0d5b533c18da2ed89257c8996e037037e4a",
+  "width": 97,
+  "height": 124,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/13_rank_B.png",
+  "bytes": 12932,
+  "sha256": "71a130bb15af8022d5de879cab24e4d1de463ff2aa4dc140854e9f616bbedca6",
+  "width": 89,
+  "height": 108,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/14_rank_A.png",
+  "bytes": 14292,
+  "sha256": "48f39fced359e641efd3c84ba02c10221d04baa71f21b549b792c2b0f855e501",
+  "width": 112,
+  "height": 132,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/15_rank_S.png",
+  "bytes": 14537,
+  "sha256": "79f8ce78f26b7647a5d33d61cab8a70d480f2aab550496c5551dbea56694017a",
+  "width": 94,
+  "height": 132,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/16_rank_S_mais.png",
+  "bytes": 18430,
+  "sha256": "f867743b8b80b75886d6a7500110ed8529149546ad798e8366e7f07fbe25e591",
+  "width": 137,
+  "height": 157,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/17_rank_EX.png",
+  "bytes": 24864,
+  "sha256": "b5d2847b0970001d67eb242c9f8a0743a34a67c55262c4c5463598c40e65ff19",
+  "width": 163,
+  "height": 148,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/18_rank_EX_mais.png",
+  "bytes": 25810,
+  "sha256": "56f86a91cf3438bf205221e216c489695966083b0cfbe6317081cdb58286c8c1",
+  "width": 184,
+  "height": 144,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/19_ornamento_esquerdo.png",
+  "bytes": 2644,
+  "sha256": "82d6d5eebd3261ee2d227b4bd2f6787794f42c50594b21eb86dd94e110ffffb1",
+  "width": 106,
+  "height": 47,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_elementos_PNG/20_ornamento_direito.png",
+  "bytes": 2617,
+  "sha256": "628611b49de598682c714cfcea5be9e5a701c64ac441e054f39fbfbc302887d6",
+  "width": 105,
+  "height": 47,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_molduras/centro_original/01_ataque_espada_fundo_original.png",
+  "bytes": 277094,
+  "sha256": "287ffb1bd1ae54bee2d8b683b6453a2708fdecc823a8546b91c577097f4247ad",
+  "width": 357,
+  "height": 645,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_molduras/centro_original/02_defesa_coracao_fundo_original.png",
+  "bytes": 268302,
+  "sha256": "1093a161aacf761eb556e2624c93eceff832b0e0c8f0a219a38e039bf279fc42",
+  "width": 357,
+  "height": 645,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_molduras/centro_original/03_armadilha_paus_fundo_original.png",
+  "bytes": 270862,
+  "sha256": "c2ef4ee6e864ead754cb63e88f6b402d391cdda635f77547944b28440b232528",
+  "width": 357,
+  "height": 645,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_molduras/centro_original/04_especial_ouro_fundo_original.png",
+  "bytes": 265644,
+  "sha256": "0b3487a5abe95fc16a887ddac0e0adb4aaa9b3199e8ce7eda324a088c67d724f",
+  "width": 357,
+  "height": 645,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_molduras/centro_transparente/01_ataque_espada.png",
+  "bytes": 274541,
+  "sha256": "983c6d85d360131721c8ae45aef7a3f5211ffc794618b017b8cfaa0c0c628e76",
+  "width": 357,
+  "height": 645,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_molduras/centro_transparente/02_defesa_coracao.png",
+  "bytes": 268177,
+  "sha256": "f0fbbd887b07498c8acfb5b70101ec7f4dcc06035615ec425245aa653b82b73e",
+  "width": 357,
+  "height": 645,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_molduras/centro_transparente/03_armadilha_paus.png",
+  "bytes": 269826,
+  "sha256": "8eec2f3faec0d4d840422703778b9800060ec88d878b2a0e930381f8ce182fa7",
+  "width": 357,
+  "height": 645,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_molduras/centro_transparente/04_especial_ouro.png",
+  "bytes": 265818,
+  "sha256": "26e51248b4e967bb23e3fd096cad71fdcafde07952fed2b113163e0dcb6d6045",
+  "width": 357,
+  "height": 645,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/0.png",
+  "bytes": 55140,
+  "sha256": "cf45962757f2f8e3ab144eb4f9f1ea50d785d77831318ab57b6b22dc6e7a65ca",
+  "width": 218,
+  "height": 245,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/1.png",
+  "bytes": 31302,
+  "sha256": "d113ffa721f79873055efcbe8f55270ef93a8d41ec44cbf28f3319d1d3e87a9c",
+  "width": 145,
+  "height": 240,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/2.png",
+  "bytes": 44681,
+  "sha256": "2b393c74de621992adf7e7bd6a6c31d081000ac32bcfb704c82192fd56385077",
+  "width": 173,
+  "height": 238,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/3.png",
+  "bytes": 44888,
+  "sha256": "1f9b86393beb6adac6ceadfca829efef04ca1cd0eb8a9a0606a036bb13957841",
+  "width": 169,
+  "height": 237,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/4.png",
+  "bytes": 45895,
+  "sha256": "884a9287af22d49f6b3f7f78d12a038199582d7dcdaccec0800a62a98290e86f",
+  "width": 210,
+  "height": 261,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/5.png",
+  "bytes": 48224,
+  "sha256": "3e9bfe6a288233eb06c7a15ad9dafc13864526eb3aff2343cc1e117cf3ef9b1e",
+  "width": 195,
+  "height": 266,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/6.png",
+  "bytes": 52159,
+  "sha256": "918e568aba4a337c78e5f380e6fd80933e17f6e9ad648eb841a92ed2d62abdbd",
+  "width": 210,
+  "height": 246,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/7.png",
+  "bytes": 31020,
+  "sha256": "09da6cd79dcb77b2f6a2ab68b5b3ad778f4798f0d287c66b3d10c413342b86df",
+  "width": 147,
+  "height": 232,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/8.png",
+  "bytes": 49957,
+  "sha256": "84cfcd30785701480d57012d5bad43fb19a443718dfa725bc17a0c16981c68d9",
+  "width": 189,
+  "height": 249,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_numeros_PNG/01_digitos_individuais/9.png",
+  "bytes": 57239,
+  "sha256": "7f9b1eeb4d954cd04ba7100f98798e5ecc6c4813c2bbeb3983881b8c9623c200",
+  "width": 226,
+  "height": 269,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/01_naipes_grandes/01_espada.png",
+  "bytes": 142086,
+  "sha256": "56cc7314694004d7f42d61363185ff7cfb127fbd8af10d06a9c6a416a6247139",
+  "width": 300,
+  "height": 342,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/01_naipes_grandes/02_coracao.png",
+  "bytes": 154080,
+  "sha256": "7a2064998f3cf69774751e94b7443b62761d6bc1765f66ad8d844abe36907ae8",
+  "width": 342,
+  "height": 326,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/01_naipes_grandes/03_paus.png",
+  "bytes": 153862,
+  "sha256": "e7c1599ab3f60ae94f4e9a354250d2c8aa5e5ce686281886abf1277b3ec7a7ac",
+  "width": 326,
+  "height": 325,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/01_naipes_grandes/04_ouro.png",
+  "bytes": 119667,
+  "sha256": "9b2dfd95f2b66c05c674a2d7c86b42c577d8a4c6ad85a36d16df2f774c568d5c",
+  "width": 282,
+  "height": 350,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/02_naipes_pequenos/01_espada.png",
+  "bytes": 5826,
+  "sha256": "a2549266841b5a1317cc44fb9fcb2a517f5d1a32687a79e2f2c452c2bc66e649",
+  "width": 64,
+  "height": 73,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/02_naipes_pequenos/02_coracao.png",
+  "bytes": 6036,
+  "sha256": "ac650b98a5e957cedf941ed776e0787d454a41b85554f139fd474ccf087ac08d",
+  "width": 68,
+  "height": 67,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/02_naipes_pequenos/03_paus.png",
+  "bytes": 6132,
+  "sha256": "70e99c2c0054703c04308d18569ffd16fe1edc67f6ffa3aae4e2cd1b464b940f",
+  "width": 68,
+  "height": 71,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/02_naipes_pequenos/04_ouro.png",
+  "bytes": 4320,
+  "sha256": "d3e7535b01c000b04b4066bca1564744263a9ea27a0b7a0480055e21adeafecb",
+  "width": 55,
+  "height": 73,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/02_naipes_pequenos/05_espada_alternativa.png",
+  "bytes": 8229,
+  "sha256": "5db1ea11c58694b27d5e45cc717acd57ad12b2f56954522d9b38a88361ca6a65",
+  "width": 76,
+  "height": 87,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/02_naipes_pequenos/06_coracao_alternativo.png",
+  "bytes": 8766,
+  "sha256": "0731e296a6a05304e6ac23fbec8384316d30e9c5e767e374b38f7279fc30e291",
+  "width": 83,
+  "height": 80,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/02_naipes_pequenos/07_paus_alternativo.png",
+  "bytes": 8730,
+  "sha256": "9b7a392baa8ea466e19e5c846dd6ecb89fe8224a68a877f0a78ec3fe515ad76b",
+  "width": 81,
+  "height": 83,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/02_naipes_pequenos/08_ouro_alternativo.png",
+  "bytes": 6856,
+  "sha256": "f20d8aeac9043e093f5bae6e802f36e0b0872db6529a07b57356ee01dafded8b",
+  "width": 66,
+  "height": 86,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/03_gemas_e_estrelas/01_gema_azul.png",
+  "bytes": 9139,
+  "sha256": "7e6b464a0fdb5e5c56714e41f6cf3c676f358c68141a38e2ab88a8c6911828f6",
+  "width": 68,
+  "height": 82,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/03_gemas_e_estrelas/02_gema_vermelha.png",
+  "bytes": 7959,
+  "sha256": "b887f7eeb01d5ea7dc10256e842d4d06bd45620002454ccab183280f650ffdb0",
+  "width": 60,
+  "height": 88,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/03_gemas_e_estrelas/03_gema_verde.png",
+  "bytes": 8520,
+  "sha256": "149420ccc283baf0f20c3879562f8d862168e8b97257bce623551fe74e026c12",
+  "width": 64,
+  "height": 86,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/03_gemas_e_estrelas/04_estrelas_douradas.png",
+  "bytes": 8440,
+  "sha256": "73df388a43059f35aac3e7d241a7084e784cef63f7032d222e8e0aeb128045a8",
+  "width": 95,
+  "height": 103,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/04_ornamentos/01_divisor_esquerdo.png",
+  "bytes": 23490,
+  "sha256": "b43db2eff984506a0cd8d8df2d6f905a201ef80f09e46ab4e6beaef95140a77c",
+  "width": 378,
+  "height": 84,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/04_ornamentos/02_divisor_central_fino.png",
+  "bytes": 37380,
+  "sha256": "b46465c7f144e06ddb958c83e668c9bac052dd69cccde8902882a209a73d9664",
+  "width": 563,
+  "height": 92,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/04_ornamentos/03_divisor_central_largo.png",
+  "bytes": 62039,
+  "sha256": "840415b3db7d3248ad44b7a29cc4b035710ff21968db1b777372cfc85c9360e2",
+  "width": 563,
+  "height": 112,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/04_ornamentos/04_divisor_folhagens.png",
+  "bytes": 33480,
+  "sha256": "1898e8b4c1d7ab003e38f1e3b68d477d4f608ce4f7187f7a21165735e6679473",
+  "width": 355,
+  "height": 93,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_simbolos_PNG/05_extra/01_cabecalho_original.png",
+  "bytes": 87376,
+  "sha256": "524b80df03d450a85c1b8a7176ef0de0c2d4ed70907206b028f19140e40d93df",
+  "width": 1107,
+  "height": 92,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/01_verso/verso_original.png",
+  "bytes": 1061741,
+  "sha256": "a0d5bf4e46302f3d9deb3ac3719744614882b40704b6665f897520954bd13ef5",
+  "width": 570,
+  "height": 819,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/02_icones/ATK.png",
+  "bytes": 222341,
+  "sha256": "46443bf202cb5085127db877354d7e4ab90c86ffbc32c57b347a4e85be7c457f",
+  "width": 359,
+  "height": 365,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/02_icones/DEF.png",
+  "bytes": 247156,
+  "sha256": "bdef85aba5598a291812d17240498f9e17dc84dbc46caabda658c05adc7c9f7a",
+  "width": 340,
+  "height": 403,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/02_icones/HP.png",
+  "bytes": 238419,
+  "sha256": "c7b5d53717a10f9eaa252de5b715e76548fc78ce4755a6ea72b3e2392be59152",
+  "width": 368,
+  "height": 396,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/02_icones/PWR.png",
+  "bytes": 191590,
+  "sha256": "c9356f1d12b9f97ea9ce2dad4d7b208d2dc798f6e8d65ebaefdde57447a4741f",
+  "width": 325,
+  "height": 363,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/03_letras/ATK_texto.png",
+  "bytes": 13528,
+  "sha256": "1263d412634dcee20357fd1dbe17df8d86c76da241988640800c39fe91b92055",
+  "width": 158,
+  "height": 73,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/03_letras/DEF_texto.png",
+  "bytes": 14274,
+  "sha256": "725434568d8ce6437d4ca82766e2d7bd21f26568331728d5bffa3edbd4e30295",
+  "width": 133,
+  "height": 72,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/03_letras/HP_texto.png",
+  "bytes": 9506,
+  "sha256": "483df47fd271af61db825148805b187376c2b26fe68cff8a25ae6522e640ddaf",
+  "width": 98,
+  "height": 76,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/03_letras/PWR_texto.png",
+  "bytes": 17167,
+  "sha256": "8fd33643d53dc40b4fbcad4243b25c7d261886b1b88457ac3608aff76b059cd8",
+  "width": 159,
+  "height": 80,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/04_ornamentos/faixa_verso_da_carta.png",
+  "bytes": 73386,
+  "sha256": "5608db8e7748baa2ef7c66846ce5c3327a70a001014518bdaa3ff87a8ca517ce",
+  "width": 523,
+  "height": 94,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/04_ornamentos/moldura_decorativa_externa.png",
+  "bytes": 2316916,
+  "sha256": "2cdac6f7bb12f880f04dc8a8544f63af17279b759daa1404b70e46ffb203d33a",
+  "width": 1514,
+  "height": 1145,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/05_icones_com_texto/ATK_com_texto.png",
+  "bytes": 236874,
+  "sha256": "161e99c7383e3692ec6090b72e7d78282963e0fb204cfe0ba88a2169ede03fed",
+  "width": 359,
+  "height": 437,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/05_icones_com_texto/DEF_com_texto.png",
+  "bytes": 257137,
+  "sha256": "f1dbfd3c6d94a37d354e2855b61f5e911049240e3763ab30d8e5a0cc8c274ebc",
+  "width": 340,
+  "height": 445,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/05_icones_com_texto/HP_com_texto.png",
+  "bytes": 245600,
+  "sha256": "8ed6a19c57e9199a81e64bcc55f78e251327a9bf7cc4bfe59321f439dae1f79c",
+  "width": 368,
+  "height": 438,
+  "colorType": 6
+ },
+ {
+  "path": "assets/ECLIPSE_verso_atributos_PNG/05_icones_com_texto/PWR_com_texto.png",
+  "bytes": 209603,
+  "sha256": "898c75e34acf805a9141dad29199cf37fb832d5ff8d59a29e3802fa1d8fabc85",
+  "width": 325,
+  "height": 443,
+  "colorType": 6
+ },
+ {
+  "path": "assets/referencias_estilo/001_Roger_Assassino_das_Sombras.png",
+  "bytes": 423756,
+  "sha256": "875f820d650c1fcbc8653d158df9381b8eb07f2b60cb8f0b14ca611d193fb1b4"
+ },
+ {
+  "path": "assets/referencias_estilo/002_Roger_Executor_Demoniaco.png",
+  "bytes": 460658,
+  "sha256": "14e6dd8551927f77bc298ab6078810995d44598b1d13d5b61eab07769bb02206"
+ },
+ {
+  "path": "assets/referencias_estilo/003_Roger_Emboscada_Fantasma.png",
+  "bytes": 408420,
+  "sha256": "a5f245f3c1095073c39b9d0e9b0e4181edcc1bd6ce49af5b642af75b6cfcdb58"
+ },
+ {
+  "path": "assets/referencias_estilo/004_Alfredo_Guerreiro_Celestial.png",
+  "bytes": 488010,
+  "sha256": "8a88111d7fd0908fc6f8040795ecbf7b6461f10bad5012e6a49a5c6b3a262c09"
+ },
+ {
+  "path": "assets/referencias_estilo/icones_verso.jpg",
+  "bytes": 277104,
+  "sha256": "2dc84041a049dabaea5480e4108e026c7334499aed24aad02970c593e4c87cf5"
+ },
+ {
+  "path": "assets/referencias_estilo/lettering_lamina_fumaca_aquarela.jpg",
+  "bytes": 137218,
+  "sha256": "a49f0c4c69bfba021a3721f6394ae5684849dde53c7612d0c0d3699b0367e5ac"
+ },
+ {
+  "path": "assets/referencias_estilo/modulos_topo_faixas.jpg",
+  "bytes": 171252,
+  "sha256": "1cd568343f5aa838236aa07efc36f8de31d516eaf5a21ea9c0829dec06b25320"
+ },
+ {
+  "path": "assets/referencias_estilo/naipes_ornamentos.jpg",
+  "bytes": 107470,
+  "sha256": "9f52d9fae9557fe0e444a4d0905c678700b04605f60fd439f5fb580ffd59f738"
+ },
+ {
+  "path": "assets/referencias_estilo/numeros_atributos.jpg",
+  "bytes": 150316,
+  "sha256": "52e712b5235d961f6a7b463f0f372360748f56cb4feef143bbaa4c51029db51b"
+ },
+ {
+  "path": "assets/referencias_estilo/pintura_anime_aquarela.jpg",
+  "bytes": 255340,
+  "sha256": "c44b7fa2db1b69f3a072e3462eceddc61740199806b60e22880e0c35f151adda"
+ }
+]

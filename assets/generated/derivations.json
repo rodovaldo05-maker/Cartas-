@@ -1,0 +1,302 @@
+{
+ "generated/frames/frame_ataque.png": {
+  "from": [
+   "ECLIPSE_molduras/centro_transparente/01_ataque_espada.png"
+  ],
+  "operation": "rank B e estrelas embutidas mascarados; trecho liso da janela comprimido para 2:3 (sem deformar brasões/cantos); ampliado 2x LANCZOS"
+ },
+ "generated/frames/frame_defesa.png": {
+  "from": [
+   "ECLIPSE_molduras/centro_transparente/02_defesa_coracao.png"
+  ],
+  "operation": "rank B e estrelas embutidas mascarados; trecho liso da janela comprimido para 2:3 (sem deformar brasões/cantos); ampliado 2x LANCZOS"
+ },
+ "generated/frames/frame_armadilha.png": {
+  "from": [
+   "ECLIPSE_molduras/centro_transparente/03_armadilha_paus.png"
+  ],
+  "operation": "rank B e estrelas embutidas mascarados; trecho liso da janela comprimido para 2:3 (sem deformar brasões/cantos); ampliado 2x LANCZOS"
+ },
+ "generated/frames/frame_especial.png": {
+  "from": [
+   "ECLIPSE_molduras/centro_transparente/04_especial_ouro.png"
+  ],
+  "operation": "rank B e estrelas embutidas mascarados; trecho liso da janela comprimido para 2:3 (sem deformar brasões/cantos); ampliado 2x LANCZOS"
+ },
+ "generated/band_stars_empty.png": {
+  "from": [
+   "ECLIPSE_componentes_PNG/Estrelas/08_base_sete_estrelas.png"
+  ],
+  "operation": "faixa sem estrelas: pontas originais + faixa central lisa repetida"
+ },
+ "generated/band_cap_left.png": {
+  "from": [
+   "ECLIPSE_componentes_PNG/Estrelas/08_base_sete_estrelas.png"
+  ],
+  "operation": "ponta esquerda"
+ },
+ "generated/band_cap_right.png": {
+  "from": [
+   "ECLIPSE_componentes_PNG/Estrelas/08_base_sete_estrelas.png"
+  ],
+  "operation": "ponta direita"
+ },
+ "generated/band_strip.png": {
+  "from": [
+   "ECLIPSE_componentes_PNG/Estrelas/08_base_sete_estrelas.png"
+  ],
+  "operation": "faixa central repetível"
+ },
+ "generated/star_single.png": {
+  "from": [
+   "ECLIPSE_componentes_PNG/Estrelas/08_base_sete_estrelas.png"
+  ],
+  "operation": "uma estrela recortada da faixa de sete estrelas (fundo de pergaminho removido por distância de cor)"
+ },
+ "generated/digits/atk/0.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/0.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/0.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/0.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/0.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/0.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/0.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/0.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/1.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/1.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/1.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/1.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/1.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/1.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/1.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/1.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/2.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/2.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/2.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/2.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/2.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/2.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/2.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/2.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/3.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/3.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/3.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/3.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/3.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/3.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/3.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/3.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/4.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/4.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/4.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/4.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/4.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/4.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/4.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/4.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/5.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/5.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/5.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/5.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/5.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/5.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/5.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/5.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/6.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/6.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/6.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/6.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/6.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/6.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/6.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/6.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/7.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/7.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/7.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/7.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/7.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/7.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/7.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/7.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/8.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/8.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/8.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/8.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/8.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/8.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/8.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/8.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/digits/atk/9.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/9.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (atk)"
+ },
+ "generated/digits/def/9.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/9.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (def)"
+ },
+ "generated/digits/hp/9.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/9.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (hp)"
+ },
+ "generated/digits/pwr/9.png": {
+  "from": [
+   "ECLIPSE_numeros_PNG/01_digitos_individuais/9.png"
+  ],
+  "operation": "recorte ao conteúdo, altura normalizada 120px, colorido por máscara (pwr)"
+ },
+ "generated/rank/base_rank_roxa.png": {
+  "from": [
+   "ECLIPSE_componentes_PNG/Bases_de_rank/06_base_rank_azul.png"
+  ],
+  "operation": "rotação de matiz para roxo (rank S, provisório/configurável)"
+ }
+}
