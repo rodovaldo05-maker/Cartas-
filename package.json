@@ -1,0 +1,30 @@
+{
+  "name": "eclipse-duelo-dos-naipes",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ECLIPSE — Duelo dos Naipes: jogo de cartas estratégico com modo offline contra IA e multiplayer online autoritativo.",
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --no-warnings server/index.js",
+    "dev": "node --no-warnings server/index.js --dev",
+    "migrate": "node --no-warnings server/migrate.js",
+    "build:catalog": "node scripts/build-catalog.mjs",
+    "verify:assets": "node scripts/verify-assets.mjs",
+    "build:offline": "node scripts/build-offline.mjs",
+    "test": "node --no-warnings --test tests/*.test.mjs",
+    "test:e2e": "node --no-warnings scripts/e2e.mjs",
+    "fuzz": "node scripts/fuzz.mjs 200",
+    "ai:arena": "node scripts/ai-arena.mjs dificil normal 20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "argon2": "^0.45.0",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}

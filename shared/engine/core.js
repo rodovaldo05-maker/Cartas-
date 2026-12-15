@@ -34,7 +34,8 @@ export function ask(st, player, spec, fn, data = {}) {
   pushFront(st, { op: 'prompt', player, spec, then: { fn, data } });
 }
 export function log(st, msg, vis) {
-  st.log.push({ n: st.log.length, t: st.turn, msg, vis: vis === undefined ? 'all' : vis });
+  st.logN = (st.logN || 0) + 1;
+  st.log.push({ n: st.logN - 1, t: st.turn, msg, vis: vis === undefined ? 'all' : vis });
   if (st.log.length > 600) st.log.splice(0, st.log.length - 600);
 }
 export function ev(st, e, vis) {
