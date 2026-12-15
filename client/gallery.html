@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>ECLIPSE — galeria de cartas (desenvolvimento)</title>
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/card.css">
+<style>body{background:#16121f;display:flex;flex-wrap:wrap;gap:18px;padding:18px;margin:0}.wrap{display:flex;flex-direction:column;align-items:center;color:#ccc;font:12px sans-serif;gap:4px}</style></head>
+<body><script type="module">
+import { renderCard } from './js/cards.js';
+const ids = (new URLSearchParams(location.search).get('ids') || '001,005,009,038,060,076,091,096,106,045').split(',');
+const w = new URLSearchParams(location.search).get('w') || '260';
+for (const id of ids) { const d = document.createElement('div'); d.className = 'wrap'; const c = renderCard(id, {}); c.style.setProperty('--card-w', w + 'px'); d.append(c, id); document.body.append(d); }
+document.body.dataset.ready = '1';
+</script></body></html>

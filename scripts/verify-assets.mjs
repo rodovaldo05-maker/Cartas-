@@ -64,5 +64,6 @@ for (const c of catalog.cards) {
 }
 manifest.entries.push({ cardId: '096_carmesim', imageKind: null, path: null, visualRevision: 0, catalogVersion: catalog.version, status: 'pending', notes: 'Forma Carmesim da mesma instância 096 (não é carta 151). Exibida apenas com transformação ativa e carta revelada.' });
 fs.writeFileSync(path.join(root, 'shared/art-manifest.json'), JSON.stringify(manifest, null, 1));
+fs.writeFileSync(path.join(root, 'shared/art-manifest.js'), '// Gerado por scripts/verify-assets.mjs\nexport default ' + JSON.stringify(manifest) + ';\n');
 fs.writeFileSync(path.join(root, 'shared/assets-inventory.json'), JSON.stringify(inventory, null, 1));
 console.log('art-manifest.json:', manifest.entries.length, 'entradas');
