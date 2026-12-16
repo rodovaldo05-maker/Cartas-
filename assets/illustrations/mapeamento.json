@@ -1,0 +1,26 @@
+{
+  "_leia": "Ilustrações enviadas pelo autor (Pictures.zip). 'origem' = arquivo original intocado em originais/; 'id' = carta do catálogo (096_carmesim = Forma Carmesim da 096). Para corrigir uma atribuição, edite o id e rode: python3 scripts/import-illustrations.py && npm run verify:assets",
+  "itens": [
+    { "origem": "1797377569190.jpg", "id": "001", "personagem": "Roger", "motivo": "retrato com cobra, lua e ruínas (mesma composição da carta-modelo 001)" },
+    { "origem": "1797377557095.jpg", "id": "002", "personagem": "Roger", "motivo": "energia violeta na mão e serpente demoníaca (Executor Demoníaco)" },
+    { "origem": "1797377567499.jpg", "id": "003", "personagem": "Roger", "motivo": "clones fantasmas em aura verde-água (Emboscada Fantasma)" },
+    { "origem": "1797377565466.jpg", "id": "094", "personagem": "Roger", "motivo": "investida com adaga e serpente (Lorde Demônio da Caça)" },
+    { "origem": "1797377629154.jpg", "id": "004", "personagem": "Alfredo", "motivo": "retrato com asas, lua e ruínas (mesma composição da carta-modelo 004)" },
+    { "origem": "1797377636623.jpg", "id": "005", "personagem": "Alfredo", "motivo": "luz dourada protetora na mão, postura de guarda (Guardião da Luz)" },
+    { "origem": "1797377633843.jpg", "id": "006", "personagem": "Alfredo", "motivo": "espírito dourado se erguendo (Toque do Querubim — reviver)" },
+    { "origem": "1797377636619.jpg", "id": "095", "personagem": "Alfredo", "motivo": "halo e asas abertas, manto dourado (Divindade Celeste)" },
+    { "origem": "1797377643894.jpg", "id": "007", "personagem": "Carlão", "motivo": "escudo à frente e lobo espiritual circulando (Sentinela da Floresta)" },
+    { "origem": "1797377650269.jpg", "id": "008", "personagem": "Carlão", "motivo": "investida com a maça e lobo em ataque (Demolidor Bestial)" },
+    { "origem": "1797377652666.jpg", "id": "009", "personagem": "Carlão", "motivo": "lobo espiritual uivando atrás (Guardião do Lobo)" },
+    { "origem": "1797377646734.jpg", "id": "096", "personagem": "Carlão", "motivo": "maça erguida diante de um exército (Governante da Floresta)" },
+    { "origem": "1797377646999.jpg", "id": "096_carmesim", "personagem": "Carlão", "motivo": "mesma composição da 096 em vermelho, lobo carmesim (Forma Carmesim)" },
+    { "origem": "1797377661446.jpg", "id": "010", "personagem": "Keius", "motivo": "retrato com aura roxa (Guerreiro do Caos)" },
+    { "origem": "1797377663858.jpg", "id": "011", "personagem": "Keius", "motivo": "soco com raios roxos (Punho da Ruptura)" },
+    { "origem": "1797377666085.jpg", "id": "012", "personagem": "Keius", "motivo": "vórtice roxo na mão (Fenda Aberta)" },
+    { "origem": "1797377669019.jpg", "id": "097", "personagem": "Keius", "motivo": "asas de raio roxo e chão rachado (Soberano do Caos)" },
+    { "origem": "1797377678634.jpg", "id": "028", "personagem": "John", "motivo": "retrato (Dragão Berserker)" },
+    { "origem": "1797377683982.jpg", "id": "029", "personagem": "John", "motivo": "postura de guarda nas ruínas (Guardião Dracônico)" },
+    { "origem": "1797377681150.jpg", "id": "030", "personagem": "John", "motivo": "soco em fúria (Fúria do Guardião)" },
+    { "origem": "1797377698560.jpg", "id": "099", "personagem": "John", "motivo": "energia vermelha na mão (Imperador Dracônico)" }
+  ]
+}

@@ -68,7 +68,7 @@ Resultados reais da última execução estão em [`docs/TESTES.md`](docs/TESTES.
 | `shared/engine/` | Motor de regras puro (sem DOM/rede), usado igualmente pelo cliente offline e pelo servidor: fases, zonas, corrente de respostas, batalha, efeitos, durações, projeções por jogador e handlers das 150 cartas (`cards.js`). |
 | `shared/ai/` | IA com 6 níveis e perfis por personagem. Decide **somente sobre a visão mascarada** do próprio jogador (`maskState`). |
 | `shared/catalog.*`, `shared/decks.*` | Catálogo das 150 cartas e 6 baralhos oficiais, gerados do Projeto Mestre (`npm run build:catalog`). |
-| `shared/art-manifest.*` | Manifesto de arte (cardId, imageKind, path, sha256, status). 001–004 = referência só do próprio ID (status `review`). |
+| `shared/art-manifest.*` | Manifesto de arte (cardId, imageKind, path, sha256, status, origem, faixas dos números). Gerado por `npm run verify:assets`; todas as artes enviadas estão com status `review`. |
 | `client/` | Cliente HTML/CSS/JS (módulos ES, sem CDN): menus, coleção, editor, arena, VFX em canvas, áudio procedural WebAudio, tutorial, online. |
 | `server/` | Servidor Node.js: HTTP JSON + WebSocket, autenticação, banco (PostgreSQL ou SQLite), salas, fila, partidas autoritativas, recordes. |
 | `assets/` | Componentes originais do `assets.zip` + fontes OFL + componentes derivados (`assets/generated/`, ver `derivations.json`). |
@@ -97,10 +97,26 @@ Nome de usuário único normalizado (acentos e maiúsculas não diferenciam), se
 
 - Nenhum servidor foi hospedado por este projeto: siga [`docs/HOSPEDAGEM.md`](docs/HOSPEDAGEM.md) no provedor de sua escolha.
 - Nenhum APK foi gerado. O cliente funciona no navegador do Android e pode ser instalado como PWA quando servido por HTTPS.
-- As artes finais das 150 cartas não fazem parte do `assets.zip`: as cartas usam a montagem modular com os componentes
-  originais e arte provisória por naipe; importe artes prontas em *Coleção → carta → Importar arte…* (ficam no navegador) ou
-  coloque `assets/cards/NNN.png` (carta completa) / `assets/illustrations/NNN.png` (ilustração) e rode
-  `npm run verify:assets` para registrá-las no manifesto (status `review` até a sua aprovação).
+- Artes: 21 cartas já têm arte enviada pelo autor (status `review`, ver *Artes das cartas* abaixo). As demais usam a
+  montagem modular com os componentes originais do `assets.zip` e arte provisória por naipe.
+
+## Artes das cartas
+
+| Fonte | IDs | Como aparece |
+|---|---|---|
+| Cartas completas do autor (`assets/cards/originais/`) | 001–010, 094, 095, 096 e 096 Carmesim | Carta inteira do autor; os números impressos foram apagados (`scripts/clean-card-numbers.py`) e o jogo desenha ATK/DEF/HP/PWR por cima com os dígitos oficiais, **atualizados durante o duelo** (verde = acima da base, vermelho = abaixo). |
+| Ilustrações do autor (`assets/illustrations/originais/`) | 011, 012, 028, 029, 030, 097, 099 | Ilustração dentro da moldura modular, com textos e números do catálogo. |
+| Montagem modular | demais IDs | Componentes originais + arte provisória por naipe. |
+
+- Os originais nunca são alterados; os derivados web ficam em `assets/cards/` (1024×1536 e miniatura 512×768) e
+  `assets/illustrations/` (1200×800). Arquivo → ID em `assets/cards/mapeamento.json` e `assets/illustrations/mapeamento.json`.
+- A atribuição das 21 ilustrações a IDs foi feita por personagem, pose e habilidade e **precisa da sua conferência**;
+  corrija o `mapeamento.json` e rode `npm run art:illustrations` / `npm run art:cards` e `npm run verify:assets`.
+- Arte nunca muda regra: valores, efeitos e textos do duelo vêm sempre do catálogo.
+- Em *Configurações* é possível ocultar as artes em revisão ou preferir a ilustração em camadas à carta completa.
+- Galeria de conferência: `/gallery.html?ids=001,096c,010&w=320&demo=1` (o sufixo `c` mostra a Forma Carmesim;
+  `demo=1` mostra cada carta também com valores de duelo de exemplo).
+- Prévias em [`docs/previa-artes/`](docs/previa-artes/).
 
 ## Licenças
 

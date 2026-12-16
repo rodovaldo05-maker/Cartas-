@@ -2,7 +2,8 @@
 const LS = (() => { try { const k = '__t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; } catch (e) { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; } })();
 
 const DEFAULTS = {
-  referenceArts: true, // mostra 001–004 como arte de referência (status: revisão)
+  referenceArts: true, // mostra artes em revisão (ilustrações enviadas pelo autor e cartas-modelo 001–004)
+  preferIllustration: false, // cartas com carta completa do autor E ilustração: usar a ilustração montada em camadas
   music: 0.5, sfx: 0.8, muted: false,
   animSpeed: 1, reducedMotion: false, vfxQuality: 'alta',
   aiLevel: 'normal', confirmEndTurn: true, autoPass: true, showLog: true,

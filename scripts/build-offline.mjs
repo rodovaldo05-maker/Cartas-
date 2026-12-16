@@ -29,7 +29,8 @@ const copyDir = (from, to, filter = () => true) => {
   }
 };
 copyDir(path.join(ROOT, 'client/css'), path.join(OUT, 'css'));
-copyDir(path.join(ROOT, 'assets'), path.join(OUT, 'assets'));
+// os originais enviados pelo autor ficam fora do pacote: só os derivados web (assets/cards, assets/illustrations) vão
+copyDir(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), (a, e) => !(e.isDirectory() && e.name === 'originais'));
 for (const f of ['manifest.webmanifest', 'sw.js']) if (fs.existsSync(path.join(ROOT, 'client', f))) fs.copyFileSync(path.join(ROOT, 'client', f), path.join(OUT, f));
 
 let html = fs.readFileSync(path.join(ROOT, 'client/index.html'), 'utf8');

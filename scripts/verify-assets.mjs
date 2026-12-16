@@ -53,17 +53,34 @@ const review = {
   '003': 'Conferência visual: armadilha ♣, rank B, faixa sem estrelas, somente PWR 4100: confere.',
   '004': 'Conferência visual: rank B, 4 estrelas, ATK 1700 DEF 1600 HP 900 PWR 4150 conferem. Texto da arte é versão resumida.',
 };
+const illusMapPath = path.join(root, 'assets/illustrations/mapeamento.json');
+const illusMap = {};
+if (fs.existsSync(illusMapPath)) for (const it of JSON.parse(fs.readFileSync(illusMapPath, 'utf8')).itens) illusMap[it.id] = it;
+const cardMap = {}, cardsMapPath = path.join(root, 'assets/cards/mapeamento.json');
+if (fs.existsSync(cardsMapPath)) for (const it of JSON.parse(fs.readFileSync(cardsMapPath, 'utf8')).itens) cardMap[it.id] = it;
+const layoutPath = path.join(root, 'assets/cards/layout.json');
+const cardLayout = fs.existsSync(layoutPath) ? JSON.parse(fs.readFileSync(layoutPath, 'utf8')).cards : {};
 const manifest = { catalogVersion: catalog.version, generated: new Date().toISOString().slice(0, 10), entries: [] };
 for (const c of catalog.cards) {
   const e = { cardId: c.id, imageKind: null, path: null, visualRevision: 0, catalogVersion: catalog.version, width: null, height: null, sha256: null, status: 'pending', notes: 'Arte em produção — composição modular por camadas (Modalidade C).', anchor: 'center 30%' };
+  let refCard = null;
   if (refs[c.id]) {
     const inv = inventory.find((x) => x.path === refs[c.id]);
-    Object.assign(e, { imageKind: 'full_card', path: refs[c.id], visualRevision: 1, width: inv?.width, height: inv?.height, sha256: inv?.sha256, status: 'review', notes: review[c.id] });
+    refCard = { imageKind: 'full_card', path: refs[c.id], visualRevision: 1, width: inv?.width, height: inv?.height, sha256: inv?.sha256, status: 'review', notes: review[c.id] };
+    Object.assign(e, refCard);
   }
-  // arte pronta colocada pelo autor: assets/cards/NNN.(png|webp|jpg) = carta completa; assets/illustrations/NNN.* = ilustração
-  for (const [dir, kind] of [['cards', 'full_card'], ['illustrations', 'illustration']]) {
-    const f = findArt(dir, c.id);
-    if (f && !refs[c.id]) Object.assign(e, artEntry(f, kind));
+  // arte pronta colocada pelo autor: assets/cards/NNN.(png|webp|jpg) = carta completa; assets/illustrations/NNN.* = ilustração.
+  // A ilustração enviada pelo autor tem prioridade (montagem em camadas com dados do catálogo); a carta-modelo
+  // 001–004 fica disponível como `referenceCard` (opção em Configurações).
+  const ill = findArt('illustrations', c.id), full = findArt('cards', c.id);
+  if (ill) { Object.assign(e, artEntry(ill, 'illustration')); if (refCard) e.referenceCard = refCard; }
+  // carta completa do autor (números removidos; o jogo desenha os valores atuais em statSlots) tem prioridade;
+  // a ilustração fica como alternativa (Configurações) e substitui a carta-modelo antiga 001–004
+  if (full) {
+    const illEntry = ill ? artEntry(ill, 'illustration') : null;
+    for (const k of Object.keys(e)) if (!['cardId', 'catalogVersion'].includes(k)) delete e[k];
+    Object.assign(e, artEntry(full, 'full_card'));
+    if (illEntry) e.illustration = { path: illEntry.path, width: illEntry.width, height: illEntry.height, sha256: illEntry.sha256, anchor: illEntry.anchor, source: illEntry.source };
   }
   manifest.entries.push(e);
 }
@@ -73,12 +90,40 @@ function findArt(dir, id) {
 }
 function artEntry(rel, kind) {
   const buf = fs.readFileSync(path.join(root, rel));
-  const png = buf.slice(1, 4).toString() === 'PNG';
-  return { imageKind: kind, path: rel, visualRevision: 1, width: png ? buf.readUInt32BE(16) : null, height: png ? buf.readUInt32BE(20) : null,
-    sha256: crypto.createHash('sha256').update(buf).digest('hex'), status: 'review', notes: `Arte pronta encontrada em ${rel}; status review até a conferência visual (mude para approved no manifesto após aprovar).` };
+  const { width, height } = imageSize(buf);
+  const base = path.basename(rel).replace(/\.\w+$/, '');
+  if (kind === 'full_card' && cardMap[base]) {
+    const m = cardMap[base];
+    return { imageKind: kind, path: rel, visualRevision: 1, width, height, sha256: crypto.createHash('sha256').update(buf).digest('hex'), status: 'review',
+      notes: `Carta completa enviada pelo autor (${m.carta}); números das caixas removidos por scripts/clean-card-numbers.py e desenhados pelo jogo com os valores atuais. Status review até a aprovação do autor.`,
+      anchor: 'center', source: 'assets/cards/originais/' + m.origem, statSlots: cardLayout[base] || null,
+      ...(fs.existsSync(path.join(root, 'assets/cards/mini', base + '.jpg')) ? { mini: 'assets/cards/mini/' + base + '.jpg' } : {}) };
+  }
+  const src = illusMap[base];
+  const notes = src
+    ? `Ilustração enviada pelo autor (${src.origem}, ${src.personagem}). Atribuição ao ID por: ${src.motivo}. Status review até o autor confirmar o ID.`
+    : `Arte pronta encontrada em ${rel}; status review até a conferência visual (mude para approved no manifesto após aprovar).`;
+  return { imageKind: kind, path: rel, visualRevision: 1, width, height,
+    sha256: crypto.createHash('sha256').update(buf).digest('hex'), status: 'review', notes, ...(src ? { anchor: src.anchor || 'center 38%', source: 'assets/illustrations/originais/' + src.origem } : {}) };
 }
-const crimsonArt = findArt('cards', '096_carmesim') || findArt('illustrations', '096_carmesim');
-manifest.entries.push({ cardId: '096_carmesim', imageKind: null, path: null, visualRevision: 0, catalogVersion: catalog.version, status: 'pending', notes: 'Forma Carmesim da mesma instância 096 (não é carta 151). Exibida apenas com transformação ativa e carta revelada.', ...(crimsonArt ? artEntry(crimsonArt, crimsonArt.includes('/cards/') ? 'full_card' : 'illustration') : {}) });
+function imageSize(buf) {
+  if (buf.slice(1, 4).toString() === 'PNG') return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  if (buf[0] === 0xff && buf[1] === 0xd8) { // JPEG: procura o marcador SOFn
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+      i += 2 + len;
+    }
+  }
+  return { width: null, height: null };
+}
+const crimsonFull = findArt('cards', '096_carmesim'), crimsonIll = findArt('illustrations', '096_carmesim');
+const crimsonArt = crimsonFull || crimsonIll;
+const crimson = { cardId: '096_carmesim', imageKind: null, path: null, visualRevision: 0, catalogVersion: catalog.version, status: 'pending', notes: 'Forma Carmesim da mesma instância 096 (não é carta 151). Exibida apenas com transformação ativa e carta revelada.', ...(crimsonArt ? artEntry(crimsonArt, crimsonFull ? 'full_card' : 'illustration') : {}) };
+if (crimsonFull && crimsonIll) { const i = artEntry(crimsonIll, 'illustration'); crimson.illustration = { path: i.path, width: i.width, height: i.height, sha256: i.sha256, anchor: i.anchor, source: i.source }; }
+manifest.entries.push(crimson);
 fs.writeFileSync(path.join(root, 'shared/art-manifest.json'), JSON.stringify(manifest, null, 1));
 fs.writeFileSync(path.join(root, 'shared/art-manifest.js'), '// Gerado por scripts/verify-assets.mjs\nexport default ' + JSON.stringify(manifest) + ';\n');
 fs.writeFileSync(path.join(root, 'shared/assets-inventory.json'), JSON.stringify(inventory, null, 1));

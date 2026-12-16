@@ -54,9 +54,12 @@ export const importedArt = {};
 export function artFor(id, { crimson = false } = {}) {
   const key = crimson ? id + '_carmesim' : id;
   if (importedArt[key]) return { kind: importedArt[key].kind || 'illustration', url: importedArt[key].url, anchor: importedArt[key].anchor || 'center 30%' };
-  const e = artById[key];
-  if (e && e.path && (e.status === 'approved' || (e.status === 'review' && settings.get('referenceArts')))) return { kind: e.imageKind, url: e.path, anchor: e.anchor };
-  return null;
+  let e = artById[key];
+  if (!e || !(e.status === 'approved' || (e.status === 'review' && settings.get('referenceArts')))) return null;
+  // carta completa do autor (padrão) × ilustração montada em camadas (opção em Configurações)
+  if (e.imageKind === 'full_card' && e.illustration && settings.get('preferIllustration')) return { kind: 'illustration', url: e.illustration.path, anchor: e.illustration.anchor };
+  if (!e.path) return null;
+  return { kind: e.imageKind, url: e.path, mini: e.mini || null, anchor: e.anchor, slots: e.statSlots || null };
 }
 
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
@@ -125,7 +128,11 @@ export function renderCard(id, o = {}) {
   // Modalidade A: arte de carta completa (001–004, referência), usada como face inteira
   if (art && art.kind === 'full_card') {
     root.classList.add('full-art');
-    root.appendChild(img(art.url, 'full-img', d.nome_completo));
+    const face = img(art.url, 'full-img', d.nome_completo);
+    if (art.mini) { face.srcset = `${art.mini} 512w, ${art.url} 1024w`; face.sizes = o.size === 'mini' ? '170px' : '340px'; }
+    root.appendChild(face);
+    // números desenhados pelo jogo sobre as caixas da arte (valores atuais do duelo)
+    if (art.slots) root.appendChild(statOverlay(d, art.slots, o.live, o.crimson));
     if (o.live && o.size === 'mini') root.appendChild(liveBadges(d, o.live));
     return root;
   }
@@ -173,6 +180,9 @@ export function renderCard(id, o = {}) {
   const panel = el('div', 'c-panel');
   const ef = el('div', 'ef-plate'); ef.appendChild(img(ASSET.efeito, '', 'Efeito')); panel.appendChild(ef);
   const txt = el('div', 'ef-text', effectText(d));
+  // textos longos: reduz a fonte proporcionalmente (o texto integral fica sempre no painel de detalhe)
+  const len = txt.textContent.length;
+  if (len > 300) txt.style.setProperty('--ef-size', Math.max(1.95, 3.05 * Math.sqrt(300 / len)).toFixed(2) + 'cqw');
   panel.appendChild(txt);
   root.appendChild(panel);
   // 8. atributos: combatente ATK/DEF/HP/PWR; 005/038 sem ATK; magia/armadilha só PWR
@@ -193,6 +203,33 @@ export function renderCard(id, o = {}) {
 }
 
 /** selos de atributos ao vivo para cartas pequenas na arena */
+// valores-base da Forma Carmesim (motor: core.stats) para exibição fora do duelo
+const CRIMSON_BASE = { atk: 4160, def: 2400, hp: 2400 };
+/** números dinâmicos sobre as caixas ATK/DEF/HP/PWR de uma carta completa (posições em statSlots, 0–1) */
+function statOverlay(d, slots, live, crimson) {
+  const L = live || {};
+  const base = { atk: crimson ? CRIMSON_BASE.atk : d.atk, def: crimson ? CRIMSON_BASE.def : d.def, hp: crimson ? CRIMSON_BASE.hp : d.hp, pwr: d.pwr };
+  const cur = { atk: L.atk ?? base.atk, def: L.def ?? base.def, hp: L.hp ?? base.hp, pwr: base.pwr };
+  const ref = { atk: L.baseAtk ?? base.atk, def: L.baseDef ?? base.def, hp: L.maxHp ?? base.hp, pwr: base.pwr };
+  const wrap = el('div', 'fo-stats');
+  for (const [k, sl] of Object.entries(slots)) {
+    if (cur[k] === null || cur[k] === undefined) continue;
+    const v = Math.max(0, Math.floor(cur[k]));
+    const n = String(v).length;
+    const box = el('div', `fo-stat fo-${k}` + (v > ref[k] ? ' up' : v < ref[k] ? ' down' : ''));
+    // faixa livre [L, R]: começa onde os dígitos impressos começavam (não invade o ícone) e cresce para a direita
+    const L0 = sl.L ?? sl.x, R0 = sl.R ?? sl.x + Math.max(sl.maxW, sl.w), mw = R0 - L0;
+    box.style.left = (L0 * 100).toFixed(2) + '%';
+    box.style.width = (mw * 100).toFixed(2) + '%';
+    box.style.top = (sl.y * 100).toFixed(2) + '%';
+    // altura do dígito em cqw (carta 2:3 → altura = 150cqw), limitada pela largura disponível
+    box.style.setProperty('--dg-h', Math.min(sl.h * 150 * 1.02, (mw * 100) / (n * 0.74)).toFixed(2) + 'cqw');
+    box.appendChild(digits(k, v));
+    wrap.appendChild(box);
+  }
+  return wrap;
+}
+
 function liveBadges(d, L) {
   const b = el('div', 'live');
   if (L.atk !== null && L.atk !== undefined) b.appendChild(el('span', 'lv lv-atk' + (L.atk > (L.baseAtk ?? d.atk) ? ' up' : L.atk < (L.baseAtk ?? d.atk) ? ' down' : ''), String(L.atk)));

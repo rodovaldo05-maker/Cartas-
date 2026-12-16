@@ -207,3 +207,8 @@ Arte final pronta: coloque `assets/cards/NNN.png` (carta completa) ou `assets/il
 (ilustração), rode `npm run verify:assets` (registra hash e status `review` no `shared/art-manifest.*`) e reinicie.
 Pelo navegador também é possível importar uma arte por carta (Coleção → carta → *Importar arte…*), que fica salva
 só naquele navegador.
+
+Artes enviadas pelo autor (originais em `assets/*/originais/`, que **não** vão para a imagem Docker nem para o pacote
+offline): depois de editar um `mapeamento.json`, rode `npm run art:cards` (apaga os números impressos e grava as
+faixas dos números dinâmicos em `assets/cards/layout.json`; requer Python 3 com Pillow, NumPy e
+`opencv-python-headless`) e/ou `npm run art:illustrations` (requer Pillow), depois `npm run verify:assets`.

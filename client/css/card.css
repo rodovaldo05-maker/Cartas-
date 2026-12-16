@@ -62,7 +62,7 @@
 .c-panel { position: absolute; z-index: 2; left: 8.6%; right: 8.6%; top: 64.6%; height: 20.6%; display: flex; flex-direction: column; align-items: center; }
 .ef-plate { width: 36%; margin-top: -2.2%; }
 .ef-plate img { width: 100%; display: block; }
-.ef-text { flex: 1; width: 100%; padding: .4cqw 2.4cqw 1.2cqw; overflow: hidden; font: 500 3.05cqw/1.18 'EB Garamond', serif; color: #22180c; text-align: center; mask-image: linear-gradient(#000 82%, transparent); }
+.ef-text { flex: 1; width: 100%; padding: .4cqw 2.4cqw 1.2cqw; overflow: hidden; font: 500 var(--ef-size, 3.05cqw)/1.16 'EB Garamond', serif; color: #22180c; text-align: center; mask-image: linear-gradient(#000 82%, transparent); }
 .ef-text b { font-weight: 700; color: #6a1d10; }
 .ef-text .t-pas { color: #234b8a; } .ef-text .t-afi { color: #2d6b3b; } .ef-text .t-con { color: #7a1010; }
 .size-mini .ef-text { display: none; }
@@ -91,9 +91,18 @@
 
 /* Carmesim */
 .card.crimson { filter: drop-shadow(0 0 3cqw rgba(255, 30, 30, .9)); }
-.card.crimson .c-frame { filter: sepia(1) saturate(4) hue-rotate(-30deg) brightness(.9); }
+.card.crimson .c-frame { filter: grayscale(1) sepia(1) saturate(5.5) hue-rotate(-42deg) brightness(.62) contrast(1.15); }
 
 /* estados visuais sobre a carta */
 .card.frozen::after { content: ''; position: absolute; inset: 0; z-index: 8; border-radius: 4.5cqw; background: linear-gradient(135deg, rgba(200, 240, 255, .55), rgba(120, 190, 255, .25) 40%, rgba(255,255,255,.5) 60%, rgba(120,190,255,.35)); box-shadow: inset 0 0 6cqw rgba(220, 250, 255, .9); backdrop-filter: saturate(.3) brightness(1.1); }
 .card.negated .c-frame, .card.negated .full-img { filter: grayscale(.85) brightness(.75); }
 .card.servant { filter: drop-shadow(0 0 3cqw rgba(120, 255, 180, .7)) hue-rotate(60deg) saturate(.7); }
+
+/* números dinâmicos sobre cartas completas do autor */
+.fo-stats { position: absolute; inset: 0; pointer-events: none; }
+.fo-stat { position: absolute; display: flex; justify-content: center; align-items: flex-start; height: auto; }
+.fo-stat .digits { display: flex; align-items: flex-start; justify-content: center; }
+.fo-stat .digits .dg { height: var(--dg-h); width: auto; margin: 0 calc(var(--dg-h) * -.07); }
+.fo-stat.up .digits { filter: drop-shadow(0 0 .9cqw rgba(60, 220, 110, .95)); }
+.fo-stat.down .digits { filter: drop-shadow(0 0 .9cqw rgba(255, 60, 60, .95)); }
+.size-mini .fo-stat .digits .dg { margin: 0; }

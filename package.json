@@ -14,6 +14,8 @@
     "migrate": "node --no-warnings server/migrate.js",
     "build:catalog": "node scripts/build-catalog.mjs",
     "verify:assets": "node scripts/verify-assets.mjs",
+    "art:cards": "python3 scripts/clean-card-numbers.py",
+    "art:illustrations": "python3 scripts/import-illustrations.py",
     "build:offline": "node scripts/build-offline.mjs",
     "test": "node --no-warnings --test tests/*.test.mjs",
     "test:e2e": "node --no-warnings scripts/e2e.mjs",

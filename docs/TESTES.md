@@ -161,6 +161,21 @@ Arena conferida por captura de tela em 1920×1080, 1440×900, 1366×768, 1280×7
 Nessa conferência foi encontrado e corrigido um transbordo dos botões da linha central para baixo da barra lateral
 em 1366 px; depois da correção nenhum elemento da linha central invade a barra lateral nessas resoluções.
 
+## 8b. Artes do autor (2026-12-16)
+
+- `python3 scripts/clean-card-numbers.py` → 14 cartas limpas. Conferidas uma a uma por imagem: os números impressos
+  foram removidos e os ícones e rótulos das caixas preservados (resta um pequeno traço decorativo roxo no 006).
+- `npm run verify:assets` → `assets.zip: 100 arquivos conferidos, 0 problemas; art-manifest.json: 151 entradas`
+  (14 `full_card`, 7 com ilustração do autor).
+- Galeria `gallery.html?...&demo=1`: os números desenhados por cima mudam com valores de duelo (ATK +600 em verde,
+  DEF −300 e HP pela metade em vermelho), inclusive na Forma Carmesim (base ATK 4160 / DEF 2400 / HP 2400).
+- Duelo Roger × Carlão contra a IA a 1440×860: as cartas completas aparecem na mão, no campo e no zoom com
+  os números sobrepostos, sem erros no console.
+- Build offline (`file://`): a coleção carregou as 13 cartas completas (miniaturas 512 px) com os números
+  sobrepostos. O pacote não leva os originais: 223 arquivos, 33,9 MiB.
+- `npm test`: 28/28. `npm run test:e2e`: OK (offline com 45 ações, turno 9; online com duas contas, sala por código,
+  partida até o resultado e recordes iguais em outro dispositivo).
+
 ## 9. O que NÃO foi testado
 
 - **Hospedagem real**: nenhum servidor público foi publicado; HTTPS/WSS por proxy reverso (Caddy/Nginx) não foi
@@ -170,5 +185,8 @@ em 1366 px; depois da correção nenhum elemento da linha central invade a barra
 - **Safari/Firefox**: os testes de navegador usaram apenas Chromium.
 - **`docker compose`** completo (bloqueado pelo limite do Docker Hub, ver seção 5).
 - **Carga**: não houve teste com muitas partidas simultâneas.
-- **Artes finais**: não fazem parte do `assets.zip`; o fluxo de importação foi implementado, mas nenhuma arte final
-  foi produzida ou aprovada.
+- **Artes**: as 14 cartas completas e 21 ilustrações enviadas pelo autor estão integradas com status `review`;
+  nenhuma foi aprovada pelo autor, e a atribuição das ilustrações a IDs precisa da conferência dele. As outras
+  cartas continuam com a montagem modular e arte provisória.
+- **Arena em celular deitado (914×411)**: na captura de 2026-12-16 a mão e a barra de PV do jogador ficam cortadas
+  na parte de baixo. A correção está na lista da reformulação e ainda não foi feita.

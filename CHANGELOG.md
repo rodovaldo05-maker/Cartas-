@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0-dev — em andamento
+
+### Artes do autor
+- 14 cartas completas (001–010, 094, 095, 096 e 096 Carmesim): números impressos apagados por inpainting
+  (`scripts/clean-card-numbers.py`); ATK/DEF/HP/PWR redesenhados por cima com os dígitos oficiais e **atualizados
+  durante o duelo** (verde acima da base, vermelho abaixo). Faixas por carta em `assets/cards/layout.json`.
+- 21 ilustrações separadas (Roger, Alfredo, Carlão, Keius, John) importadas por ID (`scripts/import-illustrations.py`);
+  usadas na moldura modular em 011, 012, 028, 029, 030, 097, 099 e como alternativa nas demais.
+- Originais preservados em `assets/*/originais/` (fora da imagem Docker e do pacote offline); status `review`.
+- Opções em Configurações: ocultar artes em revisão; preferir ilustração em camadas.
+- Moldura carmesim corrigida; texto de efeito longo reduz a fonte para caber.
+
 ## 2.0.0 — 2026-12-15
 
 Primeira edição completa a partir do *Projeto Mestre V2.0* (regras `eclipse-rules-2.0.0`, catálogo `V6-2.0.0`).
