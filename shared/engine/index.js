@@ -1,12 +1,12 @@
 // API pública do motor ECLIPSE (mesma lógica no cliente offline e no servidor).
 import './cards.js';
 import { createDuel as _create, D, DEFS, CONFIG, RULES_VERSION, CATALOG_VERSION, run } from './core.js';
-import { legalActions, applyAction, keyOf } from './actions.js';
+import { legalActions, applyAction, keyOf, blockReasons } from './actions.js';
 import { project, filterLog, filterEvents, maskState, canSee, cardView } from './project.js';
 import catalog from '../catalog.js';
 import decks from '../decks.js';
 
-export { legalActions, applyAction, keyOf, project, filterLog, filterEvents, maskState, canSee, cardView, D, DEFS, CONFIG, RULES_VERSION, CATALOG_VERSION, catalog, decks, run };
+export { blockReasons, legalActions, applyAction, keyOf, project, filterLog, filterEvents, maskState, canSee, cardView, D, DEFS, CONFIG, RULES_VERSION, CATALOG_VERSION, catalog, decks, run };
 
 const SUPREME_RANGE = (id) => Number(id) >= 91 && Number(id) <= 105;
 
@@ -46,6 +46,7 @@ export function createDuel(opts) {
 export function viewFor(st, p) {
   const v = project(st, p);
   v.legal = p === null ? [] : legalActions(st, p);
+  v.blocked = p === null ? {} : blockReasons(st, p, v.legal);
   return v;
 }
 

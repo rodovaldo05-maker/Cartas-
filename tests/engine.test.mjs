@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CONFIG, catalog, decks, validateDeck, project, maskState, createDuel, legalActions, applyAction } from '../shared/engine/index.js';
+import { CONFIG, catalog, decks, validateDeck, project, maskState, createDuel, legalActions, applyAction, blockReasons, viewFor } from '../shared/engine/index.js';
 import { H, atkOf, defOf, addSt, addFx, rankIndex } from '../shared/engine/core.js';
 import { scenario, place, toZone, act, answer, settle, goBattle, endTurn, C, deckOf } from './helpers.mjs';
 import { playRandom } from '../scripts/fuzz.mjs';
@@ -305,4 +305,26 @@ test('determinismo: mesma semente e ações produzem o mesmo estado', () => {
 
 test('fuzz: 60 partidas aleatórias sem exceção', () => {
   for (let s = 5000; s < 5060; s++) { const st = playRandom(s, { checkMask: true }); assert.ok(st.result || st.turn > 0); }
+});
+
+test('motivos de bloqueio: explicam por que uma carta não tem ação, sem expor cartas do rival', () => {
+  const st = scenario();
+  for (const u of [...st.players[0].hand]) C(st, u).zone = 'grave';
+  st.players[0].hand = [];
+  const big = toZone(st, 0, '009', 'hand'); // nível 8: 2 tributos
+  const small = toZone(st, 0, '004', 'hand'); // nível 4: sem tributo
+  let r = blockReasons(st, 0);
+  assert.match(r[big.uid], /2 tributos/);
+  assert.equal(r[small.uid], undefined, 'carta jogável não recebe motivo');
+  // depois da invocação normal, a outra carta explica o limite de 1 por turno
+  act(st, 0, (x) => x.type === 'summon' && x.uid === small.uid && x.pos === 'atk'); settle(st);
+  const third = toZone(st, 0, '001', 'hand');
+  r = blockReasons(st, 0);
+  assert.match(r[third.uid], /invocação normal/);
+  // a visão do jogador traz os motivos só das próprias cartas
+  const v = viewFor(st, 0);
+  const oppHand = new Set(st.players[1].hand);
+  assert.ok(Object.keys(v.blocked).length > 0);
+  assert.ok(Object.keys(v.blocked).every((u) => !oppHand.has(u) && C(st, u).owner === 0));
+  assert.deepEqual(viewFor(st, 1).blocked, {}, 'fora do próprio turno não há motivos');
 });

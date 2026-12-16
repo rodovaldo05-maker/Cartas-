@@ -8,6 +8,9 @@ import { burstAt, burst, floatNumber, shake, flash, banner } from './fx.js';
 import { settings } from './store.js';
 
 const PHASES = [['draw', 'Compra'], ['standby', 'Preparação'], ['main1', 'Principal 1'], ['battle', 'Batalha'], ['main2', 'Principal 2'], ['end', 'Encerramento']];
+// o turno é apresentado em 3 momentos; o motor continua com as 6 fases oficiais (mostradas em letra menor)
+const MOMENTS = [['prep', '1 · Preparar', ['draw', 'standby']], ['play', '2 · Jogar', ['main1', 'main2']], ['fight', '3 · Batalhar', ['battle']]];
+const PHASE_LABEL = Object.fromEntries(PHASES);
 const STATUS_ICON = {
   poison: ['☠', 'Envenenado'], dpoison: ['☣', 'Veneno Demoníaco'], frost: ['❄', 'Geada'], bound: ['⛓', 'Vinculado'], negated: ['⊘', 'Efeitos anulados'],
   blessing: ['✦', 'Bênção Celestial'], noTribute: ['⛒', 'Não pode ser tributo'], noAttack: ['✋', 'Não pode atacar'], swapAD: ['⇄', 'ATK/DEF trocados'],
@@ -30,7 +33,7 @@ export class Arena {
     document.addEventListener('keydown', this.keyH);
     music('duel');
   }
-  destroy() { document.removeEventListener('keydown', this.keyH); this.root.innerHTML = ''; }
+  destroy() { document.removeEventListener('keydown', this.keyH); this.clearArrow(); this.root.innerHTML = ''; }
 
   // ---------------------------------------------------------------- estrutura
   build() {
@@ -44,10 +47,12 @@ export class Arena {
       h('div', { class: 'board' },
         side('opp'), h('div', { class: 'hand hand-opp' }), rows('opp'),
         h('div', { class: 'midline' },
-          h('div', { class: 'turn-info' }), h('div', { class: 'phase-track' }, ...PHASES.map(([k, l]) => h('span', { 'data-ph': k }, l))),
+          h('div', { class: 'turn-info' }),
+          h('div', { class: 'phase-wrap' }, h('div', { class: 'phase-track' }, ...MOMENTS.map(([k, l, phs]) => h('span', { 'data-m': k, title: 'Fases oficiais: ' + phs.map((x) => PHASE_LABEL[x]).join(', ') }, l))), h('div', { class: 'phase-sub' })),
           h('div', { class: 'mid-btns' },
-            h('button', { class: 'btn small b-battle', onclick: () => this.doPhase('battle') }, 'Batalha ⚔'),
-            h('button', { class: 'btn small b-main2', onclick: () => this.doPhase('main2') }, 'Principal 2'),
+            h('button', { class: 'btn small ghost hand-toggle', 'aria-label': 'Mostrar ou recolher a mão', onclick: (e) => { e.stopPropagation(); const on = this.el.classList.toggle('hand-open'); e.currentTarget.textContent = on ? '▼ Recolher mão' : '▲ Ver mão'; } }, '▲ Ver mão'),
+            h('button', { class: 'btn small b-battle', onclick: () => this.doPhase('battle') }, 'Batalhar ⚔'),
+            h('button', { class: 'btn small b-main2', onclick: () => this.doPhase('main2'), title: 'Encerrar a batalha e voltar a jogar cartas (Principal 2)' }, 'Jogar após batalha'),
             h('button', { class: 'btn small primary b-end', onclick: () => this.doEnd() }, 'Encerrar turno'))),
         rows('me'), h('div', { class: 'hand hand-me' }), side('me'),
         h('button', { class: 'side-fab btn small', title: 'Menu, detalhes e registro', 'aria-label': 'Abrir painel lateral', onclick: (e) => { e.stopPropagation(); this.el.classList.toggle('side-open'); } }, '☰ ', h('span', { class: 'timer' }))),
@@ -59,8 +64,9 @@ export class Arena {
           h('button', { class: 'btn small ghost side-close', title: 'Fechar painel', onclick: () => this.el.classList.remove('side-open') }, '✕')),
         h('div', { class: 'detail-box' }, h('div', { class: 'detail-empty muted' }, 'Passe o cursor sobre uma carta para ver os detalhes.')),
         h('div', { class: 'chain-box' }), h('div', { class: 'log-box', role: 'log', 'aria-live': 'polite' })),
-      h('div', { class: 'prompt-dock' }),
-      h('div', { class: 'action-menu' }));
+      // os botões destes painéis se removem ao serem clicados; o clique não pode chegar ao tabuleiro como "clique no vazio"
+      h('div', { class: 'prompt-dock', onclick: (e) => e.stopPropagation() }),
+      h('div', { class: 'action-menu', onclick: (e) => e.stopPropagation() }));
     this.root.innerHTML = '';
     this.root.append(this.el);
     this.$ = (s) => this.el.querySelector(s);
@@ -149,6 +155,9 @@ export class Arena {
       case 'impact': {
         const t = e.t === 'direct' ? this.$(`.pbar-${this.side(e.p)} .p-pv`) : this.elOf(e.t);
         sfx('impact'); shake(this.el, 1); if (t) burstAt('impact', t, 30); flash('rgba(255,240,200,.25)', 160);
+        // defensor em defesa: escudo azul em arco absorvendo o golpe
+        const tv = e.t !== 'direct' ? this.cardView(e.t) : null;
+        if (t && tv && tv.pos === 'def' && tv.faceUp) this.shieldFx(t);
         this.clearArrow(); await T(260); break;
       }
       case 'hp': {
@@ -185,7 +194,7 @@ export class Arena {
       case 'negated': sfx('negate'); if (el) burstAt('seal', el); await T(300); break;
       case 'freeze': if (el) { sfx('freeze'); burstAt('ice', el, 40); } else post.push(e); await T(200); break;
       case 'thaw': if (el) burstAt('ice', el, 20); await T(150); break;
-      case 'redirect': if (el) { burstAt('spark', el, 20); } this.clearArrow(); await T(250); break;
+      case 'redirect': if (el) { burstAt('spark', el, 20); floatNumber(el, '↪ Ataque redirecionado', 'info'); } this.clearArrow(); await T(450); break;
       case 'status': if (el && e.neg) el.animate([{ filter: 'brightness(2)' }, { filter: 'none' }], { duration: 300 }); break;
       case 'summon': case 'revive': case 'supreme': case 'set': case 'equip': case 'flip': case 'transform': case 'reveal': case 'peek': case 'bounce': post.push(e); break;
       case 'tribute': if (el) { burstAt('celestial', el, 20); el.classList.add('dying'); await T(250); } break;
@@ -218,12 +227,15 @@ export class Arena {
     if (!e.id || !D(e.id)) return;
     const d = D(e.id);
     sfx(d.categoria === 'armadilha' ? 'trap' : 'activate');
-    const wrap = h('div', { class: 'showcase' + (e.p !== undefined && e.p !== this.me ? ' foe' : '') });
+    const trap = d.categoria === 'armadilha';
+    const wrap = h('div', { class: 'showcase' + (e.p !== undefined && e.p !== this.me ? ' foe' : '') + (trap ? ' trap' : '') });
     const card = renderCard(e.id, { size: 'full' });
-    wrap.append(card, h('div', { class: 'sc-label' }, e.label || (e.n ? `Elo ${e.n}` : 'Ativação')));
+    if (trap) wrap.append(h('div', { class: 'trap-ring' }));
+    wrap.append(card, h('div', { class: 'sc-label' }, trap && !e.label ? `Armadilha revelada!${e.n ? ` · Elo ${e.n}` : ''}` : e.label || (e.n ? `Elo ${e.n}` : 'Ativação')));
     document.body.append(wrap);
-    burstAt(e.vfx || (d.categoria === 'armadilha' ? 'rune' : 'celestial'), card, 30);
-    await T(e.key === 'equip' ? 700 : 950);
+    burstAt(e.vfx || (trap ? 'rune' : 'celestial'), card, trap ? 50 : 30);
+    if (trap) { shake(this.el, 1.1); flash('rgba(90,255,170,.28)', 320); }
+    await T(e.key === 'equip' ? 700 : trap ? 1300 : 950);
     wrap.classList.add('out'); await T(250); wrap.remove();
     const src = this.elOf(e.uid); if (src) burstAt(e.vfx || 'spark', src, 18);
   }
@@ -232,11 +244,22 @@ export class Arena {
     sfx('supreme'); flash('rgba(255,220,150,.6)', 500);
     const wrap = h('div', { class: 'cinematic' });
     const card = renderCard(e.id, { size: 'full' });
-    wrap.append(h('div', { class: 'cin-rays' }), card, h('div', { class: 'cin-title' }, h('small', {}, 'Ascensão Suprema'), h('b', {}, esc(d.nome)), h('span', {}, esc(d.titulo))));
+    let skip; const skipped = new Promise((r) => { skip = r; });
+    const onKey = (k) => { if (k.key === 'Escape' || k.key === ' ' || k.key === 'Enter') { k.preventDefault(); skip(); } };
+    wrap.append(h('div', { class: 'cin-rays' }), card, h('div', { class: 'cin-title' }, h('small', {}, 'Ascensão Suprema'), h('b', {}, esc(d.nome)), h('span', {}, esc(d.titulo))),
+      h('button', { class: 'btn small cin-skip', onclick: (x) => { x.stopPropagation(); skip(); } }, 'Pular ▸'));
+    wrap.addEventListener('click', () => skip());
+    document.addEventListener('keydown', onKey, true);
     document.body.append(wrap);
     burst('celestial', innerWidth / 2, innerHeight / 2, 90);
-    await T(1900);
+    await Promise.race([T(1900), skipped]);
+    document.removeEventListener('keydown', onKey, true);
     wrap.classList.add('out'); await T(350); wrap.remove();
+  }
+  shieldFx(t) {
+    const r = t.getBoundingClientRect();
+    const sh = h('div', { class: 'shield-fx', style: { left: `${r.left + r.width / 2}px`, top: `${r.top + r.height / 2}px`, width: `${r.width * 1.5}px`, height: `${r.width * 1.5}px` } });
+    document.body.append(sh); setTimeout(() => sh.remove(), 700);
   }
   drawArrow(a, b) {
     this.clearArrow();
@@ -252,13 +275,21 @@ export class Arena {
   render(v) {
     if (!v) return;
     this.closeMenu();
+    if (!v.battle) this.clearArrow(); // ataque encerrado sem impacto (ex.: armadilha que devolve o alvo)
     const meP = v.players[this.me], opP = v.players[1 - this.me];
     this.renderBar(this.me, meP, v); this.renderBar(1 - this.me, opP, v);
     this.renderZones('me', meP, v); this.renderZones('opp', opP, v);
     this.renderHand('me', meP); this.renderHand('opp', opP);
     // fase / turno
     this.$('.turn-info').innerHTML = `Turno <b>${v.turn}</b> · ${v.active === this.me ? '<span class="you">Você</span>' : esc(opP.name)}`;
-    for (const s of this.el.querySelectorAll('.phase-track span')) s.classList.toggle('on', s.dataset.ph === v.phase);
+    const mom = MOMENTS.find((m) => m[2].includes(v.phase));
+    const order = ['draw', 'standby', 'main1', 'battle', 'main2', 'end'], pi = order.indexOf(v.phase);
+    for (const s of this.el.querySelectorAll('.phase-track span')) {
+      s.classList.toggle('on', !!mom && s.dataset.m === mom[0]);
+      // depois da batalha o momento "Batalhar" fica marcado como concluído
+      s.classList.toggle('done', !mom || (s.dataset.m === 'prep' && pi > 1) || (s.dataset.m === 'fight' && pi > 3) || (s.dataset.m === 'play' && pi > 4));
+    }
+    this.$('.phase-sub').textContent = `Fase: ${PHASE_LABEL[v.phase] || v.phase}`;
     const legal = v.legal || [];
     const myFree = !v.prompt && v.active === this.me && !v.result;
     this.$('.b-battle').disabled = !legal.some((a) => a.type === 'nextPhase' && a.to === 'battle');
@@ -308,7 +339,9 @@ export class Arena {
       const seen = new Set();
       for (const s of c.st) {
         const ic = STATUS_ICON[s.k]; if (!ic || seen.has(s.k)) continue; seen.add(s.k);
-        icons.append(h('span', { class: 'st-ic' + (s.neg ? ' neg' : ' pos'), title: `${ic[1]}${s.exp !== null && s.exp !== 'battle' ? ` (até o turno ${s.exp})` : ''}${s.int !== 1 ? ` · intensidade ${Math.round(s.int * 100)}%` : ''}` }, ic[0]));
+        // duração visível: quantos turnos (contando o atual) o status ainda dura
+        const left = typeof s.exp === 'number' && this.view ? Math.max(1, s.exp - this.view.turn + 1) : null;
+        icons.append(h('span', { class: 'st-ic' + (s.neg ? ' neg' : ' pos') + (s.k === 'poison' || s.k === 'dpoison' ? ' poison' : ''), title: `${ic[1]}${left ? ` — ainda ${left} turno${left > 1 ? 's' : ''} (até o turno ${s.exp})` : s.exp === 'battle' ? ' — até o fim da batalha' : ''}${s.int !== 1 ? ` · intensidade ${Math.round(s.int * 100)}%` : ''}` }, ic[0], left ? h('sub', { class: 'st-left' }, String(left)) : ''));
       }
       if (c.souls) icons.append(h('span', { class: 'st-ic pos', title: `Almas: ${c.souls}` }, '👻' + c.souls));
       if (icons.children.length) el.append(icons);
@@ -359,6 +392,10 @@ export class Arena {
     for (const el of this.el.querySelectorAll('.board [data-uid]')) {
       const uid = el.dataset.uid;
       el.classList.toggle('playable', !v.prompt && legal.some((a) => a.uid === uid && a.type !== 'surrender'));
+      // indicador só quando a Ascensão é realmente uma ação legal agora
+      const asc = !v.prompt && legal.some((a) => a.uid === uid && a.type === 'ascend');
+      el.querySelector(':scope > .ind-asc')?.remove();
+      if (asc) el.append(h('span', { class: 'ind ind-asc', title: 'Os requisitos de Ascensão Suprema estão cumpridos' }, '✦ Ascensão disponível'));
     }
   }
 
@@ -417,31 +454,62 @@ export class Arena {
     if (!cardEl) { this.closeMenu(); return; }
     const uid = cardEl.dataset.uid;
     const acts = (v.legal || []).filter((a) => a.uid === uid && a.type !== 'answer' && a.type !== 'surrender');
-    if (acts.length) this.openMenu(cardEl, acts);
+    const why = v.blocked?.[uid];
+    if (acts.length || why) this.openMenu(cardEl, acts, why);
     else { this.closeMenu(); this.showDetail(uid); }
   }
-  openMenu(anchor, acts) {
+  /** custo legível de uma ação (só o que a regra pública já diz; nada é pago até confirmar) */
+  costOf(a) {
+    const c = this.cardView(a.uid); const d = c && D(c.id); if (!d) return '';
+    if (a.type === 'summon' || a.type === 'set') {
+      if (a.alt === 'roger073') return 'pela Armadura do Assassino';
+      const n = !d.nivel || d.suprema || d.nivel <= 4 ? 0 : d.nivel <= 6 ? 1 : 2;
+      return n ? `${n} tributo${n > 1 ? 's' : ''} · usa a invocação do turno` : 'sem tributo · usa a invocação do turno';
+    }
+    if (a.type === 'ascend') return 'requisito de Ascensão · usa a invocação do turno';
+    if (a.type === 'reinforce') return 'reforço (1 por turno) · não ataca neste turno';
+    if (a.type === 'setST') return 'virada na zona de suporte · sem custo';
+    if (a.type === 'spsummon') return 'invocação especial da carta';
+    if (a.type === 'changePos') return '1 vez por turno';
+    if (a.type === 'activate') return 'custos e alvos vêm no próximo passo';
+    return '';
+  }
+  /** painel de seleção: carta ampliada, efeito em linguagem natural, ações com custo e motivo de bloqueio */
+  openMenu(anchor, acts, why) {
     sfx('click');
     const m = this.$('.action-menu'); m.innerHTML = '';
-    const r = anchor.getBoundingClientRect(), rr = this.el.getBoundingClientRect();
+    const uid = anchor.dataset.uid; const c = this.cardView(uid); const d = c?.id ? D(c.id) : null;
     const groups = {};
     for (const a of acts) { const k = a.type === 'attack' ? 'attack' : a.type + (a.pos || '') + (a.key || '') + (a.alt || ''); (groups[k] = groups[k] || []).push(a); }
-    for (const list of Object.values(groups)) {
-      const a = list[0];
+    const list = h('div', { class: 'sel-acts' });
+    for (const g of Object.values(groups)) {
+      const a = g[0];
       let label = KIND_LABEL[a.type] || a.type;
       if (a.type === 'summon') label = a.alt === 'roger073' ? 'Invocar (Armadura do Assassino)' : `Invocar em ${a.pos === 'atk' ? 'ataque' : 'defesa'}`;
       if (a.type === 'ascend') label = `✦ Ascensão (${a.pos === 'atk' ? 'ataque' : 'defesa'})`;
       if (a.type === 'activate') label = a.label || 'Ativar';
-      if (a.type === 'changePos') { const c = this.cardView(a.uid); label = c && !c.faceUp ? 'Revelar em ataque' : c?.pos === 'atk' ? 'Mudar para defesa' : 'Mudar para ataque'; }
-      if (a.type === 'attack') label = '⚔ Atacar';
-      m.append(h('button', { class: 'btn small' + (a.type === 'ascend' ? ' primary' : ''), onclick: () => this.chooseAction(list) }, label));
+      if (a.type === 'changePos') { label = c && !c.faceUp ? 'Revelar em ataque' : c?.pos === 'atk' ? 'Mudar para defesa' : 'Mudar para ataque'; }
+      if (a.type === 'attack') label = `⚔ Atacar (${g.length} alvo${g.length > 1 ? 's' : ''})`;
+      const cost = a.type === 'attack' ? 'escolha o alvo; a prévia usa só valores públicos' : this.costOf(a);
+      list.append(h('button', { class: 'btn small sel-act' + (a.type === 'ascend' || a.type === 'attack' ? ' primary' : ''), onclick: () => this.chooseAction(g) },
+        h('span', { class: 'sa-l' }, label), cost ? h('small', { class: 'sa-c' }, cost) : ''));
     }
-    m.append(h('button', { class: 'btn small ghost', onclick: () => this.closeMenu() }, 'Cancelar'));
-    m.style.left = Math.min(rr.width - 220, Math.max(8, r.left - rr.left + r.width / 2 - 100)) + 'px';
-    m.style.top = Math.max(8, r.top - rr.top - 10) + 'px';
+    if (why) list.append(h('div', { class: 'sel-why' }, h('b', {}, acts.length ? 'Observação: ' : 'Indisponível: '), why));
+    list.append(h('button', { class: 'btn small ghost', onclick: () => this.closeMenu() }, acts.length ? 'Cancelar (nada é pago)' : 'Fechar'));
+    const live = c && c.zone === 'combat' && c.atk !== undefined ? { atk: c.atk, def: c.def, hp: c.hp, maxHp: c.maxHp, baseAtk: c.baseAtk, baseDef: c.baseDef } : null;
+    const big = d ? renderCard(c.id, { size: 'full', live, crimson: c.crimson }) : null;
+    m.append(h('div', { class: 'sel-grid' },
+      big ? h('div', { class: 'sel-card' }, big) : '',
+      h('div', { class: 'sel-info' },
+        d ? h('div', { class: 'sel-name' }, d.nome_completo || d.nome) : '',
+        d ? h('div', { class: 'sel-eff' }, d.efeito || '') : '',
+        list)));
+    // casas onde a carta pode entrar ficam destacadas já na seleção
+    const zone = acts.some((a) => a.type === 'setST') ? 'support' : acts.some((a) => ['summon', 'set', 'ascend', 'reinforce', 'spsummon'].includes(a.type)) ? 'combat' : null;
+    if (zone) for (const sl of this.el.querySelectorAll(`.zones-me .zrow.${zone} .slot`)) if (!sl.querySelector('[data-uid]') && !sl.classList.contains('interdict')) sl.classList.add('slot-hint');
     m.classList.add('on');
   }
-  closeMenu() { const m = this.$('.action-menu'); if (m) { m.classList.remove('on'); m.innerHTML = ''; } }
+  closeMenu() { const m = this.$('.action-menu'); if (m) { m.classList.remove('on'); m.innerHTML = ''; } for (const e of this.el?.querySelectorAll('.slot-hint') || []) e.classList.remove('slot-hint'); }
   chooseAction(list) {
     this.closeMenu();
     const a = list[0];
@@ -450,7 +518,7 @@ export class Arena {
       this.mode = { kind: 'attack', list };
       for (const x of list) { const t = x.target === 'direct' ? null : this.elOf(x.target); if (t) t.classList.add('targetable'); }
       const direct = list.find((x) => x.target === 'direct');
-      this.dockHint('Escolha o alvo do ataque', direct ? [['Ataque direto', () => { this.cancelMode(); this.send(direct); }]] : []);
+      this.dockHint('Escolha o alvo do ataque', direct ? [['Ataque direto', () => { this.cancelMode(); this.send(direct); }]] : [], this.attackPreview(a.uid, list));
       return;
     }
     if (['summon', 'set', 'ascend', 'reinforce', 'spsummon', 'setST'].includes(a.type)) {
@@ -471,9 +539,30 @@ export class Arena {
     for (const e of this.el.querySelectorAll('.targetable, .slot-pick')) e.classList.remove('targetable', 'slot-pick');
     this.renderPrompt(this.view);
   }
-  dockHint(text, buttons) {
+  /** prévia do ataque só com valores públicos (alvo virado não revela nada) */
+  attackPreview(attUid, list) {
+    const att = this.cardView(attUid); if (!att || att.atk === undefined) return null;
+    const A = att.atk; const box = h('div', { class: 'atk-prev' });
+    for (const x of list) {
+      let txt;
+      if (x.target === 'direct') txt = `Ataque direto: ${A} de dano aos PV do rival.`;
+      else {
+        const t = this.cardView(x.target); const td = t?.id ? D(t.id) : null; const nm = t?.faceUp && td ? td.nome : 'Carta virada';
+        if (!t?.faceUp || t.atk === undefined) txt = `${nm}: valores ocultos — o resultado só aparece ao revelar.`;
+        else if (td?.tipo === 'suporte_fisico') txt = `${nm}: perde ${Math.max(0, A - t.def)} HP (ATK ${A} − DEF ${t.def}).`;
+        else if (t.pos === 'atk') txt = A > t.atk ? `${nm}: ATK ${A} × ${t.atk} → destrói; rival perde ${A - t.atk} PV.` : A === t.atk ? `${nm}: ATK ${A} × ${t.atk} → empate, ambos destruídos.` : `${nm}: ATK ${A} × ${t.atk} → seu atacante é destruído; você perde ${t.atk - A} PV.`;
+        else txt = A > t.def ? `${nm}: ATK ${A} × DEF ${t.def} → destrói o defensor (sem dano aos PV, salvo perfuração).` : A === t.def ? `${nm}: ATK ${A} × DEF ${t.def} → ambos sobrevivem.` : `${nm}: ATK ${A} × DEF ${t.def} → ambos sobrevivem; você perde ${t.def - A} PV.`;
+      }
+      const tv = x.target !== 'direct' ? this.cardView(x.target) : null;
+      const poisoned = tv?.faceUp && (tv.st || []).some((q) => q.k === 'poison' || q.k === 'dpoison');
+      box.append(h('div', { class: 'ap-row' }, poisoned ? h('b', { class: 'ind-inline' }, '☠ Alvo envenenado · ') : '', txt));
+    }
+    box.append(h('div', { class: 'ap-note' }, 'Prévia com valores públicos; efeitos e cartas viradas podem mudar o resultado.'));
+    return box;
+  }
+  dockHint(text, buttons, extra) {
     const d = this.$('.prompt-dock'); d.innerHTML = '';
-    d.append(h('div', { class: 'dock-panel hint' }, h('div', { class: 'dock-title' }, text), h('div', { class: 'dock-acts' }, ...buttons.map(([l, f]) => h('button', { class: 'btn small primary', onclick: f }, l)), h('button', { class: 'btn small', onclick: () => this.cancelMode() }, 'Cancelar'))));
+    d.append(h('div', { class: 'dock-panel hint' }, h('div', { class: 'dock-title' }, text), extra || '', h('div', { class: 'dock-acts' }, ...buttons.map(([l, f]) => h('button', { class: 'btn small primary', onclick: f }, l)), h('button', { class: 'btn small', onclick: () => this.cancelMode() }, 'Cancelar'))));
     d.classList.add('on');
   }
   async send(a) {

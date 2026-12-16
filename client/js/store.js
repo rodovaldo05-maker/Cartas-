@@ -5,7 +5,7 @@ const DEFAULTS = {
   referenceArts: true, // mostra artes em revisão (ilustrações enviadas pelo autor e cartas-modelo 001–004)
   preferIllustration: false, // cartas com carta completa do autor E ilustração: usar a ilustração montada em camadas
   music: 0.5, sfx: 0.8, muted: false,
-  animSpeed: 1, reducedMotion: false, vfxQuality: 'alta',
+  animSpeed: 1, reducedMotion: false, reduceFlash: false, vfxQuality: 'alta',
   aiLevel: 'normal', confirmEndTurn: true, autoPass: true, showLog: true,
   turnTimer: false, highContrast: false, textScale: 1, serverUrl: '',
   tutorialDone: false,

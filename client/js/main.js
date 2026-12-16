@@ -8,7 +8,7 @@ import { sfx, music, applyVolumes } from './audio.js';
 import { startBackground } from './fx.js';
 import { Arena } from './arena.js';
 import { LocalDuel } from './local.js';
-import { startTutorial } from './tutorial.js';
+import { startTutorial, LessonDuel, mountLesson, LESSONS } from './tutorial.js';
 
 const app = document.getElementById('app');
 export const APP = { go, app };
@@ -118,6 +118,23 @@ export function startLocalDuel({ deckMe, deckAI, level, format, first = null, tu
     current = { destroy: () => { duel.leave(); arena.destroy(); } };
   };
   mount();
+}
+
+/** tutorial prático: 5 situações curtas (invocar, atacar, defender, armadilha, combo) */
+export function startLessons(i = 0) {
+  if (current) { current.destroy(); current = null; }
+  app.innerHTML = '';
+  const root = h('div', { class: 'screen', style: { animation: 'none' } });
+  app.append(root);
+  const dk = (id) => officialDecks.decks.find((x) => x.id === id).cards;
+  const duel = new LessonDuel(LESSONS[i], [dk('oficial_roger_classico'), dk('oficial_carlao_classico')]);
+  const arena = new Arena(root, duel, { onExit: () => go('menu') });
+  current = { destroy: () => { duel.leave(); arena.destroy(); } };
+  mountLesson(arena, duel, i, {
+    onNext: () => { if (i + 1 < LESSONS.length) startLessons(i + 1); else { settings.set('lessonsDone', true); go('play'); } },
+    onRetry: () => startLessons(i),
+    onExit: () => go('rules'),
+  });
 }
 
 // ---------------------------------------------------------------- coleção
@@ -269,7 +286,7 @@ function settingsScreen() {
       check('confirmEndTurn', 'Confirmar ao encerrar turno sem batalhar'),
       check('referenceArts', 'Exibir artes em revisão (ilustrações enviadas e cartas-modelo)'),
       check('preferIllustration', 'Usar a ilustração montada em camadas em vez da carta completa do autor')),
-    h('div', { class: 'panel form' }, h('h3', {}, 'Acessibilidade'), check('reducedMotion', 'Reduzir movimento'), check('highContrast', 'Alto contraste'),
+    h('div', { class: 'panel form' }, h('h3', {}, 'Acessibilidade'), check('reducedMotion', 'Reduzir movimento'), check('reduceFlash', 'Reduzir clarões (sem flashes de tela)'), check('highContrast', 'Alto contraste'),
       row('Tamanho do texto', h('select', { onchange: (e) => settings.set('textScale', Number(e.target.value)) }, ...[[0.9, 'Pequeno'], [1, 'Normal'], [1.15, 'Grande'], [1.3, 'Muito grande']].map(([v, l]) => h('option', { value: v, selected: settings.get('textScale') === v }, l))))),
     h('div', { class: 'panel form' }, h('h3', {}, 'Servidor online'),
       row('Endereço do servidor (vazio = mesmo endereço desta página)', h('input', { type: 'text', placeholder: 'https://seu-servidor.exemplo', value: settings.get('serverUrl') || '', onchange: (e) => settings.set('serverUrl', e.target.value.trim()) })),
@@ -295,7 +312,8 @@ function rulesScreen() {
   const sec = (t, ...p) => h('div', { class: 'panel', style: { marginBottom: '14px' } }, h('h3', {}, t), ...p.map((x) => h('p', { html: x })));
   app.append(h('div', { class: 'screen' }, topbar('Como jogar'), h('div', { class: 'content', style: { maxWidth: '980px', margin: '0 auto' } },
     h('div', { class: 'row', style: { marginBottom: '14px' } },
-      h('button', { class: 'btn primary', onclick: () => { const d = officialDecks.decks.find((x) => x.id === 'oficial_roger_classico'); const f = officialDecks.decks.find((x) => x.id === 'oficial_carlao_classico'); startLocalDuel({ deckMe: d, deckAI: f, level: 'iniciante', format: 'classico', first: 0, tutorial: true }); } }, 'Treino guiado (passo a passo)')),
+      h('button', { class: 'btn primary', onclick: () => startLessons(0) }, 'Tutorial prático (5 situações)'),
+      h('button', { class: 'btn', onclick: () => { const d = officialDecks.decks.find((x) => x.id === 'oficial_roger_classico'); const f = officialDecks.decks.find((x) => x.id === 'oficial_carlao_classico'); startLocalDuel({ deckMe: d, deckAI: f, level: 'iniciante', format: 'classico', first: 0, tutorial: true }); } }, 'Duelo guiado com dicas')),
     sec('Objetivo', 'Cada duelista começa com <b>8000 PV</b>. Reduza os PV do adversário a zero. Quem precisar comprar com o baralho vazio também perde.'),
     sec('Turno', 'Fases: <b>Compra</b> → <b>Preparação</b> → <b>Principal 1</b> → <b>Batalha</b> → <b>Principal 2</b> → <b>Encerramento</b>. Quem começa não compra nem batalha no primeiro turno. Limite de mão: 6 cartas no encerramento.'),
     sec('Arena', 'Cada lado tem <b>5 zonas de combate</b> (combatentes e suportes físicos) e <b>5 zonas de suporte</b> (armadilhas, magias e equipamentos). Cada combatente tem ATK, DEF e <b>HP individual</b>; estrelas indicam o <b>nível</b>, nunca o rank.'),

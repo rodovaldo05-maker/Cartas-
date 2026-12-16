@@ -19,6 +19,7 @@
     "build:offline": "node scripts/build-offline.mjs",
     "test": "node --no-warnings --test tests/*.test.mjs",
     "test:e2e": "node --no-warnings scripts/e2e.mjs",
+    "test:tutorial": "node --no-warnings scripts/e2e-tutorial.mjs",
     "smoke": "node --no-warnings scripts/smoke.mjs",
     "fuzz": "node scripts/fuzz.mjs 200",
     "ai:arena": "node scripts/ai-arena.mjs dificil normal 20",

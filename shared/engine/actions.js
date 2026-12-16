@@ -99,6 +99,48 @@ export function legalActions(st, p) {
   return out;
 }
 
+/**
+ * Motivos, em linguagem simples, de uma carta do próprio jogador não ter ação agora (para a interface explicar o
+ * bloqueio). Usa só informação que o jogador já conhece: as próprias cartas, o próprio estado e o que é público.
+ * Retorna { uid: texto } apenas para cartas sem nenhuma ação legal.
+ */
+export function blockReasons(st, p, legal = legalActions(st, p)) {
+  const out = {};
+  if (st.result || st.prompt || st.active !== p || st.q.length || st.chain.length) return out;
+  const P = st.players[p];
+  const has = new Set(legal.filter((a) => a.uid).map((a) => a.uid));
+  const main = st.phase === 'main1' || st.phase === 'main2';
+  for (const u of P.hand) {
+    if (has.has(u)) continue;
+    const c = C(st, u); const d = D(c.id); let why = null;
+    if (!main) why = st.phase === 'battle' ? 'Na batalha só se ataca. Cartas da mão são jogadas no momento Jogar (antes ou depois da batalha).' : 'Cartas da mão são jogadas no momento Jogar.';
+    else if (isPhysicalDef(d)) {
+      if (P.normalUsed) why = 'Você já fez a invocação normal deste turno (1 por turno).';
+      else if (d.suprema) {
+        const r = freeSlot(st, p, 'combat') < 0 ? 'Sem casa de combate livre.' : (H[c.id]?.ascend?.can(st, p, c) || null);
+        why = r ? (r.startsWith('Sem casa') ? r : 'Ascensão ainda indisponível — ' + r) : 'Ascensão indisponível agora.';
+      } else {
+        const need = baseTributes(d), have = tributeCandidates(st, p).length;
+        if (need > have) why = `Nível ${d.nivel}: precisa de ${need} tributo${need > 1 ? 's' : ''} no seu campo; você tem ${have}.`;
+        else if (freeSlot(st, p, 'combat') < 0) why = 'Sem casa de combate livre.';
+        else why = 'Os tributos disponíveis não servem para esta invocação.';
+      }
+    } else if ((isSpellDef(d) || isTrapDef(d)) && freeSlot(st, p, 'support') < 0) why = 'Sem casa de suporte livre.';
+    else if (isTrapDef(d)) why = 'Armadilhas são posicionadas viradas e só ativam a partir do turno seguinte.';
+    else why = 'A condição desta carta não está cumprida agora.';
+    out[u] = why;
+  }
+  for (const c of fieldUnits(st, p)) {
+    if (has.has(c.uid)) continue;
+    let why;
+    if (st.phase === 'battle') why = 'Não pode atacar: ' + (attackBlock(st, c) || 'nenhum alvo válido') + '.';
+    else if (main && c.pos === 'atk' && c.faceUp && !isSupportDef(D(c.id))) why = st.turn === 1 ? 'Ninguém ataca no primeiro turno do duelo.' : 'Ataques acontecem no momento Batalhar.';
+    else why = 'Sem ação disponível agora.';
+    out[c.uid] = why;
+  }
+  return out;
+}
+
 export function altRoger(st, p) {
   return fieldUnits(st, p, (u) => u.id === '001' && u.faceUp && isActiveUnit(u) && u.eqs.some((e) => C(st, e)?.id === '073')).length > 0;
 }

@@ -141,7 +141,7 @@ export function shake(el = document.getElementById('app'), strength = 1) {
   setTimeout(() => el.classList.remove('shaking'), 450);
 }
 export function flash(color = 'rgba(255,255,255,.6)', ms = 260) {
-  if (reduced()) return;
+  if (reduced() || settings.get('reduceFlash')) return;
   const f = document.createElement('div'); f.className = 'screen-flash'; f.style.background = color; f.style.animationDuration = ms + 'ms';
   document.body.appendChild(f); setTimeout(() => f.remove(), ms + 50);
 }
