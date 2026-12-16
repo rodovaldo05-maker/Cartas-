@@ -26,6 +26,15 @@ export const CONFIG = {
   testTurnLimit: 400, // apenas simulador de testes — não é regra competitiva
 };
 
+// Regras por formato. "rapido" é EXPERIMENTAL (diretriz de reformulação): só offline, recordes separados,
+// criado porque a simulação IA × IA mostrou duelos oficiais longos (ver docs/FORMATO_RAPIDO.md).
+export const FORMAT_RULES = {
+  supremo: { label: 'Supremo', startPV: 8000, deckMin: 40, deckMax: 60, supremes: true },
+  classico: { label: 'Clássico', startPV: 8000, deckMin: 40, deckMax: 60, supremes: false },
+  rapido: { label: 'Rápido (experimental)', startPV: 4000, deckMin: 30, deckMax: 30, supremes: true, experimental: true },
+};
+export const formatRules = (f) => FORMAT_RULES[f] || FORMAT_RULES.supremo;
+
 // Faixas de rank (PWR)
 export const RANK_ORDER = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SSS', 'EX', 'EX+', 'EX++'];
 export const rankIndex = (r) => RANK_ORDER.indexOf(r);

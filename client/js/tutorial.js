@@ -13,7 +13,7 @@ export { LESSONS };
 export class LessonDuel extends LocalDuel {
   constructor(lesson, decks) {
     super({ deckMe: decks[0], deckAI: decks[1], nameMe: settings.get('playerName') || 'Você', nameAI: 'Rival do treino', level: 'iniciante', format: 'classico', first: 0 });
-    this.lesson = lesson; this.st = lesson.setup(); this.recorded = true; this.state = 'play';
+    this.lesson = lesson; this.st = lesson.setup(); this.recorded = true; this.noMetrics = true; this.state = 'play';
   }
   async emit(initial) {
     await super.emit(initial);

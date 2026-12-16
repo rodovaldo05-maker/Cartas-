@@ -1,7 +1,7 @@
 // Núcleo do motor ECLIPSE: estado, zonas, atributos, dano, estados, fila de tarefas e prompts.
 // Sem DOM, sem timers, sem rede. Estado 100% serializável em JSON.
 import catalog from '../catalog.js';
-import { CONFIG, RULES_VERSION, rankIndex } from './config.js';
+import { CONFIG, RULES_VERSION, rankIndex, formatRules } from './config.js';
 import { seedState, rand, randInt, shuffle } from './rng.js';
 import { H, OPS, FN } from './registry.js';
 
@@ -68,7 +68,7 @@ export function createDuel({ decks, names = ['Jogador 1', 'Jogador 2'], seed = '
     rng: seedState(seed), seed: String(seed),
     turn: 0, active: 0, first: 0, phase: 'setup',
     players: [0, 1].map((p) => ({
-      name: names[p], pv: CONFIG.startPV, deck: [], hand: [], grave: [], banished: [], eliminated: [], retiro: [],
+      name: names[p], pv: formatRules(format).startPV, deck: [], hand: [], grave: [], banished: [], eliminated: [], retiro: [],
       combat: [null, null, null, null, null], support: [null, null, null, null, null],
       marks: { vael: 0, kael: 0, eirlys: 0, roger: 0, keiusPv: 0, shagrat: 0, john: 0, dllong: 0, thiago: 0, claude: 0, zuleica: 0, mona: 0, janet: 0 },
       markTurns: {}, normalUsed: false, reinforceUsed: false, attackedThisTurn: false, attacksDeclared: 0,

@@ -1,9 +1,9 @@
 // ECLIPSE — Duelo dos Naipes: aplicativo do cliente (menus, coleção, baralhos, configurações e duelo offline).
-import { catalog, decks as officialDecks, validateDeck, D, CONFIG, RULES_VERSION, CATALOG_VERSION } from '../../shared/engine/index.js';
+import { catalog, decks as officialDecks, validateDeck, D, CONFIG, RULES_VERSION, CATALOG_VERSION, formatRules } from '../../shared/engine/index.js';
 import { LEVELS } from '../../shared/ai/ai.js';
 import { renderCard, cardDetailHTML, ASSET, importedArt, CAT_LABEL } from './cards.js';
 import { h, esc, toast, modal, confirmDialog, download, pickFile } from './ui.js';
-import { settings, deckStore, localRecords, saveArt, loadArts, deleteArt } from './store.js';
+import { settings, deckStore, localRecords, duelMetrics, saveArt, loadArts, deleteArt } from './store.js';
 import { sfx, music, applyVolumes } from './audio.js';
 import { startBackground } from './fx.js';
 import { Arena } from './arena.js';
@@ -75,7 +75,8 @@ function playScreen() {
     body.innerHTML = '';
     const list = allDecks(format);
     if (!list.find((d) => d.id === my)) my = list[0]?.id;
-    const fmt = h('div', { class: 'tabs' }, ...[['supremo', 'Supremo (com Supremas)'], ['classico', 'Clássico (sem 091–105)']].map(([k, l]) => h('button', { class: 'btn small' + (format === k ? ' on' : ''), onclick: () => { format = k; settings.set('lastFormat', k); draw(); } }, l)));
+    if (foe !== 'random' && !list.find((d) => d.id === foe)) foe = 'random';
+    const fmt = h('div', { class: 'tabs' }, ...[['supremo', 'Supremo (com Supremas)'], ['classico', 'Clássico (sem 091–105)'], ['rapido', 'Rápido · experimental (4000 PV, 30 cartas)']].map(([k, l]) => h('button', { class: 'btn small' + (format === k ? ' on' : ''), onclick: () => { format = k; settings.set('lastFormat', k); draw(); } }, l)));
     const deckTile = (d, selId, onSel) => {
       const errs = validateDeck(d.cards, d.format);
       return h('button', { class: 'tile' + (selId === d.id ? ' sel' : ''), onclick: () => { sfx('click'); onSel(d.id); draw(); }, disabled: errs.length > 0 },
@@ -85,7 +86,8 @@ function playScreen() {
       h('h3', {}, L.label), h('div', { class: 'lvl-dots' }, ...[0, 1, 2, 3, 4, 5].map((j) => h('i', { class: j <= i ? 'on' : '' }))),
       h('div', { class: 'meta' }, ['Erra com frequência; ótimo para aprender.', 'Joga com critério, comete deslizes.', 'Simula ações e respostas.', 'Considera a resposta do oponente.', 'Busca mais ampla de respostas.', 'Busca máxima; sem trapaças.'][i]))));
     body.append(
-      h('div', { class: 'panel col' }, h('h3', {}, 'Formato'), fmt),
+      h('div', { class: 'panel col' }, h('h3', {}, 'Formato'), fmt,
+        format === 'rapido' ? h('p', { class: 'muted', style: { margin: '8px 0 0' } }, 'Formato experimental, só offline: 4000 PV e baralhos de exatamente 30 cartas. Os recordes ficam separados dos oficiais e as regras das cartas não mudam.') : ''),
       h('div', { class: 'grid2', style: { marginTop: '16px' } },
         h('div', { class: 'panel' }, h('h3', {}, 'Seu baralho'), h('div', { class: 'tiles' }, ...list.map((d) => deckTile(d, my, (id) => { my = id; settings.set('lastDeck', id); })))),
         h('div', { class: 'panel' }, h('h3', {}, 'Baralho da IA'), h('div', { class: 'tiles' },
@@ -204,7 +206,7 @@ function decksScreen() {
     const tile = (d, official) => {
       const errs = validateDeck(d.cards, d.format);
       const n = Object.values(d.cards).reduce((a, b) => a + b, 0);
-      return h('div', { class: 'tile' }, h('h3', {}, d.name), h('div', { class: 'meta' }, `${n} cartas · ${d.format === 'classico' ? 'Clássico' : 'Supremo'} · ${official ? 'Oficial' : 'Personalizado'}`),
+      return h('div', { class: 'tile' }, h('h3', {}, d.name), h('div', { class: 'meta' }, `${n} cartas · ${formatRules(d.format).label} · ${official ? 'Oficial' : 'Personalizado'}`),
         errs.length ? h('div', { class: 'deck-errors' }, errs[0]) : h('div', { class: 'deck-ok' }, 'Válido'),
         h('div', { class: 'row', style: { marginTop: '8px' } },
           official ? h('button', { class: 'btn small', onclick: () => { const c = deckStore.save({ name: d.name + ' (cópia)', format: d.format, cards: { ...d.cards } }); go('editor', c.id); } }, 'Duplicar e editar') : h('button', { class: 'btn small', onclick: () => go('editor', d.id) }, 'Editar'),
@@ -225,7 +227,7 @@ function decksScreen() {
       if (!j || typeof j.cards !== 'object') throw new Error('arquivo sem lista de cartas');
       const cards = {};
       for (const [id, n] of Object.entries(j.cards)) { if (!D(id) || !/^\d{3}$/.test(id)) throw new Error(`carta inexistente: ${id}`); cards[id] = Math.max(0, Math.min(99, Math.floor(Number(n) || 0))); }
-      const d = deckStore.save({ name: String(j.name || 'Importado').slice(0, 40), format: j.deckFormat === 'classico' ? 'classico' : 'supremo', cards });
+      const d = deckStore.save({ name: String(j.name || 'Importado').slice(0, 40), format: ['classico', 'rapido'].includes(j.deckFormat) ? j.deckFormat : 'supremo', cards });
       const errs = validateDeck(d.cards, d.format);
       toast(errs.length ? `Importado com pendências: ${errs[0]}` : 'Baralho importado.');
       draw();
@@ -244,7 +246,7 @@ function editorScreen(id) {
   const drawGrid = () => {
     grid.innerHTML = '';
     for (const d of catalog.cards.filter((x) => cardMatches(x, f))) {
-      const blocked = deck.format === 'classico' && d.suprema;
+      const blocked = !formatRules(deck.format).supremes && d.suprema;
       const cell = h('div', { class: 'cell', title: blocked ? 'Supremas não são permitidas no Clássico' : 'Clique: adicionar · Botão direito: remover', style: blocked ? { opacity: 0.35 } : {}, onclick: () => !blocked && add(d.id, 1), oncontextmenu: (e) => { e.preventDefault(); add(d.id, -1); } },
         renderCard(d.id, { size: 'full' }), h('div', { class: 'lbl' }, `${d.id} · ${d.nome_completo}`));
       if (deck.cards[d.id]) cell.append(h('span', { class: 'cnt' }, '×' + deck.cards[d.id]));
@@ -257,8 +259,8 @@ function editorScreen(id) {
     const byCat = {}; for (const [cid, n] of Object.entries(deck.cards)) byCat[D(cid).categoria] = (byCat[D(cid).categoria] || 0) + n;
     side.append(
       h('label', { class: 'f' }, 'Nome', h('input', { type: 'text', maxlength: 40, value: deck.name, oninput: (e) => { deck.name = e.target.value; deckStore.save(deck); } })),
-      h('div', { class: 'row', style: { margin: '8px 0' } }, ...[['supremo', 'Supremo'], ['classico', 'Clássico']].map(([k, l]) => h('button', { class: 'btn small' + (deck.format === k ? ' on primary' : ''), onclick: () => { deck.format = k; deckStore.save(deck); drawSide(); drawGrid(); } }, l))),
-      h('div', { class: 'deck-stats' }, h('b', {}, `${total()} / ${CONFIG.deckMin}–${CONFIG.deckMax}`), ...Object.entries(byCat).map(([k, n]) => h('span', {}, `${CAT_LABEL[k].replace('Carta ', '').replace('de ', '')}: ${n}`))),
+      h('div', { class: 'row', style: { margin: '8px 0' } }, ...[['supremo', 'Supremo'], ['classico', 'Clássico'], ['rapido', 'Rápido (exp.)']].map(([k, l]) => h('button', { class: 'btn small' + (deck.format === k ? ' on primary' : ''), onclick: () => { deck.format = k; deckStore.save(deck); drawSide(); drawGrid(); } }, l))),
+      h('div', { class: 'deck-stats' }, h('b', {}, `${total()} / ${formatRules(deck.format).deckMin === formatRules(deck.format).deckMax ? formatRules(deck.format).deckMin : `${formatRules(deck.format).deckMin}–${formatRules(deck.format).deckMax}`}`), ...Object.entries(byCat).map(([k, n]) => h('span', {}, `${CAT_LABEL[k].replace('Carta ', '').replace('de ', '')}: ${n}`))),
       errs.length ? h('div', { class: 'deck-errors' }, ...errs.map((e) => h('div', {}, '• ' + e))) : h('div', { class: 'deck-ok' }, '✓ Baralho válido'),
       h('div', { class: 'deck-rows', style: { marginTop: '8px' } }, ...Object.keys(deck.cards).sort().map((cid) => {
         const d = D(cid);
@@ -296,14 +298,30 @@ function settingsScreen() {
 
 // ---------------------------------------------------------------- recordes locais
 function recordsScreen() {
-  const r = localRecords.get().offline || { played: 0, wins: 0, losses: 0, draws: 0, best: 0, streak: 0, byLevel: {} };
+  const all = localRecords.get();
+  const table = (r) => h('table', { class: 'rec' }, h('tr', {}, h('th', {}, 'Partidas'), h('th', {}, 'Vitórias'), h('th', {}, 'Derrotas'), h('th', {}, 'Empates'), h('th', { title: 'Melhor sequência de vitórias' }, 'Sequência')),
+    h('tr', {}, h('td', {}, r.played), h('td', {}, r.wins), h('td', {}, r.losses), h('td', {}, r.draws), h('td', {}, r.best)));
+  const levels = (r) => h('table', { class: 'rec' }, h('tr', {}, h('th', {}, 'Nível'), h('th', {}, 'V'), h('th', {}, 'D'), h('th', {}, 'E')),
+    ...Object.entries(LEVELS).map(([k, L]) => { const b = r.byLevel?.[k] || { w: 0, l: 0, d: 0 }; return h('tr', {}, h('td', {}, L.label), h('td', {}, b.w), h('td', {}, b.l), h('td', {}, b.d)); }));
+  const empty = { played: 0, wins: 0, losses: 0, draws: 0, best: 0, streak: 0, byLevel: {} };
+  const r = all.offline || empty, rq = all.offline_rapido || empty;
+  // métricas locais (últimos 50 duelos)
+  const ms = duelMetrics.list();
+  const fmtMin = (x) => `${Math.floor(x / 60000)} min ${String(Math.round((x % 60000) / 1000)).padStart(2, '0')} s`;
+  const byFmt = (f) => ms.filter((m) => (f === 'rapido') === (m.format === 'rapido') && !m.abandoned);
+  const avg = (arr, k) => (arr.length ? arr.reduce((a, b) => a + (Number(b[k]) || 0), 0) / arr.length : 0);
+  const mrow = (label, arr) => h('tr', {}, h('td', {}, label), h('td', {}, arr.length), h('td', {}, arr.length ? fmtMin(avg(arr, 'ms')) : '—'), h('td', {}, arr.length ? fmtMin(avg(arr, 'idleMs')) : '—'),
+    h('td', {}, arr.length ? avg(arr, 'turns').toFixed(1) : '—'), h('td', {}, arr.length ? avg(arr, 'noActionTurns').toFixed(1) : '—'), h('td', {}, arr.length ? avg(arr, 'combos').toFixed(1) : '—'),
+    h('td', {}, arr.length ? avg(arr, 'ascensions').toFixed(2) : '—'), h('td', {}, arr.filter((m) => m.surrendered).length));
   app.append(h('div', { class: 'screen' }, topbar('Recordes'), h('div', { class: 'content' }, h('div', { class: 'grid2' },
-    h('div', { class: 'panel' }, h('h3', {}, 'Offline (este dispositivo)'),
-      h('table', { class: 'rec' }, h('tr', {}, h('th', {}, 'Partidas'), h('th', {}, 'Vitórias'), h('th', {}, 'Derrotas'), h('th', {}, 'Empates'), h('th', {}, 'Melhor sequência')),
-        h('tr', {}, h('td', {}, r.played), h('td', {}, r.wins), h('td', {}, r.losses), h('td', {}, r.draws), h('td', {}, r.best))),
-      h('h3', { style: { marginTop: '16px' } }, 'Por dificuldade'),
-      h('table', { class: 'rec' }, h('tr', {}, h('th', {}, 'Nível'), h('th', {}, 'V'), h('th', {}, 'D'), h('th', {}, 'E')),
-        ...Object.entries(LEVELS).map(([k, L]) => { const b = r.byLevel?.[k] || { w: 0, l: 0, d: 0 }; return h('tr', {}, h('td', {}, L.label), h('td', {}, b.w), h('td', {}, b.l), h('td', {}, b.d)); }))),
+    h('div', { class: 'panel' }, h('h3', {}, 'Offline oficial (este dispositivo)'), table(r), h('h3', { style: { marginTop: '16px' } }, 'Por dificuldade'), levels(r)),
+    h('div', { class: 'panel' }, h('h3', {}, 'Formato rápido · experimental'), h('p', { class: 'muted' }, 'Recordes separados: 4000 PV e baralhos de 30 cartas.'), table(rq), h('h3', { style: { marginTop: '16px' } }, 'Por dificuldade'), levels(rq)),
+    h('div', { class: 'panel', style: { gridColumn: '1 / -1' } }, h('h3', {}, 'Métricas dos seus duelos (últimos 50, só neste aparelho)'),
+      h('p', { class: 'muted' }, 'Tempo ocioso = a parte de cada espera pela sua decisão que passou de 20 s. Turno sem ação = turno seu sem invocar, posicionar, ativar, atacar ou mudar posição. Combo = turno com 3+ ações suas, sendo ao menos 1 ativação. Duelos abandonados não entram nas médias.'),
+      h('table', { class: 'rec' }, h('tr', {}, ...['Formato', 'Duelos', 'Duração média', 'Ocioso médio', 'Turnos', 'Turnos sem ação', 'Combos', 'Ascensões', 'Desistências'].map((x) => h('th', {}, x))),
+        mrow('Oficial', byFmt('oficial')), mrow('Rápido (exp.)', byFmt('rapido'))),
+      h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn small', onclick: () => download('eclipse-metricas.json', JSON.stringify(ms, null, 1)) }, 'Exportar métricas (JSON)'),
+        h('button', { class: 'btn small danger', onclick: async () => { if (await confirmDialog('Apagar as métricas locais?', { danger: true })) { duelMetrics.clear(); go('records'); } } }, 'Apagar métricas'))),
     h('div', { class: 'panel' }, h('h3', {}, 'Recordes oficiais online'), h('p', { class: 'muted' }, 'Os recordes oficiais são registrados pelo servidor em partidas online ranqueadas por conta.'), h('button', { class: 'btn', onclick: () => go('online', 'records') }, 'Abrir recordes online'))))));
 }
 

@@ -286,7 +286,7 @@ export class EclipseAI {
   }
 }
 
-/** executa a IA até ela não ter mais decisões imediatas (útil em testes/servidor) */
+/** executa uma decisão da IA; retorna a ação aplicada (para métricas) ou false se não houve ação */
 export function aiStep(ai, st, p) {
   const a = ai.decide(st, p);
   if (!a) return false;
@@ -296,11 +296,12 @@ export function aiStep(ai, st, p) {
     if (st.prompt && st.prompt.player === p) {
       const pr = st.prompt;
       const alt = pr.kind === 'respond' ? { pass: true } : pr.kind === 'yesno' ? { yes: false } : fastAnswer(st, pr, p);
-      return applyAction(st, p, { type: 'answer', promptId: pr.id, value: alt }).ok;
+      const fa = { type: 'answer', promptId: pr.id, value: alt };
+      return applyAction(st, p, fa).ok ? fa : false;
     }
     const end = legalActions(st, p).find((x) => x.type === 'endTurn');
-    return end ? applyAction(st, p, end).ok : false;
+    return end && applyAction(st, p, end).ok ? end : false;
   }
-  return true;
+  return a;
 }
 export { rankIndex, isActiveUnit };

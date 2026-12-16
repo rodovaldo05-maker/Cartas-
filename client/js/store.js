@@ -34,21 +34,31 @@ export const deckStore = {
 
 export const localRecords = {
   get() { try { return JSON.parse(LS.getItem('eclipse.records') || '{}'); } catch (e) { return {}; } },
-  add(result) {
+  // o formato rápido experimental tem recordes separados dos oficiais
+  key(format) { return format === 'rapido' ? 'offline_rapido' : 'offline'; },
+  add(result, format) {
     const r = this.get();
-    const k = 'offline';
+    const k = this.key(format);
     r[k] = r[k] || { played: 0, wins: 0, losses: 0, draws: 0, streak: 0, best: 0, byLevel: {} };
     const x = r[k]; x.played++;
     if (result === 'win') { x.wins++; x.streak++; x.best = Math.max(x.best, x.streak); } else if (result === 'loss') { x.losses++; x.streak = 0; } else x.draws++;
     LS.setItem('eclipse.records', JSON.stringify(r));
     return x;
   },
-  addLevel(level, result) {
-    const r = this.get(); const x = r.offline || { byLevel: {} }; x.byLevel = x.byLevel || {};
+  addLevel(level, result, format) {
+    const k = this.key(format);
+    const r = this.get(); const x = r[k] || { byLevel: {} }; x.byLevel = x.byLevel || {};
     const b = x.byLevel[level] = x.byLevel[level] || { w: 0, l: 0, d: 0 };
     if (result === 'win') b.w++; else if (result === 'loss') b.l++; else b.d++;
-    r.offline = x; LS.setItem('eclipse.records', JSON.stringify(r));
+    r[k] = x; LS.setItem('eclipse.records', JSON.stringify(r));
   },
+};
+
+/** métricas dos últimos 50 duelos offline (só neste aparelho; nada é enviado) */
+export const duelMetrics = {
+  list() { try { return JSON.parse(LS.getItem('eclipse.metrics') || '[]'); } catch (e) { return []; } },
+  add(m) { const all = this.list(); all.push(m); LS.setItem('eclipse.metrics', JSON.stringify(all.slice(-50))); },
+  clear() { LS.removeItem('eclipse.metrics'); },
 };
 
 // ---------------------------------------------------------------- artes importadas (IndexedDB)

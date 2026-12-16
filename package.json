@@ -23,6 +23,7 @@
     "smoke": "node --no-warnings scripts/smoke.mjs",
     "fuzz": "node scripts/fuzz.mjs 200",
     "ai:arena": "node scripts/ai-arena.mjs dificil normal 20",
+    "metrics": "node scripts/duel-metrics.mjs 30 normal",
     "report:handlers": "node scripts/handler-report.mjs 300"
   },
   "dependencies": {

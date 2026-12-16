@@ -328,3 +328,16 @@ test('motivos de bloqueio: explicam por que uma carta não tem ação, sem expor
   assert.ok(Object.keys(v.blocked).every((u) => !oppHand.has(u) && C(st, u).owner === 0));
   assert.deepEqual(viewFor(st, 1).blocked, {}, 'fora do próprio turno não há motivos');
 });
+
+test('formato rápido experimental: 4000 PV, exatamente 30 cartas, baralhos oficiais de 40 intactos', () => {
+  const q = decks.decks.filter((d) => d.format === 'rapido');
+  assert.equal(q.length, 3);
+  for (const d of q) assert.deepEqual(validateDeck(d.cards, 'rapido'), [], d.id);
+  const off = decks.decks.find((d) => d.id === 'oficial_roger');
+  assert.equal(Object.values(off.cards).reduce((a, b) => a + b, 0), 40, 'oficial continua com 40');
+  assert.ok(validateDeck(off.cards, 'rapido').length > 0, '40 cartas não vale no rápido');
+  const st = createDuel({ decks: [q[0].cards, q[1].cards], seed: 'r', format: 'rapido' });
+  assert.deepEqual(st.players.map((p) => p.pv), [4000, 4000]);
+  const so = createDuel({ decks: [off.cards, off.cards], seed: 'r' });
+  assert.deepEqual(so.players.map((p) => p.pv), [8000, 8000], 'formato oficial inalterado');
+});

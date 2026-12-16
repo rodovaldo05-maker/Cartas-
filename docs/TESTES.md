@@ -176,6 +176,22 @@ em 1366 px; depois da correção nenhum elemento da linha central invade a barra
 - `npm test`: 28/28. `npm run test:e2e`: OK (offline com 45 ações, turno 9; online com duas contas, sala por código,
   partida até o resultado e recordes iguais em outro dispositivo).
 
+## 8c. Reformulação de jogabilidade (2026-12-16)
+
+- `npm test`: **37/37** (inclui os testes de motivos de bloqueio, os 7 testes do tutorial prático e o do formato
+  rápido).
+- Tutorial prático, `node scripts/e2e-tutorial.mjs <url>`: as **5 situações foram concluídas pela interface** em
+  914×411 com toque (invocar; atacar, com prévia `Faelan: ATK 1650 × 700 → destrói; rival perde 950 PV.`;
+  defender; armadilha, com janela de resposta mostrando **1** carta destacada; combo). Nenhum botão de ação ficou fora
+  da tela e não houve erro no console.
+- Testes de motor do tutorial: a janela de resposta aparece quando existe reação legal (e só com a carta elegível);
+  sem reação legal o rival não é consultado.
+- Encontrado e corrigido nesta etapa: clicar numa ação do painel de seleção cancelava o modo de ataque (o clique
+  chegava ao tabuleiro como clique no vazio); a seta de ataque ficava na tela quando o ataque terminava sem impacto.
+- Ritmo do formato oficial e do rápido experimental medido em IA × IA: ver [`FORMATO_RAPIDO.md`](FORMATO_RAPIDO.md).
+  No oficial, 65% (IA normal, 60 duelos) e 96% (IA difícil, 24 duelos) terminaram por compra impossível.
+- `npm run test:e2e`: OK depois das mudanças (offline e online com duas contas).
+
 ## 9. O que NÃO foi testado
 
 - **Hospedagem real**: nenhum servidor público foi publicado; HTTPS/WSS por proxy reverso (Caddy/Nginx) não foi
@@ -188,5 +204,5 @@ em 1366 px; depois da correção nenhum elemento da linha central invade a barra
 - **Artes**: as 14 cartas completas e 21 ilustrações enviadas pelo autor estão integradas com status `review`;
   nenhuma foi aprovada pelo autor, e a atribuição das ilustrações a IDs precisa da conferência dele. As outras
   cartas continuam com a montagem modular e arte provisória.
-- **Arena em celular deitado (914×411)**: na captura de 2026-12-16 a mão e a barra de PV do jogador ficam cortadas
-  na parte de baixo. A correção está na lista da reformulação e ainda não foi feita.
+- **Jogadores humanos**: nenhum teste de ritmo ou diversão foi feito com pessoas. As métricas de duração e tempo
+  ocioso existem no cliente (só locais), mas não há dados reais coletados.

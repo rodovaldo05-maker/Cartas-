@@ -4,9 +4,14 @@ import { createDuel as _create, D, DEFS, CONFIG, RULES_VERSION, CATALOG_VERSION,
 import { legalActions, applyAction, keyOf, blockReasons } from './actions.js';
 import { project, filterLog, filterEvents, maskState, canSee, cardView } from './project.js';
 import catalog from '../catalog.js';
-import decks from '../decks.js';
+import officialDecks from '../decks.js';
+import { FORMAT_RULES, formatRules } from './config.js';
+import { quickDecks } from '../quick-decks.js';
 
-export { blockReasons, legalActions, applyAction, keyOf, project, filterLog, filterEvents, maskState, canSee, cardView, D, DEFS, CONFIG, RULES_VERSION, CATALOG_VERSION, catalog, decks, run };
+// baralhos oficiais + versões de 30 cartas do formato rápido experimental (derivadas por regra fixa)
+const decks = { ...officialDecks, decks: [...officialDecks.decks, ...quickDecks(officialDecks.decks)] };
+
+export { FORMAT_RULES, formatRules, blockReasons, legalActions, applyAction, keyOf, project, filterLog, filterEvents, maskState, canSee, cardView, D, DEFS, CONFIG, RULES_VERSION, CATALOG_VERSION, catalog, decks, run };
 
 const SUPREME_RANGE = (id) => Number(id) >= 91 && Number(id) <= 105;
 
@@ -23,13 +28,15 @@ export function validateDeck(cards, format = 'supremo') {
     total += n;
     if (n > CONFIG.maxCopies) errs.push(`${d.nome_completo}: máximo ${CONFIG.maxCopies} cópias`);
     if (d.suprema || SUPREME_RANGE(id)) {
-      if (format === 'classico') errs.push(`${d.nome_completo}: Supremas não são permitidas no formato Clássico`);
+      if (!formatRules(format).supremes) errs.push(`${d.nome_completo}: Supremas não são permitidas no formato Clássico`);
       if (n > CONFIG.supremeCopies) errs.push(`${d.nome_completo}: máximo ${CONFIG.supremeCopies} cópia de cada Suprema`);
       supremes.push(id);
     }
   }
-  if (total < CONFIG.deckMin) errs.push(`mínimo de ${CONFIG.deckMin} cartas (atual ${total})`);
-  if (total > CONFIG.deckMax) errs.push(`máximo de ${CONFIG.deckMax} cartas (atual ${total})`);
+  const FR = formatRules(format);
+  if (FR.deckMin === FR.deckMax && total !== FR.deckMin) errs.push(`o formato ${FR.label} usa exatamente ${FR.deckMin} cartas (atual ${total})`);
+  else if (total < FR.deckMin) errs.push(`mínimo de ${FR.deckMin} cartas (atual ${total})`);
+  else if (total > FR.deckMax) errs.push(`máximo de ${FR.deckMax} cartas (atual ${total})`);
   if (supremes.length > CONFIG.maxSupremesDistinct) errs.push(`máximo de ${CONFIG.maxSupremesDistinct} Supremas distintas`);
   return errs;
 }

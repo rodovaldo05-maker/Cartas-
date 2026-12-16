@@ -54,6 +54,8 @@ npm test               # motor (23 testes, inclui fuzz de 60 partidas) + protoco
 npm run test:e2e       # navegador real (Chromium/Playwright): duelo offline + dois navegadores jogando online
 npm run fuzz           # 200 partidas aleatórias completas com verificação de projeção/máscara
 npm run ai:arena       # torneio entre níveis de IA
+npm run metrics        # ritmo do duelo em IA × IA (turnos, turnos sem ação, combos, Ascensões); args: duelos nível formato
+npm run test:tutorial -- http://localhost:8080  # E2E do tutorial prático (5 situações) em tela 914×411
 node scripts/handler-report.mjs 300   # regenera docs/HANDLERS.md com cobertura medida por ID
 npm run smoke -- https://seu-dominio  # teste de fumaça contra um servidor já publicado (cria e exclui 2 contas)
 ```
@@ -74,7 +76,7 @@ Resultados reais da última execução estão em [`docs/TESTES.md`](docs/TESTES.
 | `assets/` | Componentes originais do `assets.zip` + fontes OFL + componentes derivados (`assets/generated/`, ver `derivations.json`). |
 | `scripts/` | Build do catálogo, verificação/derivação de assets, build offline, fuzz, torneio de IA, E2E, relatório de handlers. |
 | `tests/` | Testes do motor e do protocolo online. |
-| `docs/` | Projeto Mestre, [CHANGELOG](CHANGELOG.md), [API e protocolo](docs/API.md), [hospedagem](docs/HOSPEDAGEM.md), [handlers por ID](docs/HANDLERS.md), [testes](docs/TESTES.md). |
+| `docs/` | Projeto Mestre, [formato rápido experimental](docs/FORMATO_RAPIDO.md), [CHANGELOG](CHANGELOG.md), [API e protocolo](docs/API.md), [hospedagem](docs/HOSPEDAGEM.md), [handlers por ID](docs/HANDLERS.md), [testes](docs/TESTES.md). |
 
 ## Regras de visibilidade e antitrapaça (resumo)
 

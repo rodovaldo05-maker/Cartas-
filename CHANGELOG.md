@@ -2,6 +2,21 @@
 
 ## 2.1.0-dev — em andamento
 
+### Jogabilidade
+- Turno apresentado em 3 momentos (Preparar / Jogar / Batalhar); o motor continua com as 6 fases oficiais.
+- Painel de seleção: carta ampliada, efeito em linguagem natural, ações com custo, casas permitidas destacadas e
+  motivo quando a carta não pode agir (`blockReasons`). Cancelar não paga nada.
+- Prévia de ataque só com valores públicos. Indicadores só com estado real: Ascensão disponível, Alvo envenenado,
+  Ataque redirecionado.
+- Celular deitado (914×411): três colunas, mão recolhível, decisões na base do campo; histórico na gaveta lateral.
+- VFX: escudo em defesa, duração visível dos status, revelação dramática de armadilha, cinemática suprema pulável,
+  opção *Reduzir clarões*.
+- Tutorial prático com 5 situações (invocar, atacar, defender, armadilha, combo) no motor oficial.
+- Métricas de duelo (`shared/metrics.js`): simulação IA × IA (`npm run metrics`) e telemetria local no cliente
+  (*Recordes → Métricas*), sem envio pela rede.
+- Formato **rápido experimental** (4000 PV, baralhos de 30 cartas), só offline e com recordes separados, criado
+  porque a simulação mostrou duelos oficiais terminando por falta de cartas. Ver `docs/FORMATO_RAPIDO.md`.
+
 ### Artes do autor
 - 14 cartas completas (001–010, 094, 095, 096 e 096 Carmesim): números impressos apagados por inpainting
   (`scripts/clean-card-numbers.py`); ATK/DEF/HP/PWR redesenhados por cima com os dígitos oficiais e **atualizados
