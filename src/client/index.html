@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ff8a1e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ROUBA-BOSS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<!-- HUD da partida -->
+<div id="hud" hidden>
+  <div id="me" class="panel">
+    <div id="portrait"><canvas width="128" height="128"></canvas><span id="meCrown">👑</span></div>
+    <div class="bars">
+      <div class="name" id="meName">Você</div>
+      <div class="bar hp"><i id="hpFill"></i><span id="hpText">1000/1000</span><b class="ico">♥</b></div>
+      <div class="bar en"><i id="enFill"></i><span id="enText">100/100</span><b class="ico">⚡</b></div>
+    </div>
+  </div>
+  <div id="bosses"></div>
+  <div id="topRight">
+    <div id="timer" class="panel">5:00</div>
+    <button id="btnBoard" class="round" title="Placar (Tab)">🏆</button>
+    <button id="btnPause" class="round" title="Pausa (Esc)">❚❚</button>
+  </div>
+  <div id="board" class="panel"></div>
+  <canvas id="radar" width="150" height="150"></canvas>
+  <div id="feed"></div>
+  <div id="banner"></div>
+  <div id="eventBar" hidden><b id="evIcon"></b><span id="evName"></span><i id="evFill"></i></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="hitmark"></div>
+  <div id="floaters"></div>
+  <div id="respawn" hidden><b>Você caiu!</b><span id="respawnT">4</span></div>
+  <div id="hint"></div>
+
+  <div id="weapons" class="panel"></div>
+  <div id="abilities" class="panel" hidden></div>
+
+  <div id="touch" hidden>
+    <div id="stick"><div id="stickBase"></div><div id="stickKnob"></div></div>
+    <div id="actions">
+      <button class="act" id="tJump" data-k="jump" aria-label="Pular"></button>
+      <button class="act" id="tDash" data-k="dash" aria-label="Impulso"></button>
+      <button class="act" id="tHook" data-k="hook" aria-label="Gancho"></button>
+      <button class="act" id="tShield" data-k="shield" aria-label="Escudo"></button>
+      <button class="act big" id="tAttack" data-k="attack" aria-label="Atacar"></button>
+    </div>
+  </div>
+  <div id="vignette"></div>
+</div>
+
+<!-- Telas -->
+<div id="screens">
+  <section id="sMenu" class="screen">
+    <div class="logo"><span class="crown">👑</span><h1>ROUBA<b>-</b>BOSS</h1><p>Derrote a criatura colossal. Vire o chefão. Segure a coroa.</p></div>
+    <div class="menuBtns">
+      <button class="big primary" data-go="sPlay">▶ Jogar contra bots</button>
+      <button class="big" data-go="sOnline">🌐 Jogar online</button>
+      <button class="big" data-go="sHow">❔ Como jogar</button>
+      <button class="big" data-go="sSettings">⚙ Configurações</button>
+    </div>
+    <div class="foot">Arena 3D voxel • 2 a 8 jogadores • PC e Android</div>
+  </section>
+
+  <section id="sPlay" class="screen">
+    <h2>Nova partida</h2>
+    <div class="grid2">
+      <label>Seu nome <input id="inName" maxlength="14" placeholder="Guerreiro"></label>
+      <label>Jogadores <select id="inPlayers"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label>Dificuldade dos bots <select id="inDiff"><option value="facil">Fácil</option><option value="normal" selected>Normal</option><option value="dificil">Difícil</option></select></label>
+      <label>Criatura <select id="inBoss"></select></label>
+    </div>
+    <h3>Modo</h3>
+    <div id="modes" class="modes"></div>
+    <div class="row"><button class="big" data-go="sMenu">← Voltar</button><button class="big primary" id="btnStart">Começar ▶</button></div>
+  </section>
+
+  <section id="sOnline" class="screen">
+    <h2>Jogar online</h2>
+    <p class="muted" id="onlineInfo">Crie uma sala e passe o código para os amigos. Vagas vazias são preenchidas por bots.</p>
+    <div class="grid2">
+      <label>Seu nome <input id="inNameOn" maxlength="14" placeholder="Guerreiro"></label>
+      <label>Código da sala <input id="inCode" maxlength="5" placeholder="ABCD" style="text-transform:uppercase"></label>
+    </div>
+    <div class="row"><button class="big" data-go="sMenu">← Voltar</button><button class="big" id="btnJoin">Entrar na sala</button><button class="big primary" id="btnCreate">Criar sala</button></div>
+    <div id="lobby" hidden>
+      <h3>Sala <b id="lobbyCode">----</b> <button class="small" id="btnCopy">Copiar convite</button></h3>
+      <ul id="lobbyList"></ul>
+      <div id="lobbyHost" class="grid2">
+        <label>Modo <select id="lbMode"></select></label>
+        <label>Criatura <select id="lbBoss"></select></label>
+        <label>Total com bots <select id="lbPlayers"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <label>Dificuldade <select id="lbDiff"><option value="facil">Fácil</option><option value="normal" selected>Normal</option><option value="dificil">Difícil</option></select></label>
+      </div>
+      <div class="row"><button class="big" id="btnLeave">Sair</button><button class="big primary" id="btnLobbyStart">Começar partida ▶</button></div>
+      <p class="muted" id="lobbyMsg"></p>
+    </div>
+  </section>
+
+  <section id="sHow" class="screen scroll">
+    <h2>Como jogar</h2>
+    <div class="how">
+      <div><h3>👑 A regra</h3><p>Todos começam como pequenos guerreiros numa arena com uma criatura colossal. <b>Quem derrubar a criatura assume o controle dela.</b> Cada segundo como chefão vale <b>10 pontos</b>. Os outros tentam te derrubar para roubar a transformação. Maior pontuação em 5 minutos vence.</p></div>
+      <div><h3>🧗 Escale e quebre</h3><p>Use o <b>gancho</b> mirando numa parte da criatura para subir nela. Lá em cima, seus socos causam muito mais dano naquela parte. <b>Asas</b> quebradas impedem o voo, <b>chifres</b> enfraquecem habilidades, <b>pernas</b> reduzem a velocidade, <b>caudas</b> removem ataques. A criatura pode se <b>sacudir</b> para te derrubar.</p></div>
+      <div><h3>⌨ PC</h3><p><kbd>W A S D</kbd> mover • <kbd>Mouse</kbd> mirar • <kbd>Clique</kbd> atacar (soco de perto, arma de longe) • <kbd>F</kbd> soco • <kbd>Espaço</kbd> pulo/pulo duplo • <kbd>Shift</kbd> impulso • <kbd>Q</kbd> gancho • <kbd>E</kbd> escudo (segure; no momento certo, aparar) • <kbd>1–4</kbd> armas • <kbd>Tab</kbd> placar • <kbd>Esc</kbd> pausa</p>
+      <p>Como chefão: <kbd>Clique</kbd> ataque básico • <kbd>1 2 3</kbd> habilidades • <kbd>R</kbd> sacudir • <kbd>Espaço</kbd> pular/subir voando • <kbd>Shift</kbd> investida curta</p></div>
+      <div><h3>📱 Android</h3><p>Joystick à esquerda, arraste o lado direito para olhar. Botões: pular, impulso, gancho, escudo e o <b>punho grande</b>: soca quem estiver perto e atira com a arma escolhida quando o alvo está longe. Toque nas armas para trocar.</p></div>
+      <div><h3>⚡ Eventos a cada minuto</h3><p>Chuva de meteoros, gravidade reduzida, enchente, eclipse (o Lobo Lunar evolui), dois chefões ao mesmo tempo e todos gigantes por 15 s.</p></div>
+      <div><h3>🎮 Modos</h3><p><b>Rouba-Boss</b> todos contra todos • <b>Caçada</b> equipe contra uma criatura muito poderosa • <b>Guerra de Titãs</b> todos começam transformados • <b>Sobrevivência</b> ondas infinitas • <b>Duelo</b> 1 contra 1 de criaturas.</p></div>
+    </div>
+    <div id="bestiary"></div>
+    <div class="row"><button class="big" data-go="sMenu">← Voltar</button></div>
+  </section>
+
+  <section id="sSettings" class="screen">
+    <h2>Configurações</h2>
+    <div class="grid2">
+      <label>Gráficos <select id="setQuality"><option value="alto">Alto (sombras)</option><option value="medio">Médio</option><option value="baixo">Baixo (celulares simples)</option></select></label>
+      <label>Sensibilidade da mira <input id="setSens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
+      <label>Volume <input id="setVol" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+      <label>Música <input id="setMusic" type="range" min="0" max="1" step="0.05" value="0.45"></label>
+      <label>Controles de toque <select id="setTouch"><option value="auto">Automático</option><option value="on">Sempre</option><option value="off">Nunca</option></select></label>
+      <label>Inverter eixo vertical <select id="setInvert"><option value="0">Não</option><option value="1">Sim</option></select></label>
+    </div>
+    <div class="row"><button class="big" data-go="sMenu">← Voltar</button></div>
+  </section>
+
+  <section id="sPause" class="screen dim">
+    <h2>Pausa</h2>
+    <div class="menuBtns">
+      <button class="big primary" id="btnResume">Continuar</button>
+      <button class="big" data-go="sSettings" data-back="sPause">⚙ Configurações</button>
+      <button class="big" id="btnQuit">Sair da partida</button>
+    </div>
+  </section>
+
+  <section id="sEnd" class="screen dim">
+    <h2 id="endTitle">Fim de jogo</h2>
+    <table id="endTable"></table>
+    <div class="row"><button class="big" id="btnEndMenu">Menu</button><button class="big primary" id="btnAgain">Jogar de novo ▶</button></div>
+  </section>
+
+  <section id="sLoading" class="screen">
+    <div class="logo small"><span class="crown">👑</span><h1>ROUBA<b>-</b>BOSS</h1></div>
+    <div class="loadbar"><i id="loadFill"></i></div><p id="loadText" class="muted">Forjando o mundo voxel…</p>
+  </section>
+</div>
+<div id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

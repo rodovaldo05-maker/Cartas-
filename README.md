@@ -1,0 +1,121 @@
+# ROUBA-BOSS
+
+Arena 3D em voxels para 2 a 8 jogadores com uma criatura colossal no meio. **Quem derruba a criatura vira a criatura**; os outros precisam derrubar o novo chefão para roubar a transformação. Cada segundo como chefão vale 10 pontos, e quem tiver mais pontos em 5 minutos vence.
+
+Roda no navegador do PC e do Android (instalável como app/PWA). Dá para jogar contra bots sem internet ou online com amigos por código de sala.
+
+## Como rodar
+
+Precisa de Node.js 20 ou mais novo.
+
+```bash
+npm install
+npm run build      # gera a pasta dist/
+npm start          # servidor em http://localhost:8080
+```
+
+- **No PC**: abra `http://localhost:8080`.
+- **No celular, na mesma rede Wi-Fi**: abra `http://IP-DO-PC:8080`. O servidor mostra o endereço ao iniciar; o IP sai em `ipconfig` ou `ip addr`.
+- **Porta**: `PORT=3000 npm start`.
+- **Desenvolvimento**: `npm run dev` recompila ao salvar; rode `npm start` em outro terminal.
+- **Testes**: `npm test`.
+
+### Hospedar na internet
+
+Qualquer serviço que rode Node e aceite WebSocket serve (Render, Railway, Fly.io, uma VPS):
+
+- comando de build `npm install && npm run build`;
+- comando de início `npm start`;
+- o servidor lê a variável `PORT`.
+
+Por trás de HTTPS o jogo usa `wss://` automaticamente. O PWA (instalar na tela inicial) só funciona em HTTPS ou em `localhost`.
+
+## Como jogar
+
+| | PC | Android |
+|---|---|---|
+| Mover | W A S D | joystick à esquerda |
+| Mirar / olhar | mouse (clique na tela para travar) | arrastar o lado direito |
+| Atacar | clique (soco de perto, arma de longe) | punho laranja grande |
+| Soco | F | — |
+| Pular / pulo duplo | Espaço | ↑ |
+| Impulso | Shift | » |
+| Gancho (escalar a criatura) | Q | gancho |
+| Escudo (no tempo certo, apara) | E ou botão direito | escudo |
+| Armas | 1–4 ou roda do mouse | tocar na barra |
+| Placar / pausa | Tab / Esc | 🏆 / ❚❚ |
+
+**Escalar e quebrar partes.** Mire o gancho numa parte da criatura para subir nela. Lá em cima, seus socos causam muito mais dano naquela parte. Q pula para outra parte e Espaço solta.
+
+- Asas quebradas: não voa mais (se estiver voando, cai).
+- Chifres ou coroa: habilidades enfraquecidas.
+- Pernas: mais lenta.
+- Cauda, pinças ou mandíbula: perde os ataques ligados a elas.
+- Núcleo: atordoada.
+
+A criatura pode se sacudir (R) para derrubar quem está pendurado.
+
+**Como chefão.** Clique para o ataque básico, 1 2 3 para as habilidades, R para sacudir, Espaço para pular ou subir voando e Shift para uma investida curta.
+
+### Criaturas
+
+| Criatura | Habilidades |
+|---|---|
+| Sentinela | golem de pedra e ouro que fica no centro no começo da partida |
+| Dragão Celestial | voa, atravessa as nuvens, sopro estelar, tempestade de raios |
+| Gorila Vulcânico | arranca árvores e as arremessa, erupção, salto que arrasa prédios |
+| Tubarão Sombrio | mergulha no chão, emerge devorando, onda de sombras |
+| Bode Gravitacional | inverte a gravidade, buraco negro, investida |
+| Escorpião Imperial | cava túneis, captura com as pinças, ferrão venenoso |
+| Lobo Lunar | chama a matilha, uivo, evolui à noite (eclipse) |
+| Tirano Ancestral | devora objetos e cresce, varrida de cauda, rugido |
+
+### Eventos e modos
+
+**Eventos (um por minuto):** chuva de meteoros, gravidade reduzida, enchente, eclipse, dois chefões ao mesmo tempo, todos gigantes por 15 s.
+
+**Modos:**
+- **Rouba-Boss**: todos contra todos; a forma muda a cada roubo se a criatura estiver em "Aleatória".
+- **Caçada**: equipe contra uma criatura muito poderosa.
+- **Guerra de Titãs**: todos começam transformados.
+- **Sobrevivência**: ondas infinitas.
+- **Duelo**: 1 contra 1 de criaturas, melhor de 3.
+
+O cenário é todo destrutível: explosões, investidas e arremessos abrem buracos, e pedaços soltos caem.
+
+## Como é feito
+
+- **`src/shared/`**: a simulação do jogo, a mesma no navegador e no servidor.
+  - `sim.js`: regras, herói, criaturas, partes, eventos e modos, em passos fixos de 1/30 s.
+  - `world.js`: arena voxel 128×48×128 com destruição registrada.
+  - `bosses.js`: dados de criaturas, armas, modos e eventos.
+  - `ai.js`: bots.
+- **`src/client/`**: Three.js.
+  - `render/hero.js`: o guerreiro voxel e as ~130 animações vêm do laboratório de movimento original, em `src/vendor/guerreiro.js`. Os ossos vão para a GPU numa textura.
+  - `render/bossModels.js`: criaturas voxelizadas por formas, com partes que somem ou escurecem ao quebrar.
+  - `render/voxels.js`: chunks com oclusão ambiente.
+  - `render/fx.js`: partículas, destroços, avisos no chão e raios.
+  - `audio.js`: sons e música sintetizados, sem arquivos.
+- **`server/index.js`**: serve `dist/` e as salas online. O servidor roda a simulação (30 passos/s) e manda estados compactos a 15 Hz, com só as operações de destruição novas. Os clientes mandam só entradas. Vagas vazias viram bots, e quem cai da conexão é assumido por um bot.
+- **`assets/originais/`**: os arquivos que você mandou (laboratório de movimento e referência do HUD), sem alterações.
+
+## O que foi verificado
+
+- **`npm test`**: 14 testes passam.
+  - Geração determinística do mundo.
+  - Explosão reproduzível e raycast.
+  - A regra do roubo, com A e depois B roubando a forma.
+  - Efeitos das partes.
+  - Uma partida completa com bots em cada um dos 5 modos.
+  - Tamanho do estado e eventos por minuto.
+  - O servidor de verdade: sala por código, código errado, só o anfitrião começa, estados chegando.
+- **Uma partida de 300 s entre 4 bots** (simulação pura) teve 48 ganchos, 21 escaladas, 46 partes quebradas e 9 roubos. A simulação custa cerca de 0,3 ms por passo com 8 jogadores.
+- **No Chromium headless** (renderização por software), com capturas de tela:
+  - menu, configuração, "como jogar", partida, pausa e tela final;
+  - as 8 criaturas;
+  - herói escalando e quebrando parte;
+  - layout de celular 914×411 com controles de toque;
+  - duas abas jogando online na mesma sala.
+- **Desempenho medido**: o JavaScript de cada quadro com 8 jogadores levou ~6 ms; a cena tem ~160 chamadas de desenho e ~320 mil triângulos no gráfico "Alto".
+
+**O que não deu para verificar aqui:** a taxa de quadros real em celulares Android e em placas de vídeo de verdade (o teste usou renderização por software), o toque físico na tela e o som. Se ficar pesado no celular, use **Configurações → Gráficos → Baixo**. Os bots e o equilíbrio de dano foram ajustados por simulação e ainda merecem partidas reais para afinar.
