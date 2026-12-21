@@ -7,6 +7,8 @@ import { BOSSES, MINIONS, WEAPONS, EVENTS } from '../shared/bosses.js';
 import { VoxelRenderer } from './render/voxels.js';
 import { HeroView, renderPortrait } from './render/hero.js';
 import { BossView } from './render/bossModels.js';
+import { GorilaView } from './render/gorila.js';
+import { TiranoView } from './render/tirano.js';
 import { FX } from './render/fx.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -157,9 +159,9 @@ export class Game {
     for (const b of v.bo) {
       seenB.add(b.e);
       let bv = this.bosses.get(b.e);
-      if (!bv || bv.type !== b.ty) { if (bv) bv.dispose(); bv = new BossView(S.scene, b.ty, { shadows: this.settings.quality === 'alto' }); this.bosses.set(b.e, bv); }
+      if (!bv || bv.type !== b.ty) { if (bv) bv.dispose(); bv = b.ty === 'gorila' ? new GorilaView(S.scene, b.ty, { shared: S.shared }) : b.ty === 'tirano' ? new TiranoView(S.scene, b.ty, { shared: S.shared }) : new BossView(S.scene, b.ty, { shadows: this.settings.quality === 'alto' }); this.bosses.set(b.e, bv); }
       const ctrl = b.c === this.myId;
-      bv.update(b, now, dt, { aimYaw: ctrl && this.aim ? Math.atan2(this.aim.x - b.x, this.aim.z - b.z) : undefined });
+      bv.update(b, now, dt, { aimYaw: ctrl && this.aim ? Math.atan2(this.aim.x - b.x, this.aim.z - b.z) : undefined, world: this.world });
       // passos pesados: som, poeira e tremor
       const st = this.stepsFoot.get(b.e) || { d: 0 }; const sp = Math.hypot(b.vx, b.vz);
       if (!b.fl && !b.bu && !b.dn) { st.d += sp * dt; const stride = BOSSES[b.ty].height * 0.55; if (st.d > stride) { st.d = 0; this.audio.play('quake', b, 0.35); this.fx.dust(b.x, b.y, b.z, 6, BOSSES[b.ty].radius); this.addShake(b, 0.12); } }

@@ -7,6 +7,8 @@ import { Game } from './game.js';
 import { Net } from './net.js';
 import { heroAssets } from './render/hero.js';
 import { preloadBosses } from './render/bossModels.js';
+import { preloadGorila } from './render/gorila.js';
+import { preloadTirano } from './render/tirano.js';
 import { BOSSES, BOSS_IDS, MODES } from '../shared/bosses.js';
 
 const $ = (id) => document.getElementById(id);
@@ -63,7 +65,7 @@ $('btnStart').onclick = () => {
 };
 async function loading() {
   show('sLoading');
-  const steps = [['Gerando o guerreiro do laboratório…', () => heroAssets()], ['Esculpindo as criaturas em voxel…', () => preloadBosses()]];
+  const steps = [['Gerando o guerreiro do laboratório…', () => heroAssets()], ['Esculpindo as criaturas em voxel…', () => preloadBosses()], ['Acordando o Gorila Vulcânico…', () => preloadGorila()], ['Despertando o Tirano Ancestral…', () => preloadTirano()]];
   for (let i = 0; i < steps.length; i++) { $('loadText').textContent = steps[i][0]; $('loadFill').style.width = `${(i / steps.length) * 100}%`; await new Promise((r) => setTimeout(r, 30)); steps[i][1](); }
   $('loadFill').style.width = '100%'; await new Promise((r) => setTimeout(r, 60));
 }

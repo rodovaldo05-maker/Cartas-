@@ -58,13 +58,16 @@ export const BOSSES = {
   gorila: {
     id: 'gorila', name: 'Gorila Vulcânico', title: 'Fúria de Magma', emoji: '🦍', color: '#ff6a2a',
     height: 11, radius: 3.6, speed: 7, hp: 4300, hpPerPlayer: 1400, mass: 1.1,
-    body: [[0, 3, 0, 2.6], [0, 7, 0.4, 3.5], [0, 10, 1.8, 1.7]],
+    // regiões do Gorila Vulcânico do laboratório V10 (modelo de 4,11 m escalado para 11 m; -x é o lado direito)
+    body: [[0, 6.2, -0.4, 3.1], [0, 3.2, 0.2, 2.6], [0, 8.1, 3.0, 1.8], [-4.8, 2.6, 1.6, 1.6], [4.8, 2.6, 1.6, 1.6]],
     parts: [
-      { id: 'cabeca', name: 'Cabeça', at: [0, 10.2, 2.4], r: 1.4, hp: 520, weak: 1.8, effect: 'stun' },
-      { id: 'vulcao', name: 'Vulcão das costas', at: [0, 9.6, -2.4], r: 1.6, hp: 520, weak: 1.5, effect: 'weak', tag: 'erupcao' },
-      { id: 'bracoE', name: 'Braço esquerdo', at: [-4.4, 6, 1.2], r: 1.8, hp: 620, weak: 1.3, effect: 'weak', tag: 'arremesso' },
-      { id: 'bracoD', name: 'Braço direito', at: [4.4, 6, 1.2], r: 1.8, hp: 620, weak: 1.3, effect: 'weak', tag: 'arremesso' },
-      { id: 'pernas', name: 'Pernas', at: [0, 1.8, -0.4], r: 2, hp: 750, weak: 1.2, effect: 'slow' },
+      { id: 'cabeca', name: 'Cabeça', at: [0, 8.1, 3.5], r: 1.8, hp: 480, weak: 1.8, effect: 'stun' },
+      { id: 'nucleo', name: 'Núcleo', at: [0, 5.3, 2.7], r: 1.3, hp: 420, weak: 2.1, effect: 'weak', tag: 'salto' },
+      { id: 'dorso', name: 'Vulcão das costas', at: [0, 8.3, -2.1], r: 2, hp: 460, weak: 1.5, effect: 'weak', tag: 'erupcao' },
+      { id: 'bracoD', name: 'Braço direito', at: [-4.6, 4.4, 1], r: 2.1, hp: 520, weak: 1.3, effect: 'weak', tag: 'arremesso' },
+      { id: 'bracoE', name: 'Braço esquerdo', at: [4.6, 4.4, 1], r: 2.1, hp: 520, weak: 1.3, effect: 'weak', tag: 'arremesso' },
+      { id: 'pernaD', name: 'Perna direita', at: [-2.1, 1.7, -0.2], r: 1.7, hp: 440, weak: 1.2, effect: 'slow' },
+      { id: 'pernaE', name: 'Perna esquerda', at: [2.1, 1.7, -0.2], r: 1.7, hp: 440, weak: 1.2, effect: 'slow' },
     ],
     basic: [
       { kind: 'swipe', name: 'Murro vulcânico', dmg: 135, range: 7, arc: 1.3, kb: 14, windup: 0.32, cd: 1.15, anim: 'punchR' },
@@ -73,7 +76,7 @@ export const BOSSES = {
     abilities: [
       { id: 'arrancar', name: 'Arrancar e Arremessar', icon: '🌳', kind: 'throw', dmg: 230, aoe: 4.2, carve: 3.6, speed: 32, windup: 0.7, cd: 6, tag: 'arremesso', anim: 'throw', rip: true, big: true },
       { id: 'erupcao', name: 'Erupção', icon: '🌋', kind: 'stomp', dmg: 170, r: 7.5, kb: 14, carve: 1.6, windup: 0.6, cd: 9, tag: 'erupcao', anim: 'pound', bombs: 7 },
-      { id: 'salto', name: 'Salto Vulcânico', icon: '⤴️', kind: 'leap', dmg: 240, r: 7, kb: 20, carve: 3, range: 28, windup: 0.45, cd: 8, anim: 'leap' },
+      { id: 'salto', name: 'Salto Vulcânico', icon: '⤴️', kind: 'leap', dmg: 240, r: 7, kb: 20, carve: 3, range: 28, windup: 0.45, cd: 8, tag: 'salto', anim: 'leap' },
     ],
   },
   tubarao: {
@@ -160,12 +163,13 @@ export const BOSSES = {
   tirano: {
     id: 'tirano', name: 'Tirano Ancestral', title: 'O Que Tudo Devora', emoji: '🦖', color: '#4fbf5a',
     height: 11, radius: 3.4, speed: 7, hp: 4300, hpPerPlayer: 1400, mass: 1.1, grows: true,
-    body: [[0, 5, 0, 3], [0, 8.4, 3.8, 2], [0, 4.4, -4.4, 1.8]],
+    // modelo facetado de render/tirano.js (cabeça a ~10 m em repouso, escalado ×1,1)
+    body: [[0, 5.7, -0.6, 3], [0, 7.3, 3.1, 2.2], [0, 9.6, 6.4, 1.8], [0, 5.8, -5.5, 1.6]],
     parts: [
-      { id: 'mandibula', name: 'Mandíbula', at: [0, 8.6, 6], r: 1.6, hp: 560, weak: 1.6, effect: 'weak', tag: 'devorar' },
-      { id: 'bracinhos', name: 'Bracinhos', at: [0, 6, 3.6], r: 1.2, hp: 300, weak: 2.2, effect: 'stun' },
-      { id: 'cauda', name: 'Cauda', at: [0, 4.6, -8], r: 1.7, hp: 520, weak: 1.3, effect: 'disable', tag: 'cauda' },
-      { id: 'pernas', name: 'Pernas', at: [0, 2, -0.4], r: 2.2, hp: 760, weak: 1.2, effect: 'slow' },
+      { id: 'mandibula', name: 'Mandíbula', at: [0, 8.9, 6.8], r: 1.7, hp: 560, weak: 1.6, effect: 'weak', tag: 'devorar' },
+      { id: 'bracinhos', name: 'Bracinhos', at: [0, 6.1, 4.6], r: 1.3, hp: 300, weak: 2.2, effect: 'stun' },
+      { id: 'cauda', name: 'Cauda', at: [0, 5.6, -8.6], r: 1.8, hp: 520, weak: 1.3, effect: 'disable', tag: 'cauda' },
+      { id: 'pernas', name: 'Pernas', at: [0, 2.6, 0], r: 2.4, hp: 760, weak: 1.2, effect: 'slow' },
     ],
     basic: [
       { kind: 'swipe', name: 'Mordida ancestral', dmg: 145, range: 7.5, arc: 1.1, kb: 12, windup: 0.36, cd: 1.25, anim: 'bite' },

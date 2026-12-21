@@ -10,6 +10,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",
+    "single": "node scripts/single.mjs",
     "start": "node server/index.js",
     "test": "node --test tests/*.test.mjs"
   },

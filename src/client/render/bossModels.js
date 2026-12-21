@@ -140,23 +140,7 @@ const DEFS = {
       Bx('tail2', [0, 3.8, -8.6], [0.3, 1.4, 1.2], '#bff6ff', { glow: true }),
     ],
   },
-  gorila: {
-    gait: 'biped', knuckle: true,
-    groups: { body: ['root', [0, 5, 0]], head: ['body', [0, 9.2, 1.6], 'cabeca', 'dark'], jaw: ['head', [0, 9.4, 2.8]], volcano: ['body', [0, 9.4, -2.2], 'vulcao', 'hide'],
-      armL: ['body', [-3.4, 8.6, 0.6], 'bracoE', 'dark'], armR: ['body', [3.4, 8.6, 0.6], 'bracoD', 'dark'], legL: ['body', [-1.5, 3.8, -0.4]], legR: ['body', [1.5, 3.8, -0.4]] },
-    shapes: [
-      E('body', [0, 7, 0.2], [6.8, 5.6, 4.9], '#3b2f2c', { pat: 'lava', col2: '#ff6a1a' }), E('body', [0, 7.2, 2], [4, 3.6, 1.6], '#5d4c45'), E('body', [0, 5, 0], [4.4, 2.6, 3.4], '#3b2f2c', { pat: 'lava', col2: '#ff6a1a' }),
-      E('head', [0, 10, 2.2], [2.7, 2.5, 2.5], '#3b2f2c', { pat: 'lava', col2: '#ff8a2a' }), Bx('head', [0, 10.6, 3.1], [2.6, 0.5, 0.6], '#2a201d'), E('head', [0, 9.7, 3.2], [2, 1.6, 1], '#7a6258'),
-      Bx('head', [-0.55, 10.2, 3.45], [0.4, 0.3, 0.2], '#ffb02a', { glow: true }), Bx('head', [0.55, 10.2, 3.45], [0.4, 0.3, 0.2], '#ffb02a', { glow: true }),
-      Bx('jaw', [0, 9, 3.2], [1.6, 0.5, 0.9], '#6b5248'),
-      Co('volcano', [0, 9.6, -2.4], [3, 2.6, 3], '#2a221f', { pat: 'lava', col2: '#ff6a1a' }), Cy('volcano', [0, 10.8, -2.4], [1.2, 0.4, 1.2], '#ff7a1a', { glow: true }),
-      ...mirror([
-        E('armL', [-4.2, 7.6, 0.8], [2.3, 3.8, 2.3], '#3b2f2c', { pat: 'lava', col2: '#ff6a1a' }), E('armL', [-4.6, 4.8, 1.4], [2.7, 3.5, 2.7], '#45372f', { pat: 'lava', col2: '#ff6a1a' }),
-        Bx('armL', [-4.6, 2.4, 1.6], [2.5, 2.1, 2.5], '#2a221f'), Bx('armL', [-4.6, 2.8, 2.9], [2.1, 0.7, 0.2], '#ff7a1a', { glow: true }),
-        E('legL', [-1.5, 2.5, -0.4], [2.1, 3.1, 2.3], '#3b2f2c', { pat: 'lava', col2: '#ff6a1a' }), Bx('legL', [-1.5, 0.45, 0.1], [2.2, 0.9, 2.8], '#2a221f'),
-      ]),
-    ],
-  },
+  // gorila: desenhado por render/gorila.js (modelo e animações do laboratório V10)
   tubarao: {
     gait: 'shark',
     groups: { body: ['root', [0, 3.4, 0]], jaw: ['body', [0, 2.9, 4.4], 'mandibula', 'dark'], fin: ['body', [0, 5.6, -0.4], 'barbatana', 'hide'], tail1: ['body', [0, 3.4, -3.8]], tail2: ['tail1', [0, 3.4, -6], 'cauda', 'hide'],
@@ -227,22 +211,7 @@ const DEFS = {
         E('legBL', [-1.3, 2.2, -1.9], [1.2, 3.4, 1.4], '#8fa8c8'), Bx('legBL', [-1.3, 0.35, -1.6], [1.1, 0.7, 1.4], '#4a5a80')]),
     ],
   },
-  tirano: {
-    gait: 'biped',
-    groups: { body: ['root', [0, 5.4, -0.4]], head: ['body', [0, 7.4, 2.8]], jaw: ['head', [0, 8.3, 4.2], 'mandibula', 'dark'], armL: ['body', [-1.4, 6.6, 3.1], 'bracinhos', 'dark'], armR: ['body', [1.4, 6.6, 3.1], 'bracinhos', 'dark'],
-      tail1: ['body', [0, 5, -2.8]], tail2: ['tail1', [0, 4.6, -6], 'cauda', 'hide'], legL: ['body', [-1.7, 5, -0.4], 'pernas', 'dark'], legR: ['body', [1.7, 5, -0.4], 'pernas', 'dark'] },
-    shapes: [
-      E('body', [0, 5.7, 0], [4.1, 4.5, 6.3], '#4caf50', { pat: 'scale', col2: '#a6e05a' }), E('body', [0, 4.9, 0.7], [3, 3, 4.8], '#dce6a6'),
-      ...[-2.2, -1, 0.2, 1.4].map((z) => Co('body', [0, 8.1, z], [0.7, 1.1, 0.9], '#2f7a34')),
-      E('head', [0, 7.5, 2.7], [2.5, 2.7, 2.5], '#4caf50', { pat: 'scale' }), Bx('head', [0, 8.9, 4.7], [2.7, 2.2, 3.7], '#4caf50', { pat: 'scale' }), Bx('head', [0, 9.8, 4.4], [2.8, 0.4, 1.4], '#2f7a34'),
-      Bx('head', [-1.1, 9.4, 5.2], [0.4, 0.35, 0.4], '#ffd02a', { glow: true }), Bx('head', [1.1, 9.4, 5.2], [0.4, 0.35, 0.4], '#ffd02a', { glow: true }),
-      ...[-0.9, -0.3, 0.3, 0.9].map((x) => Co('head', [x, 7.9, 6.2], [0.28, 0.55, 0.28], '#ffffff', { rot: [Math.PI, 0, 0] })),
-      Bx('jaw', [0, 7.8, 5.5], [2.3, 0.7, 3.1], '#dce6a6'), ...[-0.8, -0.2, 0.4].map((x) => Co('jaw', [x, 8.35, 6.4], [0.25, 0.5, 0.25], '#ffffff')),
-      ...mirror([E('armL', [-1.4, 6, 3.4], [0.6, 1.4, 0.6], '#4caf50', { rot: [0.5, 0, 0] }), Bx('armL', [-1.4, 5.4, 3.9], [0.5, 0.3, 0.4], '#2f7a34'),
-        E('legL', [-1.8, 4, -0.4], [2.1, 3.5, 2.7], '#4caf50', { pat: 'scale' }), E('legL', [-1.8, 1.8, 0], [1.4, 2.6, 1.4], '#3f9a44'), Bx('legL', [-1.8, 0.4, 0.6], [1.7, 0.8, 2.6], '#2f7a34')]),
-      E('tail1', [0, 5.1, -4.2], [2.7, 2.5, 3.7], '#4caf50', { pat: 'scale' }), E('tail2', [0, 4.7, -7.4], [1.5, 1.5, 3.7], '#4caf50', { pat: 'scale' }),
-    ],
-  },
+  // tirano: desenhado por render/tirano.js (malha facetada e animação procedural)
 };
 const LIB = {};
 function buildLib(type) {

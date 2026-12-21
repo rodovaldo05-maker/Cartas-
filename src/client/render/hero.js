@@ -5,25 +5,22 @@ import * as THREE from 'three';
 import { criarGuerreiro, criarMovimento, clips } from '../../vendor/guerreiro.js';
 
 // adereços do laboratório que não pertencem ao guerreiro em jogo (placa de treino, parede, alvo, peças do gigante)
+// (as juntas 127 em diante são o Gorila Vulcânico e seus efeitos, desenhados por render/gorila.js)
 const DROP = new Set([39, 40, 41, 42, 69, 70, ...Array.from({ length: 14 }, (_, i) => 83 + i), ...Array.from({ length: 10 }, (_, i) => 98 + i)]);
 const SCARF = new Set([11, 12, 13]);
 
 let ASSETS = null;
-export function heroAssets() {
-  if (ASSETS) return ASSETS;
-  const hero = criarGuerreiro();
-  const mv = criarMovimento(hero);
-  const clip = Object.fromEntries(clips.map((c) => [c.id, c]));
-  // subconjunto da malha: só triângulos de articulações mantidas
+/** geometria só com os triângulos das articulações aceitas por keep(j), no formato original de 20 bytes */
+export function subsetGeometry(hero, keep) {
   const V = hero.vertices, I = hero.indices, nv = V.length / 20;
-  const keep = new Int32Array(nv).fill(-1); let count = 0;
+  const map = new Int32Array(nv).fill(-1); let count = 0;
   const tri = [];
   for (let t = 0; t < I.length; t += 3) {
-    const j = V[I[t] * 20 + 18]; if (DROP.has(j)) continue;
-    for (let k = 0; k < 3; k++) { const v = I[t + k]; if (keep[v] < 0) keep[v] = count++; tri.push(keep[v]); }
+    const j = V[I[t] * 20 + 18]; if (!keep(j)) continue;
+    for (let k = 0; k < 3; k++) { const v = I[t + k]; if (map[v] < 0) map[v] = count++; tri.push(map[v]); }
   }
   const buf = new Uint8Array(count * 20);
-  for (let v = 0; v < nv; v++) if (keep[v] >= 0) buf.set(V.subarray(v * 20, v * 20 + 20), keep[v] * 20);
+  for (let v = 0; v < nv; v++) if (map[v] >= 0) buf.set(V.subarray(v * 20, v * 20 + 20), map[v] * 20);
   const g = new THREE.BufferGeometry();
   const i16 = new THREE.InterleavedBuffer(new Int16Array(buf.buffer), 10);
   const u8 = new THREE.InterleavedBuffer(buf, 20);
@@ -33,8 +30,18 @@ export function heroAssets() {
   g.setAttribute('rpa', new THREE.InterleavedBufferAttribute(u8, 2, 16, true));
   g.setAttribute('joint', new THREE.InterleavedBufferAttribute(u8, 1, 18, false));
   g.setIndex(new THREE.Uint32BufferAttribute(tri, 1));
+  g.userData.vertices = count;
+  return g;
+}
+export function heroAssets() {
+  if (ASSETS) return ASSETS;
+  const hero = criarGuerreiro();
+  const mv = criarMovimento(hero);
+  const clip = Object.fromEntries(clips.map((c) => [c.id, c]));
+  const g = subsetGeometry(hero, (j) => j < 127 && !DROP.has(j));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.6);
   g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.5, -0.2, -1.5), new THREE.Vector3(1.5, 2.4, 1.5));
+  const count = g.userData.vertices, tri = { length: g.index.count };
   ASSETS = { hero, mv, clip, geometry: g, joints: hero.juntas.length, vertices: count, triangles: tri.length / 3, ind: (n) => mv.ind(n) };
   return ASSETS;
 }

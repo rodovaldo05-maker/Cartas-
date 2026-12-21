@@ -1,5 +1,6 @@
-// Extraído sem alterações de assets/originais/RoubaBoss-laboratorio-de-movimento.html (gerador paramétrico do
-// guerreiro + catálogo de movimentos + motor de poses). Só as linhas 'module.exports' viraram exportações ES.
+// Gerador paramétrico do guerreiro e do Gorila Vulcânico + motor de movimento, copiados sem alterações do
+// "Laboratório de movimento" do autor (assets/originais/RoubaBoss_Gorila_V10.html, linhas 164–3759). Só a exportação foi adicionada.
+
 'use strict';
 /*
  * ROUBA-BOSS | Gerador paramétrico do guerreiro
@@ -721,6 +722,237 @@ function criarGuerreiro({cores={},altura=1.8}={}) {
    extra('Vapor '+i);box('Fumaça',zero,[43,46,58],i%2?cyan:aro,11);
    extra('Rastro '+i);cyl('Luz',zero,19,1002,i<3?luz:i<6?sol:brasa,'z',0,6);
   }
+  // Gorila Vulcânico. Os centros de cada conjunto são locais à junta.
+  {
+   const rocha=['242333','383448','494357','5D586D','302C3C','736A7E'].map((hex,i)=>mat('Basalto '+i,hex,.14,.77));
+   const [carvao,pedra,ardosia,cinza,escura,prata]=rocha;
+   const fogo=mat('Lava','FA3804',.05,.5,1.4),quente=mat('Fenda','FF9C10',.03,.53,1.75);
+   const ouro=mat('Coroa real','FFBC19',.53,.36,.52),olho=mat('Olho aceso','FFB311',0,.4,1.81);
+   const marfim=mat('Caninos','FFE6B6'),breu=mat('Cavidade','160F1D'),gengiva=mat('Boca do gorila','5A1922'),lingua=mat('Língua','D4492E');
+   const bloco=(pos,size,m,b,ang)=>box('Basalto',pos,size,m,b,ang);
+   const cristal=(pos,w,d,h,m,ang)=>loft('Pico',pos,[[0,w,d,w*.16],[h*.51,.79*w,.77*d,w*.12],[h,.28*w,.32*d,.05*w]],m,6,ang);
+   const painel=(pts,y,d,m,b=12)=>panel('Faceta',pts,y,d,m,b);
+   const dupla=(j,pts,y,d,m,b)=>painel(pts.map(([x,z])=>[x*j,z]),y,d,m,b);
+   const veio=(p,q,r,m=fogo)=>{
+    const v=sub(q,p),D=Math.hypot(...v);
+    bloco(mul(add(p,q),.5),[r,r,D+r*.44],m,3,[0,Math.acos(v[2]/D)/rad,Math.atan2(v[1],v[0])/rad]);
+   };
+   extra('G • tronco');
+   loft('Caixa torácica',zero,[[-522,537,477,123,0,120],[-213,871,670,117,0,78],[65,1180,763,173],[273,1021,675,122],[428,596,490,110]],carvao,43);
+   for(const j of [-1,1]){
+    dupla(j,[[80,125],[463,236],[547,46],[374,-71],[153,-147],[73,-53]],-289,222,fogo,29);
+    dupla(j,[[101,107],[450,215],[534,66],[391,-42],[154,-129],[79,-60]],-339,197,pedra,36);
+    dupla(j,[[131,85],[428,181],[470,78],[364,-11],[178,-83]],-436,26,ardosia,10);
+    for(let i=0;i<3;i++)bloco([j*(181-i*18),-213+33*i,-207-i*109],[270-i*34,164,145],rocha[(i+1)%3],35,[3,-j*22,0]);
+    for(let i=0;i<3;i++)cristal([j*(376-i*83),119+i*74,169+i*41],167,184,255-i*23,i===1?ardosia:escura,[-27,j*23,0]);
+    for(let i=0;i<4;i++)bloco([j*247,292-i*14,215-159*i],[430-i*66,185,236],rocha[i%3],45,[8,j*22,j*11]);
+    veio([j*110,-417,-78],[j*277,-406,-13],25,quente);
+   }
+   for(let i=0;i<4;i++)cristal([0,236+i*57,319-i*131],156,117,214-i*30,ardosia,[-37-i*13,0,0]);
+   extra('G • núcleo');
+   for(const [r,y,m] of [[181,5,escura],[161,-27,fogo],[145,-56,carvao],[122,-77,quente],[101,-92,fogo],[78,-109,quente],[39,-120,luz]])
+    cyl('Coração', [0,y,0],r,49,m,'y',8,8);
+   extra('G • cabeça');
+   loft('Crânio',zero,[[-217,393,355,71],[-104,554,459,106],[122,550,459,94],[242,384,377,92,0,36],[294,194,277,52,0,61]],pedra,25);
+   for(let j of [-1,1]){
+    bloco([j*262,8,14],[113,104,155],ardosia,29,[2,j*18,0]);
+    bloco([j*285,-37,22],[57,28,86],carvao,10,[0,j*17,0]);
+    for(let i=0;i<3;i++)dupla(j,[[178+i*18,129-i*65],[302+i*25,68-i*35],[345-i*24,-38-i*101],[242-i*8,-109-i*78],[160,-45-i*58]],-90-i*35,165,i===1?cinza:ardosia,23);
+    dupla(j,[[27,128],[185,163],[208,69],[164,12],[50,21]],-224,76,breu,12);
+    dupla(j,[[47,98],[174,130],[165,66],[122,46],[62,54]],-268,31,fogo,6);
+    dupla(j,[[58,92],[156,109],[143,65],[80,60]],-289,21,olho,5);
+    bloco([j*103,-304,82],[15,10,37],breu,3);
+    bloco([j*93,-312,94],[11,9,12],luz,2);
+    dupla(j,[[0,114],[186,203],[254,149],[203,97],[98,107],[28,73]],-251,133,cinza,18);
+    dupla(j,[[22,117],[180,189],[192,163],[53,98]],-319,19,prata,6);
+    cristal([j*73,89,217],126,164,118,cinza,[-25,j*22,0]);
+   }
+   bloco([0,-224,-49],[372,260,154],ardosia,49,[-6,0,0]);
+   bloco([0,-343,4],[217,94,94],cinza,23);
+   for(let j of [-1,1])bloco([j*52,-393,1],[72,21,41],breu,12,[0,j*21,0]);
+   bloco([0,-222,-143],[324,162,165],breu,36);
+   bloco([0,-325,-58],[333,103,59],gengiva,19);
+   for(let i=0;i<4;i++)bloco([(i-1.5)*40,-373,-86],[39,43,42],marfim,6);
+   for(let j of [-1,1])cristal([j*119,-361,-58],67,76,125,marfim,[176,j*5,0]);
+   extra('G • mandíbula');
+   bloco([0,-100,-68],[373,278,121],ardosia,40);
+   bloco([0,-121,-32],[316,208,79],gengiva,21);
+   bloco([0,-125,4],[223,151,42],lingua,17);
+   for(let j of [-1,1]){
+    bloco([j*155,-51,8],[66,168,163],escura,25,[-19,0,0]);
+    cristal([j*118,-211,-24],53,50,88,marfim,[-6,j*7,0]);
+   }
+   for(let i=0;i<4;i++)bloco([(i-1.5)*40,-230,-14],[38,39,29],marfim,5);
+   extra('G • coroa');
+   for(let k=0;k<10;k++){
+    const a=k*Math.PI/5,x=Math.sin(a),y=Math.cos(a);
+    bloco([x*153,y*153,0],[102,33,46],ouro,6,[0,0,-36*k]);
+    if(k%2===0)cristal([x*153,y*153,14],85,38,95,ouro,[-y*16,x*16,-36*k]);
+    else bloco([x*187,y*187,38],[21,21,21],quente,2,[45,45,0]);
+   }
+   for(const j of [-1,1]){
+    extra('G • ombro '+j);
+    bloco(zero,[460,464,438],fogo,118);
+    const casca=[[[0,-121,102],[344,281,231],[-7,8,4]],[[142,-129,-55],[236,256,233],[8,19,0]],[[-102,-158,-82],[249,207,181],[-8,-16,-2]],[[189,48,60],[158,288,281],[0,18,13]],[[41,167,-39],[314,201,341],[0,-8,0]],[[2,23,184],[345,266,175],[-9,0,8]]];
+    for(let [i,[[x,y,z],size,[a,b,c]]] of casca.entries())bloco([j*x,y,z],size,[ardosia,pedra,pedra,ardosia,escura,cinza][i],45,[a,b*j,c*j]);
+    bloco([j*201,-151,54],[85,130,176],pedra,21,[20,j*14,0]);
+    veio([j*45,-259,-13],[j*52,-233,-164],12,fogo);
+    veio([-j*152,-247,15],[j*39,-254,-13],18,quente);veio([j*39,-254,-13],[j*157,-233,37],19,fogo);
+    for(let i=0;i<2;i++)cristal([j*(62+124*i),86,171-i*58],114,112,201-i*15,carvao,[-15,j*29,0]);
+    for(const [part,w,L] of [['braço',333,535],['antebraço',399,662],['coxa',353,367],['canela',252,329]]){
+     extra('G • '+part+' '+j);
+     const front=part==='antebraço',leg=part==='coxa'||part==='canela';
+     const face=leg?pedra:fogo;
+     loft('Musculatura',zero,[[-L-20,w*.7,w*.72,w*.19],[-.60*L,w,w*.97,w*.18],[-.27*L,w*.95,w*.97,w*.22],[33,w*.69,w*.64,w*.16]],face,23);
+     for(let i=0;i<3;i++){
+      const size=w*[.85,1,.87][i];
+      bloco([0,0,-(.14+.333*i)*L],[size*1.085,size*1.07,L*.357],rocha[(i+1)%3],L*.077,[3-i*4,j*(4-i*4),i*17]);
+     }
+     for(let i=0;i<5;i++){
+      let a=2*Math.PI*i/5;
+      bloco([Math.sin(a)*w*.415,Math.cos(a)*w*.415,-L*.47],[w*.41,w*.30,L*(i%2?.51:.43)],rocha[(i+1)%5],w*.09,[6,j*9,-i*72]);
+     }
+     if(front)for(let i=0;i<3;i++)cristal([j*157,113,-121-158*i],121,127,137,carvao,[-39,j*53,0]);
+    }
+    extra('G • punho '+j);
+    bloco([0,-1,-26],[431,389,298],fogo,82);
+    bloco([0,22,29],[428,386,242],ardosia,61,[-13,0,0]);
+    for(let i=0;i<4;i++){
+     const x=j*(i-1.5)*110;
+     bloco([x,-132,-52],[106,206,187],i%2?pedra:escura,24,[-17,j*4,0]);
+     bloco([x,-140,-173],[104,192,119],i%2?ardosia:pedra,25,[0,0,0]);
+     bloco([x,-224,-179],[69,28,45],cinza,10);
+    }
+    for(let i=0;i<3;i++)veio([j*(i-1)*111,-213,41],[j*(i-1)*110,-227,-56],11,quente);
+    bloco([-j*208,-47,-119],[139,232,151],pedra,31,[18,-j*18,0]);
+    extra('G • pé '+j);
+    bloco([0,-47,-10],[315,421,190],pedra,44);
+    for(let i=0;i<4;i++)bloco([j*(i-1.5)*82,-248,-38],[81,168,134],i%2?cinza:ardosia,17);
+   }
+   // Colunas e jato de magma. Cada formação tem eixo e escala independentes.
+   for(let i=0;i<3;i++){
+    extra('G • coluna '+i);
+    cristal(zero,265,264,1020,fogo);
+    cristal([0,-24,42],180,227,1090,quente);
+    for(let j=0;j<6;j++){
+     const ang=j*Math.PI/3;
+     cristal([151*Math.cos(ang),151*Math.sin(ang),0],152,146,399+97*(j%3),rocha[1+j%3],[11*Math.sin(ang),-11*Math.cos(ang),j*60]);
+    }
+   }
+   for(let i=0;i<12;i++){
+    extra('G • fluxo '+i);
+    bloco(zero,[125,140,255],i%3?fogo:quente,35);
+    bloco([67,-41,22],[58,70,174],quente,16);
+    bloco([-58,37,-17],[60,72,131],i%2?quente:pedra,14);
+   }
+   const vapor=mat('Cinza quente','B7ABAF',.02,.98);
+   for(let i=0;i<10;i++){
+    extra('G • vapor '+i);bloco(zero,[79,91,89],i%3?vapor:prata,31,[22,28,40]);
+   }
+   for(let j of [-1,1]){
+    extra('G • crista '+j);
+    for(let i=0;i<4;i++){
+     cristal([j*(i-1.4)*96,0,-39],99,126,234+84*(i%2),i%2?quente:fogo,[-24,j*(i-1)*16,0]);
+     cristal([j*(i-1.4)*96,-28,-56],123,118,161,cinza,[-18,j*(i-1)*16,0]);
+    }
+   }
+   // A paleta de juntas usa um byte por grupo. Peças repetidas são instanciadas por matriz.
+   const obs=mat('Obsidiana','29314B',.66,.27),gelo=mat('Coroa vinculada','25DFFF',.19,.32,1.55);
+   for(let j of [-1,1]){
+    extra('G • íris '+j);
+    dupla(j,[[43,99],[175,132],[169,62],[122,42],[57,50]],-313,19,gelo,5);
+    bloco([j*103,-329,82],[16,11,38],breu,3);
+    extra('G • manopla '+j);
+    bloco(zero,[564,467,533],fogo,112);
+    for(let k=-1;k<=1;k++)bloco([k*158,-215,0],[112,89,363],quente,32,[0,k*6,0]);
+    for(let i=0;i<3;i++){
+     extra('G • escama '+j+' '+i);
+     bloco(zero,[335,162,209],obs,37,[0,-j*13,0]);
+     bloco([0,-84,18],[255,17,24],i===1?quente:fogo,4,[0,-j*13,0]);
+     cristal([j*101,8,45],126,98,164,ardosia,[-17,j*36,0]);
+    }
+   }
+   extra('G • vínculo');
+   for(const [r,y,tinta] of [[169,-20,obs],[148,-55,gelo],[120,-76,carvao],[93,-98,gelo],[46,-121,luz]])
+     cyl('Controle',[0,y,0],r,46,tinta,'y',6,8);
+   for(let i=0;i<4;i++){
+    extra('G • bólido '+i);
+    bloco(zero,[296,308,316],fogo,74,[8,0,15]);
+    for(let j=0;j<5;j++){const a=j*Math.PI*.4;bloco([127*Math.cos(a),124*Math.sin(a),14],[116,102,226],rocha[j],28,[j*8,0,j*72])}
+    cristal([0,0,89],168,173,472,quente);
+   }
+   for(let i=0;i<9;i++){
+    extra('G • falha '+i);
+    bloco([0,0,5],[299,364,18],fogo,9,[0,0,i%2?21:-19]);
+    cristal([0,0,0],211,208,784,quente);
+    cristal([-69,-78,0],164,125,498,i%2?pedra:fogo,[-8,-7,0]);
+   }
+   for(let i=0;i<2;i++){
+    extra('G • arco '+i);
+    for(let j=0;j<24;j++){
+     const a=j*Math.PI/12;
+     bloco([Math.sin(a)*498,Math.cos(a)*498,0],[136,41,37],i?gelo:quente,7,[0,0,-15*j]);
+    }
+   }
+   extra('G • cetro');cyl('Rocha',zero,77,707,pedra,'z',6,9);
+   bloco([0,0,398],[471,497,509],fogo,107);
+   for(let k=0;k<7;k++)bloco([k&1?130:-130,k&2?134:-134,398+(k&4?127:-127)],[255,248,246],rocha[k%4],52,[7,9,k*3]);
+   extra('G • viga');cyl('Núcleo',zero,74,1005,quente,'z',0,10);
+   for(let j=0;j<5;j++){const a=j*Math.PI*.4;cyl('Raio',[88*Math.cos(a),88*Math.sin(a),0],16,1002,fogo,'z',0,7)}
+   extra('G • coluna partida');
+   cristal([0,0,0],627,556,1470,ardosia);
+   cristal([111,141,0],345,427,967,pedra);
+   for(let j=0;j<5;j++){
+    extra('G • alvo '+j);
+    bloco([0,0,63],[411,391,138],obs,39);
+    cristal([0,0,115],281,255,577,quente);
+    cristal([78,-91,112],155,158,357,fogo,[-16,15,0]);
+   }
+   for(let j=0;j<2;j++){
+    extra('G • totem '+j);
+    for(let k=0;k<4;k++){
+     cyl('Obsidiana',[0,0,154+k*297],215-11*k,286,rocha[k], 'z',22,7);
+     cyl('Anel',[0,0,292+k*297],189-11*k,27,k===3?quente:fogo,'z',4,7);
+    }
+    cristal([0,0,1164],287,272,407,ardosia);
+   }
+   for(let j=0;j<3;j++){
+    extra('G • vigia '+j);
+    bloco(zero,[442,312,409],obs,91,[0,45,0]);bloco([0,-92,0],[318,217,317],fogo,61,[0,45,0]);
+    bloco([0,-156,0],[261,152,217],carvao,48,[0,45,0]);bloco([0,-241,0],[173,57,73],quente,18);
+    for(let s of [-1,1])cristal([s*126,0,87],138,155,279,ardosia,[0,33*s,0]);
+    for(let s of [-1,1]){
+     extra('G • asa '+j+' '+s);
+     for(let k=0;k<3;k++)bloco([s*(133+k*83),0,56-k*101],[281,81,95],k===1?fogo:cinza,19,[0,-31*s,0]);
+    }
+   }
+   for(let j=0;j<7;j++){
+    extra('G • ferida '+j);
+    for(let k=0;k<4;k++)bloco([(k%2)*24,0,93-k*63],[31,22,95],k%2?quente:fogo,6,[0,k%2?-39:39,0]);
+    bloco([27,0,-163],[24,19,103],fogo,5);
+   }
+   extra('G • meteoro');bloco(zero,[354,366,351],fogo,89);
+   for(let i=0;i<8;i++)bloco([i&1?93:-93,i&2?93:-93,i&4?93:-93],[186,178,179],rocha[i%4],47,[i*5,2,9]);
+   for(let i=0;i<14;i++){extra('G • fragmento '+i);bloco(zero,[46,46,81],i%3?quente:pedra,9)}
+   extra('G • onda');
+   for(let i=0;i<32;i++){
+    const a=i*Math.PI/16;
+    bloco([Math.sin(a)*483,Math.cos(a)*483,0],[92,24,22],i%2?quente:fogo,5,[0,0,-i*11.25]);
+   }
+   extra('IV • porta');
+   for(let i=0;i<16;i++){
+    const a=i*Math.PI/8;
+    bloco([Math.sin(a)*171,0,Math.cos(a)*171],[59,15,13],aqua,3,[0,i*22.5,0]);
+    if(i%2===0)bloco([Math.sin(a)*207,0,Math.cos(a)*207],[37,19,31],cyan,4,[0,i*22.5,0]);
+   }
+   extra('IV • cubo');
+   for(let j of [-1,1])for(let k of [-1,1]){
+    bloco([0,j*72,k*72],[153,9,9],aqua,2);
+    bloco([j*72,0,k*72],[9,153,9],aqua,2);
+    bloco([j*72,k*72,0],[9,9,153],aqua,2);
+   }
+   for(let i=0;i<10;i++){extra('IV • pixel '+i);bloco(zero,[24,24,24],i%2?cyan:aqua,4)}
+  }
   // Formato intercalado WebGL. Posição e normal ocupam seis inteiros de 16 bits.
   const bytes=new Uint8Array(20*dados.length),shorts=new Int16Array(bytes.buffer);
   for(let i=0;i<dados.length;i++){
@@ -741,6 +973,7 @@ function criarGuerreiro({cores={},altura=1.8}={}) {
   }
   return {nHeroi,totalHeroi,pecas,juntas,vertices:bytes,indices:new Uint32Array(faces),matrizes,escala};
 }
+
 
 
 
@@ -804,6 +1037,130 @@ const catalogo=[
  ['defeat','Derrota de joelhos',88,'0 Ceder|19 Primeiro joelho|34 Segundo joelho|48 Baixar cabeça|68 Repouso'],
  ['scarf','Ajustar cachecol',81,'0 Olhar|17 Segurar|29 Puxar|43 Ajeitar|60 Soltar']]],
 
+ ['Gorila Vulcânico',[
+ ["gLateral", "Salto lateral", 68, "0 Preparar|14 Saltar|29 Suspensão|48 Pouso"],
+ ["gSkid", "Derrapagem", 56, "0 Travar|17 Raspar o chão|36 Firmar"],
+ ["gRageRun", "Corrida enfurecida", 60, "0 Arranque|16 Primeira passada|30 Trocar|46 Impulso"],
+ ["gCliff", "Escalada de basalto", 116, "0 Mirar|20 Alcançar|52 Escalar|80 Impulsionar|102 Soltar"],
+ ["gWallPunch", "Soco contra o paredão", 84, "0 Recuar|31 Mirar|43 Romper|64 Soltar"],
+ ["gPress", "Pisoteamento brutal", 84, "0 Erguer|23 Mirar|39 Esmagar|59 Retirar"],
+ ["gAirChain", "Combo aéreo", 96, "0 Agachar|22 Saltar|34 Direita|51 Esquerda|66 Impacto"],
+ ["gFeint", "Finta e contra-ataque", 86, "0 Ameaçar|20 Suspender|34 Trocar|49 Revidar"],
+ ["gLegSnare", "Captura pelas pernas", 94, "0 Abaixar|24 Prender|46 Inverter|68 Soltar"],
+ ["gDrag", "Arrastar pelo chão", 103, "0 Investir|19 Prender|48 Arrastar|75 Largar"],
+ ["gPitch", "Arremesso contra o pilar", 110, "0 Agarrar|25 Erguer|56 Arremessar|76 Colisão"],
+ ["gLimp", "Passo manco", 80, "0 Apoiar|19 Vacilar|43 Arrastar|63 Reapoiar"],
+ ["gDeadArm", "Braço inutilizado", 92, "0 Recuo|16 Ceder|39 Amparar|76 Soltar"],
+ ["gPant", "Exaustão profunda", 114, "0 Ceder|24 Inspirar|48 Expirar|71 Inspirar|94 Expirar"],
+ ["gShieldCore", "Proteger a fissura", 90, "0 Contrair|19 Cruzar braços|47 Espiar|73 Soltar"],
+ ["gPillar", "Arrancar um pilar", 116, "0 Inclinar|27 Segurar|50 Arrancar|77 Lançar|95 Impacto"],
+ ["gShatter", "Pulverizar rocha", 84, "0 Erguer|24 Prender|38 Esmagar|62 Espalhar"],
+ ["gFloor", "Arrancar o piso", 108, "0 Afundar|29 Fincar|48 Erguer|72 Projetar|89 Estilhaçar"],
+ ["gSwat", "Esmagar o invasor nas costas", 84, "0 Localizar|23 Erguer|42 Golpear|66 Sacudir"],
+ ["gStrip", "Arrancar a manopla", 92, "0 Aguardar|23 Agarrar|47 Puxar|68 Soltar"],
+ ["gVolDeath", "Derrota vulcânica", 117, "0 Oscilar|36 Ceder|65 Tombar|89 Esfriar"],
+ ["gStone", "Petrificação", 118, "0 Resistir|36 Enrijecer|70 Cristalizar|95 Imóvel"],
+ ["gDetonate", "Explosão do núcleo", 112, "0 Comprimir|32 Sobrecarga|52 Ruptura|80 Dissipar"],
+ ['gRun','Corrida sobre os punhos',42,'0 Impulso|10 Suspensão|21 Troca de apoio|32 Alcançar'],
+ ['gTurn45','Curva de 45°',36,'0 Inclinar|12 Girar|27 Plantar'],
+ ['gTurn90','Curva de 90°',52,'0 Olhar|15 Cruzar|35 Pivotar|46 Firmar'],
+ ['gTurn180','Meia-volta',70,'0 Localizar|15 Empurrar|36 Virar|60 Travar'],
+ ['gBrake','Freada com derrapagem',55,'0 Correr|12 Cravar punhos|20 Arrastar|39 Erguer'],
+ ['gDodge','Esquiva lateral explosiva',43,'0 Apoiar|7 Disparar|17 Suspensão|27 Frear|37 Apoiar'],
+ ['gRetreat','Salto para trás',64,'0 Encolher|13 Impulsão|27 Ápice|41 Aterrissar|54 Estabilizar'],
+ ['gTall','Marcha de intimidação',104,'0 Erguer|24 Primeiro passo|49 Encarar|69 Segundo passo|87 Abaixar'],
+ ['gSniff','Procurar pelo cheiro',111,'0 Farejar|24 Esquerda|56 Direita|83 Localizar'],
+ ['gTaunt','Desafio',98,'0 Erguer braço|21 Chamar|44 Chamar de novo|64 Mostrar presas|80 Apoiar'],
+ ['gGrab','Agarrar com uma mão',94,'0 Perseguir|18 Estender|31 Prender|57 Erguer|74 Soltar|86 Pousar'],
+ ['gCrush','Esmagar a presa',99,'0 Alcançar|18 Segurar|42 Erguer|56 Esmagar|73 Abrir mão|90 Retomar'],
+ ['gThrow','Arremessar o caçador',112,'0 Mirar|17 Agarrar|39 Armar|53 Soltar|78 Queda|96 Recuperar'],
+ ['gBite','Mordida de basalto',66,'0 Rosnar|19 Expor presas|32 Morder|44 Puxar|57 Recuar'],
+ ['gHead','Cabeçada',62,'0 Recuar|16 Armar|27 Impacto|41 Recolher'],
+ ['gClap','Palmas esmagadoras',79,'0 Abrir|26 Carregar|39 Esmagar|51 Soltar|70 Apoiar'],
+ ['gSpin','Giro de 360°',84,'0 Armar|18 Estender|34 Varrer|54 Retorno|70 Frear'],
+ ['gDrum','Soco sísmico em série',110,'0 Armar|23 Direita|40 Esquerda|57 Direita|74 Esquerda|92 Apoiar'],
+ ['gClub','Clava de rocha',102,'0 Cavar|15 Arrancar|42 Erguer|58 Golpear|72 Estilhaçar|91 Recolher'],
+ ['gCounter','Bloqueio e contra-ataque',80,'0 Fechar|12 Bloquear|29 Desviar|43 Revidar|63 Retomar'],
+ ['gRain','Chuva de meteoros',130,'0 Invocar|28 Ascender|51 Queda 1|69 Queda 2|87 Queda 3|105 Queda 4'],
+ ['gForge','Punhos de magma',94,'0 Canalizar|21 Fundir|40 Direita|61 Esquerda|84 Esfriar'],
+ ['gBurst','Explosão do núcleo',90,'0 Proteger|25 Comprimir|43 Explodir|60 Recuo|80 Esfriar'],
+ ['gWall','Muralha de lava',112,'0 Cravar|24 Fissura|40 Subir|67 Sustentar|86 Desmoronar'],
+ ['gCrack','Fissura direcionada',91,'0 Apontar|23 Golpear|37 Propagar|53 Romper|76 Fechar'],
+ ['gBeam','Raio contínuo do peito',114,'0 Separar braços|29 Acender|39 Disparo|58 Pulso|77 Pulso final|92 Dissipar'],
+ ['gArmor','Armadura de obsidiana',106,'0 Atrair|25 Suspender|51 Encaixar|69 Blindar|91 Fixar'],
+ ['gUltimate','Erupção máxima',158,'0 Reunir magma|31 Erguer|58 Cravar|69 Explosão|89 Onda 2|109 Onda 3|135 Esgotar'],
+ ['gFaceHit','Impacto na cabeça',39,'0 Contato|6 Virar rosto|18 Voltar|32 Focar'],
+ ['gArmHit','Impacto no braço',44,'0 Contato|7 Recolher|19 Amparar|34 Apoiar'],
+ ['gLegHit','Impacto na perna',52,'0 Contato|9 Levantar pé|23 Claudicar|42 Repor'],
+ ['gChestHit','Impacto no peito',46,'0 Contato|7 Arquear|23 Expirar|38 Repor'],
+ ['gTrip','Tropeço na corrida',80,'0 Acelerar|19 Tropeçar|33 Cair|47 Arrastar|65 Recuperar'],
+ ['gCrash','Colisão contra obstáculo',84,'0 Arrancar|23 Colidir|36 Recuar|52 Atordoar|70 Erguer'],
+ ['gProne','Queda de frente',62,'0 Ceder|21 Tombar|36 Bater|49 Repousar'],
+ ['gProneUp','Levantar de frente',65,'0 Apoiar mãos|17 Empurrar|34 Dobrar pernas|56 Firmar'],
+ ['gSupine','Queda de costas',68,'0 Desequilibrar|21 Arquear|41 Cair|55 Repousar'],
+ ['gSupineUp','Levantar de costas',81,'0 Dobrar|22 Balançar|46 Sentar|70 Erguer'],
+ ['gSideFall','Queda lateral',61,'0 Perder apoio|21 Girar|36 Bater|50 Acomodar'],
+ ['gSideUp','Levantar de lado',69,'0 Cotovelo|18 Girar|40 Impulsionar|56 Equilibrar'],
+ ['gProtect','Proteger o ferimento',86,'0 Recuar|18 Cobrir braço|52 Sustentar|72 Soltar'],
+ ['gShed','Perder placas de basalto',72,'0 Rachar|17 Desprender|36 Estilhaçar|54 Ceder'],
+ ['gRegen','Regenerar placas',95,'0 Acender|20 Reunir|49 Reconstruir|72 Selar'],
+ ['gRip','Puxar o cabo da manopla',96,'0 Disparo|18 Segurar cabo|38 Puxar|56 Romper|79 Soltar'],
+ ['gCatch','Interceptar a escalada',113,'0 Lançar|18 Subir|42 Agarrar|65 Segurar|78 Soltar|98 Pousar'],
+ ['gReach','Alcançar as costas',98,'0 Montar|22 Procurar|45 Tentar alcançar|69 Girar|88 Repor'],
+ ['gCover','Proteger a coroa',85,'0 Detectar|17 Erguer mãos|39 Cobrir|64 Abrir'],
+ ['gShakeOff','Sacudir ombros e costas',110,'0 Prender|19 Ombro direito|43 Ombro esquerdo|69 Sacudir costas|91 Soltar'],
+ ['gResist','Resistir ao roubo',107,'0 Disparar|18 Engatar|39 Disputar|64 Resistir|88 Romper'],
+ ['gKneel','Ajoelhar enfraquecido',76,'0 Vacilar|23 Dobrar perna|45 Apoiar joelho|64 Baixar cabeça'],
+ ['gReject','Resistir à possessão',83,'0 Contestar|20 Convulsão|43 Sustentar|67 Ceder'],
+ ['gTransfer','Transferência de energia',101,'0 Ligar coroa|21 Extrair|47 Converter|76 Absorver|94 Concluir'],
+ ['gConvert','Conversão dos olhos e núcleo',67,'0 Apagar|16 Núcleo|33 Olhos|52 Pulsar'],
+ ['gAwake','Despertar sob controle',93,'0 Ajoelhado|22 Erguer|48 Expandir|63 Rugir|79 Alinhar'],
+ ['gNorth','Posse • frente',48,'0 Avançar|12 Apoiar|24 Trocar|36 Impulsionar'],
+ ['gNE','Posse • diagonal direita',48,'0 Avançar|12 Apoiar|24 Trocar|36 Impulsionar'],
+ ['gEast','Posse • direita',48,'0 Abrir|12 Apoiar|24 Trocar|36 Impulsionar'],
+ ['gSE','Posse • recuo à direita',48,'0 Recuar|12 Apoiar|24 Trocar|36 Impulsionar'],
+ ['gSouth','Posse • recuo',48,'0 Recuar|12 Apoiar|24 Trocar|36 Impulsionar'],
+ ['gSW','Posse • recuo à esquerda',48,'0 Recuar|12 Apoiar|24 Trocar|36 Impulsionar'],
+ ['gWest','Posse • esquerda',48,'0 Abrir|12 Apoiar|24 Trocar|36 Impulsionar'],
+ ['gNW','Posse • diagonal esquerda',48,'0 Avançar|12 Apoiar|24 Trocar|36 Impulsionar'],
+ ['gNova','Posse • nova azul',76,'0 Concentrar|17 Abrir|31 Explodir|58 Dissipar'],
+ ['gHammer','Posse • martelo real',56,'0 Erguer|16 Carregar|27 Martelar|44 Recuperar'],
+ ['gThrowOut','Expulsão do piloto',111,'0 Falhar|24 Desligar|39 Expulsar|61 Ápice|84 Aterrissar|99 Recuperar'],
+ ['gEnter','Entrada na caldeira',94,'0 Descer|23 Aterrissar|32 Absorver|50 Erguer|71 Encarar'],
+ ['gWalk','Avanço sobre os punhos',72,'0 Apoio direito|18 Passo esquerdo|36 Transferir peso|54 Passo direito'],
+ ['gBack','Recuo em quatro apoios',80,'0 Afastar|20 Transferir peso|40 Recolher|60 Firmar'],
+ ['gLeft','Passo à esquerda da tela',54,'0 Inclinar|13 Abrir base|27 Trocar apoio|42 Reunir'],
+ ['gRight','Passo à direita da tela',54,'0 Inclinar|13 Abrir base|27 Trocar apoio|42 Reunir'],
+ ['gBlock','Guarda de basalto',82,'0 Fechar|16 Proteger núcleo|56 Resistir|65 Abrir'],
+ ['gBreak','Ruptura da guarda',44,'0 Bloquear|8 Rachar|15 Abrir braços|31 Ceder'],
+ ['gStun','Núcleo vulnerável',102,'0 Atordoado|25 Oscilar|51 Ofegar|77 Oscilar'],
+ ['gRise','Recuperar apoio',57,'0 Apoiar punhos|16 Empurrar|36 Esticar pernas|49 Estabilizar'],
+ ['gCombo','Combo de três punhos',108,'0 Armar|22 Direto|43 Cruzado|60 Erguer|74 Martelo|91 Recolher'],
+ ['gSweep','Varredura de basalto',77,'0 Torcer tronco|22 Abrir braço|36 Varrer|46 Frear|62 Firmar'],
+ ['gUpper','Gancho ascendente',66,'0 Baixar|17 Carregar|28 Acertar|36 Elevar|51 Retornar'],
+ ['gLeap','Salto esmagador',95,'0 Agachar|17 Impulsão|36 Ápice|55 Impacto|63 Amortecer|78 Erguer'],
+ ['gStomp','Pisões alternados',87,'0 Deslocar peso|15 Erguer|26 Pisar|45 Trocar lado|55 Pisar|72 Equilibrar'],
+ ['gErupt','Erupção em cadeia',118,'0 Cravar punhos|25 Rachar chão|43 Primeira coluna|61 Segunda coluna|79 Terceira coluna|97 Esfriar'],
+ ['gBreath','Jato de magma',112,'0 Inspirar|22 Abrir mandíbula|34 Expelir|43 Esquerda|60 Centro|77 Direita|91 Cessar'],
+ ['gFury','Despertar vulcânico',108,'0 Comprimir|23 Incandescência|41 Abrir braços|52 Explodir|71 Rugir|90 Assentar'],
+ ['gVent','Resfriamento',84,'0 Exaustão|16 Abaixar|34 Liberar vapor|63 Reerguer'],
+ ['gRide','Escalada e golpe montado',106,'0 Mirar|15 Engatar|31 Puxar|53 Montar|69 Primeiro golpe|88 Segundo golpe|100 Segurar'],
+ ['gShake','Sacudir e expulsar',92,'0 Preparar|17 Balançar|35 Inverter|43 Soltar|66 Aterrissar|80 Recuperar'],
+ ['gWin','Vitória do gorila',116,'0 Avançar|19 Bater no peito|36 Bater no peito|57 Erguer punhos|73 Rugir|98 Retomar'],
+ ['gCrown','Roubo da coroa do gorila',126,'0 Mirar|18 Lançar cabo|32 Prender|49 Arrancar|75 Receber|96 Celebrar|115 Posse'],
+ ['gIdle','Vigília',120,'0 Vigiar|30 Inspirar|60 Encarar|90 Expirar'],
+ ['gRoar','Rugido sísmico',96,'0 Preparar|9 Erguer|27 Rugir|62 Fechar a boca|90 Retomar'],
+ ['gBeat','Batida no peito',112,'0 Erguer os braços|25 Esquerda|39 Direita|53 Esquerda|67 Direita|78 Apoiar'],
+ ['gSlam','Impacto tectônico',90,'0 Preparar|18 Elevar punhos|34 Carga máxima|47 Impacto|54 Onda|76 Apoio'],
+ ['gRock','Arremesso vulcânico',92,'0 Escavar|14 Erguer|32 Armar|47 Lançar|68 Queda|82 Repor'],
+ ['gRush','Investida',84,'0 Mirar|12 Arrancar|31 Avançar|54 Colidir|62 Frear'],
+ ['gHurt','Núcleo atingido',32,'0 Contato|5 Recuar|12 Estabilizar'],
+ ['gDown','Colapso',78,'0 Ceder|20 Baixar a cabeça|35 Perder a coroa|59 Apagar']]],
+ ['Inventário virtual',[
+ ['ivCycle','Inventário completo',134,'0 Ativar|15 Abrir|24 Materializar|37 Retirar|53 Em mãos|80 Reativar|99 Devolver|117 Dissolver|133 Guarda'],
+ ['ivDraw','Retirar arma',54,'0 Ativar|15 Abrir|24 Materializar|37 Retirar|53 Empunhar'],
+ ['ivStore','Guardar arma',54,'0 Recolher|13 Ativar|22 Depositar|37 Dissolver|53 Fechar'],
+ ['ivSwap','Troca virtual',108,'0 Fuzil|14 Ativar|30 Guardar|54 Abrir|78 Materializar|94 Sacar pistola']]],
  ['Manopla e escalada',[
  ['chain','Sequência completa',270,'0 Mira|32 Lançamento|53 Trava|65 Puxão|94 Chegada|112 Escalada|148 Golpe|170 Sacode|202 Soltura|254 Pouso'],
  ['aim','Mira',32,'0 Preparação|9 Alinhar o braço|23 Fixar o alvo'],
@@ -902,10 +1259,36 @@ const catalogo=[
  ['rest','Alongamento',164,'0 Soltar ombros|32 Inclinar à direita|73 Inclinar à esquerda|112 Esticar|140 Retorno'],
  ['base','Pose original',1,'0 Referência']]]
 ];
+const escalaGorila=1.72;
+const grupoDez=["gLateral", "gSkid", "gRageRun", "gCliff", "gWallPunch", "gPress", "gAirChain", "gFeint", "gLegSnare", "gDrag", "gPitch", "gLimp", "gDeadArm", "gPant", "gShieldCore", "gPillar", "gShatter", "gFloor", "gSwat", "gStrip", "gVolDeath", "gStone", "gDetonate"];
+const gruposV9={"gRun": "passos", "gTurn45": "passos", "gTurn90": "passos", "gTurn180": "passos", "gBrake": "passos", "gDodge": "passos", "gRetreat": "passos", "gTall": "passos", "gSniff": "passos", "gTaunt": "passos", "gGrab": "briga", "gCrush": "briga", "gThrow": "briga", "gBite": "briga", "gHead": "briga", "gClap": "briga", "gSpin": "briga", "gDrum": "briga", "gClub": "briga", "gCounter": "briga", "gRain": "vulcao", "gForge": "vulcao", "gBurst": "vulcao", "gWall": "vulcao", "gCrack": "vulcao", "gBeam": "vulcao", "gArmor": "vulcao", "gUltimate": "vulcao", "gFaceHit": "reacoes", "gArmHit": "reacoes", "gLegHit": "reacoes", "gChestHit": "reacoes", "gTrip": "reacoes", "gCrash": "reacoes", "gProne": "reacoes", "gProneUp": "reacoes", "gSupine": "reacoes", "gSupineUp": "reacoes", "gSideFall": "reacoes", "gSideUp": "reacoes", "gProtect": "reacoes", "gShed": "reacoes", "gRegen": "reacoes", "gRip": "laco", "gCatch": "laco", "gReach": "laco", "gCover": "laco", "gShakeOff": "laco", "gResist": "laco", "gKneel": "laco", "gReject": "posse", "gTransfer": "posse", "gConvert": "posse", "gAwake": "posse", "gNorth": "posse", "gNE": "posse", "gEast": "posse", "gSE": "posse", "gSouth": "posse", "gSW": "posse", "gWest": "posse", "gNW": "posse", "gNova": "posse", "gHammer": "posse", "gThrowOut": "posse"};
+const direcoesV9={gNorth:[0,1],gNE:[.707,.707],gEast:[1,0],gSE:[.707,-.707],gSouth:[0,-1],gSW:[-.707,-.707],gWest:[-1,0],gNW:[-.707,.707]};
 const clips=catalogo.flatMap(([grupo,lista])=>lista.map(([id,nome,n,etapas])=>({
- grupo,id,nome,n,ciclo:grupo==='Passadas'||['idle','guard','pant','limp','solarAim','hang','sideE','sideD'].includes(id),
+ grupo,id,nome,n,ciclo:id==='gRun'||!!direcoesV9[id]||grupo==='Passadas'||['gIdle','gStun','gWalk','gBack','gLeft','gRight','idle','guard','pant','limp','solarAim','hang','sideE','sideD'].includes(id),
  marcos:etapas.split('|').map(item=>[parseInt(item),item.slice(item.indexOf(' ')+1)])
 })));
+// Cada impacto tem quadro, dano, raio e posição. A arena consulta os dados da própria animação.
+const golpesGorila={
+ gBite:[[32,17,2.08]],gHead:[[27,19,2.15]],gClap:[[39,25,2.22]],gSpin:[[34,15,2.6],[54,14,2.6]],
+ gDrum:[[23,9,2.2,-.48],[40,9,2.2,.48],[57,9,2.2,-.48],[74,10,2.2,.48]],
+ gClub:[[58,28,2.6]],gCounter:[[43,18,2.34]],gRain:[[51,13,.68,-.96],[69,13,.68,.96],[87,14,.68,0],[105,15,.68,.57]],
+ gForge:[[40,18,2.35,-.44],[61,18,2.35,.44]],gBurst:[[43,21,6]],gWall:[[40,19,.71]],
+ gCrack:[[53,21,.75]],gBeam:[[39,9,.63],[58,9,.63],[77,12,.63]],
+ gUltimate:[[69,14,6],[89,12,2.28],[109,18,6]],
+
+ gRoar:[[27,12,6]],gRush:[[54,27,1]],gSlam:[[47,25,2.55]],gRock:[[68,23,.76]],
+ gCombo:[[22,10,1.95],[43,11,2.1],[74,16,2.28]],gSweep:[[36,21,2.25]],gUpper:[[28,19,1.88]],
+ gLeap:[[55,26,1.14]],gStomp:[[26,14,1.72,-.58],[55,14,1.72,.58]],
+ gErupt:[[43,16,.62,-.94],[61,16,.62,0],[79,16,.62,.94]],
+ gBreath:[[43,11,.7,-1.16],[60,11,.7,0],[77,11,.7,1.16]],gFury:[[52,14,6]]
+};
+Object.assign(golpesGorila,{
+ gWallPunch:[[43,21,1.67]],gPress:[[39,28,1.51]],gAirChain:[[34,11,1.53,-.38],[51,11,1.53,.38],[66,18,1.88]],
+ gFeint:[[49,21,1.87]],gPillar:[[95,27,1.23]],gFloor:[[89,23,1.14]],gShatter:[[38,14,1.94]],gRageRun:[[22,12,1.43],[44,16,1.68]]
+});
+const passosGorila={gWalk:[0,-.54],gBack:[0,.54],gLeft:[-.68,0],gRight:[.68,0]};
+passosGorila.gRun=[0,-.91];
+for(const [id,dir] of Object.entries(direcoesV9))passosGorila[id]=dir.map(x=>x*.63);
 function criarMovimento(hero){
  const rad=Math.PI/180, tau=2*Math.PI,{sin,cos,max,min,sqrt,hypot,atan2,acos}=Math;
  const clamp=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t;
@@ -2038,7 +2421,672 @@ function criarMovimento(hero){
   d.label=o.reload>.3?'Recarga':!visible?'Livre':d.contact?'Acerto':miss&&age>=0?'Erro':bullet?'Em voo':age>=3?(o.aim>.96?'Em mira':'Retorno'):'Preparação';
   return d;
  }
+ // A mesma pose alimenta o laboratório e a arena. Distâncias em unidades do desenho.
+ function gorila(c,f,opt={}){
+  const m=new Float32Array(hero.juntas.length*16),K=kit(m),id=c.id;
+  const r=(a,b)=>S((f-a)/(b-a)),env=(a,b,e,g)=>r(a,b)*(1-r(e,g)),wave=(a,b)=>sin(Math.PI*clamp((f-a)/(b-a)))**2;
+  const roar=id==='gRoar',slam=id==='gSlam',beat=id==='gBeat',toss=id==='gRock',run=id==='gRush',down=id==='gDown',hurt=id==='gHurt';
+  const entrance=id==='gEnter',leap=id==='gLeap',def=id==='gBlock',broken=id==='gBreak',stun=id==='gStun',rise=id==='gRise';
+  const combo=id==='gCombo',sweep=id==='gSweep',upper=id==='gUpper',stomp=id==='gStomp',vent=id==='gVent',fury=id==='gFury';
+  const erupt=id==='gErupt',spew=id==='gBreath',ride=id==='gRide',shake=id==='gShake',crown=id==='gCrown',win=id==='gWin';
+  const step=passosGorila[id],delta=opt.stride||step||[0,0],scale=hero.escala;
+  const p=f/c.n,ph=tau*p,breath=sin(ph),charge=run?env(3,18,54,76):0;
+  // V9. A trajetória de cada extremidade é resolvida antes da cinemática dos cotovelos e joelhos.
+  const is=(...ids)=>ids.includes(id),newClip=gruposV9[id],linked=newClip==='posse';
+  const bump=(a,b,d)=>env(a,b,b,d),amp=sin(Math.PI*p)**2;
+  const gait=id==='gRun'||!!direcoesV9[id],running=id==='gRun',pivot={gTurn45:.125,gTurn90:.25,gTurn180:.5}[id]||0;
+  const spinAttack=id==='gSpin',turnAngle=pivot*tau*r(4,c.n-5)+(spinAttack?tau*r(13,69):0);
+  const brake=id==='gBrake'?1-r(13,48):0,evade=id==='gDodge'?wave(7,27):0;
+  const retreat=id==='gRetreat'?wave(13,41):0,high=id==='gTall'?env(0,26,77,103):0;
+  const walkLift=running?104*sin(ph*2)**2:0,above=evade*195+retreat*548+walkLift;
+  const smell=id==='gSniff'?env(0,19,78,107):0,taunt=id==='gTaunt'?env(0,20,59,92):0;
+  const bite=id==='gBite'?bump(12,32,56):0,headbutt=id==='gHead'?bump(14,27,55):0;
+  const grab=is('gGrab','gCrush','gThrow'),clap=id==='gClap'?env(1,20,53,77):0;
+  const snatch=grab?env(0,id==='gGrab'?31:17,id==='gGrab'?72:id==='gThrow'?53:61,c.n-12):0;
+  const guard9=id==='gCounter'?env(0,12,27,36):0,reply=id==='gCounter'?bump(28,43,70):0;
+  const rock9=id==='gClub'?env(7,41,46,59):0;
+  const drum9=id==='gDrum'?env(2,13,74,106):0,forge=id==='gForge'?env(0,23,68,90):0;
+  const cast=is('gWall','gCrack','gUltimate'),nova=is('gBurst','gNova'),hammer=id==='gHammer';
+  const riseAt=id==='gUltimate'?58:id==='gWall'?24:hammer?27:23;
+  const raise=cast||hammer?env(0,riseAt*.59,riseAt*.68,riseAt):0;
+  const strikeLow=cast||hammer?env(riseAt-9,riseAt+3,riseAt+13,c.n-3):0;
+  const beam=id==='gBeam'?env(8,36,82,108):0;
+  const burst=nova?env(0,18,id==='gNova'?39:57,c.n-1):0;
+  const spread=burst*r(id==='gNova'?19:31,id==='gNova'?31:43);
+  const rain=id==='gRain'?env(1,28,77,123):0;
+  const hit9=is('gFaceHit','gArmHit','gLegHit','gChestHit')?env(0,6,8,c.n-1):0;
+  const crash=id==='gCrash'?env(0,22,23,37):0,impactWall=id==='gCrash'?bump(21,30,74):0;
+  const trip=id==='gTrip'?env(12,32,46,77):0,protect=id==='gProtect'?env(0,18,49,82):0;
+  const tumbling={gProne:[1,36],gProneUp:[1,51],gSupine:[-1,41],gSupineUp:[-1,64],gSideFall:[2,36],gSideUp:[2,58]}[id];
+  const collapse=tumbling?(id.endsWith('Up')?1-r(7,tumbling[1]):r(2,tumbling[1])):0;
+  const repel=is('gReject','gResist','gShakeOff')?sin(f*(id==='gReject'?.49:.21))*amp:0;
+  const reach=id==='gReach'?env(0,24,53,86):0,cover=id==='gCover'?env(2,26,57,84):0;
+  const kneel=id==='gKneel'?r(1,54):id==='gAwake'?1-r(9,51):id==='gReject'?.8:id==='gTransfer'?1:id==='gConvert'?.85:0;
+  const awake=id==='gAwake'?env(21,51,66,91):0;
+  const throwing=id==='gThrowOut'?env(0,23,45,98):0;
+  const owned=id==='gConvert'?r(8,53):id==='gTransfer'?r(41,86):id==='gThrowOut'?1-r(11,43):id==='gReject'?0:linked||opt.owned?1:0;
+  const call=taunt*(wave(12,32)+wave(33,55));
+  const roll9=.31*repel-.23*evade+.27*reach+.12*high*sin(ph*2)+.12*protect+.1*hit9;
+  const pitch9=.3*smell-.43*high-.17*taunt+.22*snatch+.31*bite+.46*headbutt+.25*strikeLow-.23*raise-.15*rain+.44*trip+.16*protect+.2*crash-.28*impactWall+.33*kneel-.25*awake-.29*throwing
+     +(id==='gChestHit'?-.42*hit9:0)-.2*spread+.14*brake;
+  const yaw9=.28*call+.42*repel+.28*reply-.18*rock9-.33*reach+.39*protect+(id==='gArmHit'?-.41*hit9:0)+.23*forge*sin(ph*2);
+  const shift9=[-280*evade+107*repel+120*hit9-125*kneel,-346*bite-371*headbutt-218*snatch-242*trip-329*crash+172*impactWall-193*reply-115*brake,
+    above+98*high-105*smell-162*snatch-120*bite-192*strikeLow+104*raise-88*hit9-423*trip-281*kneel+75*awake+84*spread-134*brake];
+  const air=is('gLateral','gAirChain'),cliff=id==='gCliff',drag=id==='gDrag',pitch=id==='gPitch',legs=id==='gLegSnare';
+  const trapped=drag||pitch||legs,ruin=is('gVolDeath','gStone','gDetonate'),rage=id==='gRageRun';
+  const floorRip=id==='gFloor',column=id==='gPillar',crusher=id==='gShatter',rip10=id==='gStrip',slap=id==='gSwat';
+  const injury=opt.injury||{},limping=id==='gLimp'||injury.legL||injury.legR;
+  const weak=(k,j)=>injury[k+(j<0?'L':'R')]||!opt.inArena&&j<0&&(k==='arm'?id==='gDeadArm':id==='gLimp');
+  const recoil=opt.recoil||0,side10=(opt.left?-1:1)*recoil;
+  const flight=air?clamp((f-(id==='gLateral'?14:22))/(id==='gLateral'?34:44)):0;
+  const weight=air?wave(0,id==='gLateral'?17:25)+wave(id==='gLateral'?41:59,id==='gLateral'?59:83):0;
+  const journey=cliff?env(6,27,88,106):0;
+  const elevation=4*flight*(1-flight)*(id==='gLateral'?521:830)+journey*(282+593*r(27,83))+(rage?158*sin(ph*3)**2:0);
+  const fall10=id==='gVolDeath'?r(12,71):id==='gDetonate'?r(48,81):0;
+  const freeze=id==='gStone'?r(13,86):0,explosion=id==='gDetonate'?r(49,66):0;
+  const wind=id==='gWallPunch'?env(0,31,43,79):0,wallHit=id==='gWallPunch'?env(31,43,53,79):0;
+  const foot10=id==='gPress'?env(1,22,28,39):0,crush10=id==='gPress'?wave(29,59):0;
+  const skid=id==='gSkid'?env(0,13,31,55):0,fake=id==='gFeint'?env(0,15,28,39):0,reply10=id==='gFeint'?bump(34,49,78):0;
+  const hold10=trapped?env(1,20,61,89):0,flip=legs?env(24,46,59,72):0,launch=pitch?env(20,41,45,56):0;
+  const fatigue=id==='gPant'?env(0,14,90,114)*(.8+.2*cos(ph*3)):0;
+  const cover10=id==='gShieldCore'?env(0,19,62,87):0;
+  const dig=column||floorRip?env(1,25,32,55):0,heave=column||floorRip?env(29,55,62,column?77:72):0;
+  const strain=crusher?env(6,24,40,75):0,squash=crusher?bump(22,38,69):0;
+  const swat=slap?env(0,23,51,82):0,swipe=slap?bump(24,42,71):0;
+  const anchor10=rip10?env(0,23,59,87):0,pull10=rip10?bump(24,47,74):0;
+  const press10=id==='gDetonate'?wave(0,65):0;
+  const pace=limping?max(0,sin(ph))*amp:0;
+  const shiftX=(!opt.inArena&&id==='gLateral'?636*r(11,52)-318:0)-237*foot10+181*skid-133*side10;
+  shift9[0]+=shiftX;shift9[1]+=358*skid-203*wallHit-271*reply10-300*journey-249*dig-220*fall10+150*recoil;
+  shift9[2]+=elevation-165*weight-174*skid-148*crush10-245*fatigue-263*dig-116*hold10-424*fall10-130*press10-145*pace+125*heave+83*launch+102*flip+131*foot10+99*freeze;
+  const bank10=.32*foot10-.24*skid-.22*swat+.13*pace+.16*side10+.08*(Number(!!injury.legL)-Number(!!injury.legR));
+  const pitch10=.32*fatigue+.17*crush10+.41*dig-.3*heave+.61*fall10-.17*freeze+.26*rage+.24*hold10-.44*flip-.51*launch-.2*swat+.26*cover10-.16*recoil+.16*press10;
+  const yaw10=-.51*wind+.96*wallHit+.49*fake-.88*reply10+.24*skid-.62*swat+.38*launch+.26*pull10+.18*journey*sin(2*ph)+.23*rage*sin(3*ph);
+  const arc=leap?clamp((f-17)/38):0,lift=entrance?1060*(1-clamp(f/23)**2):4*arc*(1-arc)*835;
+  const tuck=lift/1060,landing=entrance?env(18,28,32,52):leap?env(47,60,64,80):0;
+  const block=def?env(0,16,63,81):broken?1-r(7,15):0;
+  const rupture=broken?env(7,16,20,38):0;
+  const dazed=stun||ride?1:broken?r(18,43):rise?1-r(3,42):shake?1-r(0,22):0;
+  const dazeWave=stun?sin(ph*2):0;
+  const exhaust=vent?env(0,17,53,82):0,heat=fury?env(5,35,85,107):0;
+  const burn=fury?r(12,45):opt.enraged?1:0;
+  const up=fury?env(24,44,74,100):win?env(41,59,86,110):0;
+  const inhale=spew?env(2,19,22,36):0,jet=spew?env(24,36,84,98):0;
+  const turnJet=jet*(r(43,77)*2-1),quake=erupt?env(8,25,84,115):0;
+  const stepSide=stomp?env(1,15,18,26)-env(30,44,47,55):0;
+  const stompShock=stomp?wave(23,38)+wave(52,67):0;
+  const slam2=combo?env(44,60,62,74):0;
+  const jab1=combo?env(12,22,24,38):0,jab2=combo?env(33,43,45,57):0;
+  const swing=sweep?env(1,21,43,68):0,whip=swing*(2*r(21,46)-1);
+  const hook=upper?env(8,23,39,61):0,blow=upper?env(16,35,40,58):0;
+  const tossOff=shake?env(0,10,41,67)*sin(f*.214):0;
+  const mountHit=ride?wave(65,77)+wave(84,99):0;
+  const scream=max(roar?env(9,26,62,90):beat?env(12,23,73,104):slam?env(24,37,47,70):0,up,.77*jet,.68*rupture,.64*landing,.51*blow,.55*mountHit);
+  const arms=slam?env(5,34,36,47):slam2,shock=max(slam?env(41,48,54,76):combo?env(67,74,82,102):0,landing,quake*.85);
+  const rock=toss?env(4,32,42,55):0;
+  const drum=beat?env(1,18,77,110):win?env(0,13,37,50):0,fall=down?r(0,36):crown?r(38,74):0,pain=hurt?env(0,5,8,28):0;
+  const walk=run?4*ph:0,twist=.066*sin(ph)+.067*charge*sin(walk)+.19*rock-.20*pain+.075*drum*sin(f*.22)
+     +.275*(jab1-jab2)+.65*whip-.31*hook+.33*tossOff+.29*turnJet+(step?.124*sin(ph):0);
+  const pump=beat?wave(19,31)+wave(33,45)+wave(47,59)+wave(61,73):win?wave(13,25)+wave(30,42):0;
+  const dip=leap?wave(0,18):fury?wave(0,42):upper?wave(0,31):0;
+  const roll=.21*tossOff+.075*dazed*dazeWave+.06*stepSide+.12*whip;
+  const y=charge*(-288-70*sin(walk))-181*(jab1+jab2)-85*swing-98*hook+122*rupture-94*dazed;
+  const body=[-206*stepSide+103*tossOff+68*whip+75*dazeWave+(step?69*sin(ph):0),y,
+   1128+lift+23*breath+69*scream+96*arms-213*shock-59*charge-357*fall+21*pump
+    -190*dip-256*dazed-205*exhaust+115*up-81*block-104*stompShock+60*blow-59*mountHit-(step?56*sin(ph)**2:0)];
+  for(let i=0;i<3;i++)body[i]+=shift9[i];
+  const root=compose(spin(twist+yaw9+yaw10),compose(ry(roll+roll9+bank10),rx(pitch9+pitch10-.14*scream-.116*arms+.26*shock+.31*fall-.16*pain+.087*charge
+   +.31*dazed+.32*exhaust-.192*up+.13*block+.17*dip-.17*inhale+.084*jet+.1*mountHit)));
+  const W=v=>plus(body,apply(root,v));
+  const hot=(1+.18*breath+1.36*scream+1.92*arms+1.5*pump+rock+1.9*burn+3*pain+2.7*heat+2*quake+2.6*jet+4*rupture+2*mountHit)*(1-.965*fall)*(1-.78*exhaust);
+  function place(name,p,A=identity,k=1,fire=hot){
+   const n='G • '+name;K.put(n,mul(p,scale),A.map(v=>mul(v,k)));m[ind(n)+15]=max(.01,fire);
+  }
+  function two(side,a,b,start,end,pole,l1,l2){
+   const line=sub(end,start),e=unit(line),D=min(l1+l2-1,max(Math.abs(l1-l2)+1,len(line)));
+   const center=(l1*l1-l2*l2+D*D)/(2*D),offset=sqrt(max(0,l1*l1-center*center));
+   const axis=unit(cross(cross(e,pole),e)),joint=plus(plus(start,mul(e,center)),mul(axis,offset));
+   for(const [name,p,q,L] of [[a,start,joint,l1],[b,joint,end,l2]]){
+    const A=orient(sub(p,q));A[2]=mul(A[2],len(sub(p,q))/L);
+    const width=L>400?1.29:1.16;A[0]=mul(A[0],width);A[1]=mul(A[1],width);
+    place(name+' '+side,p,A);
+   }
+  }
+  place('tronco',body,root);
+  place('núcleo',W([0,-368,-137]),compose(root,ry(.21*sin(ph))),1,hot*1.3);
+  const face=W([0,-372,331-48*shock+49*scream-78*fall]);
+  const R=compose(root,compose(spin(-.66*twist+.13*pain+.42*turnJet+.63*smell*sin(ph)+.52*hit9*(id==="gFaceHit")-.57*reach+.21*repel),rx(-.29*scream+.21*fall-.085+.06*breath+.135*jet+.13*dazed+.18*smell*sin(6*ph)-.36*hit9*(id==="gFaceHit")+.31*headbutt-.29*awake)));
+  place('cabeça',face,R,1.12);
+  const open=.117+.099*(1+breath)+.72*scream+.26*shock+.44*pain+.28*rock+.33*jet+(id==="gBite"?env(1,19,23,32)*1.01:0)+.67*awake+.33*taunt+.24*trip;
+  place('mandíbula',plus(face,apply(R,[0,-125,-111])),compose(R,rx(open)),1.12);
+  if(fall<1)place('coroa',plus(face,[0,47,476+18*cos(ph*2)+230*fall]),spin(.31*sin(ph)),1-fall,1);
+  let stone;
+  // Na fase de apoio a junta cancela o deslocamento do corpo. A metade livre completa a passada.
+  function passo(v,j,mão){
+   if(!step)return;
+   const q=(p+((j>0)!==mão?.5:0))%1,u=clamp(2*q-1),k=.25-q+S(u);
+   v[0]+=delta[0]*k/scale;v[1]+=delta[1]*k/scale;
+   v[2]+=(mão?173:138)*sin(Math.PI*u)**2;
+  }
+  for(const j of [-1,1]){
+   const cycle=j===1?0:Math.PI,stepLift=charge*max(0,sin(walk+cycle));
+   const punch=win?(j===1?wave(13,25):wave(30,42)):beat?(j===1?wave(19,31)+wave(47,59):wave(33,45)+wave(61,73)):0;
+   const raised=max(0,j*stepSide),hip=W([j*247,166,-477]);
+   const ankle=[j*(408-132*tuck),137+charge*(169*cos(walk+cycle)-229)-204*raised+105*tuck,105+154*stepLift+lift+211*tuck+391*raised];
+   const sidePhase=ph+(j<0?Math.PI:0);
+   ankle[2]+=above+max(0,sin(sidePhase*2+cycle))*(pivot?156:0)+high*max(0,sin(2*ph+cycle))*176;
+   ankle[1]+=high*214*cos(2*ph+cycle)+187*trip+131*crash;
+   if(j===1){ankle[2]+=id==='gLegHit'?223*hit9:0;ankle[1]+=268*kneel}
+   else ankle[1]-=217*kneel;
+   if(tumbling){ankle[1]+=collapse*(tumbling[0]===1?281:-294);ankle[0]-=j*collapse*146}
+   if(spinAttack)ankle[2]+=128*max(0,sin(2*ph+cycle))*amp;
+   ankle[0]+=shiftX;ankle[2]+=elevation;
+   if(j>0){ankle[2]+=717*foot10;ankle[1]-=478*foot10+429*crush10}
+   if(cliff){ankle[2]+=journey*(244+221*cos(2*ph+cycle));ankle[1]-=journey*813}
+   if(rage||id==='gLimp'){
+    const a=(rage?ph*3:ph)+cycle;
+    ankle[1]+=269*cos(a)*amp;ankle[2]+=max(0,sin(a))*(weak('leg',j)?49:211);
+   }
+   if(weak('leg',j))ankle[1]+=94*amp;
+   passo(ankle,j,false);
+   two(j,'coxa','canela',hip,ankle,[j*.65,-1,.12],367,329);
+   place('pé '+j,ankle,compose(spin(j*.16),rx(-.35*tuck-.18*raised)));
+   const shoulder=W([j*604,-16,65+88*arms+39*drum+86*up]);
+   place('ombro '+j,shoulder,compose(root,ry(j*(.05*breath-.32*arms-.18*drum-.29*up))),1.26);
+   const crest=(burn+.44*heat)*(1-fall)*(1-.82*exhaust);
+   if(crest>.001)place('crista '+j,plus(shoulder,apply(root,[0,54,208])),root,crest*(1+.046*sin(f*.23+j)),hot);
+   let hand=[j*(939-211*shock-108*fall),-531+charge*(-232+210*cos(walk+cycle))-336*shock,274.35+213*stepLift+lift];
+   passo(hand,j,true);
+   hand=blend(hand,[j*663,-279,2124],arms);hand[1]-=589*wave(36,48)*(slam||combo&&f>60?1:0);
+   if(combo)hand[1]-=535*wave(62,75);
+   hand=blend(hand,W([j*(568-351*punch),-683+112*punch,108-156*punch]),drum);
+   if(toss&&j===-1){
+    hand=blend(hand,[-791,42,1877],rock);hand[1]-=1063*wave(40,59);hand[2]+=388*wave(40,59);stone=plus(hand,[0,-84,236]);
+   }
+   hand=blend(hand,[j*715,-308,1288+lift],tuck);
+   hand=blend(hand,[j*203,-787,1129+j*132],block);
+   hand=blend(hand,[j*1327,-272,1466],rupture);
+   hand=blend(hand,[j*(win?690:1172),-325,win?2074:1738+84*sin(ph*4+j)],up);
+   let motion=max(arms,drum,j<0?rock:0,up,block*.56,tuck,rupture);
+   if(combo){
+    const arm=j<0?env(0,12,24,40):env(20,33,43,57),hit=j<0?jab1:jab2;
+    hand=blend(hand,[j*885,-418,1014],arm);
+    hand=blend(hand,[j*203,-1415,888],hit);motion=max(motion,arm);
+   }
+   if(sweep&&j<0){
+    const a=-1.35+2.5*r(19,48);
+    hand=blend(hand,[1290*sin(a)-209,-1270*cos(a)-124,531+103*sin(a)],swing);
+    motion=.85*swing;
+   }
+   if(upper&&j===1){
+    hand=blend(hand,[677,-550,479],hook);
+    hand=blend(hand,[219,-919-481*wave(18,39),1789],blow);motion=blow;
+   }
+   if(shake)hand=blend(hand,[j*975,-358,1307],max(0,-j*tossOff));
+   const move=(v,w,rot=1)=>{if(w>0){hand=blend(hand,v,w);motion=mix(motion,rot,w)}};
+   hand[2]+=above;
+   if(pivot)hand[2]+=164*max(0,sin(2*ph+cycle+Math.PI));
+   move([j*754,-933,274],brake,0);move([j*627,-126,502+above],max(evade,retreat),.44);
+   move([j*899,-263+329*sin(ph*2+cycle),563+122*cos(ph*2+cycle)],high,.36);
+   if(j===-1)move([-775,-783+406*call,1380+177*call],taunt,1.26);
+   if(grab&&j<0){
+    const hold=id==='gGrab'?env(31,56,62,76):id==='gThrow'?env(17,38,41,54):env(18,41,44,56);
+    const fling=id==='gThrow'?bump(39,53,71):0;
+    move([-541,-1288+626*hold-316*fling,376+1200*hold+603*fling],snatch,.53);
+   }
+   move([j*895,-855,283],max(bite,headbutt),0);
+   if(id==='gClap'){
+    const close=env(24,39,46,64);
+    move([j*(1519-1244*close),-267-1017*close,951+81*close],clap);
+   }
+   if(spinAttack)move([j*1632,-129,915+j*194*cos(2*ph)],env(1,19,63,81));
+   if(id==='gDrum'){
+    const u=j<0?wave(7,39)+wave(41,73):wave(24,56)+wave(58,90);
+    move([j*646,-431-732*u,1485-1211*u],drum9,1-u);
+   }
+   if(id==='gClub'&&j===1){
+    move([713,-307,1850],rock9);
+    move([414,-1249,473],env(45,58,69,93),.44);
+   }
+   move([j*207,-824,1242+j*106],guard9,.51);
+   if(j===-1)move([-238,-1422,886],reply);
+   if(forge){
+    const q=j<0?bump(24,40,54):bump(45,61,77);
+    move([j*(735-487*q),-515-866*q,1121-218*q],forge);
+   }
+   move([j*808,-51,2045+72*sin(f*.21+cycle)],rain);
+   move([j*325,-817,1118],burst,.44);
+   move([j*1421,-232,1477],spread);
+   move([j*(882+206*beam),-487,1123-162*beam],beam,.24);
+   move([j*491,-283,2098],raise);move([j*503,-1091,275],strikeLow,0);
+   if(id==='gArmor'||id==='gRegen')move([j*552,-766,811+134*cos(ph)],amp,.35);
+   if(id==='gArmHit'&&j<0)move([-1167,61,1254],hit9);
+   if(id==='gLegHit'&&j>0)move([982,-449,678],hit9);
+   if(id==='gChestHit')move([j*1272,135,816],hit9,.64);
+   move([j*634,-1009,274],trip,0);move([j*1124,244,933],impactWall,.64);
+   if(tumbling)move([j*769,tumbling[0]===1?-588:-113,941+239*j],collapse,.65);
+   if(protect)move(j<0?[-494,-536,714]:[-151,-817,1059],protect,.6);
+   if(id==='gRip'&&j<0)move([-553,-1166+646*wave(20,54),863+265*wave(21,52)],env(3,17,48,76),.5);
+   if(id==='gCatch'&&j<0)move([-887,-717,1269+306*wave(42,75)],env(12,41,72,98),.48);
+   if(j===1)move([269,703,1788],reach);
+   move([j*322,-469,1998],cover,.43);
+   if(id==='gShakeOff')move([j*832,314,1459],max(0,j*repel));
+   if(id==='gResist')move([j*434,-711,1758+122*repel],env(10,29,72,98));
+   if(id==='gReject'||id==='gConvert')move([j*377,-654,1334+241*repel],amp,.67);
+   move([j*1121,-192,1717],max(awake,throwing));
+   hand[0]+=shiftX;hand[2]+=elevation;
+   if(air)move([j*(821+384*flight),-202,745+elevation],4*flight*(1-flight),.64);
+   if(id==='gAirChain'){
+    move([j*398,-1390,752+elevation],j<0?bump(23,34,47):bump(37,51,62));move([j*531,-958,274],env(54,66,73,94),0);
+   }
+   if(rage)move([j*836,-613-479*cos(3*ph+cycle),275+elevation+407*max(0,sin(3*ph+cycle))],env(0,8,51,60),.13);
+   move([j*802+shiftX,-1138,275],skid,0);
+   if(cliff)move([j*576,-1051,1370+535*sin(2*ph+cycle)+elevation],journey,.82);
+   if(j<0){
+    move([-1089,198,1451],wind);move([-248,-1519,1094],wallHit);
+    move([-418,-1015,1487],fake);
+    move([-621-315*drag*r(28,72),-1216+623*drag*r(23,71)+698*flip+1021*launch-390*pitch*r(42,56),344+1195*flip+1482*launch+481*pitch*r(40,55)],hold10,.69);
+    move([-381,-1318+963*pull10,775+773*pull10],anchor10,.91);
+   }else{
+    move([365,-1469,993],reply10);move([927,-287,1981],swat);move([-94,712,1361],swipe);
+   }
+   move([j*1223,-338,878],foot10);move([j*804,-813,274],max(fatigue,fall10),0);
+   move([j*78,-819,824+171*j],cover10,.62);move([j*651,-865,274],dig,0);
+   move([j*492,-489,1941],heave,.71);
+   if(column||floorRip)move([j*438,-1254,805],env(60,column?77:72,81,105),.86);
+   move([j*(709-502*squash),-877,1164],strain,.82);
+   move([j*421,-588,1256],press10);move([j*1347,87,1479],explosion*(1-fall10));move([j*774,-146,779],freeze);
+   if(weak('arm',j)&&!ruin&&!grab&&!trapped&&!ride&&!crown)move([j*(702+65*sin(ph)),-181+131*sin(ph*2),307+elevation],id==='gDeadArm'?env(0,19,74,91):.78,.08);
+   if(id==='gDeadArm'&&j===(injury.armR?-1:1))move([-314*j,-671,882],env(20,42,62,89),.74);
+   place('punho '+j,hand,compose(spin(j*(.12+.47*drum+.39*block)),rx(-motion*1.32)),1.18);
+   const sink=low(m,'G • punho '+j);
+   if(sink<0){hand[2]-=sink/scale;m[ind('G • punho '+j)+14]-=sink}
+   two(j,'braço','antebraço',shoulder,hand,[j,.66-.6*arms,.05+motion*.37],535,662);
+  }
+  if(toss&&f>=6&&f<68){
+   if(f>=47){
+    const launch=f===47?stone:gorila(c,47,opt).stone;
+    const u=(f-47)/21;stone=blend(launch,[0,-2271,171],u);stone[2]+=568*4*u*(1-u);
+   }
+   place('meteoro',stone,compose(ry(.23*f),spin(.105*f)),r(6,15));
+  }
+  const strikes=golpesGorila[id]||[],previous=strikes.filter(e=>e[0]<=f).at(-1);
+  const age=previous?f-previous[0]:down?f-35:entrance?f-23:crown?f-57:broken?f-8:-1;
+  const active=age>=0&&age<4;
+  const target=(x=0)=>[x,-2.17,0];
+  const aim=(x=0)=>opt.localPoint?opt.localPoint(x):target(x);
+  const end=aim(1.16*(clamp((f-43)/34)*2-1));
+  if(erupt){
+   strikes.forEach(([at,,,x],i)=>{
+    const u=f-at,sz=S((u+6)/9)*(1-S((u-9)/17));
+    if(sz<=0)return;
+    const P=aim(x);K.put('G • coluna '+i,P,[mul(X,.91+.16*sz),mul(Y,.91+.16*sz),mul(Z,sz*1.18)]);
+    m[ind('G • coluna '+i)+15]=2.5;
+   })
+  }
+  if(spew&&jet>.01){
+   const start=plus(K.pos('G • cabeça'),apply(R,[0,-.43,-.187]));
+   let prev=start;
+   for(let i=0;i<12;i++){
+    const u=(i+1)/12*jet;
+    const dest=blend(start,end,u);dest[2]+=.79*4*u*(1-u);
+    const A=orient(sub(dest,prev)),k=jet*(.98+.24*sin(i*1.9-f*.44));
+    const n='G • fluxo '+i;K.put(n,blend(prev,dest,.5),[mul(A[0],k),mul(A[1],k),mul(A[2],len(sub(prev,dest))/(209*scale))]);m[ind(n)+15]=2.4;
+    prev=dest;
+   }
+  }
+  if(vent||fury){
+   for(let i=0;i<10;i++){
+    const u=(f/35+i*.376)%1,j=i%2?-1:1,k=(vent?exhaust:heat)*sin(u*Math.PI);
+    if(k>.01)place('vapor '+i,W([j*(612+u*222),84+sin(i)*139,372+649*u]),compose(spin(i+u*3),rx(4*u)),(1+u)*k,.4);
+   }
+  }
+  if(age>=0&&age<29&&!spew){
+   const t=age/29,y=toss?-2271:-694;
+   const fist=(combo&&f<74)||upper||sweep;
+   const o=fist?mul(K.pos('G • punho '+(sweep||combo&&f<43?-1:1)),1/scale):erupt?mul(aim(previous[3]),1/scale):broken?[0,-670,1035]:[stomp?previous[3]*738:0,y,12];
+   if(!broken&&!sweep&&!upper&&(!combo||f>=74))place('onda',o,identity,(.46+3.05*t)*(1-S((t-.83)/.17))*(erupt?.48:1),2.4);
+   for(let i=0;i<14;i++){
+    const b=i*2.4,k=(.38+t)*(729+sin(i*36)*316)*(fist?.42:erupt?.57:1);
+    place('fragmento '+i,plus(o,[cos(b)*k,sin(b)*k,26+(343+230*cos(i*9))*4*t*(1-t)]),compose(ry(b+4*t),rx(i+t*9)),1-t,1.9);
+   }
+  }
+  const posG=n=>K.pos('G • '+n),axesG=n=>K.axes('G • '+n);
+  function piece(n,pos,rot=identity,size=1,glow=1){
+   if(size<.0001)return;
+   K.put('G • '+n,pos,rot.map(v=>mul(v,size)));m[ind('G • '+n)+15]=max(.01,glow);
+  }
+  function link(n,P,Q,k=1){
+   const v=sub(Q,P);if(len(v)<.001)return;
+   const A=orient(v);A[0]=mul(A[0],k);A[1]=mul(A[1],k);A[2]=mul(A[2],len(v)/(1000*scale));
+   K.put(n,blend(P,Q,.5),A);m[ind(n)+15]=2.2
+  }
+  if(forge||id==='gHammer')for(let j of [-1,1])piece('manopla '+j,posG('punho '+j),axesG('punho '+j).map(unit),1.15*max(forge,env(0,10,35,54)),2.7);
+  if(id==='gClub'){
+   const theta=.6+1.56*r(45,61);
+   piece('cetro',posG('punho 1'),compose(rx(theta),ry(.16)),env(6,16,67,74),1.8);
+  }
+  if(id==='gRain'){
+   strikes.forEach(([at,,,off],i)=>{
+    const u=clamp((f-at+31)/31),P=aim(off);
+    if(u>0&&u<1)piece('bólido '+i,plus(P,[(i%2?1:-1)*.65*(1-u),.41*(1-u),.14+3.76*(1-u*u)]),ry((i%2?1:-1)*.18),S(u*5),2.7);
+   });
+  }
+  if(id==='gWall'||id==='gCrack'||id==='gUltimate'){
+   for(let i=0;i<9;i++){
+    const v=i/8,theta=tau*i/9;
+    const P=id==='gWall'?aim((i-4)*.32):id==='gCrack'?blend([0,-.84,0],aim(0),v):[sin(theta)*1.38,cos(theta)*1.38-.41,0];
+    const at=id==='gWall'?26+Math.abs(i-4)*2:id==='gCrack'?22+i*3.25:53+i*1.5;
+    const k=env(at,at+11,id==='gWall'?79:id==='gCrack'?63:109,c.n-3);
+    const z=id==='gWall'?1.57:id==='gCrack'?.34+v*.36:1.34+.51*sin(i*2+ph*6);
+    if(k>.001)piece('falha '+i,P,[X,Y,mul(Z,z*k)],min(1,k*4),2.3);
+   }
+  }
+  if(id==='gBeam'){
+   const P=posG('núcleo'),Q=aim(0);Q[2]=.27;
+   const k=env(28,39,80,93);
+   if(k>.001)link('G • viga',P,blend(P,Q,k),k*(1.65+.26*sin(f*.76)));
+  }
+  if(nova||id==='gUltimate'||hammer){
+   const at=nova?(id==='gNova'?31:43):hammer?27:69;
+   const color=linked?1:0;
+   for(const j of [0,1]){
+    const u=clamp((f-at+9-j*8)/(hammer?25:36));
+    if(u>0&&u<1)piece('arco '+j,nova?posG('núcleo'):[0,-.84,.052],nova?rx(Math.PI*.41*j):identity,4.33*u*(1-S((u-.83)/.17)),3+color);
+   }
+  }
+  const shell=id==='gArmor'?r(2,55):id==='gRegen'?r(5,65):id==='gShed'?1-r(16,53):opt.armor?1:0;
+  if(shell>.001)for(const j of [-1,1])for(let i=0;i<3;i++){
+   const k=1-shell,point=W([j*(266+73*i),-439,-115+146*i]);
+   const dislodge=id==='gShed';
+   const u=plus(point,[k*j*(417+133*i),k*(-328-98*i),dislodge?(2018*k*(1-k)-k*817):k*(740+187*i)]);
+   place('escama '+j+' '+i,u,compose(root,spin(k*5*j)),min(1,3*shell),shell)
+  }
+  if(column||floorRip||crusher){
+   const at=column?77:floorRip?72:38,end=column?95:floorRip?89:42,u=clamp((f-at)/(end-at));
+   const grip=blend(posG('punho -1'),posG('punho 1'),.5);
+   let a=blend([0,-1.36,.06],plus(grip,[0,0,column?-.48:0]),r(19,39));
+   if(f>at)a=blend([0,-1.48,column?.57:1.12],aim(0),u);
+   a[2]+=1.34*u*(1-u);
+   if(column)piece('coluna partida',a,rx(.97*heave+u*4),1-r(94,99));
+   else piece('meteoro',a,ry(.8*p+u*7),crusher?1.57*env(3,23,36,42):1.92*env(16,34,86,92),1.3);
+  }
+  if(id==='gWallPunch'||cliff){
+   const drop=cliff?0:r(43,78);
+   for(let j of [-1,1])piece('totem '+(j<0?0:1),[j*.51,-1.69,0],ry(j*1.31*drop),(cliff?1.84:1.1)*(1-.72*drop));
+  }
+  if(pitch)piece('coluna partida',[1.28,-1.43,0],ry(1.3*r(76,99)),1-.85*r(79,104));
+  if(id==='gStone')for(let j of [-1,1])for(let i=0;i<3;i++)piece('escama '+j+' '+i,plus(posG('tronco'),[j*(.18+i*.17),-.51,-.17+.148*i]),root,freeze*1.56,.02);
+  if(ruin){
+   for(const j of hero.juntas)if(j.nome.startsWith('G • ')&&m[j.id*16+15]){
+    const i=j.id*16;m[i+15]*=1-.97*max(freeze,fall10);
+    if(explosion){
+     const u=r(51,91),a=2.4*j.id;
+     m[i+12]+=u*1.21*sin(a);m[i+13]+=u*.55*cos(a);m[i+14]=max(.18,m[i+14]*(1-u)+u*(1-u)*2);
+     for(let k=0;k<12;k++)m[i+k]*=1-.87*u;
+    }
+   }
+   if(id==='gDetonate')m[ind('G • núcleo')+15]+=press10*9;
+  }
+  const event10=({gShatter:38,gPillar:95,gFloor:89,gWallPunch:43,gPress:39,gAirChain:66,gPitch:76,gVolDeath:63,gDetonate:52,gSkid:11,gLateral:48})[id];
+  if(event10&&f>=event10){
+   const u=clamp((f-event10)/(id==='gDetonate'?51:26)),expl=id==='gDetonate';
+   const origin=expl?posG('núcleo'):pitch?[1.16,-1.48,.55]:crusher?[0,-.94,1.25]:column||floorRip?aim(0):[0,-1,.2];
+   for(let i=0;i<14;i++){
+    const a=i*2.399,v=(expl?2.4:1.18)*u;
+    piece('fragmento '+i,plus(origin,[v*sin(a),v*cos(a),u*(1-u)*(expl?5:2.1)+.09*sin(i)]),ry(a+12*u),(1-u)*(expl?3.5:2.1),i%2?3:.56)
+   }
+   if(expl)piece('onda',origin,identity,4*sin(Math.PI*u),6);
+  }
+  for(const [i,key] of ['head','chest','armL','armR','legL','legR','back'].entries()){
+   const wear=opt.wear?.[key]||0;if(!wear)continue;
+   const joint=['cabeça','núcleo','antebraço -1','antebraço 1','canela -1','canela 1','tronco'][i];
+   const A=axesG(joint).map(unit),off=[[.25,-.24,.13],[.22,-.16,-.03],[0,-.29,-.28],[0,-.29,-.28],[0,-.18,-.15],[0,-.18,-.15],[0,.44,.15]][i];
+   piece('ferida '+i,plus(posG(joint),apply(A,off)),A,(.34+.63*wear)*(1+.08*breath),2+2*wear);
+  }
+  if(id==='gCrash')piece('coluna partida',[0,-1.5,0],rx(.7*r(23,56)),1-r(43,74));
+  if(is('gCrash','gShed','gBrake','gTrip')||tumbling){
+   const impact=id==='gCrash'?23:id==='gShed'?17:id==='gBrake'?12:id==='gTrip'?33:tumbling[1];
+   const u=clamp((f-impact)/26);
+   if(u>0&&u<1&&!id.endsWith('Up'))for(let i=0;i<14;i++){
+    const theta=i*2.399;piece('fragmento '+i,[sin(theta)*(.35+u),cos(theta)*u-(id==='gCrash'?1.4:.55),.07+u*(1-u)*(1.66+cos(theta))],spin(theta+u*9),1.75*(1-u),.81)
+   }
+  }
+  if(owned>0){
+   piece('vínculo',posG('núcleo'),axesG('núcleo'),1.16*owned,2.7);
+   for(let j of [-1,1])piece('íris '+j,posG('cabeça'),axesG('cabeça'),id==='gConvert'?r(25,42):owned,2.1);
+   const u=.5-.5*cos(ph);
+   piece('arco 1',posG('núcleo'),rx(Math.PI/2),owned*(.47+.24*u),1.8);
+  }
+  // Rotação de corpo inteiro em torno dos apoios, seguida de contato com o chão.
+  if(turnAngle||tumbling){
+   const B=tumbling?(tumbling[0]===2?ry(1.43*collapse):rx(tumbling[0]*1.51*collapse)):spin(turnAngle);
+   const pivotPoint=tumbling?posG('tronco'):[0,0,0];
+   let floorZ=1e6;
+   const activeParts=hero.juntas.filter(j=>m[j.id*16+15]&&j.nome.startsWith('G • ')&&!/fragmento|onda/.test(j.nome));
+   for(const {nome:n} of activeParts){
+    const k=ind(n),value=m[k+15];K.put(n,plus(pivotPoint,apply(B,sub(K.pos(n),pivotPoint))),compose(B,K.axes(n)));m[k+15]=value;
+    if(!/coroa/.test(n))floorZ=min(floorZ,low(m,n));
+   }
+   if(tumbling)for(const j of activeParts)m[j.id*16+14]-=floorZ;
+  }
+  const special=trapped||slap||rip10||grab||is('gRip','gCatch','gReach','gShakeOff','gResist','gTransfer','gThrowOut');
+  if(special&&!opt.solo&&!opt.climb){
+   const home=opt.from||[-1.04,-1.96,0],hand=posG('punho -1'),shoulder=posG('ombro -1');
+   const cable=rip10||id==='gRip'||id==='gResist'||id==='gCatch',pilot=id==='gThrowOut',transport=id==='gTransfer';
+   const U=pilot?r(37,84):transport?r(29,82):0;
+   const grip=plus(hand,[.11,-.259,.031]);
+   let airborne=0,turn=Math.PI-.45,theta=0,bank=0,distress=0;
+   let waist=plus(home,[0,0,.274]),size=.443;
+   const base=amostrar(lista.guard,f%84);
+   if(grab){
+    const a=id==='gGrab'?31:17,b=id==='gGrab'?74:id==='gCrush'?60:53;
+    const locked=env(a-14,a,b,b+(id==='gThrow'?25:14)),release=clamp((f-b)/(id==='gThrow'?25:14));
+    const hold=f>b&&locked>0?kit(gorila(c,b,{...opt,solo:true}).m).pos('G • punho -1'):hand;
+    const q=plus(hold,[.082,-.291,.04]);
+    waist=blend(waist,q,locked);airborne=locked;
+    if(id==='gThrow'){
+     waist[2]+=.79*4*release*(1-release);bank=tau*S(release);
+    }else if(id==='gCrush')theta=-1.28*env(41,55,67,83);
+    distress=locked;turn+=2.59*locked;
+   }else if(trapped){
+    const stop=drag?75:legs?68:56,k=env(6,23,stop,stop+21),u=r(stop,stop+21);
+    let focus=plus(hand,[.04,-.29,legs?-.29:.02]);
+    if(pitch&&f>56){
+     focus=blend([-.58,-1.8,.94],[1.24,-1.5,.55],r(56,76));focus[2]+=3.7*u*(1-u);
+     waist=blend(focus,waist,r(76,103));airborne=1-r(76,103)
+    }else{waist=blend(waist,focus,k);airborne=k}
+    if(drag)waist[2]=mix(waist[2],.16,k);
+    theta=legs?Math.PI*k:drag?-1.51*k:tau*u;distress=k;
+   }else if(slap){
+    waist=plus(posG('tronco'),[.03+.15*swipe,.68,.34-.24*swipe]);airborne=1;turn=0;bank=swipe*.48;
+   }else if(rip10){
+    waist=plus(waist,[.23*pull10,.67*pull10,.28*pull10]);airborne=pull10;theta=.72*pull10;
+   }else if(id==='gCatch'){
+    const climb=r(17,43),snared=env(36,43,76,98);
+    waist=blend(waist,plus(shoulder,[-.13,-.31,.064]),climb*(1-r(70,98)));
+    waist=blend(waist,grip,snared);distress=snared;airborne=env(16,41,77,98);theta=.6*airborne;
+   }else if(id==='gReach'||id==='gShakeOff'){
+    const riding=id==='gReach'?1:1-r(80,106);
+    const place=plus(posG('tronco'),[-.06+.4*repel,.675,.48-.17*Math.abs(repel)]);
+    waist=blend(waist,place,riding);airborne=riding;turn+=2.98*riding;bank=.5*repel;
+   }else if(transport||pilot){
+    const power=transport?U:1-U;
+    waist=blend(waist,plus(posG('núcleo'),[0,-.24,0]),power);
+    size*=1-S((power-.48)/.52);waist[2]+=4*U*(1-U)*(pilot?1.1:.38);theta=pilot?tau*U:0;airborne=power;
+   }else if(id==='gRip')waist=plus(waist,[.21*amp,.38*wave(16,66),.12*wave(29,72)]);
+   if(id==='gResist')bank=-.16*repel;
+   const actor=mesclar(base,amostrar(lista.jump,28+4*sin(ph*3)),airborne);
+   if(distress>.01){
+    apoiar(actor.m,'D',[-.31,-.12,1.29+.28*sin(ph*6)],distress);
+    apoiar(actor.m,'E',[.33,-.14,1.27+.21*cos(ph*6)],distress);
+   }else if(cable)apoiar(actor.m,'E',[.15,-.5,1.19],amp);
+   if(size>.003){
+    const A=compose(spin(turn),compose(ry(bank),rx(theta))),P=kit(actor.m),pivot=P.pos('Quadril');
+    let feet=1e5;
+    for(const j of hero.juntas.slice(0,hero.nHeroi)){
+     const n=j.nome;if(!actor.m[j.id*16+15])continue;
+     K.put(n,plus(waist,apply(A,mul(sub(P.pos(n),pivot),size))),compose(A,P.axes(n)).map(v=>mul(v,size)));
+     feet=min(feet,low(m,n));
+    }
+    if(feet<0||airborne===0)for(let j=0;j<hero.nHeroi;j++)if(m[j*16+15])m[j*16+14]-=feet;
+    if(cable){
+     const u=rip10?anchor10:id==='gResist'?env(0,18,82,95):id==='gRip'?env(0,14,53,63):env(0,14,37,49);
+     const from=K.pos('Bobina'),tip=blend(from,id==='gResist'?posG('coroa'):id==='gRip'||rip10?hand:shoulder,u);
+     if(u>.005){
+      link('Cabo 0',from,tip,1.5);
+      K.put('Ponte da pinça',tip,orient(sub(tip,from)));
+     }
+    }
+    if(transport){
+     const pos=blend(plus(K.pos('Cabeça'),[0,0,.281]),posG('coroa'),U);
+     piece('coroa',pos,spin(U*tau),.35+.65*U,2);
+    }
+   }
+   if(transport||pilot){
+    for(let i=0;i<10;i++){
+     const a=(i/10+p)*tau;
+     piece('fragmento '+i,plus(waist,[.32*cos(a),.32*sin(a),.48*sin(a*2+ph)]),ry(a),amp,2.4);
+    }
+    link('Cabo 1',posG('núcleo'),waist,2.2*amp);
+   }
+  }
+  if(opt.climb){
+   const q=opt.climb,entry=S(q.entry),hit=sin(Math.PI*clamp(q.swing/24))**2;
+   const pose=amostrar(lista.jump,29+4*sin(q.step)),A=kit(pose.m);
+   const rot=compose(root,rx(.16+.34*hit)),home=opt.from||[-.65,-1.41,0];
+   const center=plus(posG('tronco'),apply(root,[q.x*.737,.603-.101*hit,-.47+q.z*1.27]));
+   const waist=blend(plus(home,[0,0,.31]),center,entry);waist[2]+=.79*entry*(1-entry)*4;
+   const base=A.pos('Quadril');
+   for(const side of ['D','E']){
+    const j=side==='D'?-1:1;
+    apoiar(pose.m,side,[j*.23,-.43-(j<0?.19*hit:0),1.33+.173*sin(q.step)*j-.26*hit],1);
+   }
+   for(const j of hero.juntas.slice(0,hero.nHeroi)){
+    const k=j.id*16;if(!pose.m[k+15])continue;
+    K.put(j.nome,plus(waist,apply(rot,mul(sub(A.pos(j.nome),base),.443))),compose(rot,A.axes(j.nome)).map(v=>mul(v,.443)));
+    m[k+15]=pose.m[k+15];
+   }
+   const grip=plus(posG('tronco'),apply(root,[q.x*.57,.36,.36]));
+   link('Cabo 0',K.pos('Bobina'),grip,1.08);
+   K.put('Ponte da pinça',grip,orient(sub(grip,K.pos('Bobina'))));
+  }
+  if((ride||shake||crown)&&!opt.climb)dupla();
+  function dupla(){
+   // O gancho acompanha o ombro real. A posição de partida vem da arena ou da marca do laboratório.
+   const anchor=plus(K.pos('G • ombro -1'),[-.13,-.217,.213]),start=opt.from||[-1.12,-1.94,0];
+   const climb=ride?r(16,53):shake?1-r(43,66):0;
+   const hit=ride?wave(59,79)+wave(78,98):0;
+   const base=amostrar(lista.guard,f%84),jump=amostrar(lista.jump,30);
+   const fly=ride?env(15,28,42,56):shake?env(43,51,52,66):0;
+   let pose=mesclar(base,jump,fly);
+   if(crown)pose=mesclar(pose,amostrar(lista.win,max(0,f-69)),r(76,93));
+   const actor=kit(pose.m),angle=Math.PI-.47-1.4*climb;
+   const spinHero=compose(spin(angle),rx((.24+.55*hit)*climb-.38*fly*(shake?1:-1)));
+   const origin=blend(start,plus(anchor,[-.028,-.108,.097]),climb);
+   origin[2]-=climb*(.042+.124*hit);origin[0]+=.152*hit;
+   if(!crown){
+    // A sola segue a parábola entre o piso e a placa do ombro mesmo ao encolher as pernas.
+    const groundZ=min(...['Pé.D','Pé.E'].map(n=>.443*min(...extremos[ind(n)/16].map(v=>apply(spinHero,plus(actor.pos(n),apply(actor.axes(n),v)))[2]))));
+    origin[2]+=fly*(ride?.255:.34)-groundZ;
+   }
+   for(const side of ['D','E']){
+    let sideAim=side==='D'?[-.19+.14*hit,-.09-.28*hit,1.16-.57*hit]:[.22,-.4,1.21-.49*climb];
+    if(side==='D'&&hit>0){
+     const temple=plus(K.pos('G • cabeça'),[-.33,-.034,.175]);
+     sideAim=blend(sideAim,mul(inverse(spinHero,sub(temple,origin)),1/.443),hit);
+    }
+    apoiar(pose.m,side,sideAim,side==='E'?(crown?env(0,15,70,87):ride?r(0,12):1-r(40,67)):climb);
+   }
+   for(const j of hero.juntas.slice(0,hero.nHeroi)){
+    const k=j.id*16;if(!pose.m[k+15])continue;
+    const n=j.nome;K.put(n,plus(origin,apply(spinHero,mul(actor.pos(n),.443))),compose(spinHero,actor.axes(n)).map(v=>mul(v,.443)));
+    m[k+15]=pose.m[k+15];
+   }
+   if(ride){
+    const age=f>=88?f-88:f-69;
+    if(age>=0&&age<10){
+     const P=plus(K.pos('G • cabeça'),[-.38,-.06,.18]);
+     for(let i=0;i<10;i++){
+      const a=tau*i/10,v=67+age*25;
+      place('fragmento '+i,plus(mul(P,1/scale),[v*sin(a),-v*.47,v*cos(a)]),ry(a),.8*(1-age/10),3.5);
+     }
+    }
+   }
+   const wrist=K.pos('Bobina'),crownPos=mul(plus(face,[0,47,476+18*cos(ph*2)]),scale);
+   if(crown){
+    const pass=r(39,75),dest=plus(K.pos('Cabeça'),[0,0,.27]);
+    const pos=blend(crownPos,dest,pass);pos[2]+=.408*4*pass*(1-pass);
+    K.put('G • coroa',pos,spin(pass*tau).map(v=>mul(v,1-.64*pass)));
+    m[ind('G • coroa')+15]=1.8;
+   }
+   const cable=crown?env(18,32,71,80):ride?env(4,15,49,60):0;
+   if(cable>.002){
+    const head=blend(wrist,crown?K.pos('G • coroa'):anchor,cable);
+    let prev=wrist;
+    for(let i=0;i<10;i++){
+     const u=(i+1)/10,P=blend(wrist,head,u);P[2]-=.064*4*u*(1-u)*cable;
+     const A=orient(sub(P,prev));A[2]=mul(A[2],len(sub(P,prev))/(1000*scale));
+     K.put('Cabo '+i,blend(prev,P,.5),A);m[ind('Cabo '+i)+15]=2.5;prev=P;
+    }
+    K.put('Ponte da pinça',head,orient(sub(head,wrist)));
+   }
+  }
+  const ground=K.pos('G • núcleo'),scene=ride||shake||crown||special||!!opt.climb,wide=scene||toss||spew||erupt||cast||id==='gRain'||id==='gBeam'||id==='gCrash'||!!tumbling;
+  const stretched=tumbling||id==='gRain'||id==='gThrow'||id==='gClub';
+  const focus=tumbling?1.16-.42*collapse:id==="gRain"?1.68:shake?1.56:wide?1.31:1.16+arms*.16+(leap||entrance?.36:0)+.19*up;
+  return {m,angle:slap?2.99:cliff?1.29:id==='gWallPunch'?1.02:is('gReach','gShakeOff')?2.44:tumbling?1.13:crown?.67:scene?-.26:sweep?.48:-.35,center:[scene?-.17:0,wide?-.63:-.19,cliff?1.64:air||column||floorRip?1.56:focus],scaleView:cliff?.381:air||column||floorRip||id==='gDetonate'?.426:is('gRageRun','gWallPunch','gLateral','gPress')?.49:id==='gWall'?.396:id==='gRain'?.366:stretched?.421:shake?.421:scene?.443:wide?.459:leap||entrance?.454:up||high||rain||retreat||cast?.518:.62,focusZ:focus,
+    contacts:[-1,1].map(j=>K.pos('G • pé '+j)[2]<.13),floor:(lift+above)*scale,dx:p*delta[0],dy:run?-3*r(12,62):p*delta[1],core:ground,stone,boss:true,duo:scene,contact:active,label:c.marcos.filter(v=>v[0]<=f).at(-1)[1]};
+ }
+ // O holograma nasce na manopla. Cada arma sai da mesma abertura antes de ir para a mão.
+ function inventario(c,f,opt={}){
+  const id=c.id,swap=id==='ivSwap',cycle=id==='ivCycle',store=id==='ivStore'||swap&&f<54||cycle&&f>=80;
+  const kind=swap?(store?1:0):Number(opt.weapon??0);
+  const at=cycle&&store?f-80:swap&&!store?f-54:f;
+  const u=clamp(at/53),to=store?1-u:u;
+  const r=(a,b)=>S((to-a)/(b-a)),open=r(.014,.285)*(1-r(.63,.92)),equip=r(.30,.64),pull=r(.54,.93);
+  const d=amostrar(lista.guard,0),aim=bruta(lista[['solarAim','burst','bolt','plasma'][kind]],[0,15,25,18][kind],{target:'none'});
+  const m=d.m,K=kit(m),B=kit(aim.m);
+  const origin=[.04,-.57,1.038];
+
+  for(const [side,j] of [['D',-1],['E',1]]){
+
+   const rest=K.pos('Punho.'+side);
+   const dest=side==='E'?[.211,-.506,.89]:[-.086,-.389,.985];
+   apoiar(m,side,blend(rest,dest,r(0,.3)),r(0,.25));
+  }
+  K.put('Cabeça',K.pos('Cabeça'),compose(K.axes('Cabeça'),rx(.245*open)));
+  if(open>.001){
+   K.put('IV • porta',origin,compose(ry(5*to),rx(.31)).map(v=>mul(v,open*1.23)));
+   if(equip<1)K.put('IV • cubo',origin,compose(spin(7*to),rx(.59)).map(v=>mul(v,open*(1-equip))));
+   for(let i=0;i<10;i++){
+    const a=i*tau/10+to*4.6,k=.287*open;
+    K.put('IV • pixel '+i,plus(origin,[cos(a)*k,-.122*sin(4*a),sin(a)*k]),spin(a).map(v=>mul(v,open)));
+   }
+   m[ind('Bobina')+15]=1+4*open;
+  }
+  const out=mesclar(d,aim,pull),M=kit(out.m);
+  for(const j of hero.juntas.slice(hero.nHeroi)){
+   const start=j.id*16;
+   if(j.nome.startsWith('IV •')){out.m.set(m.slice(start,start+16),start);continue}
+   out.m.fill(0,start,start+16);
+   if(!aim.m[start+15]||equip<.001||!(/^(Arma|Indicador|Carregador|Corda|Ferrolho|Célula|Tiro 2)/.test(j.nome)))continue;
+   const pivot=B.pos('Arma '+kind),v=sub(B.pos(j.nome),pivot),A=spin(1.13*(1-pull));
+   const p=blend([-.073,-.466,.99],pivot,pull);
+   M.put(j.nome,plus(p,mul(apply(A,v),equip)),compose(A,B.axes(j.nome)).map(v=>mul(v,equip)));
+   out.m[start+15]=aim.m[start+15]+2.1*(1-equip);
+  }
+  if(equip>.04&&pull<1){
+   const grip=M.pos('Arma '+kind),A=M.axes('Arma '+kind).map(unit);
+   apoiar(out.m,'D',plus(grip,apply(A,[0,.072,0])),r(.35,.57)*(1-r(.84,1)));
+  }
+  out.label=c.marcos.filter(x=>x[0]<=f).at(-1)[1];out.center=[0,-.247,.901];out.angle=-.84;out.scaleView=1.01;
+  out.inventory={kind,open,equip,store};
+  return out;
+ }
  function bruta(clip,f,opt={}){
+  if(clip.grupo==='Gorila Vulcânico')return gorila(clip,f,opt);
+  if(clip.grupo==='Inventário virtual')return inventario(clip,f,opt);
   const id=clip.id;
   if(clip.grupo==='Transições fluidas'){
    const d=montarTroca(id,f,opt);
@@ -2123,7 +3171,7 @@ function criarMovimento(hero){
   }
   for(const key of ['dx','dy','focusZ','scaleView','floor'])d[key]=mix(a[key]||0,b[key]||0,k);
   if(a.hip||b.hip)d.hip=M.pos('Quadril');
-  if(!a.camera&&!b.camera){
+  if(!a.camera&&!b.camera&&!a.boss&&!b.boss){
    const floor=min(...hero.juntas.slice(0,hero.nHeroi).map(j=>low(d.m,j.nome)));
    const correction=d.floor-floor;
    if(Math.abs(correction)>.0001)for(let i=0;i<d.m.length;i+=16)if(d.m[i+15])d.m[i+14]+=correction;
@@ -2501,6 +3549,13 @@ function criarMovimento(hero){
  }
  function calcular(c,f,opt={}){
   f=max(0,min(c.n,f));const d=bruta(c,f,opt),K=kit(d.m);
+  if(d.boss){
+   // A escala se aplica à distância entre pivôs, à geometria e aos deslocamentos do chão.
+   const q=escalaGorila;
+   for(let i=0;i<d.m.length;i+=16)if(d.m[i+15])for(let j=0;j<15;j++)d.m[i+j]*=q;
+   d.core=mul(d.core,q);d.center=mul(d.center,q);d.scaleView/=q;d.floor*=q;
+   d.focusZ*=q;d.dx*=q;d.dy*=q;
+  }
   if(['defeat','wallRun','wallJump','sweep','parryKick','backflip','airSpin','trip','finisher'].includes(c.id))assentar(d);
   if(opt.gait&&permitirPassada(c)&&['run','walk','sprint'].includes(opt.gait)){
    const delta=sobrepor(d,opt.gait,f);d.layer=opt.gait;
@@ -2518,7 +3573,7 @@ function criarMovimento(hero){
    }
   }
   if(opt.slope&&declive(c))terreno(d,Number(opt.slope)*rad);
-  if(opt.physics&&c.id!=='base')inercia(c,f,d);
+  if(opt.physics&&!d.boss&&!d.inventory&&c.id!=='base')inercia(c,f,d);
   if(opt.trails&&rastros[c.id]){
    const [at,part]=rastros[c.id];
    if(f>=at-6&&f<at+8){
@@ -2540,4 +3595,5 @@ function criarMovimento(hero){
  }
  return {calcular,mesclar,permitirPassada,declive,ind,low};
 }
-export { criarGuerreiro, criarMovimento, catalogo, clips };
+
+export { criarGuerreiro, criarMovimento, catalogo, clips, golpesGorila, passosGorila, escalaGorila };

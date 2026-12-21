@@ -91,13 +91,16 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
   - `bosses.js`: dados de criaturas, armas, modos e eventos.
   - `ai.js`: bots.
 - **`src/client/`**: Three.js.
-  - `render/hero.js`: o guerreiro voxel e as ~130 animações vêm do laboratório de movimento original, em `src/vendor/guerreiro.js`. Os ossos vão para a GPU numa textura.
-  - `render/bossModels.js`: criaturas voxelizadas por formas, com partes que somem ou escurecem ao quebrar.
+  - `render/hero.js`: o guerreiro voxel e as animações vêm do laboratório de movimento original (versão V10), em `src/vendor/guerreiro.js`. Os ossos vão para a GPU numa textura.
+  - `render/gorila.js`: o Gorila Vulcânico do laboratório V10, com as 118 animações dele (combo, varrida, arremesso de rocha, erupção, salto, rugido, atordoado, mancando, caído), feridas por região e lava que apaga onde a parte quebrou.
+  - `render/tirano.js`: o Tirano Ancestral, modelado no mesmo estilo do laboratório (placas facetadas com rachaduras douradas brilhando por baixo, coroa flutuante, gema no peito) e animado por código, com pés plantados no chão, mordida, devorar, varrida de cauda, rugido, mandíbula e bracinhos que caem quando quebram e cauda cortada.
+  - `render/bossModels.js`: as outras criaturas, voxelizadas por formas, com partes que somem ou escurecem ao quebrar.
   - `render/voxels.js`: chunks com oclusão ambiente.
   - `render/fx.js`: partículas, destroços, avisos no chão e raios.
   - `audio.js`: sons e música sintetizados, sem arquivos.
 - **`server/index.js`**: serve `dist/` e as salas online. O servidor roda a simulação (30 passos/s) e manda estados compactos a 15 Hz, com só as operações de destruição novas. Os clientes mandam só entradas. Vagas vazias viram bots, e quem cai da conexão é assumido por um bot.
-- **`assets/originais/`**: os arquivos que você mandou (laboratório de movimento e referência do HUD), sem alterações.
+- **`assets/originais/`**: os arquivos que você mandou (laboratórios de movimento V6 e V10, referência do HUD e das criaturas), sem alterações.
+- **`RoubaBoss.html`**: o jogo inteiro num arquivo só, para abrir direto do disco (o modo online precisa do servidor). Gere de novo com `npm run build && npm run single`.
 
 ## O que foi verificado
 
