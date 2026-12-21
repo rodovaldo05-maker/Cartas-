@@ -10,16 +10,23 @@ import { preloadBosses } from './render/bossModels.js';
 import { preloadGorila } from './render/gorila.js';
 import { preloadTirano } from './render/tirano.js';
 import { BOSSES, BOSS_IDS, MODES } from '../shared/bosses.js';
+import { CustomMenu } from './custom.js';
+import { cleanLook } from '../shared/look.js';
 
 const $ = (id) => document.getElementById(id);
 const store = { get(k, d) { try { const v = localStorage.getItem('rb:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('rb:' + k, JSON.stringify(v)); } catch { /* sem armazenamento */ } } };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-const settings = Object.assign({ quality: isTouch ? 'medio' : 'alto', sens: 1, vol: 0.7, music: 0.45, touch: 'auto', invert: 0, name: '', mode: 'rouba', players: 4, boss: 'aleatorio', diff: 'normal' }, store.get('settings', {}));
+const settings = Object.assign({ quality: isTouch ? 'medio' : 'alto', sens: 1, vol: 0.7, music: 0.45, touch: 'auto', invert: 0, name: '', mode: 'rouba', players: 4, boss: 'aleatorio', diff: 'normal', look: null }, store.get('settings', {}));
+settings.look = cleanLook(settings.look);
 const save = () => store.set('settings', settings);
 
 let screen = 'sMenu', backTo = 'sMenu';
-function show(id) { for (const s of document.querySelectorAll('#screens .screen')) s.classList.toggle('on', s.id === id); screen = id; }
-function hideScreens() { for (const s of document.querySelectorAll('#screens .screen')) s.classList.remove('on'); screen = null; }
+function show(id) {
+  if (screen === 'sLook' && id !== 'sLook') custom?.hide();
+  for (const s of document.querySelectorAll('#screens .screen')) s.classList.toggle('on', s.id === id); screen = id;
+  if (id === 'sLook') custom?.show();
+}
+function hideScreens() { if (screen === 'sLook') custom?.hide(); for (const s of document.querySelectorAll('#screens .screen')) s.classList.remove('on'); screen = null; }
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
 
 const stage = new Stage($('view'), settings.quality);
@@ -27,6 +34,23 @@ const hud = new HUD();
 const input = new Input($('view'), hud);
 const audio = new Audio();
 let game = null, lastCfg = null, net = null, room = null;
+// ------------------------------------------------------------------ personalização
+let lookFrom = 'sMenu', lookPaused = false;
+const custom = new CustomMenu({ getLook: () => settings.look, onChange: (s) => { settings.look = s; save(); }, audio });
+/** abre o menu de personalização (do menu principal, da pausa ou do botão do cubo na partida) */
+function openLook(from) {
+  audio.init(); audio.play('click');
+  lookFrom = from;
+  if (from === 'game') { lookPaused = !!(game && !game.net && !game.paused); if (lookPaused) game.setPaused(true); input.releaseLock(); }
+  show('sLook');
+}
+function closeLook() {
+  audio.play('click');
+  if (game && game.running) game.setLook(settings.look);
+  if (net) net.send({ t: 'look', look: settings.look });
+  if (lookFrom === 'game') { hideScreens(); if (lookPaused) game?.setPaused(false); lookPaused = false; }
+  else show(lookFrom);
+}
 
 function applySettings() {
   input.sens = settings.sens; input.invert = !!+settings.invert;
@@ -88,6 +112,11 @@ function onEnd(result, myId) {
 }
 $('btnAgain').onclick = () => { if (net) { show('sOnline'); game?.stop(); return; } game?.stop(); startLocal(lastCfg); };
 $('btnEndMenu').onclick = () => { game?.stop(); leaveRoom(); show('sMenu'); };
+$('btnLook').onclick = () => openLook('sMenu');
+$('btnCube').onclick = () => { if (game && game.running && !screen) openLook('game'); };
+$('btnLock').onclick = () => { if (game && game.running) game.toggleLock(); };
+$('btnLookPause').onclick = () => openLook('sPause');
+$('lkBack').onclick = () => closeLook();
 $('btnResume').onclick = () => { hideScreens(); game?.setPaused(false); };
 $('btnQuit').onclick = () => { game?.stop(); leaveRoom(); show('sMenu'); };
 $('btnPause').onclick = () => togglePause();
@@ -114,8 +143,8 @@ async function connect() {
   return net;
 }
 function nameOn() { const n = $('inNameOn').value.trim().slice(0, 14) || 'Guerreiro'; settings.name = n; save(); return n; }
-$('btnCreate').onclick = async () => { audio.init(); try { (await connect()).send({ t: 'create', name: nameOn(), cfg: lobbyCfg() }); } catch { /* aviso já mostrado */ } };
-$('btnJoin').onclick = async () => { audio.init(); const code = $('inCode').value.trim().toUpperCase(); if (code.length < 4) { toast('Digite o código da sala.'); return; } try { (await connect()).send({ t: 'join', code, name: nameOn() }); } catch { /* aviso já mostrado */ } };
+$('btnCreate').onclick = async () => { audio.init(); try { (await connect()).send({ t: 'create', name: nameOn(), cfg: lobbyCfg(), look: settings.look }); } catch { /* aviso já mostrado */ } };
+$('btnJoin').onclick = async () => { audio.init(); const code = $('inCode').value.trim().toUpperCase(); if (code.length < 4) { toast('Digite o código da sala.'); return; } try { (await connect()).send({ t: 'join', code, name: nameOn(), look: settings.look }); } catch { /* aviso já mostrado */ } };
 $('btnLeave').onclick = () => leaveRoom();
 $('btnLobbyStart').onclick = () => net?.send({ t: 'start' });
 $('btnCopy').onclick = () => { const url = `${location.origin}${location.pathname}?sala=${room?.code}`; navigator.clipboard?.writeText(url).then(() => toast('Convite copiado!'), () => toast(url)); };

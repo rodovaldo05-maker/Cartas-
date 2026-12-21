@@ -1,5 +1,6 @@
 // Simulação da partida ROUBA-BOSS. Roda igual no navegador (contra bots) e no servidor (online, autoritativa).
 // Passo fixo de 1/30 s. Nada aqui depende de DOM ou de Three.js.
+import { cleanLook } from './look.js';
 import { World, ARENA } from './world.js';
 import { rng } from './rng.js';
 import { BOSSES, STEAL_POOL, MINIONS, WEAPONS, MODES, EVENTS, EVENT_IDS } from './bosses.js';
@@ -43,15 +44,15 @@ export class Sim {
     this.started = false;
   }
   // ------------------------------------------------------------------ jogadores
-  addPlayer({ id, name, bot = false, color }) {
+  addPlayer({ id, name, bot = false, color, look = null }) {
     if (this.players.find((p) => p.id === id)) return null;
     const i = this.players.length;
     const p = {
-      id, name: name || 'Guerreiro', bot, color: color || COLORS[i % COLORS.length], team: this.M.teams ? 'herois' : id,
+      id, name: name || 'Guerreiro', bot, color: color || COLORS[i % COLORS.length], look: cleanLook(look), team: this.M.teams ? 'herois' : id,
       form: 'hero', boss: null, alive: true, respawnT: 0,
       x: 0, y: 20, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, onGround: false, jumps: 0,
       hp: HERO.hp, energy: HERO.energy, weapon: 0, fireCd: 0, burst: null, meleeCd: 0, combo: 0, comboT: 0,
-      dashT: 0, dashCd: 0, dashDir: [0, 1], invT: 0, shield: false, shieldT: 0, hook: null, hookCd: 0, mount: null,
+      dashT: 0, dashCd: 0, dashDir: [0, 1], invT: 0, shield: false, shieldT: 0, crouch: false, hook: null, hookCd: 0, mount: null,
       grabbed: null, floatT: 0, stunT: 0, poisonT: 0, giant: 1, hurtT: 0,
       score: 0, scoreF: 0, bossTime: 0, kills: 0, deaths: 0, steals: 0, dmgBoss: 0,
       act: 'idle', actT: 0, input: blankInput(), pending: {}, press: {}, brain: {}, connected: true, lastHitBy: null,
@@ -60,6 +61,7 @@ export class Sim {
     this.spawnHero(p, true);
     return p;
   }
+  setLook(id, look) { const p = this.player(id); if (p) p.look = cleanLook(look); }
   removePlayer(id) {
     const p = this.player(id); if (!p) return;
     if (p.form === 'boss') { const b = this.bossById(p.boss); if (b) { b.ctrl = null; b.wild = true; } }
@@ -71,7 +73,7 @@ export class Sim {
     const p = this.player(id); if (!p || !inp) return;
     const I = p.input;
     for (const k of ['mx', 'mz', 'tx', 'ty', 'tz']) if (Number.isFinite(inp[k])) I[k] = inp[k];
-    for (const k of ['jump', 'attack', 'shield', 'fly']) I[k] = !!inp[k];
+    for (const k of ['jump', 'attack', 'shield', 'fly', 'crouch']) I[k] = !!inp[k];
     if (Number.isInteger(inp.weapon) && inp.weapon >= 0 && inp.weapon < WEAPONS.length) I.weapon = inp.weapon;
     const len = Math.hypot(I.mx, I.mz); if (len > 1) { I.mx /= len; I.mz /= len; }
     if (inp.press) for (const k of PRESS_KEYS) if (inp.press[k]) p.pending[k] = true;
@@ -232,6 +234,9 @@ export class Sim {
     const inWater = this.water > p.y + 0.4;
     if (inWater) speed *= 0.62;
     if (p.shield) speed *= 0.45;
+    // agachado: anda devagar e fica mais baixo (tiros e raios passam por cima mais fácil)
+    p.crouch = !!I.crouch && p.onGround && canAct && !p.shield && !p.hook && p.dashT <= 0;
+    if (p.crouch) speed *= 0.42;
     if (!canAct) speed = 0;
     let tx = I.mx * speed, tz = I.mz * speed;
     // impulso (esquiva)
@@ -958,7 +963,7 @@ export class Sim {
     if (hit && B.carveT <= 0) { B.carveT = 0.1; const rem = this.world.explode(hit.x, hit.y, hit.z, 1.6 * b.scale); if (rem.length) this.fx.push({ t: 'debris', v: rem.slice(0, 20), hot: 1 }); }
     for (const p of this.players) {
       if (!p.alive || p.form !== 'hero' || !this.bossHostileTo(b, p) || p.mount) continue;
-      if (segDist(ox, oy, oz, B.ex, B.ey, B.ez, p.x, p.y + 0.8, p.z) < B.width + 0.4) this.damageHero(p, B.dps * dt, { by: b.ctrl, boss: b.e, from: [ox, oz], kb: 2, silent: (this.tick % 4) !== 0 });
+      if (segDist(ox, oy, oz, B.ex, B.ey, B.ez, p.x, p.y + (p.crouch ? 0.42 : 0.8), p.z) < B.width + (p.crouch ? 0.25 : 0.4)) this.damageHero(p, B.dps * dt, { by: b.ctrl, boss: b.e, from: [ox, oz], kb: 2, silent: (this.tick % 4) !== 0 });
     }
     for (const m of this.minions) if (m.owner !== b.e && segDist(ox, oy, oz, B.ex, B.ey, B.ez, m.x, m.y + 0.5, m.z) < B.width + 0.6) this.damageMinion(m, B.dps * dt * 2, this.bossCtrl(b));
     this.hitOtherBosses(b, (o) => segDist(ox, oy, oz, B.ex, B.ey, B.ez, o.x, o.y + 4, o.z) < BOSSES[o.type].radius * o.scale + B.width, B.dps * dt);
@@ -1107,8 +1112,8 @@ export class Sim {
           if (pr.owner != null && pr.owner !== undefined && !pr.boss) { const o = this.player(pr.owner); if (o && (!this.enemies(o, p))) continue; }
           if (pr.boss) { const b = this.bossById(pr.boss); if (b && !this.bossHostileTo(b, p)) continue; }
           if (pr.k === 'meteoro') continue;
-          const g = p.giant, dx = p.x - pr.x, dy = p.y + 0.8 * g - pr.y, dz = p.z - pr.z;
-          if (dx * dx + dy * dy + dz * dz < (0.62 * g + (pr.boss ? 0.6 : 0)) ** 2) {
+          const g = p.giant, dx = p.x - pr.x, dy = p.y + (p.crouch ? 0.42 : 0.8) * g - pr.y, dz = p.z - pr.z;
+          if (dx * dx + dy * dy + dz * dz < ((p.crouch ? 0.46 : 0.62) * g + (pr.boss ? 0.6 : 0)) ** 2) {
             pr.hit.push(p.id);
             if (pr.aoe) { this.explodeProj(pr, pr.x, pr.y, pr.z); pr.dead = true; break; }
             const by = pr.owner != null ? pr.owner : null;
@@ -1345,9 +1350,9 @@ export class Sim {
       water: r2(this.water), night: this.night ? 1 : 0, grav: this.gravityMul, wave: this.wave, over: this.over ? 1 : 0, result: this.result,
       duel: this.duelScore,
       pl: this.players.map((p) => ({
-        id: p.id, n: p.name, c: p.color, bot: p.bot ? 1 : 0, f: p.form, a: p.alive ? 1 : 0, b: p.boss, x: r2(p.x), y: r2(p.y), z: r2(p.z), yw: r2(p.yaw),
+        id: p.id, n: p.name, c: p.color, lk: p.look || 0, bot: p.bot ? 1 : 0, f: p.form, a: p.alive ? 1 : 0, b: p.boss, x: r2(p.x), y: r2(p.y), z: r2(p.z), yw: r2(p.yaw),
         vx: r2(p.vx), vy: r2(p.vy), vz: r2(p.vz), hp: Math.round(p.hp), en: Math.round(p.energy), w: p.weapon, s: p.score, og: p.onGround ? 1 : 0,
-        sh: p.shield ? 1 : 0, ds: p.dashT > 0 ? 1 : 0, hk: p.hook && p.hook.t >= 0 ? [r2(p.hook.x), r2(p.hook.y), r2(p.hook.z)] : 0,
+        sh: p.shield ? 1 : 0, cr: p.crouch ? 1 : 0, ds: p.dashT > 0 ? 1 : 0, hk: p.hook && p.hook.t >= 0 ? [r2(p.hook.x), r2(p.hook.y), r2(p.hook.z)] : 0,
         mt: p.mount ? [p.mount.boss, p.mount.part] : 0, gb: p.grabbed ? p.grabbed.boss : 0, act: p.act, at: r2(p.actT), gi: p.giant,
         st: p.stunT > 0 ? 1 : 0, fl: p.floatT > 0 ? 1 : 0, ps: p.poisonT > 0 ? 1 : 0, inv: p.invT > 0 ? 1 : 0, rs: p.alive ? 0 : r2(p.respawnT),
         cd: [r2(p.dashCd), r2(p.hookCd), r2(p.fireCd)], k: p.kills, d: p.deaths, bt: Math.round(p.bossTime), stl: p.steals, cn: p.connected ? 1 : 0,
@@ -1368,7 +1373,7 @@ export class Sim {
   }
   takeFx() { const f = this.fx; this.fx = []; return f; }
 }
-function blankInput() { return { mx: 0, mz: 0, tx: 0, ty: 8, tz: 0, jump: false, attack: false, shield: false, fly: false, weapon: 0 }; }
+function blankInput() { return { mx: 0, mz: 0, tx: 0, ty: 8, tz: 0, jump: false, attack: false, shield: false, fly: false, crouch: false, weapon: 0 }; }
 function xyz(a) { return { x: a[0], y: a[1], z: a[2] }; }
 function segDist(ax, ay, az, bx, by, bz, px, py, pz) {
   const vx = bx - ax, vy = by - ay, vz = bz - az, l2 = vx * vx + vy * vy + vz * vz || 1;

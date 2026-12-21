@@ -6,6 +6,8 @@ import { World } from '../shared/world.js';
 import { BOSSES, MINIONS, WEAPONS, EVENTS } from '../shared/bosses.js';
 import { VoxelRenderer } from './render/voxels.js';
 import { HeroView, renderPortrait } from './render/hero.js';
+import { decodeLook } from '../shared/look.js';
+import { ART } from './art.js';
 import { BossView } from './render/bossModels.js';
 import { GorilaView } from './render/gorila.js';
 import { TiranoView } from './render/tirano.js';
@@ -25,7 +27,7 @@ export class Game {
   }
   // ------------------------------------------------------------------ início
   startLocal(cfg) {
-    const players = [{ id: 'me', name: cfg.name || 'Você', bot: false, color: '#ff7a1a' }];
+    const players = [{ id: 'me', name: cfg.name || 'Você', bot: false, color: '#ff7a1a', look: this.settings.look || null }];
     const botNames = ['Brasa', 'Faísca', 'Trovão', 'Raio', 'Pedrita', 'Cometa', 'Vulcão', 'Nimbus'];
     const n = cfg.mode === 'duelo' ? 2 : cfg.players;
     for (let i = 1; i < n; i++) players.push({ id: 'bot' + i, name: botNames[(i - 1) % botNames.length], bot: true });
@@ -48,12 +50,26 @@ export class Game {
     this.fx = new FX(S.scene, world, { shadows: q === 'alto', quality: q });
     this.heroes = new Map(); this.bosses = new Map(); this.minions = new Map(); this.markers = new Map();
     this.snaps = []; this.renderT = 0; this.lastSnap = null; this.view = null; this.stepsFoot = new Map();
+    this.lock = null; this.input.setCrouch(false);
     this.running = true; this.paused = false; this.overShown = false; this.camInit = false; this.wasAlive = true; this.wasBoss = false; this.time = 0;
     this.hud.show(true); this.input.enabled = true; this.input.weapon = 0;
-    renderPortrait(document.querySelector('#portrait canvas'), '#ff7a1a');
+    this.portrait();
     this.audio.startMusic();
     this.lastFrame = performance.now();
     if (!this.raf) this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+  /** retrato do HUD com o visual atual */
+  portrait() {
+    // visual original: a arte do retrato enviada; com cores trocadas: o guerreiro 3D dentro da moldura dela
+    const L = decodeLook(this.settings.look || ''), live = L.colors.some((c, i) => c && i <= 3);
+    document.getElementById('portrait').classList.toggle('live', live);
+    document.getElementById('portraitArt').src = live ? ART.retrato_moldura : ART.retrato;
+    if (live) renderPortrait(document.querySelector('#portrait canvas'), '#ff7a1a', this.settings.look);
+  }
+  /** troca o visual no meio da partida (menu de personalização) */
+  setLook(look) {
+    if (this.sim) this.sim.setLook(this.myId, look); else this.net?.send({ t: 'look', look });
+    this.portrait();
   }
   cleanup() {
     if (this.vox) this.vox.dispose();
@@ -135,7 +151,8 @@ export class Game {
     const mv = I.move(); const f = [Math.sin(this.camYaw), Math.cos(this.camYaw)], r = [-Math.cos(this.camYaw), Math.sin(this.camYaw)];
     const mx = f[0] * mv.y + r[0] * mv.x, mz = f[1] * mv.y + r[1] * mv.x;
     const aim = this.aim || { x: 0, y: 8, z: 0 };
-    return { mx, mz, tx: aim.x, ty: aim.y, tz: aim.z, jump: I.jumpHeld(), attack: I.attackHeld() && !this.paused, shield: I.shieldHeld(), fly: I.jumpHeld(), weapon: I.weapon, press: I.take() };
+    const press = I.take(); if (press.lock) { delete press.lock; this.toggleLock(); }
+    return { mx, mz, tx: aim.x, ty: aim.y, tz: aim.z, jump: I.jumpHeld(), attack: I.attackHeld() && !this.paused, shield: I.shieldHeld(), fly: I.jumpHeld(), crouch: I.crouchHeld(), weapon: I.weapon, press };
   }
   // ------------------------------------------------------------------ entidades
   drawEntities(v, dt) {
@@ -145,8 +162,8 @@ export class Game {
     for (const p of v.pl) {
       seenP.add(p.id);
       let h = this.heroes.get(p.id);
-      if (!h) { h = new HeroView(S.scene, S.shared, { color: p.c }); this.heroes.set(p.id, h); }
-      if (h.color !== p.c) h.setColor(p.c);
+      if (!h) { h = new HeroView(S.scene, S.shared, { color: p.c, look: p.lk || null }); this.heroes.set(p.id, h); }
+      h.setLook(p.lk || null, p.c);
       h.update(p, now, dt, this.world, cam);
       // marcador colorido sobre os outros guerreiros
       let mk = this.markers.get(p.id);
@@ -190,6 +207,47 @@ export class Game {
     }
     if (Math.random() < 0.2) this.audio.play('breath', b, 0.6);
   }
+  // ------------------------------------------------------------------ trava de mira
+  /** pontos que podem ser travados: partes inteiras das criaturas inimigas (ou guerreiros, se eu for a criatura) */
+  lockTargets(v, me) {
+    const out = [];
+    if (me.f === 'boss') {
+      for (const p of v.pl) if (p.id !== me.id && p.a && p.f === 'hero') out.push({ key: 'h:' + p.id, x: p.x, y: p.y + 1, z: p.z });
+      return out;
+    }
+    for (const b of v.bo) {
+      if (b.dn) continue; const D = BOSSES[b.ty], sc = b.sc || 1, c = Math.cos(b.yw), s = Math.sin(b.yw);
+      const at = (a) => ({ x: b.x + (c * a[0] + s * a[2]) * sc, y: b.y + a[1] * sc, z: b.z + (-s * a[0] + c * a[2]) * sc });
+      D.parts.forEach((pd, i) => { if (b.pa && b.pa[i] < 0) return; out.push({ key: 'p:' + b.e + ':' + pd.id, ...at(pd.at) }); });
+      out.push({ key: 'b:' + b.e, ...at(D.body[0]) });
+    }
+    return out;
+  }
+  /** liga a trava no alvo mais perto do centro da tela, ou desliga */
+  toggleLock() {
+    if (this.lock) { this.lock = null; this.hud.hint('Trava de mira desligada'); return; }
+    const v = this.view, me = v && this.me(); if (!me || !me.a) return;
+    const cam = this.stage.camera, d = new THREE.Vector3(); cam.getWorldDirection(d);
+    let best = null, bs = Infinity;
+    for (const t of this.lockTargets(v, me)) {
+      const ox = t.x - cam.position.x, oy = t.y - cam.position.y, oz = t.z - cam.position.z, L = Math.hypot(ox, oy, oz);
+      if (L > 110) continue;
+      const ang = Math.acos(Math.max(-1, Math.min(1, (ox * d.x + oy * d.y + oz * d.z) / L)));
+      const score = ang + L * 0.004; if (ang < 1.3 && score < bs) { bs = score; best = t; }
+    }
+    if (!best) { this.hud.hint('Nenhum alvo à vista para travar'); return; }
+    this.lock = best.key; this.audio.play('click'); this.hud.hint('Mira travada • toque de novo para soltar');
+  }
+  lockPos(v, me) {
+    if (!this.lock) return null;
+    if (!me.a || me.mt) { this.lock = null; return null; }
+    const t = this.lockTargets(v, me).find((q) => q.key === this.lock);
+    if (!t) { // parte quebrou: passa para o corpo da mesma criatura
+      const e = this.lock.split(':')[1]; const body = this.lock[0] === 'p' && this.lockTargets(v, me).find((q) => q.key === 'b:' + e);
+      this.lock = body ? body.key : null; return body || null;
+    }
+    return t;
+  }
   // ------------------------------------------------------------------ câmera e mira
   updateCamera(v, dt) {
     const me = v.pl.find((p) => p.id === this.myId); if (!me) return;
@@ -209,6 +267,15 @@ export class Game {
       this.camYaw += angDiff(this.camYaw, out) * Math.min(1, dt * 1.6);
       this.camPitch += (0.32 - this.camPitch) * Math.min(1, dt * 1.2);
     }
+    // trava de mira: a câmera acompanha o alvo travado
+    const lockAt = this.lockPos(v, me);
+    if (lockAt && !mb) {
+      const dx = lockAt.x - tgt.x, dy = lockAt.y - tgt.y, dz = lockAt.z - tgt.z;
+      const yaw = Math.atan2(dx, dz), pitch = Math.max(-0.55, Math.min(1.1, -Math.atan2(dy, Math.hypot(dx, dz)) + 0.12));
+      const k = Math.min(1, dt * 9);
+      this.camYaw += angDiff(this.camYaw, yaw) * k; this.camPitch += (pitch - this.camPitch) * k;
+    }
+    this.hud.lockMark(lockAt, this.stage.camera);
     if (!me.a && me.f === 'hero') this.camYaw += dt * 0.25;
     this.camDist += (dist - this.camDist) * Math.min(1, dt * 4);
     const cp = Math.cos(this.camPitch), sp = Math.sin(this.camPitch);

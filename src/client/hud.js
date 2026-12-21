@@ -1,7 +1,10 @@
 // HUD no estilo da referência: retrato com vida e energia, barra do chefão segmentada, armas, botões, placar e radar.
 import { BOSSES, WEAPONS, EVENTS, MODES } from '../shared/bosses.js';
+import { ART } from './art.js';
 
+import { Vector3 } from 'three';
 const $ = (id) => document.getElementById(id);
+const LOCKV = new Vector3();
 export const ICONS = {
   pistola: '<svg viewBox="0 0 64 64"><path d="M8 22h38l6 4v6H30l-4 4v12h-9l2-14-11-2z" fill="#f3b23a" stroke="#3a2205" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="27" r="4" fill="#fff3a0"/><path d="M52 24l8-4M52 30l8 2" stroke="#ffd35a" stroke-width="3" stroke-linecap="round"/></svg>',
   rifle: '<svg viewBox="0 0 64 64"><path d="M4 26h44l8 3v5H40l-3 3h-9l-2 9h-8l2-9H10l-6-4z" fill="#e2702a" stroke="#3a1605" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="20" width="14" height="6" rx="2" fill="#3a3a48" stroke="#111" stroke-width="2"/><path d="M56 30h6" stroke="#ffb45a" stroke-width="3"/></svg>',
@@ -19,9 +22,17 @@ export class HUD {
   constructor() {
     this.el = $('hud'); this.feedEl = $('feed'); this.bossesEl = $('bosses'); this.boardEl = $('board'); this.floatersEl = $('floaters');
     this.radar = $('radar').getContext('2d');
-    $('tJump').innerHTML = ICONS.jump; $('tDash').innerHTML = ICONS.dash; $('tHook').innerHTML = ICONS.hook + '<i class="cd"></i>'; $('tShield').innerHTML = ICONS.shield; $('tAttack').innerHTML = ICONS.fist;
+    const img = (src) => `<img class="art-img" src="${src}" alt="" draggable="false">`;
+    // botões de toque, armas, analógico e botões do topo com as artes enviadas
+    for (const [id, a] of [['tJump', 'pulo'], ['tDash', 'esquiva'], ['tHook', 'gancho'], ['tShield', 'escudo'], ['tAttack', 'ataque'], ['tCrouch', 'agachar']]) { $(id).classList.add('art'); $(id).innerHTML = img(ART[a]) + (id === 'tHook' ? '<i class="cd"></i>' : ''); }
+    for (const [id, a] of [['btnCube', 'cubo'], ['btnPause', 'pausa'], ['btnLock', 'trava']]) $(id).innerHTML = img(ART[a]);
+    $('stickBase').classList.add('art'); $('stickBase').style.backgroundImage = `url(${ART.analogico_base})`;
+    $('stickKnob').classList.add('art'); $('stickKnob').style.backgroundImage = `url(${ART.analogico_botao})`;
+    $('portraitArt').src = ART.retrato; $('portrait').classList.add('art');
     this.weaponsEl = $('weapons'); this.abilEl = $('abilities');
-    this.weaponsEl.innerHTML = WEAPONS.map((w, i) => `<div class="slot" data-w="${i}"><span class="key">${i + 1}</span>${ICONS[w.icon]}${w.energy ? `<span class="cost">${w.energy}⚡</span>` : ''}</div>`).join('');
+    const WART = { pistola: ART.arma_pistola, rifle: ART.arma_fuzil, besta: ART.arma_besta, plasma: ART.arma_plasma };
+    this.weaponsEl.innerHTML = WEAPONS.map((w, i) => `<div class="slot art" data-w="${i}" title="${w.name || ''}">${WART[w.icon] ? img(WART[w.icon]) : ICONS[w.icon]}<span class="key">${i + 1}</span>${w.energy ? `<span class="cost">${w.energy}⚡</span>` : ''}</div>`).join('');
+    this.lockEl = $('lockMark');
     this.bossCache = ''; this.floaters = []; this.lastBoard = 0; this.bannerT = 0; this.mode = 'hero'; this.abilType = '';
   }
   show(on) { this.el.hidden = !on; }
@@ -66,8 +77,9 @@ export class HUD {
     }
     // cooldown do gancho no botão de toque
     const hk = $('tHook').querySelector('.cd'); if (hk) hk.style.setProperty('--p', isBoss ? `${Math.min(1, (myBoss?.scd || 0) / 5) * 100}%` : `${Math.min(1, me.cd[1] / 1.6) * 100}%`);
-    $('tHook').innerHTML.includes('shake') !== isBoss && ($('tHook').innerHTML = (isBoss ? ICONS.shake : ICONS.hook) + '<i class="cd"></i>');
+    if ($('tHook').classList.contains('bossy') !== isBoss) { $('tHook').classList.toggle('bossy', isBoss); $('tHook').innerHTML = `<img class="art-img" src="${ART.gancho}" alt="" draggable="false">` + (isBoss ? ICONS.shake : '') + '<i class="cd"></i>'; }
     $('tShield').style.visibility = isBoss ? 'hidden' : 'visible';
+    $('tCrouch').style.visibility = isBoss ? 'hidden' : 'visible';
     // ---- barras dos chefões
     const key = snap.bo.map((b) => b.e + ':' + b.ty + ':' + b.c).join('|');
     if (key !== this.bossCache) {
@@ -116,6 +128,15 @@ export class HUD {
   hitmark(crit) { const h = $('hitmark'); h.classList.toggle('crit', !!crit); h.classList.remove('show'); void h.offsetWidth; h.classList.add('show'); }
   cross(kind) { $('cross').className = kind || ''; }
   hint(t) { $('hint').textContent = t; }
+  /** marcador da trava de mira sobre o alvo (pos no mundo ou null) */
+  lockMark(pos, cam) {
+    $('btnLock').classList.toggle('on', !!pos);
+    if (!pos) { this.lockEl.classList.remove('on'); return; }
+    const v = LOCKV.set(pos.x, pos.y, pos.z).project(cam);
+    const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+    this.lockEl.classList.toggle('on', on);
+    if (on) { this.lockEl.style.left = `${(v.x * 0.5 + 0.5) * innerWidth}px`; this.lockEl.style.top = `${(-v.y * 0.5 + 0.5) * innerHeight}px`; }
+  }
   float(x, y, text, cls) {
     let el = this.floaters.find((f) => !f.on);
     if (!el) { if (this.floaters.length > 40) return; const d = document.createElement('div'); this.floatersEl.appendChild(d); el = { d, on: false }; this.floaters.push(el); }

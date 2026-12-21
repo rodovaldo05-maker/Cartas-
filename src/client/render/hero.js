@@ -3,11 +3,11 @@
 // articulação viajam numa textura RGBA32F (uma linha por articulação), como no renderizador original.
 import * as THREE from 'three';
 import { criarGuerreiro, criarMovimento, clips } from '../../vendor/guerreiro.js';
+import { LOOK_SLOTS, SCARF_SLOT, SYMBOLS, decodeLook } from '../../shared/look.js';
 
 // adereços do laboratório que não pertencem ao guerreiro em jogo (placa de treino, parede, alvo, peças do gigante)
 // (as juntas 127 em diante são o Gorila Vulcânico e seus efeitos, desenhados por render/gorila.js)
 const DROP = new Set([39, 40, 41, 42, 69, 70, ...Array.from({ length: 14 }, (_, i) => 83 + i), ...Array.from({ length: 10 }, (_, i) => 98 + i)]);
-const SCARF = new Set([11, 12, 13]);
 
 let ASSETS = null;
 /** geometria só com os triângulos das articulações aceitas por keep(j), no formato original de 20 bytes */
@@ -20,7 +20,8 @@ export function subsetGeometry(hero, keep) {
     for (let k = 0; k < 3; k++) { const v = I[t + k]; if (map[v] < 0) map[v] = count++; tri.push(map[v]); }
   }
   const buf = new Uint8Array(count * 20);
-  for (let v = 0; v < nv; v++) if (map[v] >= 0) buf.set(V.subarray(v * 20, v * 20 + 20), map[v] * 20);
+  const src = new Int32Array(count);
+  for (let v = 0; v < nv; v++) if (map[v] >= 0) { buf.set(V.subarray(v * 20, v * 20 + 20), map[v] * 20); src[map[v]] = v; }
   const g = new THREE.BufferGeometry();
   const i16 = new THREE.InterleavedBuffer(new Int16Array(buf.buffer), 10);
   const u8 = new THREE.InterleavedBuffer(buf, 20);
@@ -30,7 +31,7 @@ export function subsetGeometry(hero, keep) {
   g.setAttribute('rpa', new THREE.InterleavedBufferAttribute(u8, 2, 16, true));
   g.setAttribute('joint', new THREE.InterleavedBufferAttribute(u8, 1, 18, false));
   g.setIndex(new THREE.Uint32BufferAttribute(tri, 1));
-  g.userData.vertices = count;
+  g.userData.vertices = count; g.userData.src = src;
   return g;
 }
 export function heroAssets() {
@@ -39,6 +40,7 @@ export function heroAssets() {
   const mv = criarMovimento(hero);
   const clip = Object.fromEntries(clips.map((c) => [c.id, c]));
   const g = subsetGeometry(hero, (j) => j < 127 && !DROP.has(j));
+  g.setAttribute('cust', new THREE.BufferAttribute(lookTags(hero, g), 2, false));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.6);
   g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.5, -0.2, -1.5), new THREE.Vector3(1.5, 2.4, 1.5));
   const count = g.userData.vertices, tri = { length: g.index.count };
@@ -46,9 +48,31 @@ export function heroAssets() {
   return ASSETS;
 }
 
+/** por vértice: [peça personalizável (0 nenhuma, 1..10 peça, 32+k símbolo k), contraste com a cor de referência ×64] */
+function lookTags(hero, g) {
+  const V = hero.vertices, src = g.userData.src, mats = hero.materiais, mv = hero.materialDoVertice;
+  const lum = (r, gg, b) => 0.3 * r + 0.59 * gg + 0.11 * b;
+  const slotOf = new Map(), baseLum = [];
+  LOOK_SLOTS.forEach((sl, i) => {
+    for (const name of sl.mats) slotOf.set(name, i);
+    const ref = mats.find((m) => m.nome === sl.mats[0]);
+    baseLum[i] = ref ? Math.max(1, lum(...ref.rgb)) : 1;
+  });
+  const out = new Uint8Array(src.length * 2);
+  for (let v = 0; v < src.length; v++) {
+    const o = src[v], name = mats[mv[o]].nome, i = slotOf.get(name);
+    if (i === undefined) continue;
+    const sym = name.startsWith('Insígnia • ') ? +name.slice(11) : -1;
+    out[v * 2] = sym >= 0 ? 32 + sym : i + 1;
+    out[v * 2 + 1] = Math.min(255, Math.round((lum(V[o * 20 + 12], V[o * 20 + 13], V[o * 20 + 14]) / baseLum[i]) * 64));
+  }
+  return out;
+}
+
 const VERT = /* glsl */`
-in vec4 rcol; in vec2 rpa; in float joint;
-uniform highp sampler2D palette; uniform float scale3d; uniform vec3 tint; uniform float flash;
+in vec4 rcol; in vec2 rpa; in float joint; in vec2 cust;
+uniform highp sampler2D palette; uniform float scale3d; uniform float flash;
+uniform vec3 lookCol[${LOOK_SLOTS.length}]; uniform float lookOn[${LOOK_SLOTS.length}]; uniform float lookSym;
 out vec3 vN; out vec4 vC; out vec2 vB; out vec3 vW; out float vFog;
 void main(){
   int i = int(joint + .5);
@@ -58,7 +82,9 @@ void main(){
   vec4 wp = modelMatrix * vec4(p.x, p.z, -p.y, 1.);
   vN = normalize(mat3(modelMatrix) * vec3(n.x, n.z, -n.y));
   vec4 c = rcol;
-  if (i >= 11 && i <= 13) c.rgb = mix(c.rgb, tint * (.55 + .6 * dot(c.rgb, vec3(.33))), .85);
+  int sl = int(cust.x + .5);
+  if (sl >= 32) { if (abs(float(sl - 32) - lookSym) > .5) { gl_Position = vec4(0., 0., -2., 1.); return; } sl = ${LOOK_SLOTS.length}; }
+  if (sl > 0) c.rgb = mix(c.rgb, min(lookCol[sl - 1] * (cust.y / 64.), vec3(1.)), lookOn[sl - 1]);
   vC = c; vB = vec2(rpa.x * bone[3][3], rpa.y); vW = wp.xyz;
   vec4 mv = viewMatrix * wp; vFog = -mv.z;
   gl_Position = projectionMatrix * mv;
@@ -89,7 +115,8 @@ void main(){
 export function heroMaterial(shared) {
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG,
-    uniforms: { palette: { value: null }, scale3d: { value: heroAssets().hero.escala }, tint: { value: new THREE.Color('#ff7a1a') }, flash: { value: 0 }, flashCol: { value: new THREE.Color(1, 1, 1) }, opacity: { value: 1 }, ...shared },
+    uniforms: { palette: { value: null }, scale3d: { value: heroAssets().hero.escala }, flash: { value: 0 },
+      lookCol: { value: LOOK_SLOTS.map(() => new THREE.Vector3(1, 1, 1)) }, lookOn: { value: LOOK_SLOTS.map(() => 0) }, lookSym: { value: 0 }, flashCol: { value: new THREE.Color(1, 1, 1) }, opacity: { value: 1 }, ...shared },
     side: THREE.FrontSide,
   });
 }
@@ -111,12 +138,12 @@ const ACT = {
 const RECENTER_Z = 0.9;
 
 export class HeroView {
-  constructor(scene, shared, { color = '#ff7a1a', name = '' } = {}) {
+  constructor(scene, shared, { color = '#ff7a1a', look = null } = {}) {
     const A = heroAssets();
     this.A = A;
     this.tex = new THREE.DataTexture(new Float32Array(4 * A.joints * 4), 4, A.joints, THREE.RGBAFormat, THREE.FloatType);
     this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter; this.tex.needsUpdate = true;
-    this.mat = heroMaterial(shared); this.mat.uniforms.palette.value = this.tex; this.mat.uniforms.tint.value.set(color);
+    this.mat = heroMaterial(shared); this.mat.uniforms.palette.value = this.tex;
     this.mesh = new THREE.Mesh(A.geometry, this.mat); this.mesh.frustumCulled = true;
     this.group = new THREE.Group(); this.group.add(this.mesh); scene.add(this.group);
     // sombra simples (disco escuro)
@@ -128,8 +155,15 @@ export class HeroView {
     this.scene = scene; this.color = color;
     this.cur = null; this.prevPose = null; this.blendT = 0; this.blendFrom = null;
     this.locoT = 0; this.airT = 0; this.lastKey = ''; this.flash = 0; this.poseEvery = 1; this.frame = 0;
+    this.lookKey = null; this.setLook(look, color);
   }
-  setColor(c) { this.color = c; this.mat.uniforms.tint.value.set(c); }
+  /** aplica o visual (texto de shared/look.js). Sem cor própria, o cachecol usa a cor do jogador. */
+  setLook(look, color = this.color) {
+    const key = (look || '') + '|' + color; if (key === this.lookKey) return;
+    this.lookKey = key; this.color = color;
+    applyLook(this.mat, look, color);
+  }
+  setColor(c) { this.setLook(this.lookKey ? this.lookKey.split('|')[0] : null, c); }
   hit(col = 0xffffff) { this.flash = 1; this.mat.uniforms.flashCol.value.set(col); }
   /** escolhe clipe e quadro a partir do estado interpolado do jogador */
   choose(s, now, dt) {
@@ -161,6 +195,12 @@ export class HeroView {
       return { id: 'fall', f: Math.min(26, (this.fallT = (this.lastKey === 'fall' ? (this.fallT || 0) + dt : 0)) * 50) };
     }
     this.airT = 0;
+    // agachado: pose baixa do pouso pesado; andando, a caminhada misturada com ela
+    if (s.cr) {
+      if (sp < 0.6) return { id: 'hard', f: 24, key: 'crouch' };
+      this.locoT += dt * (sp / 1.25);
+      return { id: 'walk', f: (this.locoT * 60) % this.A.clip.walk.n, mix: { id: 'hard', f: 24, w: 0.74 }, key: 'crouchWalk' };
+    }
     if (sp < 0.6) return { id: 'idle', f: (now * 60) % this.A.clip.idle.n };
     const giant = s.gi > 1 ? 1 / 1.7 : 1;
     if (sp < 4.2) { this.locoT += dt * (sp / 1.9) * giant; return { id: 'walk', f: (this.locoT * 60) % this.A.clip.walk.n }; }
@@ -179,8 +219,9 @@ export class HeroView {
     this.frame++;
     if (!far || this.frame % 2 === 0 || !this.prevPose) {
       const ch = this.choose(s, now, far ? dt * 2 : dt);
-      const key = ch.id;
+      const key = ch.key || ch.id;
       let d = this.A.mv.calcular(this.A.clip[ch.id], ch.f, ch.opt || {});
+      if (ch.mix) d = this.A.mv.mesclar(d, this.A.mv.calcular(this.A.clip[ch.mix.id], ch.mix.f, {}), ch.mix.w);
       if (ch.rc) recenter(d.m, this.A.joints, ch.id === 'gripped' ? 0.5 : RECENTER_Z);
       if (key !== this.lastKey) { this.blendFrom = this.prevPose; this.blendT = 0; this.lastKey = key; }
       if (this.blendFrom && this.blendT < 0.14) { this.blendT += far ? dt * 2 : dt; d = this.A.mv.mesclar(this.blendFrom, d, Math.min(1, this.blendT / 0.14)); }
@@ -210,6 +251,19 @@ export class HeroView {
   dispose() { this.scene.remove(this.group); this.scene.remove(this.blob); this.scene.remove(this.cable); this.tex.dispose(); this.mat.dispose(); this.shield.material.dispose(); }
 }
 const UP = new THREE.Vector3(0, 1, 0), TMP = new THREE.Vector3();
+const hexVec = (v, hex) => { const n = parseInt(hex.replace('#', ''), 16); v.set(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
+/** uniformes do visual: cada peça escolhida recolore; as outras mantêm as cores originais */
+export function applyLook(mat, look, teamColor) {
+  const L = decodeLook(look || ''), U = mat.uniforms;
+  LOOK_SLOTS.forEach((sl, i) => {
+    let c = L.colors[i];
+    if (!c && i === SCARF_SLOT && teamColor) c = teamColor;
+    U.lookOn.value[i] = c ? 1 : 0;
+    if (c) hexVec(U.lookCol.value[i], c);
+  });
+  U.lookSym.value = L.symbol;
+}
+export { SYMBOLS };
 function recenter(m, n, z) {
   const hx = m[28], hy = m[29], hz = m[30];
   const dx = -hx, dy = -hy, dz = z - hz;
@@ -223,14 +277,14 @@ const SHIELD_GEO = (() => { const g = new THREE.SphereGeometry(1.05, 20, 12, -0.
 const SHIELD_MAT = new THREE.MeshBasicMaterial({ color: 0x5ad8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
 
 /** retrato (para o HUD): renderiza a cabeça do guerreiro numa tela pequena */
-export function renderPortrait(canvas, color) {
+export function renderPortrait(canvas, color, look = null) {
   try {
     const off = document.createElement('canvas'); off.width = canvas.width; off.height = canvas.height;
     const r = new THREE.WebGLRenderer({ canvas: off, alpha: true, antialias: true, preserveDrawingBuffer: true });
     r.setSize(off.width, off.height, false);
     const sc = new THREE.Scene();
     const shared = { sunDir: { value: new THREE.Vector3(-0.4, 0.8, 0.6).normalize() }, sunCol: { value: new THREE.Color(1.1, 1, 0.9) }, skyCol: { value: new THREE.Color(0.6, 0.7, 0.9) }, groundCol: { value: new THREE.Color(0.4, 0.3, 0.25) }, fogColor: { value: new THREE.Color(0, 0, 0) }, fogNear: { value: 100 }, fogFar: { value: 200 } };
-    const v = new HeroView(sc, shared, { color });
+    const v = new HeroView(sc, shared, { color, look });
     const A = heroAssets(); const d = A.mv.calcular(A.clip.idle, 40, {}); v.tex.image.data.set(d.m); v.tex.needsUpdate = true;
     v.blob.visible = false;
     const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); cam.position.set(0.25, 1.6, 1.25); cam.lookAt(0, 1.45, 0);

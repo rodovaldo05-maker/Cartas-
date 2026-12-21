@@ -8,6 +8,21 @@
  * Medidas do desenho em unidades locais. A saída usa metros.
  * Para trocar cores, use criarGuerreiro({cores: {'Cachecol • tangerina':'197DD2'}}).
  */
+// (adaptação do jogo) símbolos da camisa: contornos [x, z] em cm no peito, centro perto de (0, 866).
+const INSIGNIAS = (() => {
+  const C = 866;
+  const estrela = Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 23 : 58; return [Math.round(Math.cos(a) * r), Math.round(C + 4 + Math.sin(a) * r)]; });
+  const coracao = Array.from({ length: 28 }, (_, i) => { const t = (i / 28) * Math.PI * 2; return [Math.round(16 * Math.sin(t) ** 3 * 3.3 * 10) / 10, Math.round((C + 10 + (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 3.3) * 10) / 10]; });
+  return [
+    [[[-90, 903], [-42, 869], [-2, 921], [12, 901], [-8, 875], [5, 860], [-13, 837], [-73, 837]], [[23, 891], [44, 868], [89, 900], [72, 837], [0, 837], [19, 860], [6, 876]], [[-72, 826], [72, 826], [66, 811], [-66, 811]]],
+    [[[-20, 925], [40, 925], [8, 880], [38, 880], [-30, 805], [-8, 860], [-38, 860]]],
+    [estrela],
+    [coracao],
+    [[[0, 930], [18, 897], [40, 880], [44, 846], [26, 816], [0, 806], [-26, 816], [-44, 846], [-36, 878], [-22, 866], [-16, 898]]],
+    [[[-30, 916], [30, 916], [56, 886], [0, 810], [-56, 886]]],
+  ];
+})();
+
 function criarGuerreiro({cores={},altura=1.8}={}) {
   const juntas=[], pecas=[], dados=[], faces=[];
   const zero=[0,0,0], rad=Math.PI/180;
@@ -17,9 +32,12 @@ function criarGuerreiro({cores={},altura=1.8}={}) {
   const unit=a=>mul(a,1/(Math.hypot(...a)||1));
   const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
   const mediaZ=pts=>pts.reduce((s,p)=>s+p[1],0)/pts.length;
+  const materiais=[];
   function mat(nome,hex,metal=0,rugosidade=.52,luz=0) {
     const cor=(cores[nome]||hex).replace('#','');
-    return {nome,rgb:cor.match(/../g).map(s=>parseInt(s,16)),metal,rugosidade,luz};
+    const m={nome,rgb:cor.match(/../g).map(s=>parseInt(s,16)),metal,rugosidade,luz,idx:materiais.length};
+    materiais.push(m);
+    return m;
   }
   function girar([x,y,z],ang) {
     const [a,b,c]=ang.map(v=>v*rad),{cos,sin}=Math;
@@ -248,8 +266,11 @@ function criarGuerreiro({cores={},altura=1.8}={}) {
     }
     box('Alça • ombro', [s * 139, 0, 967], [47, 213, 42], nav2, 6);
   }
-  for (const pts of [[[-90, 903], [-42, 869], [-2, 921], [12, 901], [-8, 875], [5, 860], [-13, 837], [-73, 837]], [[23, 891], [44, 868], [89, 900], [72, 837], [0, 837], [19, 860], [6, 876]], [[-72, 826], [72, 826], [66, 811], [-66, 811]]]) {
-    panel('Insígnia • coroa partida', pts, -120 - (mediaZ(pts) - 870) * 0.085, 6, iv, 1, [-5, 0, 0]);
+  // (adaptação do jogo) todos os símbolos da camisa ficam no peito; o renderizador mostra só o escolhido.
+  // O primeiro é a coroa partida original, com a mesma cor e posição.
+  for (const [k, polys] of INSIGNIAS.entries()) {
+    const m = mat('Insígnia • ' + k, 'FFE6BE');
+    for (const pts of polys) panel('Insígnia • ' + k, pts, -120 - (mediaZ(pts) - 870) * 0.085, 6, m, 1, [-5, 0, 0]);
   }
 
   P = group('Cachecol', [0, 0, 1003], chest);
@@ -955,8 +976,10 @@ function criarGuerreiro({cores={},altura=1.8}={}) {
   }
   // Formato intercalado WebGL. Posição e normal ocupam seis inteiros de 16 bits.
   const bytes=new Uint8Array(20*dados.length),shorts=new Int16Array(bytes.buffer);
+  const materialDoVertice=new Uint16Array(dados.length);
   for(let i=0;i<dados.length;i++){
     const {p,normal,m,id}=dados[i];
+    materialDoVertice[i]=m.idx;
     for(let k=0;k<3;k++){
       shorts[i*10+k]=Math.round(p[k]*16);
       shorts[i*10+3+k]=Math.round(normal[k]*32767);
@@ -971,7 +994,7 @@ function criarGuerreiro({cores={},altura=1.8}={}) {
     m.fill(0,nHeroi*16);
     return m;
   }
-  return {nHeroi,totalHeroi,pecas,juntas,vertices:bytes,indices:new Uint32Array(faces),matrizes,escala};
+  return {nHeroi,totalHeroi,pecas,juntas,vertices:bytes,indices:new Uint32Array(faces),matrizes,escala,materiais,materialDoVertice};
 }
 
 
@@ -3596,4 +3619,4 @@ function criarMovimento(hero){
  return {calcular,mesclar,permitirPassada,declive,ind,low};
 }
 
-export { criarGuerreiro, criarMovimento, catalogo, clips, golpesGorila, passosGorila, escalaGorila };
+export { INSIGNIAS, criarGuerreiro, criarMovimento, catalogo, clips, golpesGorila, passosGorila, escalaGorila };

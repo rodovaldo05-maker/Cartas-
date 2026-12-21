@@ -31,7 +31,7 @@ test('servidor: cria sala, segundo jogador entra, partida começa e envia estado
   const Bc = client(); await Bc.open;
   Bc.send({ t: 'join', code: 'zzzz' });
   assert.equal((await Bc.wait((m) => m.t === 'err')).msg, 'Sala não encontrada.');
-  Bc.send({ t: 'join', code: room.code.toLowerCase(), name: 'Beto' });
+  Bc.send({ t: 'join', code: room.code.toLowerCase(), name: 'Beto', look: '-.2E7BD6.FF0000.-.-.-.-.-.-.-:3', evil: '<script>' });
   const r2 = await A.wait((m) => m.t === 'room' && m.players.length === 2);
   assert.deepEqual(r2.players.map((p) => p.name), ['Ana', 'Beto']);
 
@@ -44,6 +44,11 @@ test('servidor: cria sala, segundo jogador entra, partida começa e envia estado
   assert.ok(st.seed && st.you);
   const s1 = await Bc.wait((m) => m.k === 'snap');
   assert.equal(s1.pl.length, 4, '2 humanos + 2 bots');
+  // o visual escolhido viaja até os outros jogadores; texto inválido vira o original
+  assert.equal(s1.pl.find((p) => p.n === 'Beto').lk, '-.2E7BD6.FF0000.-.-.-.-.-.-.-:3');
+  A.send({ t: 'look', look: 'zz:<b>' });
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(Bc.msgs.filter((m) => m.k === 'snap').at(-1).pl.find((p) => p.n === 'Ana').lk, '-.-.-.-.-.-.-.-.-.-:0');
   Bc.send({ t: 'in', i: { mx: 0, mz: 1, press: { jump: true } } });
   await new Promise((r) => setTimeout(r, 600));
   const snaps = Bc.msgs.filter((m) => m.k === 'snap');

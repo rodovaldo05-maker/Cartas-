@@ -5,6 +5,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { cleanLook } from '../src/shared/look.js';
 import { Sim, TICK } from '../src/shared/sim.js';
 import { MODES, BOSSES } from '../src/shared/bosses.js';
 
@@ -50,7 +51,7 @@ function send(ws, m) { if (ws.readyState === 1) ws.send(typeof m === 'string' ? 
 
 function startMatch(r) {
   const cfg = r.cfg; const n = cfg.mode === 'duelo' ? 2 : Math.max(cfg.players, r.clients.length);
-  const players = r.clients.slice(0, cfg.mode === 'duelo' ? 2 : 8).map((c) => ({ id: c.id, name: c.name, bot: false }));
+  const players = r.clients.slice(0, cfg.mode === 'duelo' ? 2 : 8).map((c) => ({ id: c.id, name: c.name, bot: false, look: c.look }));
   for (let i = players.length; i < n; i++) players.push({ id: 'bot' + i, name: BOT_NAMES[i % BOT_NAMES.length], bot: true });
   r.seed = `sala-${r.code}-${Date.now()}`;
   r.sim = new Sim({ seed: r.seed, mode: cfg.mode, players, bossChoice: cfg.boss, difficulty: cfg.difficulty });
@@ -88,13 +89,13 @@ function leave(c) {
 
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024, perMessageDeflate: { threshold: 512 } });
 wss.on('connection', (ws) => {
-  const c = { ws, id: 'p' + nextId++, name: 'Guerreiro', room: null, ops: 0, last: 0 };
+  const c = { ws, id: 'p' + nextId++, name: 'Guerreiro', look: null, room: null, ops: 0, last: 0 };
   ws.on('message', (data) => {
     let m; try { m = JSON.parse(data); } catch { return; }
     if (!m || typeof m.t !== 'string') return;
     if (m.t === 'create') {
       if (c.room) leave(c);
-      c.name = clean(m.name);
+      c.name = clean(m.name); c.look = cleanLook(m.look);
       const r = { code: code(), host: c.id, clients: [c], cfg: sanitizeCfg(m.cfg), sim: null };
       rooms.set(r.code, r); c.room = r; broadcastRoom(r);
     } else if (m.t === 'join') {
@@ -102,10 +103,12 @@ wss.on('connection', (ws) => {
       if (!r) { send(ws, { t: 'err', msg: 'Sala não encontrada.' }); return; }
       if (r.clients.length >= 8) { send(ws, { t: 'err', msg: 'Sala cheia (8 jogadores).' }); return; }
       if (c.room) leave(c);
-      c.name = clean(m.name); c.room = r; r.clients.push(c); broadcastRoom(r);
+      c.name = clean(m.name); c.look = cleanLook(m.look); c.room = r; r.clients.push(c); broadcastRoom(r);
       if (r.sim && !r.sim.over) { // entra no meio da partida como jogador novo, se houver vaga
-        if (r.cfg.mode !== 'duelo' && r.sim.players.length < 8 && r.sim.addPlayer({ id: c.id, name: c.name })) { c.ops = 0; send(ws, { t: 'start', seed: r.seed, you: c.id, cfg: r.cfg }); }
+        if (r.cfg.mode !== 'duelo' && r.sim.players.length < 8 && r.sim.addPlayer({ id: c.id, name: c.name, look: c.look })) { c.ops = 0; send(ws, { t: 'start', seed: r.seed, you: c.id, cfg: r.cfg }); }
       }
+    } else if (m.t === 'look') {
+      c.look = cleanLook(m.look); if (c.room?.sim) c.room.sim.setLook(c.id, c.look);
     } else if (m.t === 'cfg') {
       const r = c.room; if (!r || r.host !== c.id || r.sim) return;
       r.cfg = sanitizeCfg(m.cfg); broadcastRoom(r);

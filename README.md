@@ -42,8 +42,13 @@ Por trás de HTTPS o jogo usa `wss://` automaticamente. O PWA (instalar na tela 
 | Impulso | Shift | » |
 | Gancho (escalar a criatura) | Q | gancho |
 | Escudo (no tempo certo, apara) | E ou botão direito | escudo |
+| Agachar (mais devagar e mais baixo: tiros e raios passam por cima mais fácil) | segurar C | botão de agachar (liga/desliga) |
+| Travar a mira numa parte da criatura | V ou botão do meio do mouse | botão da mira, no alto à direita |
 | Armas | 1–4 ou roda do mouse | tocar na barra |
-| Placar / pausa | Tab / Esc | 🏆 / ❚❚ |
+| Personalizar o guerreiro | menu principal ou pausa | botão do cubo |
+| Placar / pausa | Tab / Esc | 🏆 / pausa |
+
+**Personalização.** No menu, em "Personalizar guerreiro" (ou no cubo durante a partida), dá para trocar a cor do cabelo, olhos, cachecol, camisa, jaqueta, calça, sapatos, linha da manopla e luvas, e o símbolo da camisa (coroa partida, raio, estrela, coração, chama, diamante ou nenhum) e a cor dele. Cada peça tem cores sugeridas e um seletor livre. A prévia 3D gira arrastando. O visual fica salvo no aparelho e aparece para os outros jogadores no modo online.
 
 **Escalar e quebrar partes.** Mire o gancho numa parte da criatura para subir nela. Lá em cima, seus socos causam muito mais dano naquela parte. Q pula para outra parte e Espaço solta.
 
@@ -99,26 +104,31 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
   - `render/fx.js`: partículas, destroços, avisos no chão e raios.
   - `audio.js`: sons e música sintetizados, sem arquivos.
 - **`server/index.js`**: serve `dist/` e as salas online. O servidor roda a simulação (30 passos/s) e manda estados compactos a 15 Hz, com só as operações de destruição novas. Os clientes mandam só entradas. Vagas vazias viram bots, e quem cai da conexão é assumido por um bot.
-- **`assets/originais/`**: os arquivos que você mandou (laboratórios de movimento V6 e V10, referência do HUD e das criaturas), sem alterações.
+- **`src/shared/look.js`** e **`src/client/custom.js`**: a personalização. Cada vértice do guerreiro guarda a peça a que pertence; a cor nova é aplicada na GPU, por jogador, mantendo o sombreado original. Peça não alterada fica exatamente com a cor do laboratório.
+- **`src/client/img/`**: as artes do HUD que você mandou (botões, armas, analógico, retrato), reduzidas para WebP por `python3 scripts/arte-hud.py` e embutidas no app.
+- **`assets/originais/`**: os arquivos que você mandou (laboratórios de movimento V6 e V10, referências do HUD e das criaturas, artes do HUD em `hud/`), sem alterações.
 - **`RoubaBoss.html`**: o jogo inteiro num arquivo só, para abrir direto do disco (o modo online precisa do servidor). Gere de novo com `npm run build && npm run single`.
 
 ## O que foi verificado
 
-- **`npm test`**: 14 testes passam.
+- **`npm test`**: 16 testes passam.
   - Geração determinística do mundo.
   - Explosão reproduzível e raycast.
   - A regra do roubo, com A e depois B roubando a forma.
   - Efeitos das partes.
   - Uma partida completa com bots em cada um dos 5 modos.
   - Tamanho do estado e eventos por minuto.
-  - O servidor de verdade: sala por código, código errado, só o anfitrião começa, estados chegando.
+  - O servidor de verdade: sala por código, código errado, só o anfitrião começa, estados chegando, o visual de cada jogador chegando aos outros (texto inválido vira o original).
+  - Agachar deixa mais lento; o visual codifica e decodifica.
 - **Uma partida de 300 s entre 4 bots** (simulação pura) teve 48 ganchos, 21 escaladas, 46 partes quebradas e 9 roubos. A simulação custa cerca de 0,3 ms por passo com 8 jogadores.
 - **No Chromium headless** (renderização por software), com capturas de tela:
   - menu, configuração, "como jogar", partida, pausa e tela final;
   - as 8 criaturas;
   - herói escalando e quebrando parte;
   - layout de celular 914×411 com controles de toque;
-  - duas abas jogando online na mesma sala.
+  - duas abas jogando online na mesma sala;
+  - menu de personalização (PC e celular), cores trocadas na partida e no retrato, cubo abrindo o menu no meio da partida;
+  - HUD com as artes novas, agachar e trava de mira, também no `RoubaBoss.html` aberto direto do disco.
 - **Desempenho medido**: o JavaScript de cada quadro com 8 jogadores levou ~6 ms; a cena tem ~160 chamadas de desenho e ~320 mil triângulos no gráfico "Alto".
 
 **O que não deu para verificar aqui:** a taxa de quadros real em celulares Android e em placas de vídeo de verdade (o teste usou renderização por software), o toque físico na tela e o som. Se ficar pesado no celular, use **Configurações → Gráficos → Baixo**. Os bots e o equilíbrio de dano foram ajustados por simulação e ainda merecem partidas reais para afinar.

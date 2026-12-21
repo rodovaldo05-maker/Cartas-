@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { World, B, ARENA } from '../src/shared/world.js';
 import { Sim, TICK } from '../src/shared/sim.js';
 import { BOSSES, BOSS_IDS, MODES } from '../src/shared/bosses.js';
+import { encodeLook, decodeLook, cleanLook, LOOK_SLOTS, SYMBOLS } from '../src/shared/look.js';
 
 const bots = (n) => Array.from({ length: n }, (_, i) => ({ id: 'b' + i, name: 'Bot' + i, bot: true }));
 const run = (sim, secs) => { const n = Math.round(secs / TICK); for (let i = 0; i < n && !sim.over; i++) sim.step(); };
@@ -101,4 +102,29 @@ test('evento aleatório começa a cada minuto', () => {
   const sim = new Sim({ seed: 'ev', mode: 'rouba', players: bots(4) });
   const seen = new Set(); for (let i = 0; i < Math.round(130 / TICK); i++) { sim.step(); if (sim.event) seen.add(sim.event.id); }
   assert.ok(seen.size >= 2, `eventos vistos: ${[...seen]}`);
+});
+
+test('visual: codifica e decodifica cores e símbolo; rejeita lixo', () => {
+  const L = decodeLook('');
+  assert.equal(L.colors.length, LOOK_SLOTS.length); assert.ok(L.colors.every((c) => c === null)); assert.equal(L.symbol, 0);
+  L.colors[0] = 'abcdef'; L.colors[2] = 'FF0000'; L.symbol = SYMBOLS.length - 1;
+  const s = encodeLook(L);
+  assert.deepEqual(decodeLook(s), { colors: L.colors.map((c) => c && c.toUpperCase()), symbol: SYMBOLS.length - 1 });
+  assert.equal(cleanLook('<img onerror=1>'), encodeLook(decodeLook('')));
+  assert.equal(cleanLook(123), null);
+  assert.equal(decodeLook('GGGGGG.12345:99').symbol, 0);
+});
+
+test('agachar: fica baixo, anda mais devagar e o visual vai no estado', () => {
+  const sim = new Sim({ seed: 'agacha', mode: 'rouba', players: [{ id: 'me', name: 'Eu', look: '-.-.1F8FFF.-.-.-.-.-.-.-:2' }, ...bots(1)], bossChoice: 'gorila' });
+  run(sim, 2);
+  const me = sim.player('me');
+  sim.setInput('me', { mx: 1, mz: 0, crouch: true }); run(sim, 1);
+  assert.ok(me.crouch, 'agachado no chão');
+  const slow = Math.hypot(me.vx, me.vz);
+  sim.setInput('me', { mx: 1, mz: 0, crouch: false }); run(sim, 1);
+  assert.ok(!me.crouch);
+  assert.ok(slow < Math.hypot(me.vx, me.vz) * 0.6, `agachado ${slow.toFixed(2)} vs em pé ${Math.hypot(me.vx, me.vz).toFixed(2)}`);
+  const snap = sim.snapshot(0).pl.find((p) => p.id === 'me');
+  assert.equal(snap.lk, '-.-.1F8FFF.-.-.-.-.-.-.-:2');
 });

@@ -199,3 +199,91 @@ kbd { display: inline-block; padding: 0 5px; border-radius: 5px; background: #23
   #bestiary { grid-template-columns: repeat(4, minmax(120px, 200px)); }
 }
 @media (max-width: 700px) { .modes { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } .how, #bestiary { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------ personalização */
+.look { display: flex; gap: 16px; width: min(980px, 100%); min-height: 0; flex: 0 1 auto; }
+#lkStage { position: relative; flex: 1 1 46%; min-width: 220px; height: min(62vh, 540px); border-radius: 18px; border: 2px solid var(--edge); background: radial-gradient(ellipse at 50% 35%, #3c5fae, #101d44 75%); overflow: hidden; touch-action: none; cursor: grab; }
+#lkStage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#lkStage.off::after { content: 'Prévia 3D indisponível neste aparelho'; position: absolute; inset: 0; display: grid; place-items: center; color: #cfd8ff; font-size: 14px; }
+.lkFrames { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 1; }
+.lkTip { position: absolute; bottom: 6px; left: 0; right: 0; margin: 0; text-align: center; font-size: 12px; opacity: .7; pointer-events: none; }
+.lkSide { flex: 1 1 54%; display: flex; flex-direction: column; gap: 10px; min-width: 0; max-height: min(62vh, 540px); overflow: auto; }
+#lkSlots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.lkSlot { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(16,30,70,.8); color: var(--txt); font-size: 14px; font-weight: 700; text-align: left; }
+.lkSlot.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,194,74,.35) inset; background: rgba(40,56,110,.9); }
+.lkSlot i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); display: grid; place-items: center; }
+.lkSlot i.sym { border-radius: 6px; background: #1c2440; }
+.lkSlot i svg { width: 18px; height: 18px; }
+.lkLabel { font-size: 13px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: .06em; margin: 2px 0 6px; }
+.lkGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; }
+.lkGrid button { aspect-ratio: 1; border-radius: 10px; border: 2px solid rgba(255,255,255,.25); padding: 0; display: grid; place-items: center; }
+.lkGrid button.on { border-color: #fff; box-shadow: 0 0 0 3px var(--gold); }
+.lkGrid b { font-size: 10px; color: #fff; text-shadow: 0 1px 2px #000; }
+.lkSyms { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.lkSyms button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; border: 2px solid rgba(255,255,255,.18); background: #1c2440; }
+.lkSyms button.on { border-color: var(--gold); }
+.lkSyms svg { width: 40px; height: 30px; }
+.lkSyms small { color: var(--txt); font-size: 11px; }
+.lkFree { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.lkFree input { width: 56px; height: 34px; padding: 0; border: 2px solid var(--edge); border-radius: 8px; background: none; }
+@media (max-width: 760px), (max-height: 480px) {
+  .look { gap: 8px; }
+  #lkStage { height: min(74vh, 420px); min-width: 160px; }
+  .lkSide { max-height: min(74vh, 420px); }
+  #lkSlots { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .lkSlot { font-size: 12px; padding: 4px 6px; }
+}
+@media (max-width: 520px) { .look { flex-direction: column; } #lkStage { height: 38vh; } .lkSide { max-height: none; } }
+
+/* ------------------------------------------------ artes do HUD */
+.art-img { width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+button.round.art { width: 46px; height: 46px; padding: 0; border: none; background: none; box-shadow: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,.45)); }
+button.round.art:active { transform: scale(.92); }
+#btnLock { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 66px; width: 54px; height: 54px; }
+#btnLock.on { filter: drop-shadow(0 0 8px #3fe8ff) brightness(1.25); }
+#lockMark { position: absolute; left: 0; top: 0; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 3px solid #4ff0ff; box-shadow: 0 0 10px #2ad8ff, inset 0 0 8px #2ad8ff; display: none; pointer-events: none; }
+#lockMark::before, #lockMark::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #4ff0ff; transform: rotate(45deg); }
+#lockMark::after { width: 74px; height: 2px; margin: -1px 0 0 -37px; transform: none; background: linear-gradient(90deg, #4ff0ff 0 14px, transparent 14px 60px, #4ff0ff 60px); }
+#lockMark.on { display: block; animation: lockSpin 1.6s linear infinite; }
+@keyframes lockSpin { to { transform: rotate(360deg); } }
+#portrait.art { background: none; border: none; }
+#portrait img { position: absolute; inset: -6%; width: 112%; height: 112%; display: none; pointer-events: none; }
+#portrait.art img { display: block; }
+#portrait.art.live canvas { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #9fd4ff, #3f78c8 75%); }
+#portrait.art:not(.live) canvas { visibility: hidden; }
+.act.art { background: none; border: none; box-shadow: none; filter: drop-shadow(0 4px 3px rgba(0,0,0,.45)); overflow: visible; }
+.act.art.big { width: 112px; height: 112px; }
+.act.art.pressed { transform: scale(.9); filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)) brightness(1.25); }
+.act.art .cd { inset: 9%; }
+.act.art svg { position: absolute; width: 50%; height: 50%; }
+.act.art.bossy { background: radial-gradient(circle at 40% 30%, #3b5ea8, #172a58); border-radius: 50%; border: 3px solid rgba(255,255,255,.55); }
+.act.art.bossy img { display: none; }
+#tCrouch.on { filter: drop-shadow(0 0 9px #ffd35a) brightness(1.3); }
+#actions { width: 250px; height: 250px; }
+#tAttack { right: 0; bottom: 0; } #tCrouch { right: 116px; bottom: 0; } #tShield { right: 122px; bottom: 72px; }
+#tDash { right: 106px; bottom: 144px; } #tHook { right: 38px; bottom: 182px; } #tJump { right: 0; bottom: 116px; }
+.slot.art { background: none; border: none; overflow: visible; border-radius: 12px; }
+.slot.art img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.slot.art.on { box-shadow: none; background: none; filter: drop-shadow(0 0 7px rgba(255,200,60,.95)); transform: translateY(-3px) scale(1.06); }
+.slot.art .key, .slot.art .cost { z-index: 1; text-shadow: 0 1px 2px #000; }
+#stickBase.art { border: none; background: center / contain no-repeat; }
+#stickKnob.art { width: 64px; height: 64px; background: center / contain no-repeat; box-shadow: none; border-radius: 50%; filter: drop-shadow(0 4px 3px rgba(0,0,0,.5)); margin: -3px 0 0 -3px; }
+@media (max-height: 480px) {
+  button.round.art { width: 38px; height: 38px; }
+  #btnLock { top: 50px; width: 44px; height: 44px; }
+  .act.art.big { width: 100px; height: 100px; }
+}
+@media (max-height: 480px) {
+  #sLook h2 { display: none; }
+  #sLook .row .big { padding: 6px 16px; font-size: 15px; }
+  #lkSlots { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .lkSlot { font-size: 11px; padding: 3px 5px; gap: 5px; border-radius: 8px; }
+  .lkSlot i { width: 15px; height: 15px; border-width: 1.5px; }
+  .lkSlot i svg { width: 12px; height: 12px; }
+  .lkSide { gap: 6px; }
+  .lkLabel { font-size: 11px; margin: 0 0 4px; }
+  .lkGrid { grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 4px; }
+  .lkSyms { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px; margin-bottom: 4px; }
+  .lkSyms svg { width: 30px; height: 22px; } .lkSyms small { font-size: 9.5px; }
+  .lkFree input { width: 44px; height: 28px; }
+}

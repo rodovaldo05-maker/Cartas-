@@ -6,7 +6,7 @@ export class Input {
     this.keys = new Set(); this.held = { attack: false, shield: false, jump: false };
     this.presses = {}; this.look = { dx: 0, dy: 0 }; this.stick = { x: 0, y: 0 };
     this.weapon = 0; this.sens = 1; this.invert = false; this.enabled = false; this.bossMode = false;
-    this.touch = false; this.onPause = null; this.onBoard = null; this.locked = false;
+    this.touch = false; this.onPause = null; this.onBoard = null; this.locked = false; this.crouchToggle = false;
     this.bind();
   }
   press(k) { this.presses[k] = true; }
@@ -25,6 +25,7 @@ export class Input {
         if (k === 'KeyF') this.press('melee');
         if (k === 'KeyR') this.press('shake');
         if (k === 'KeyT') this.press('taunt');
+        if (k === 'KeyV') this.press('lock');
         if (k.startsWith('Digit')) { const n = +k.slice(5); if (this.bossMode) { if (n >= 1 && n <= 3) this.press('a' + n); } else if (n >= 1 && n <= 4) this.weapon = n - 1; }
       }
       this.keys.add(k);
@@ -39,6 +40,7 @@ export class Input {
       if (!this.locked) { this.canvas.requestPointerLock?.(); }
       if (e.button === 0) this.held.attack = true;
       if (e.button === 2) this.held.shield = true;
+      if (e.button === 1) { e.preventDefault(); this.press('lock'); }
     });
     addEventListener('mouseup', (e) => { if (e.button === 0) this.held.attack = false; if (e.button === 2) this.held.shield = false; });
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -79,6 +81,7 @@ export class Input {
       const k = b.dataset.k; let lookId = null, lx = 0, ly = 0;
       b.addEventListener('pointerdown', (e) => {
         e.preventDefault(); b.classList.add('pressed'); b.setPointerCapture(e.pointerId);
+        if (k === 'crouch') { this.setCrouch(!this.crouchToggle); return; }
         const kk = this.bossMode ? (k === 'hook' ? 'shake' : k) : k;
         if (kk === 'attack') this.held.attack = true; else if (kk === 'shield') this.held.shield = true; else this.press(kk);
         if (kk === 'jump') this.held.jump = true;
@@ -100,6 +103,9 @@ export class Input {
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
     return { x, y };
   }
+  /** agachar no toque é liga/desliga; no teclado, segurar C */
+  setCrouch(on) { this.crouchToggle = on; document.getElementById('tCrouch')?.classList.toggle('on', on); }
+  crouchHeld() { return this.keys.has('KeyC') || this.crouchToggle; }
   jumpHeld() { return this.keys.has('Space') || this.held.jump; }
   shieldHeld() { return this.keys.has('KeyE') || this.held.shield; }
   attackHeld() { return this.held.attack; }

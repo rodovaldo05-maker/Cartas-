@@ -17,7 +17,7 @@
 <!-- HUD da partida -->
 <div id="hud" hidden>
   <div id="me" class="panel">
-    <div id="portrait"><canvas width="128" height="128"></canvas><span id="meCrown">👑</span></div>
+    <div id="portrait"><canvas width="160" height="160"></canvas><img id="portraitArt" alt=""><span id="meCrown">👑</span></div>
     <div class="bars">
       <div class="name" id="meName">Você</div>
       <div class="bar hp"><i id="hpFill"></i><span id="hpText">1000/1000</span><b class="ico">♥</b></div>
@@ -28,8 +28,11 @@
   <div id="topRight">
     <div id="timer" class="panel">5:00</div>
     <button id="btnBoard" class="round" title="Placar (Tab)">🏆</button>
-    <button id="btnPause" class="round" title="Pausa (Esc)">❚❚</button>
+    <button id="btnCube" class="round art" title="Personalizar guerreiro"></button>
+    <button id="btnPause" class="round art" title="Pausa (Esc)"></button>
   </div>
+  <button id="btnLock" class="round art" title="Travar mira (V ou botão do meio do mouse)"></button>
+  <div id="lockMark"></div>
   <div id="board" class="panel"></div>
   <canvas id="radar" width="150" height="150"></canvas>
   <div id="feed"></div>
@@ -51,6 +54,7 @@
       <button class="act" id="tDash" data-k="dash" aria-label="Impulso"></button>
       <button class="act" id="tHook" data-k="hook" aria-label="Gancho"></button>
       <button class="act" id="tShield" data-k="shield" aria-label="Escudo"></button>
+      <button class="act" id="tCrouch" data-k="crouch" aria-label="Agachar"></button>
       <button class="act big" id="tAttack" data-k="attack" aria-label="Atacar"></button>
     </div>
   </div>
@@ -64,6 +68,7 @@
     <div class="menuBtns">
       <button class="big primary" data-go="sPlay">▶ Jogar contra bots</button>
       <button class="big" data-go="sOnline">🌐 Jogar online</button>
+      <button class="big" id="btnLook">🎨 Personalizar guerreiro</button>
       <button class="big" data-go="sHow">❔ Como jogar</button>
       <button class="big" data-go="sSettings">⚙ Configurações</button>
     </div>
@@ -110,9 +115,9 @@
     <div class="how">
       <div><h3>👑 A regra</h3><p>Todos começam como pequenos guerreiros numa arena com uma criatura colossal. <b>Quem derrubar a criatura assume o controle dela.</b> Cada segundo como chefão vale <b>10 pontos</b>. Os outros tentam te derrubar para roubar a transformação. Maior pontuação em 5 minutos vence.</p></div>
       <div><h3>🧗 Escale e quebre</h3><p>Use o <b>gancho</b> mirando numa parte da criatura para subir nela. Lá em cima, seus socos causam muito mais dano naquela parte. <b>Asas</b> quebradas impedem o voo, <b>chifres</b> enfraquecem habilidades, <b>pernas</b> reduzem a velocidade, <b>caudas</b> removem ataques. A criatura pode se <b>sacudir</b> para te derrubar.</p></div>
-      <div><h3>⌨ PC</h3><p><kbd>W A S D</kbd> mover • <kbd>Mouse</kbd> mirar • <kbd>Clique</kbd> atacar (soco de perto, arma de longe) • <kbd>F</kbd> soco • <kbd>Espaço</kbd> pulo/pulo duplo • <kbd>Shift</kbd> impulso • <kbd>Q</kbd> gancho • <kbd>E</kbd> escudo (segure; no momento certo, aparar) • <kbd>1–4</kbd> armas • <kbd>Tab</kbd> placar • <kbd>Esc</kbd> pausa</p>
+      <div><h3>⌨ PC</h3><p><kbd>W A S D</kbd> mover • <kbd>Mouse</kbd> mirar • <kbd>Clique</kbd> atacar (soco de perto, arma de longe) • <kbd>F</kbd> soco • <kbd>Espaço</kbd> pulo/pulo duplo • <kbd>Shift</kbd> impulso • <kbd>Q</kbd> gancho • <kbd>E</kbd> escudo (segure; no momento certo, aparar) • <kbd>C</kbd> agachar (segure) • <kbd>V</kbd> ou botão do meio travar a mira • <kbd>1–4</kbd> armas • <kbd>Tab</kbd> placar • <kbd>Esc</kbd> pausa</p>
       <p>Como chefão: <kbd>Clique</kbd> ataque básico • <kbd>1 2 3</kbd> habilidades • <kbd>R</kbd> sacudir • <kbd>Espaço</kbd> pular/subir voando • <kbd>Shift</kbd> investida curta</p></div>
-      <div><h3>📱 Android</h3><p>Joystick à esquerda, arraste o lado direito para olhar. Botões: pular, impulso, gancho, escudo e o <b>punho grande</b>: soca quem estiver perto e atira com a arma escolhida quando o alvo está longe. Toque nas armas para trocar.</p></div>
+      <div><h3>📱 Android</h3><p>Joystick à esquerda, arraste o lado direito para olhar. Botões: pular, impulso, gancho, escudo, agachar (liga/desliga) e o <b>punho grande</b>: soca quem estiver perto e atira com a arma escolhida quando o alvo está longe. Toque nas armas para trocar. No alto: o <b>cubo</b> abre a personalização, a <b>mira</b> trava a câmera numa parte da criatura.</p></div>
       <div><h3>⚡ Eventos a cada minuto</h3><p>Chuva de meteoros, gravidade reduzida, enchente, eclipse (o Lobo Lunar evolui), dois chefões ao mesmo tempo e todos gigantes por 15 s.</p></div>
       <div><h3>🎮 Modos</h3><p><b>Rouba-Boss</b> todos contra todos • <b>Caçada</b> equipe contra uma criatura muito poderosa • <b>Guerra de Titãs</b> todos começam transformados • <b>Sobrevivência</b> ondas infinitas • <b>Duelo</b> 1 contra 1 de criaturas.</p></div>
     </div>
@@ -133,10 +138,27 @@
     <div class="row"><button class="big" data-go="sMenu">← Voltar</button></div>
   </section>
 
+  <section id="sLook" class="screen">
+    <h2>Personalizar guerreiro</h2>
+    <div class="look">
+      <div id="lkStage">
+        <div class="lkFrames"><button class="small" data-frame="corpo">Corpo</button><button class="small" data-frame="rosto">Rosto</button><button class="small" data-frame="tronco">Tronco</button><button class="small" data-frame="pernas">Pernas</button></div>
+        <p class="lkTip">Arraste para girar</p>
+      </div>
+      <div class="lkSide">
+        <div id="lkSlots"></div>
+        <div id="lkSwatches"></div>
+        <label class="lkFree">Outra cor <input id="lkPicker" type="color" value="#f24a03"></label>
+      </div>
+    </div>
+    <div class="row"><button class="big" id="lkReset">↺ Tudo original</button><button class="big primary" id="lkBack">Pronto ✓</button></div>
+  </section>
+
   <section id="sPause" class="screen dim">
     <h2>Pausa</h2>
     <div class="menuBtns">
       <button class="big primary" id="btnResume">Continuar</button>
+      <button class="big" id="btnLookPause">🎨 Personalizar</button>
       <button class="big" data-go="sSettings" data-back="sPause">⚙ Configurações</button>
       <button class="big" id="btnQuit">Sair da partida</button>
     </div>

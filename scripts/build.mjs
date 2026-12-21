@@ -32,6 +32,7 @@ const options = {
   entryPoints: [path.join(root, 'src/client/main.js')],
   bundle: true, format: 'esm', target: ['es2020'], outfile: path.join(out, 'app.js'),
   minify: !dev, sourcemap: dev ? 'inline' : false, legalComments: 'none',
+  loader: { '.webp': 'dataurl' },
   define: { 'process.env.NODE_ENV': dev ? '"development"' : '"production"' },
   plugins: [{ name: 'statics', setup(b) { b.onEnd(async (r) => { if (!r.errors.length) { await statics(); console.log(`[build] ok ${new Date().toLocaleTimeString()}`); } }); } }],
 };
