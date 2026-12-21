@@ -8,9 +8,15 @@ import { VoxelRenderer } from './render/voxels.js';
 import { HeroView, renderPortrait } from './render/hero.js';
 import { decodeLook } from '../shared/look.js';
 import { ART } from './art.js';
-import { BossView } from './render/bossModels.js';
 import { GorilaView } from './render/gorila.js';
 import { TiranoView } from './render/tirano.js';
+import { SentinelaView } from './render/sentinela.js';
+import { DragaoView } from './render/dragao.js';
+import { TubaraoView } from './render/tubarao.js';
+import { BodeView } from './render/bode.js';
+import { EscorpiaoView } from './render/escorpiao.js';
+import { LoboView } from './render/lobo.js';
+const VIEWS = { gorila: GorilaView, tirano: TiranoView, sentinela: SentinelaView, dragao: DragaoView, tubarao: TubaraoView, bode: BodeView, escorpiao: EscorpiaoView, lobo: LoboView };
 import { FX } from './render/fx.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -176,7 +182,7 @@ export class Game {
     for (const b of v.bo) {
       seenB.add(b.e);
       let bv = this.bosses.get(b.e);
-      if (!bv || bv.type !== b.ty) { if (bv) bv.dispose(); bv = b.ty === 'gorila' ? new GorilaView(S.scene, b.ty, { shared: S.shared }) : b.ty === 'tirano' ? new TiranoView(S.scene, b.ty, { shared: S.shared }) : new BossView(S.scene, b.ty, { shadows: this.settings.quality === 'alto' }); this.bosses.set(b.e, bv); }
+      if (!bv || bv.type !== b.ty) { if (bv) bv.dispose(); bv = new VIEWS[b.ty](S.scene, b.ty, { shared: S.shared }); this.bosses.set(b.e, bv); }
       const ctrl = b.c === this.myId;
       bv.update(b, now, dt, { aimYaw: ctrl && this.aim ? Math.atan2(this.aim.x - b.x, this.aim.z - b.z) : undefined, world: this.world });
       // passos pesados: som, poeira e tremor

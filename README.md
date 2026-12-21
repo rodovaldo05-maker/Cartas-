@@ -99,7 +99,8 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
   - `render/hero.js`: o guerreiro voxel e as animações vêm do laboratório de movimento original (versão V10), em `src/vendor/guerreiro.js`. Os ossos vão para a GPU numa textura.
   - `render/gorila.js`: o Gorila Vulcânico do laboratório V10, com as 118 animações dele (combo, varrida, arremesso de rocha, erupção, salto, rugido, atordoado, mancando, caído), feridas por região e lava que apaga onde a parte quebrou.
   - `render/tirano.js`: o Tirano Ancestral, modelado no mesmo estilo do laboratório (placas facetadas com rachaduras douradas brilhando por baixo, coroa flutuante, gema no peito) e animado por código, com pés plantados no chão, mordida, devorar, varrida de cauda, rugido, mandíbula e bracinhos que caem quando quebram e cauda cortada.
-  - `render/bossModels.js`: as outras criaturas, voxelizadas por formas, com partes que somem ou escurecem ao quebrar.
+  - `render/labkit.js`: o kit comum do laboratório: malha de placas facetadas com fendas brilhando, frisos dourados, gema, coroa flutuante, IK das pernas e o esqueleto na GPU.
+  - `render/sentinela.js`, `dragao.js`, `tubarao.js`, `bode.js`, `escorpiao.js`, `lobo.js`: as outras seis criaturas, no mesmo padrão do Gorila e do Tirano. Cada uma tem animação por código (andar, ataques, rugido, atordoada, caída) e partes que somem, pendem ou escurecem ao quebrar.
   - `render/voxels.js`: chunks com oclusão ambiente.
   - `render/fx.js`: partículas, destroços, avisos no chão e raios.
   - `audio.js`: sons e música sintetizados, sem arquivos.
@@ -129,6 +130,7 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
   - duas abas jogando online na mesma sala;
   - menu de personalização (PC e celular), cores trocadas na partida e no retrato, cubo abrindo o menu no meio da partida;
   - HUD com as artes novas, agachar e trava de mira, também no `RoubaBoss.html` aberto direto do disco.
+  - auditoria de toque em 7 telas (iPhone SE, Galaxy S9+ e Pixel 7 deitados, Pixel 7 em pé, tablet, PC 1366 e 1024): todo botão visível recebe o toque no próprio centro, e cada botão do jogo e do chefe foi tocado e conferido.
 - **Desempenho medido**: o JavaScript de cada quadro com 8 jogadores levou ~6 ms; a cena tem ~160 chamadas de desenho e ~320 mil triângulos no gráfico "Alto".
 
 **O que não deu para verificar aqui:** a taxa de quadros real em celulares Android e em placas de vídeo de verdade (o teste usou renderização por software), o toque físico na tela e o som. Se ficar pesado no celular, use **Configurações → Gráficos → Baixo**. Os bots e o equilíbrio de dano foram ajustados por simulação e ainda merecem partidas reais para afinar.

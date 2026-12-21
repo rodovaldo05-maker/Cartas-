@@ -6,7 +6,12 @@ import { Audio } from './audio.js';
 import { Game } from './game.js';
 import { Net } from './net.js';
 import { heroAssets } from './render/hero.js';
-import { preloadBosses } from './render/bossModels.js';
+import { preloadSentinela } from './render/sentinela.js';
+import { preloadDragao } from './render/dragao.js';
+import { preloadTubarao } from './render/tubarao.js';
+import { preloadBode } from './render/bode.js';
+import { preloadEscorpiao } from './render/escorpiao.js';
+import { preloadLobo } from './render/lobo.js';
 import { preloadGorila } from './render/gorila.js';
 import { preloadTirano } from './render/tirano.js';
 import { BOSSES, BOSS_IDS, MODES } from '../shared/bosses.js';
@@ -83,13 +88,22 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('pointerdown', () => audio.init(), { once: true });
 
+// Em celular: tela cheia + travar deitado (precisa do toque do jogador; falhas são ignoradas).
+function goLandscape() {
+  if (!input.touch) return;
+  const el = document.documentElement;
+  const fs = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : null;
+  Promise.resolve(fs).catch(() => {}).then(() => window.screen.orientation?.lock?.('landscape')).catch(() => {});
+}
+$('rotateOk').onclick = () => $('rotateHint').classList.add('off');
 $('btnStart').onclick = () => {
+  goLandscape();
   settings.name = $('inName').value.trim().slice(0, 14); settings.players = +$('inPlayers').value; settings.boss = $('inBoss').value; settings.diff = $('inDiff').value; save();
   startLocal({ mode: settings.mode, players: settings.players, boss: settings.boss, difficulty: settings.diff, name: settings.name || 'Você' });
 };
 async function loading() {
   show('sLoading');
-  const steps = [['Gerando o guerreiro do laboratório…', () => heroAssets()], ['Esculpindo as criaturas em voxel…', () => preloadBosses()], ['Acordando o Gorila Vulcânico…', () => preloadGorila()], ['Despertando o Tirano Ancestral…', () => preloadTirano()]];
+  const steps = [['Gerando o guerreiro do laboratório…', () => heroAssets()], ['Erguendo a Sentinela…', () => preloadSentinela()], ['Chamando o Dragão Celestial…', () => preloadDragao()], ['Atraindo o Tubarão Sombrio…', () => preloadTubarao()], ['Invocando o Bode Gravitacional…', () => preloadBode()], ['Desenterrando o Escorpião Imperial…', () => preloadEscorpiao()], ['Uivando para o Lobo Lunar…', () => preloadLobo()], ['Acordando o Gorila Vulcânico…', () => preloadGorila()], ['Despertando o Tirano Ancestral…', () => preloadTirano()]];
   for (let i = 0; i < steps.length; i++) { $('loadText').textContent = steps[i][0]; $('loadFill').style.width = `${(i / steps.length) * 100}%`; await new Promise((r) => setTimeout(r, 30)); steps[i][1](); }
   $('loadFill').style.width = '100%'; await new Promise((r) => setTimeout(r, 60));
 }
@@ -144,9 +158,9 @@ async function connect() {
 }
 function nameOn() { const n = $('inNameOn').value.trim().slice(0, 14) || 'Guerreiro'; settings.name = n; save(); return n; }
 $('btnCreate').onclick = async () => { audio.init(); try { (await connect()).send({ t: 'create', name: nameOn(), cfg: lobbyCfg(), look: settings.look }); } catch { /* aviso já mostrado */ } };
-$('btnJoin').onclick = async () => { audio.init(); const code = $('inCode').value.trim().toUpperCase(); if (code.length < 4) { toast('Digite o código da sala.'); return; } try { (await connect()).send({ t: 'join', code, name: nameOn(), look: settings.look }); } catch { /* aviso já mostrado */ } };
+$('btnJoin').onclick = async () => { audio.init(); goLandscape(); const code = $('inCode').value.trim().toUpperCase(); if (code.length < 4) { toast('Digite o código da sala.'); return; } try { (await connect()).send({ t: 'join', code, name: nameOn(), look: settings.look }); } catch { /* aviso já mostrado */ } };
 $('btnLeave').onclick = () => leaveRoom();
-$('btnLobbyStart').onclick = () => net?.send({ t: 'start' });
+$('btnLobbyStart').onclick = () => { goLandscape(); net?.send({ t: 'start' }); };
 $('btnCopy').onclick = () => { const url = `${location.origin}${location.pathname}?sala=${room?.code}`; navigator.clipboard?.writeText(url).then(() => toast('Convite copiado!'), () => toast(url)); };
 for (const id of ['lbMode', 'lbBoss', 'lbPlayers', 'lbDiff']) $(id).addEventListener('change', () => { if (room && room.host === room.you) net?.send({ t: 'cfg', cfg: lobbyCfg() }); });
 function leaveRoom() { if (net) { net.send({ t: 'leave' }); net.close(); } net = null; room = null; $('lobby').hidden = true; }

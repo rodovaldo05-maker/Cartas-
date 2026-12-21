@@ -150,7 +150,8 @@ input[type=range] { padding: 0; accent-color: var(--orange); }
 .mode b { display: block; font-size: 15px; margin-bottom: 4px; color: #fff; }
 .mode.on { border-color: var(--gold); background: rgba(90,60,10,.7); box-shadow: 0 0 14px rgba(255,180,40,.5); }
 .muted { color: #b9c6e8; font-size: 13px; text-align: center; max-width: 640px; }
-.foot { position: absolute; bottom: 12px; font-size: 12px; color: #9fb0da; }
+.foot { position: absolute; bottom: 12px; font-size: 12px; color: #9fb0da; pointer-events: none; }
+@media (max-height: 430px) { .foot { display: none; } }
 .how { display: grid; grid-template-columns: repeat(2, minmax(240px, 460px)); gap: 10px 20px; }
 .how p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
 kbd { display: inline-block; padding: 0 5px; border-radius: 5px; background: #23386c; border: 1px solid #4a64a8; font-size: 12px; font-family: inherit; font-weight: 700; }
@@ -287,3 +288,57 @@ button.round.art:active { transform: scale(.92); }
   .lkSyms svg { width: 30px; height: 22px; } .lkSyms small { font-size: 9.5px; }
   .lkFree input { width: 44px; height: 28px; }
 }
+
+/* ------------------------------------------------ correções de toque (celulares pequenos / retrato) */
+#weapons, #abilities { z-index: 3; }            /* sempre acima da área do analógico */
+#rotateHint { display: none; }
+@media (max-height: 480px) and (max-width: 720px) {
+  /* celular pequeno deitado: armas/habilidades sobem para baixo do painel do jogador, fora do analógico */
+  body.touch #weapons, body.touch #abilities { top: 56px; bottom: auto; left: max(8px, env(safe-area-inset-left)); right: auto; padding: 3px; gap: 3px; }
+  body.touch .slot { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+  body.touch .slot .lbl { display: none; }
+  #me { left: max(6px, env(safe-area-inset-left)); gap: 6px; padding: 3px 8px 3px 3px; }
+  #portrait { min-width: 40px; min-height: 40px; width: 40px; height: 40px; }
+  .bars { min-width: 92px; width: 104px; } .bar { height: 12px; } .bar span { font-size: 8.5px; } .bars .name { font-size: 10.5px; }
+  #bosses { width: min(30vw, 260px); left: calc(50% + 4px); }
+  .bossbar .top { font-size: 10.5px; } .bossbar .parts { display: none; }
+  #timer { font-size: 13px; min-width: 44px; padding: 2px 6px; }
+  #topRight { gap: 5px; } button.round.art, .round { width: 32px; height: 32px; font-size: 12px; }
+  #btnLock { top: 44px; width: 40px; height: 40px; }
+  #actions { transform: scale(.76); }
+  body.touch #radar { top: 106px; width: 70px; height: 70px; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  /* em pé: barras acima dos botões de ação, dentro da tela */
+  body.touch #weapons, body.touch #abilities { left: auto; right: max(8px, env(safe-area-inset-right)); bottom: 268px; padding: 3px; gap: 3px; }
+  body.touch .slot { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  body.touch .slot .lbl { display: none; }
+  #me { left: max(6px, env(safe-area-inset-left)); gap: 6px; padding: 3px 8px 3px 3px; }
+  #portrait { min-width: 42px; min-height: 42px; width: 42px; height: 42px; }
+  .bars { min-width: 96px; width: 104px; } .bar { height: 13px; } .bar span { font-size: 9px; } .bars .name { font-size: 11px; }
+  #topRight { gap: 5px; } #timer { font-size: 14px; min-width: 48px; padding: 2px 6px; } button.round.art, .round { width: 34px; height: 34px; font-size: 13px; }
+  #bosses { top: 62px; width: 94vw; }
+  .bossbar .top { font-size: 12px; } .bossbar .parts span { font-size: 9px; padding: 0 4px; }
+  #btnLock { top: auto; bottom: 330px; }
+  body.touch #radar { top: 170px; width: 76px; height: 76px; }
+  body.touch.playing #rotateHint:not(.off) { display: flex; }
+  body:has(#screens .screen.on) #rotateHint { display: none !important; }
+}
+#rotateHint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; flex-direction: column; align-items: center; gap: 10px; padding: 16px 20px; border-radius: 16px; background: rgba(8,14,36,.92); border: 2px solid var(--gold); text-align: center; font-weight: 800; max-width: 86vw; }
+#rotateHint b { font-size: 34px; }
+
+/* personalização: nada escondido atrás da prévia ou dos botões */
+#screens #sLook { justify-content: flex-start; overflow-y: auto; }
+#sLook .row { flex: none; }
+@media (max-width: 520px) {
+  .look { flex-direction: column; flex: none; }
+  #lkStage { flex: none; height: 34vh; min-height: 200px; }
+  .lkSide { flex: none; max-height: none; overflow: visible; }
+}
+@media (max-height: 480px) {
+  #screens #sLook { padding-bottom: 6px; }
+  .look { flex: 1 1 auto; min-height: 0; }
+  #lkStage, .lkSide { height: auto; max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); }
+  #lkStage { min-height: 180px; }
+}
+@media (max-height: 480px) { body.touch #feed { right: calc(max(10px, env(safe-area-inset-right)) + 214px); bottom: 40%; max-width: 30vw; } }

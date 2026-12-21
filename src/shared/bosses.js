@@ -15,14 +15,14 @@ export const BOSSES = {
   sentinela: {
     id: 'sentinela', name: 'Sentinela', title: 'Guardião das Ruínas', emoji: '🗿', color: '#c9a45a',
     height: 12, radius: 3.4, speed: 6.2, hp: 4200, hpPerPlayer: 1400, mass: 1,
-    body: [[0, 3.2, 0, 2.6], [0, 7.2, 0, 3.4], [0, 10.6, 0.3, 1.8]],
+    body: [[0, 3.2, 0, 2.6], [0, 7.2, 0, 3.4], [0, 10.3, 0.6, 1.7]],
     parts: [
-      { id: 'nucleo', name: 'Núcleo', at: [0, 7.2, 2.4], r: 1.3, hp: 650, weak: 2, effect: 'stun' },
-      { id: 'coroa', name: 'Coroa e chifres', at: [0, 11.6, 0.4], r: 1.5, hp: 500, weak: 1.5, effect: 'weak', tag: 'raio' },
-      { id: 'bracoE', name: 'Braço esquerdo', at: [-4, 7.4, 0.4], r: 1.6, hp: 600, weak: 1.3, effect: 'weak', tag: 'punho' },
-      { id: 'bracoD', name: 'Braço direito', at: [4, 7.4, 0.4], r: 1.6, hp: 600, weak: 1.3, effect: 'weak', tag: 'punho' },
-      { id: 'pernaE', name: 'Perna esquerda', at: [-1.7, 2.2, 0], r: 1.5, hp: 700, weak: 1.3, effect: 'slow' },
-      { id: 'pernaD', name: 'Perna direita', at: [1.7, 2.2, 0], r: 1.5, hp: 700, weak: 1.3, effect: 'slow' },
+      { id: 'nucleo', name: 'Núcleo', at: [0, 7, 2.4], r: 1.3, hp: 650, weak: 2, effect: 'stun' },
+      { id: 'coroa', name: 'Coroa e chifres', at: [0, 11.4, 0.5], r: 1.5, hp: 500, weak: 1.5, effect: 'weak', tag: 'raio' },
+      { id: 'bracoE', name: 'Braço esquerdo', at: [4.3, 6.3, 0.4], r: 1.8, hp: 600, weak: 1.3, effect: 'weak', tag: 'punho' },
+      { id: 'bracoD', name: 'Braço direito', at: [-4.3, 6.3, 0.4], r: 1.8, hp: 600, weak: 1.3, effect: 'weak', tag: 'punho' },
+      { id: 'pernaE', name: 'Perna esquerda', at: [1.9, 2, 0.1], r: 1.5, hp: 700, weak: 1.3, effect: 'slow' },
+      { id: 'pernaD', name: 'Perna direita', at: [-1.9, 2, 0.1], r: 1.5, hp: 700, weak: 1.3, effect: 'slow' },
     ],
     basic: [
       { kind: 'swipe', name: 'Soco de pedra', dmg: 120, range: 7, arc: 1.3, kb: 12, windup: 0.32, cd: 1.15, tag: 'punho', anim: 'punchR' },
@@ -37,13 +37,13 @@ export const BOSSES = {
   dragao: {
     id: 'dragao', name: 'Dragão Celestial', title: 'Senhor das Tempestades', emoji: '🐲', color: '#5aa7ff',
     height: 9, radius: 3.6, speed: 7.4, flySpeed: 13, canFly: true, hp: 3900, hpPerPlayer: 1300, mass: 0.9,
-    body: [[0, 4.6, 0.5, 2.6], [0, 5.2, 4.4, 1.6], [0, 4.2, -3.2, 1.9]],
+    body: [[0, 4.5, 0, 2.6], [0, 6.2, 4, 1.5], [0, 7.5, 5.9, 1.4], [0, 3.9, -4.4, 1.6]],
     parts: [
-      { id: 'asaE', name: 'Asa esquerda', at: [-5, 7, -0.5], r: 2.3, hp: 520, weak: 1.4, effect: 'noFly' },
-      { id: 'asaD', name: 'Asa direita', at: [5, 7, -0.5], r: 2.3, hp: 520, weak: 1.4, effect: 'noFly' },
-      { id: 'chifres', name: 'Chifres', at: [0, 8.2, 5.4], r: 1.2, hp: 420, weak: 1.8, effect: 'weak', tag: 'tempestade' },
-      { id: 'cauda', name: 'Cauda', at: [0, 3.6, -7.4], r: 1.6, hp: 480, weak: 1.3, effect: 'disable', tag: 'cauda' },
-      { id: 'pernas', name: 'Patas', at: [0, 1.6, 0.8], r: 2, hp: 650, weak: 1.2, effect: 'slow' },
+      { id: 'asaE', name: 'Asa esquerda', at: [3.2, 6.4, -1.6], r: 2.4, hp: 520, weak: 1.4, effect: 'noFly' },
+      { id: 'asaD', name: 'Asa direita', at: [-3.2, 6.4, -1.6], r: 2.4, hp: 520, weak: 1.4, effect: 'noFly' },
+      { id: 'chifres', name: 'Chifres', at: [0, 8.6, 4.9], r: 1.2, hp: 420, weak: 1.8, effect: 'weak', tag: 'tempestade' },
+      { id: 'cauda', name: 'Cauda', at: [0, 3.8, -7.8], r: 1.6, hp: 480, weak: 1.3, effect: 'disable', tag: 'cauda' },
+      { id: 'pernas', name: 'Patas', at: [0, 1.6, 0], r: 2.4, hp: 650, weak: 1.2, effect: 'slow' },
     ],
     basic: [
       { kind: 'swipe', name: 'Garras', dmg: 105, range: 7, arc: 1.3, kb: 10, windup: 0.28, cd: 1.0, anim: 'claw' },
@@ -82,12 +82,12 @@ export const BOSSES = {
   tubarao: {
     id: 'tubarao', name: 'Tubarão Sombrio', title: 'Predador Sob o Chão', emoji: '🦈', color: '#6b5bd6',
     height: 7.5, radius: 3.2, speed: 8.5, burrowSpeed: 15, hp: 3800, hpPerPlayer: 1300, mass: 0.9,
-    body: [[0, 3.4, 0, 2.7], [0, 3.4, 4, 2.2], [0, 3, -4, 1.9]],
+    body: [[0, 3.6, 0, 2.4], [0, 3.8, 3.8, 2.1], [0, 3.6, -3.8, 1.7]],
     parts: [
-      { id: 'barbatana', name: 'Barbatana dorsal', at: [0, 7.6, -0.4], r: 1.4, hp: 480, weak: 1.6, effect: 'disable', tag: 'mergulho' },
-      { id: 'mandibula', name: 'Mandíbula', at: [0, 2.8, 6], r: 1.6, hp: 520, weak: 1.8, effect: 'weak', tag: 'devorar' },
-      { id: 'cauda', name: 'Cauda', at: [0, 3.4, -7.2], r: 1.6, hp: 480, weak: 1.3, effect: 'disable', tag: 'cauda' },
-      { id: 'nadadeiras', name: 'Nadadeiras', at: [0, 1.6, 1.2], r: 2.4, hp: 620, weak: 1.2, effect: 'slow' },
+      { id: 'barbatana', name: 'Barbatana dorsal', at: [0, 6.9, -0.6], r: 1.4, hp: 480, weak: 1.6, effect: 'disable', tag: 'mergulho' },
+      { id: 'mandibula', name: 'Mandíbula', at: [0, 2.6, 5.2], r: 1.6, hp: 520, weak: 1.8, effect: 'weak', tag: 'devorar' },
+      { id: 'cauda', name: 'Cauda', at: [0, 3.7, -7.5], r: 1.6, hp: 480, weak: 1.3, effect: 'disable', tag: 'cauda' },
+      { id: 'nadadeiras', name: 'Nadadeiras', at: [0, 2.1, 1], r: 2.6, hp: 620, weak: 1.2, effect: 'slow' },
     ],
     basic: [
       { kind: 'swipe', name: 'Mordida', dmg: 125, range: 7.5, arc: 1.1, kb: 10, windup: 0.3, cd: 1.05, anim: 'bite' },
@@ -102,11 +102,11 @@ export const BOSSES = {
   bode: {
     id: 'bode', name: 'Bode Gravitacional', title: 'Quebra-Céus', emoji: '🐐', color: '#9b6bff',
     height: 10, radius: 3.2, speed: 7.4, hp: 4000, hpPerPlayer: 1350, mass: 1,
-    body: [[0, 4.6, 0, 3], [0, 7.8, 2.6, 1.7]],
+    body: [[0, 4.8, 0, 3], [0, 7.8, 3.4, 1.7]],
     parts: [
-      { id: 'chifreE', name: 'Chifre esquerdo', at: [-1.9, 10, 2], r: 1.2, hp: 420, weak: 1.6, effect: 'weak', tag: 'buraco' },
-      { id: 'chifreD', name: 'Chifre direito', at: [1.9, 10, 2], r: 1.2, hp: 420, weak: 1.6, effect: 'weak', tag: 'buraco' },
-      { id: 'gema', name: 'Gema gravitacional', at: [0, 6.4, 3.4], r: 1.1, hp: 520, weak: 2, effect: 'stun' },
+      { id: 'chifreE', name: 'Chifre esquerdo', at: [1.8, 9.4, 2], r: 1.2, hp: 420, weak: 1.6, effect: 'weak', tag: 'buraco' },
+      { id: 'chifreD', name: 'Chifre direito', at: [-1.8, 9.4, 2], r: 1.2, hp: 420, weak: 1.6, effect: 'weak', tag: 'buraco' },
+      { id: 'gema', name: 'Gema gravitacional', at: [0, 6, 4], r: 1.1, hp: 520, weak: 2, effect: 'stun' },
       { id: 'pernas', name: 'Patas', at: [0, 1.6, 0], r: 2.2, hp: 680, weak: 1.2, effect: 'slow' },
     ],
     basic: [
@@ -121,12 +121,12 @@ export const BOSSES = {
   escorpiao: {
     id: 'escorpiao', name: 'Escorpião Imperial', title: 'Imperador das Areias', emoji: '🦂', color: '#e0b030',
     height: 8, radius: 3.8, speed: 8, burrowSpeed: 13, hp: 4100, hpPerPlayer: 1350, mass: 1,
-    body: [[0, 2.8, 0, 3], [0, 3, 3.4, 2], [0, 4, -3.6, 1.6]],
+    body: [[0, 2.8, 0, 3], [0, 3, 3.4, 2], [0, 4, -3.6, 1.6], [0, 6.4, -6.1, 1.3], [0, 8.8, -4.5, 1.3]],
     parts: [
-      { id: 'pincaE', name: 'Pinça esquerda', at: [-3.6, 3, 5.4], r: 1.6, hp: 520, weak: 1.4, effect: 'disable', tag: 'pinca' },
-      { id: 'pincaD', name: 'Pinça direita', at: [3.6, 3, 5.4], r: 1.6, hp: 520, weak: 1.4, effect: 'disable', tag: 'pinca' },
+      { id: 'pincaE', name: 'Pinça esquerda', at: [3.6, 3.2, 5.6], r: 1.6, hp: 520, weak: 1.4, effect: 'disable', tag: 'pinca' },
+      { id: 'pincaD', name: 'Pinça direita', at: [-3.6, 3.2, 5.6], r: 1.6, hp: 520, weak: 1.4, effect: 'disable', tag: 'pinca' },
       { id: 'ferrao', name: 'Ferrão', at: [0, 9, -2.6], r: 1.3, hp: 460, weak: 1.7, effect: 'disable', tag: 'ferrao' },
-      { id: 'pernas', name: 'Patas', at: [0, 1.2, 0], r: 3, hp: 700, weak: 1.2, effect: 'slow' },
+      { id: 'pernas', name: 'Patas', at: [0, 1.4, 0], r: 3.4, hp: 700, weak: 1.2, effect: 'slow' },
     ],
     basic: [
       { kind: 'swipe', name: 'Pinçada', dmg: 115, range: 8, arc: 1.4, kb: 12, windup: 0.3, cd: 1.05, tag: 'pinca', anim: 'pinch' },
@@ -142,11 +142,11 @@ export const BOSSES = {
   lobo: {
     id: 'lobo', name: 'Lobo Lunar', title: 'Alfa do Eclipse', emoji: '🐺', color: '#9fd8ff',
     height: 8.5, radius: 3, speed: 10, hp: 3700, hpPerPlayer: 1250, mass: 0.85, nightEvolve: true,
-    body: [[0, 4.2, 0, 2.6], [0, 5.6, 3.8, 1.7], [0, 3.6, -3.4, 1.8]],
+    body: [[0, 4.4, -0.3, 2.6], [0, 6.2, 4.1, 1.8], [0, 5.4, -5.2, 1.6]],
     parts: [
-      { id: 'cabeca', name: 'Presas', at: [0, 6, 5.4], r: 1.4, hp: 480, weak: 1.8, effect: 'stun' },
-      { id: 'crista', name: 'Crista lunar', at: [0, 8.4, 3], r: 1.2, hp: 420, weak: 1.6, effect: 'weak', tag: 'uivo' },
-      { id: 'cauda', name: 'Cauda', at: [0, 4.6, -6], r: 1.4, hp: 420, weak: 1.3, effect: 'disable', tag: 'cauda' },
+      { id: 'cabeca', name: 'Presas', at: [0, 6.2, 5.2], r: 1.4, hp: 480, weak: 1.8, effect: 'stun' },
+      { id: 'crista', name: 'Crista lunar', at: [0, 8.1, 4.1], r: 1.2, hp: 420, weak: 1.6, effect: 'weak', tag: 'uivo' },
+      { id: 'cauda', name: 'Cauda', at: [0, 6, -6.2], r: 1.4, hp: 420, weak: 1.3, effect: 'disable', tag: 'cauda' },
       { id: 'pernas', name: 'Patas', at: [0, 1.6, 0.2], r: 2.2, hp: 620, weak: 1.2, effect: 'slow' },
     ],
     basic: [

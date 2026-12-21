@@ -35,7 +35,7 @@ export class HUD {
     this.lockEl = $('lockMark');
     this.bossCache = ''; this.floaters = []; this.lastBoard = 0; this.bannerT = 0; this.mode = 'hero'; this.abilType = '';
   }
-  show(on) { this.el.hidden = !on; }
+  show(on) { this.el.hidden = !on; document.body.classList.toggle('playing', !!on); }
   onWeapon(cb) { this.weaponsEl.addEventListener('pointerdown', (e) => { const s = e.target.closest('.slot'); if (s) { e.preventDefault(); cb(+s.dataset.w); } }); }
   onAbility(cb) { this.abilEl.addEventListener('pointerdown', (e) => { const s = e.target.closest('.slot'); if (s) { e.preventDefault(); cb(s.dataset.a); } }); }
   setAbilities(type) {
