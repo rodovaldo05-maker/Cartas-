@@ -89,7 +89,17 @@ const golpe = (x) => 1 - (1 - x) ** 3;
 const degrade = new T.DataTexture(new Uint8Array([95, 170, 225, 255]), 4, 1, T.RedFormat);
 degrade.minFilter = degrade.magFilter = T.NearestFilter; degrade.needsUpdate = true;
 const contorno = new T.MeshBasicMaterial({ color: 0x1d1520, side: T.BackSide });
-contorno.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.011;'); };
+contorno.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + suave * 0.011;').replace('#include <common>', '#include <common>\nattribute vec3 suave;'); };
+
+/** Normal média por posição: mantém o contorno fechado também nas malhas facetadas. */
+function suavizar(g) {
+  if (g.attributes.suave) return;
+  const P = g.attributes.position, N = g.attributes.normal, soma = new Map(), S = new Float32Array(P.count * 3), n = new T.Vector3();
+  const k = (i) => `${Math.round(P.getX(i) * 5e3)},${Math.round(P.getY(i) * 5e3)},${Math.round(P.getZ(i) * 5e3)}`;
+  for (let i = 0; i < P.count; i++) soma.set(k(i), (soma.get(k(i)) || new T.Vector3()).add(n.fromBufferAttribute(N, i)));
+  for (let i = 0; i < P.count; i++) n.copy(soma.get(k(i))).normalize().toArray(S, i * 3);
+  g.setAttribute('suave', new T.BufferAttribute(S, 3));
+}
 
 export class Boneco {
   constructor(modelo, visual) {
@@ -104,6 +114,7 @@ export class Boneco {
       let no = m; while (!no.userData.slot) no = no.parent;
       const { slot, opcao } = no.userData, zona = m.material.name;
       m.material = new T.MeshToonMaterial({ color: m.material.color, gradientMap: degrade, side: T.DoubleSide, emissive: zona === 'brilho' ? 0xff2200 : 0 });
+      suavizar(m.geometry);
       m.castShadow = true; m.frustumCulled = false;
       const c = new T.SkinnedMesh(m.geometry, contorno);
       c.frustumCulled = false; c.bind(m.skeleton, m.bindMatrix); m.add(c);
@@ -113,7 +124,7 @@ export class Boneco {
     // ossos: guarda a pose T e as conversões para girar cada osso nos eixos do personagem
     this.ossos = {}; this.corpo.updateMatrixWorld(true);
     this.corpo.traverse((o) => {
-      if (!o.name.startsWith('mixamorig')) return;
+      if (!/^(mixamorig|Capa\d|Rabo\d)/.test(o.name)) return;
       const n = o.name.replace(/^mixamorig:?/, ''), pai = o.parent.getWorldQuaternion(new T.Quaternion());
       this.ossos[n] = { o, pre: pai.clone().invert(), pos: pai.multiply(o.quaternion), alvo: new T.Quaternion(), guarda: o.quaternion.clone() };
     });
@@ -123,8 +134,10 @@ export class Boneco {
     // pontos da arma, medidos em relação à mão
     this.arma = {};
     for (const [k, p] of Object.entries(this.pecas.arma || {})) this.arma[k] = ['base', 'ponta'].map((x) => this.ossos.RightHand.o.worldToLocal(new T.Vector3(...p.info[x])));
-    const punho = (l, s) => { for (const d of ['Index', 'Middle', 'Ring', 'Pinky']) for (const i of [1, 2, 3]) this.dedos.push([this.ossos[`${l}Hand${d}${i}`], Q(0, 0, s * (i === 1 ? 62 : 72))]); };
+    const punho = (l, s) => { for (const d of ['Index', 'Middle', 'Ring', 'Pinky']) for (const i of [1, 2, 3]) this.dedos.push([this.ossos[`${l}Hand${d}${i}`], Q(0, 0, s * (i === 1 ? 62 : 72)), l]);
+      for (const i of [2, 3]) this.dedos.push([this.ossos[`${l}HandThumb${i}`], Q(28, 0, s * 24), l]); };
     this.dedos = []; punho('Left', -1); punho('Right', 1);
+    this.mao = { Left: 0.8, Right: 1 }; this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
     this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0;
     this.acao = null; this.tAcao = 0; this.ritmo = 1; this.apoio = 0; this.tomba = 0; this.cores = {};
     this.vestir(visual);
@@ -201,7 +214,12 @@ export class Boneco {
       if (s.saindo && s.pesoAcao < 0.01) { s.acao = null; s.pesoAcao = 0; }
       else { const livre = s.nomeAcao === 'esquiva' ? 1 : 1 - Math.max(andar, s.pesoAr); aplica(s.poseAcao(), s.pesoAcao, (n) => (PERNAS.has(n) ? livre : 1)); }
     }
-    for (const [o, q] of s.dedos) o.alvo.copy(o.pre).multiply(q).multiply(o.pos);
+    // dedos: a mão fecha na arma, abre para lançar o poder e relaxa na queda
+    const abre = s.acao && !s.saindo && (s.nomeAcao === 'poder' ? s.tAcao > 0.2 : s.nomeAcao === 'queda');
+    const alvoMao = { Left: abre ? 0 : 0.85, Right: s.visual.arma?.op ? 1 : abre && s.nomeAcao === 'queda' ? 0.1 : 0.85 };
+    for (const l in alvoMao) s.mao[l] += (alvoMao[l] - s.mao[l]) * Math.min(1, dt * 16);
+    for (const [o, q, l] of s.dedos) o.alvo.slerp(tmp.copy(o.pre).multiply(q).multiply(o.pos), s.mao[l]);
+    s.balancar(dt, e);
     for (const [, o] of s.lista) o.o.quaternion.copy(o.alvo);
 
     // 5. queda e apoio: o pé (ou o corpo) mais baixo sempre encosta no chão
@@ -220,6 +238,17 @@ export class Boneco {
     s.brilho = Math.max(0, s.brilho - dt * 5);
     const c = s.corBrilho || BRANCO;
     for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) for (const [z, m] of Object.entries(p.zonas)) if (z !== 'brilho') m.mat.emissive.copy(c).multiplyScalar(s.brilho * 0.7);
+  }
+
+  /** Capa e rabo de cavalo: molas que ficam para trás no movimento, abrem no giro e sobem na queda. */
+  balancar(dt, e) {
+    const p = this.pano, h = Math.min(dt, 0.033), ry = this.raiz.rotation.y, g = Math.atan2(Math.sin(ry - this.giroAntes), Math.cos(ry - this.giroAntes)) / Math.max(dt, 0.001); this.giroAntes = ry;
+    const ax = limita(5 + e.vel * Math.cos(e.angulo) * 5.5 + (e.noChao ? 0 : -e.vy * 5) + Math.sin(this.t * 2.1) * 2, 0, 75), az = limita(g * 3 - e.vel * Math.sin(e.angulo) * 3, -30, 30);
+    p.vx += ((ax - p.x) * 70 - p.vx * 9) * h; p.x = limita(p.x + p.vx * h, 0, 80); p.vz += ((az - p.z) * 60 - p.vz * 8) * h; p.z += p.vz * h;
+    const onda = Math.sin(this.t * 7) * Math.min(4, e.vel);
+    for (const [n, x, z] of [['Capa1', 0.5, 0.35], ['Capa2', 0.32, 0.4], ['Capa3', 0.25, 0.45], ['Rabo1', 0.5, 0.6], ['Rabo2', 0.4, 0.6]]) {
+      const o = this.ossos[n]; if (o) o.alvo.copy(o.pre).multiply(Q(Math.max(0, p.x * x + (n === 'Capa1' ? 0 : onda)), 0, p.z * z)).multiply(o.pos);
+    }
   }
 
   poseCorrida(corre, andar) {
@@ -249,6 +278,7 @@ export class Boneco {
     return p;
   }
 
+  descartar() { for (const ops of Object.values(this.pecas)) for (const p of Object.values(ops)) for (const z of Object.values(p.zonas)) z.mat.dispose(); }
   /** Pontos da lâmina no mundo, para o rastro do golpe. */
   lamina(a, b) {
     const p = this.arma[this.visual.arma?.op]; if (!p) { this.ossos.RightHand.o.getWorldPosition(b); this.ossos.RightForeArm.o.getWorldPosition(a); return; }

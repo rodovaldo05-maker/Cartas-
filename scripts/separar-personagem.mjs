@@ -1,17 +1,27 @@
 // Refaz o personagem em peças: corta o corpo por articulação e cria roupas/armaduras em slots,
 // tudo preso ao MESMO esqueleto Mixamo e com a mesma animação do arquivo original.
-// Uso: npm run personagem:partes  →  assets/personagem/personagem-partes.glb
+// Uso: npm run personagem:partes  →  personagem-partes.glb e personagem-low.glb (com --low: corpo facetado, poucas faces)
 import { NodeIO } from '@gltf-transform/core';
 import * as T from 'three';
+import { MeshoptSimplifier } from 'meshoptimizer';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/personagem');
+const LOW = process.argv.includes('--low');
 const io = new NodeIO();
 const doc = await io.read(path.join(dir, 'personagem-base.glb'));
 const root = doc.getRoot();
 const scene = root.listScenes()[0];
 const skin = root.listSkins()[0];
+/** Ossos extras, para peças que balançam: capa e rabo de cavalo. */
+const EXTRAS = [['Capa1', 'mixamorig:Spine2', [0.01, 2.12, -0.19]], ['Capa2', 'Capa1', [0.01, 1.62, -0.277]], ['Capa3', 'Capa2', [0.01, 1.1, -0.365]], ['Rabo1', 'mixamorig:Head', [0.01, 2.47, -0.2]], ['Rabo2', 'Rabo1', [0.01, 2.29, -0.255]]];
+const originais = skin.listJoints().length;
+for (const [n, p, pos] of EXTRAS) {
+  const pai = root.listNodes().find((q) => q.getName() === p), l = new T.Matrix4().fromArray(pai.getWorldMatrix()).invert().multiply(new T.Matrix4().makeTranslation(...pos));
+  const t = new T.Vector3(), q = new T.Quaternion(); l.decompose(t, q, new T.Vector3());
+  const no = doc.createNode(n).setTranslation(t.toArray()).setRotation(q.toArray()); pai.addChild(no); skin.addJoint(no);
+}
 const joints = skin.listJoints();
 const J = Object.fromEntries(joints.map((j, i) => [j.getName().replace('mixamorig:', ''), i]));
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -23,7 +33,7 @@ const mat = (a) => new T.Matrix4().fromArray(a);
 const M = mat(joints[0].getWorldMatrix()).multiply(mat(ibm.getElement(0, [])));
 const Mi = M.clone().invert();
 const novo = new Float32Array(joints.length * 16);
-joints.forEach((_, i) => mat(ibm.getElement(i, [])).multiply(Mi).toArray(novo, i * 16));
+joints.forEach((j, i) => (i < originais ? mat(ibm.getElement(i, [])).multiply(Mi) : mat(j.getWorldMatrix()).invert()).toArray(novo, i * 16));
 ibm.setArray(novo);
 
 const malha = root.listMeshes()[0];
@@ -46,12 +56,18 @@ const idx = prim.getIndices().getArray();
 const corpo = [];
 for (let i = 0; i < idx.length; i += 3) corpo.push([verts[idx[i]], verts[idx[i + 1]], verts[idx[i + 2]]]);
 
+const esfera = (r, w, h, ...o) => new T.SphereGeometry(r, LOW ? Math.max(5, Math.round(w * 0.45)) : w, LOW ? Math.max(3, Math.round(h * 0.5)) : h, ...o);
+const rosca = (R, r, a, b, ...o) => new T.TorusGeometry(R, r, LOW ? 3 : a, LOW ? Math.max(6, Math.round(b * 0.45)) : b, ...o);
+
+const face = ([a, b, c]) => b.p.clone().sub(a.p).cross(c.p.clone().sub(a.p));
+const PULSO = 1.12, FACES = 210; // faces da metade do corpo, sem a mão
+
 // ---------- 2. corte por planos (interpola posição, normal e pesos) ----------
 const mix = (a, b, t) => {
   const w = new Map();
   for (const [j, x] of a.w) w.set(j, x * (1 - t));
   for (const [j, x] of b.w) w.set(j, (w.get(j) || 0) + x * t);
-  return { p: a.p.clone().lerp(b.p, t), n: a.n.clone().lerp(b.n, t).normalize(), s: a.s.clone().lerp(b.s, t).normalize(), w };
+  return { p: a.p.clone().lerp(b.p, t), n: a.n.clone().lerp(b.n, t).normalize(), s: a.s.clone().lerp(b.s, t), w }; // s fica sem normalizar: assim camadas de roupa nunca se cruzam
 };
 function corta(tris, d) { // mantém onde d(p) >= 0
   const out = [];
@@ -85,14 +101,74 @@ function regiao({ x, y, z, lado }, tris = corpo) {
 }
 const junta = (...r) => r.flatMap((q) => regiao(q));
 
+
+// ---------- versão low poly: simplifica metade do corpo, espelha e refaz as mãos em blocos ----------
+if (LOW) {
+  await MeshoptSimplifier.ready;
+  const meio = corta(corta(corpo, (p) => p.x - CX), (p) => PULSO - (p.y > 1.7 ? p.x - CX : 0));
+  const mapa = new Map(), vs = [], I = [];
+  for (const t of meio) for (const v of t) { const k = chave(v.p); if (!mapa.has(k)) { mapa.set(k, vs.length); vs.push(v); } I.push(mapa.get(k)); }
+  const P = new Float32Array(vs.flatMap((v) => v.p.toArray()));
+  const [R] = MeshoptSimplifier.simplify(new Uint32Array(I), P, 3, FACES * 3, 1);
+  const troca = joints.map((j) => { const n = j.getName(); return joints.findIndex((q) => q.getName() === (/Left/.test(n) ? n.replace('Left', 'Right') : n.replace('Right', 'Left'))); });
+  const espelho = (v) => ({ ...v, p: V(2 * CX - v.p.x, v.p.y, v.p.z), w: new Map([...v.w].map(([j, x]) => [troca[j], x])) });
+  // na linha do meio os pesos precisam ser iguais dos dois lados
+  const simetrico = (v) => { if (Math.abs(v.p.x - CX) > 1e-4) return v; const w = new Map(); for (const [j, x] of v.w) for (const q of [j, troca[j]]) w.set(q, (w.get(q) || 0) + x / 2); return { ...v, p: V(CX, v.p.y, v.p.z), w }; };
+  const E = vs.map(simetrico), D = E.map(espelho);
+  corpo.length = 0;
+  for (let i = 0; i < R.length; i += 3) { const [a, b, c] = [R[i], R[i + 1], R[i + 2]]; corpo.push([E[a], E[b], E[c]], [D[c], D[b], D[a]]); }
+  // mão: palma costurada no antebraço + 5 dedos, cada um com os seus 3 ossos
+  const onde = (n) => V(...root.listNodes().find((q) => q.getName() === 'mixamorig:Left' + n).getWorldTranslation());
+  const pesos = (o) => new Map(Object.entries(o).map(([k, x]) => [J['Left' + k], x]));
+  const mao = [];
+  const costura = (A, B, centro) => { // liga dois anéis com números diferentes de pontos, por ângulo
+    const ang = (v) => Math.atan2(v.p.y - centro.y, v.p.z - centro.z), a = [...A].sort((x, y) => ang(x) - ang(y)), b = [...B].sort((x, y) => ang(x) - ang(y));
+    const poe = (x, y, z) => { const t = [x, y, z], n = face(t), m = x.p.clone().add(y.p).add(z.p).divideScalar(3).sub(centro).setX(0); mao.push(n.dot(m) < 0 ? [z, y, x] : t); };
+    let i = 0, k = 0;
+    while (i < a.length || k < b.length) {
+      const pa = i < a.length ? ang(a[(i + 1) % a.length]) + (i + 1 >= a.length ? 7 : 0) : Infinity, pb = k < b.length ? ang(b[(k + 1) % b.length]) + (k + 1 >= b.length ? 7 : 0) : Infinity;
+      if (pa <= pb) { poe(a[i % a.length], a[(i + 1) % a.length], b[k % b.length]); i++; } else { poe(a[i % a.length], b[(k + 1) % b.length], b[k % b.length]); k++; }
+    }
+  };
+  const usados = new Set(R), borda = [...new Set([...usados].map((q) => E[q]).filter((v) => v.p.y > 1.7 && Math.abs(v.p.x - CX - PULSO) < 2e-3))];
+  borda.forEach((v) => v.p.setX(CX + PULSO));
+  const anel = (x, y, h, z, l, w) => [[-1, 0], [-0.6, 1], [0.6, 1], [1, 0], [0.6, -1], [-0.6, -1]].map(([a, b]) => ({ p: V(CX + x, y + b * h, z + a * l), w: pesos(w) }));
+  const an = [anel(1.18, 2.012, 0.03, 0.002, 0.066, { Hand: 1 }), anel(1.335, 2.008, 0.026, 0.004, 0.092, { Hand: 1 })];
+  costura(borda, an[0], V(CX + 1.12, 2.015, 0)); costura(an[0], an[1], V(CX + 1.2, 2.01, 0.003));
+  for (let i = 1; i < 5; i++) { const t = [an[1][0], an[1][i], an[1][i + 1]]; mao.push(face(t).x < 0 ? t.reverse() : t); }
+  const dedo = (nome, r) => { // tubo de 4 lados com um anel em cada junta
+    const q = [1, 2, 3, 4].map((i) => onde(`Hand${nome}${i}`)); q[0].lerp(q[1], nome === 'Thumb' ? -0.35 : -0.2);
+    const pe = [{ Hand: 0.5, [`Hand${nome}1`]: 0.5 }, { [`Hand${nome}1`]: 0.5, [`Hand${nome}2`]: 0.5 }, { [`Hand${nome}2`]: 0.5, [`Hand${nome}3`]: 0.5 }, { [`Hand${nome}3`]: 1 }];
+    const g = q.map((c, i) => {
+      const d = q[Math.min(i + 1, 3)].clone().sub(q[Math.max(i - 1, 0)]).normalize(), lado = d.clone().cross(V(0, 1, 0)).normalize(), cima = lado.clone().cross(d), k = r * [1, 1, 0.9, 0.62][i];
+      return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ p: c.clone().addScaledVector(lado, a * k).addScaledVector(cima, b * k), w: pesos(pe[i]) }));
+    });
+    const fecha = (a, b, c, d, fora) => { for (const t of [[a, b, c], [a, c, d]]) { const m = t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3).sub(fora); mao.push(face(t).dot(m) < 0 ? t.reverse() : t); } };
+    for (let i = 1; i < 4; i++) for (let k = 0; k < 4; k++) fecha(g[i - 1][k], g[i - 1][(k + 1) % 4], g[i][(k + 1) % 4], g[i][k], q[i - 1].clone().lerp(q[i], 0.5));
+    fecha(...g[3], q[2]);
+  };
+  dedo('Index', 0.02); dedo('Middle', 0.021); dedo('Ring', 0.02); dedo('Pinky', 0.017); dedo('Thumb', 0.023);
+  corpo.push(...mao, ...mao.map(([a, b, c]) => [c, b, a].map(espelho)));
+  // corpo e roupa precisam dobrar nos mesmos lugares: insere os cortes das peças antes de tudo
+  const planos = [[1, 0.725], [1, 0.16], [1, 1.2], [1, 1.5], [0, 0.27], [0, 0.645]];
+  for (const [eixo, c] of planos) for (const l of eixo ? [1] : [1, -1]) {
+    const d = (p) => (eixo ? p.y - c : p.y < 1.72 ? 1 : (p.x - CX) * l - c);
+    corpo.splice(0, corpo.length, ...corpo.flatMap((t) => (!eixo && t.some((v) => v.p.y < 1.72) ? [t] : [...corta([t], d), ...corta([t], (p) => -d(p))])));
+  }
+  // normais: suavizada (para inflar roupas) a partir das faces; a facetada sai na gravação
+  const soma = new Map();
+  for (const t of corpo) { const n = face(t); for (const v of t) soma.set(chave(v.p), (soma.get(chave(v.p)) || V(0, 0, 0)).add(n)); }
+  for (const t of corpo) t.forEach((v, i) => { const s = soma.get(chave(v.p)).clone().normalize(); t[i] = { ...v, s, n: s }; });
+}
+
 // ---------- 3. geradores de geometria ----------
 /** Roupa: cópia inflada de uma região do corpo, com a borda dobrada para dentro. Deforma junto com o corpo. */
 function casca(tris, esp) {
-  const e = typeof esp === 'function' ? esp : () => esp;
+  const extra = LOW ? 0.01 : 0, e = typeof esp === 'function' ? (p) => esp(p) + extra : () => esp + extra;
   const fora = new Map();
   const infla = (v) => {
     const k = chave(v.p);
-    if (!fora.has(k)) fora.set(k, { ...v, k, p: v.p.clone().addScaledVector(v.s, e(v.p)), n: v.s, i: v.p.clone().addScaledVector(v.s, -0.004) });
+    if (!fora.has(k)) fora.set(k, { ...v, k, p: v.p.clone().addScaledVector(v.s, e(v.p)), n: v.s.clone().normalize(), i: v.p.clone().addScaledVector(v.s, -0.004) });
     return fora.get(k);
   };
   const out = [], arestas = new Map();
@@ -134,7 +210,7 @@ function sol(c, z, r, osso) {
     const a = i * Math.PI / 6, h = i % 2 ? r * 0.55 : r;
     return peca(new T.ConeGeometry(r * 0.15, h, 4).scale(1, 1, 0.5).translate(0, r * 0.45 + h / 2, 0).rotateZ(a), m, osso);
   }).flat();
-  return { ouro: [...raios, ...peca(new T.TorusGeometry(r * 0.48, r * 0.1, 6, 20), m, osso)], gema: peca(new T.SphereGeometry(r * 0.42, 14, 8).scale(1, 1, 0.5), m, osso) };
+  return { ouro: [...raios, ...peca(rosca(r * 0.48, r * 0.1, 6, 20), m, osso)], gema: peca(esfera(r * 0.42, 14, 8).scale(1, 1, 0.5), m, osso) };
 }
 
 // ---------- 4. gravação ----------
@@ -149,7 +225,8 @@ function grava(slot, opcao, rotulo, zonas, extras = {}) {
   let n = 0;
   for (const [zona, { tris, cor }] of Object.entries(zonas)) {
     const mapa = new Map(), P = [], N = [], Q = [], W = [], I = [];
-    for (const t of tris) for (const v of t) {
+    for (const t of tris) { const plano = LOW && face(t).normalize(); for (const u of t) {
+      const v = LOW ? { ...u, n: plano } : u;
       const k = chave(v.p) + '|' + v.n.toArray().map((x) => Math.round(x * 100)).join();
       if (!mapa.has(k)) {
         mapa.set(k, mapa.size);
@@ -160,7 +237,7 @@ function grava(slot, opcao, rotulo, zonas, extras = {}) {
         Q.push(...w.map((x) => x[0])); W.push(...w.map((x) => x[1] / s));
       }
       I.push(mapa.get(k));
-    }
+    } }
     n += I.length / 3;
     const ac = (tipo, a) => doc.createAccessor().setType(tipo).setArray(a).setBuffer(buffer);
     mesh.addPrimitive(doc.createPrimitive()
@@ -202,17 +279,17 @@ grava('cabelo', 'moicano', 'Moicano', so(Array.from({ length: 9 }, (_, i) => {
   return peca(cone(0.055, 0.2, 6).scale(0.6, 1, 1.2), pose(cab.clone().addScaledVector(d, 0.14), d), 'Head');
 }).flat(), '#b8322a'));
 grava('cabelo', 'rabo', 'Rabo de cavalo', { principal: { cor: '#2b1c14', tris: [...casca(couro, 0.03),
-  ...peca(new T.SphereGeometry(0.075, 10, 8), pose(V(CX, 2.5, -0.17)), 'Head'),
-  ...peca(new T.CapsuleGeometry(0.06, 0.34, 4, 8), pose(V(CX, 2.28, -0.26), V(0, 1, 0.28)), 'Head')] },
-metal: { tris: peca(new T.TorusGeometry(0.06, 0.018, 6, 12).rotateX(Math.PI / 2), pose(V(CX, 2.47, -0.21), V(0, 1, 0.4)), 'Head') } });
+  ...peca(esfera(0.075, 10, 8), pose(V(CX, 2.5, -0.17)), 'Head'),
+  ...peca(new T.CapsuleGeometry(0.06, 0.34, LOW ? 1 : 4, LOW ? 5 : 8), pose(V(CX, 2.28, -0.26), V(0, 1, 0.28)), (p) => { const k = T.MathUtils.smoothstep(2.38 - p.y, 0, 0.16); return { Rabo1: 1 - k, Rabo2: k }; })] },
+metal: { tris: peca(rosca(0.06, 0.018, 6, 12).rotateX(Math.PI / 2), pose(V(CX, 2.47, -0.21), V(0, 1, 0.4)), 'Head') } });
 
 // elmos
 const aberto = junta({ x: [-0.25, 0.25], y: [2.47, 9] }, { x: [-0.25, 0.25], y: [2.25, 2.47], z: [-9, 0.09] });
 grava('elmo', 'sol', 'Elmo do Sol', { principal: { tris: casca(aberto, 0.045) },
   metal: { tris: [...casca(regiao({ x: [-0.25, 0.25], y: [2.45, 2.49] }), 0.06),
-    ...peca(new T.TorusGeometry(0.235, 0.035, 6, 20, 2.3).rotateY(Math.PI / 2).rotateX(-0.35), pose(cab), 'Head'),
+    ...peca(rosca(0.235, 0.035, 6, 20, 2.3).rotateY(Math.PI / 2).rotateX(-0.35), pose(cab), 'Head'),
     ...sol(V(CX, 2.49, 0.255), V(0, 0.15, 1), 0.07, 'Head').ouro] } });
-const chifre = (l) => peca(new T.TubeGeometry(new T.CatmullRomCurve3([V(0.12, 0.08, 0), V(0.25, 0.13, 0.02), V(0.31, 0.26, 0.04), V(0.27, 0.42, 0.07)].map((p) => p.setX(p.x * l))), 10, 0.035, 7), pose(cab), 'Head')
+const chifre = (l) => peca(new T.TubeGeometry(new T.CatmullRomCurve3([V(0.12, 0.08, 0), V(0.25, 0.13, 0.02), V(0.31, 0.26, 0.04), V(0.27, 0.42, 0.07)].map((p) => p.setX(p.x * l))), LOW ? 5 : 10, 0.035, LOW ? 4 : 7), pose(cab), 'Head')
   .map((t) => t.map((v) => { const k = T.MathUtils.clamp((v.p.y - cab.y - 0.08) / 0.34, 0, 1), c = V(cab.x + l * 0.29, v.p.y, cab.z + 0.05); return { ...v, p: v.p.clone().lerp(c, k ** 2 * 0.85) }; }));
 grava('elmo', 'chifres', 'Elmo de chifres', { principal: { cor: '#2c2a33', tris: casca(regiao({ x: [-0.25, 0.25], y: [2.24, 9] }), 0.04) },
   metal: { tris: lados(chifre), cor: '#8c2b2b' },
@@ -228,9 +305,9 @@ grava('peito', 'couraca', 'Couraça do Sol', { principal: { tris: casca(placa, 0
   detalhe: { cor: '#b9cdea', tris: [...costas.gema, ...frente.gema] } });
 
 // ombreiras
-const domo = (l, r) => peca(new T.SphereGeometry(r, 16, 7, 0, Math.PI * 2, 0, 1.75).scale(1, 0.82, 1.05), pose(V(CX + l * 0.33, 2.075, -0.02), V(l * 0.55, 1, 0)), { [nome(l) + 'Arm']: 0.55, [nome(l) + 'Shoulder']: 0.45 });
-const aro = (l, r) => peca(new T.TorusGeometry(r, 0.018, 6, 20).rotateX(Math.PI / 2).scale(1, 1, 1.05), pose(V(CX + l * 0.33, 2.075, -0.02), V(l * 0.55, 1, 0)), { [nome(l) + 'Arm']: 0.55, [nome(l) + 'Shoulder']: 0.45 });
-grava('ombros', 'redondas', 'Ombreiras', { principal: { tris: lados((l) => domo(l, 0.175)) }, metal: { tris: lados((l) => [...aro(l, 0.18), ...peca(new T.SphereGeometry(0.045, 10, 6), pose(V(CX + l * 0.41, 2.2, -0.02)), { [nome(l) + 'Arm']: 0.55, [nome(l) + 'Shoulder']: 0.45 })]) } });
+const domo = (l, r) => peca(esfera(r, 16, 7, 0, Math.PI * 2, 0, 1.75).scale(1, 0.82, 1.05), pose(V(CX + l * 0.33, 2.075, -0.02), V(l * 0.55, 1, 0)), { [nome(l) + 'Arm']: 0.55, [nome(l) + 'Shoulder']: 0.45 });
+const aro = (l, r) => peca(rosca(r, 0.018, 6, 20).rotateX(Math.PI / 2).scale(1, 1, 1.05), pose(V(CX + l * 0.33, 2.075, -0.02), V(l * 0.55, 1, 0)), { [nome(l) + 'Arm']: 0.55, [nome(l) + 'Shoulder']: 0.45 });
+grava('ombros', 'redondas', 'Ombreiras', { principal: { tris: lados((l) => domo(l, 0.175)) }, metal: { tris: lados((l) => [...aro(l, 0.18), ...peca(esfera(0.045, 10, 6), pose(V(CX + l * 0.41, 2.2, -0.02)), { [nome(l) + 'Arm']: 0.55, [nome(l) + 'Shoulder']: 0.45 })]) } });
 grava('ombros', 'espinhos', 'Com espinhos', { principal: { cor: '#2c2a33', tris: lados((l) => domo(l, 0.18)) },
   metal: { cor: '#8c2b2b', tris: lados((l) => [...aro(l, 0.185), ...[-0.6, 0, 0.6].flatMap((a) => { const d = V(l * 0.6, 1, a); return peca(cone(0.045, 0.2, 6), pose(V(CX + l * 0.33, 2.075, -0.02).addScaledVector(d.clone().normalize(), 0.13), d), { [nome(l) + 'Arm']: 0.55, [nome(l) + 'Shoulder']: 0.45 }); })]) } });
 
@@ -241,15 +318,15 @@ grava('bracos', 'bracadeiras', 'Braçadeiras', { principal: { tris: lados((l) =>
 grava('bracos', 'luvas', 'Luvas', { principal: { cor: '#6b4226', tris: lados((l) => casca(faixaBraco(1.0, 9)(l), (p) => 0.009 + 0.02 * T.MathUtils.clamp((1.12 - Math.abs(p.x - CX)) / 0.1, 0, 1))) } });
 
 // cintura
-const cinto = casca(regiao({ y: [1.4, 1.5] }), 0.035);
-const fivela = peca(new T.BoxGeometry(0.13, 0.12, 0.05), pose(V(CX, 1.45, 0.22)), 'Hips');
+const cinto = casca(regiao({ y: [1.4, 1.5] }), LOW ? 0.055 : 0.035);
+const fivela = peca(new T.BoxGeometry(0.13, 0.12, 0.05), pose(V(CX, 1.45, LOW ? 0.255 : 0.22)), 'Hips');
 grava('cintura', 'cinto', 'Cinto', { principal: { cor: '#6b4226', tris: cinto }, metal: { tris: fivela } });
 const pesoSaia = (p) => {
   const k = T.MathUtils.smoothstep(1.42 - p.y, 0, 0.24) * 0.92, x = T.MathUtils.smoothstep(p.x - CX, -0.13, 0.13);
   return { Hips: 1 - k, LeftUpLeg: k * x, RightUpLeg: k * (1 - x) };
 };
 const saia = (y0, y1, a0, a1, folga) => {
-  const g = new T.CylinderGeometry(1, 1, 1, 28, 5, true, a0, a1 - a0), P = g.attributes.position;
+  const g = new T.CylinderGeometry(1, 1, 1, LOW ? 10 : 28, LOW ? 2 : 5, true, a0, a1 - a0), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) {
     const k = 0.5 - P.getY(i), r = 1 + k * 0.6 + Math.cos(Math.atan2(P.getX(i), P.getZ(i)) * 9) * 0.025 * k;
     P.setXYZ(i, CX + P.getX(i) * (0.25 + folga) * r, y0 + (y1 - y0) * k, 0.015 + P.getZ(i) * (0.225 + folga) * r);
@@ -258,30 +335,30 @@ const saia = (y0, y1, a0, a1, folga) => {
   const f = peca(g, null, pesoSaia); // frente e verso
   return [...f, ...f.map(([a, b, c]) => [c, b, a].map((v) => ({ ...v, n: v.n.clone().negate(), p: v.p.clone().addScaledVector(v.n, -0.008) })))];
 };
-grava('cintura', 'saiote', 'Saiote', { principal: { tris: saia(1.46, 0.92, 0, Math.PI * 2, 0) }, detalhe: { tris: cinto },
-  metal: { tris: [...fivela, ...saia(1.44, 0.8, -0.38, 0.38, 0.045)] } });
+grava('cintura', 'saiote', 'Saiote', { principal: { tris: saia(LOW ? 1.42 : 1.46, 0.92, 0, Math.PI * 2, LOW ? 0.025 : 0) }, detalhe: { tris: cinto },
+  metal: { tris: [...fivela, ...saia(1.44, 0.8, -0.38, 0.38, LOW ? 0.095 : 0.045)] } });
 
 // pernas e pés
-grava('pernas', 'calca', 'Calça', so(casca(regiao({ y: [0.28, 1.46] }), 0.016), '#4a3a2e'));
+grava('pernas', 'calca', 'Calça', so(casca(regiao({ y: [LOW ? 0.16 : 0.28, 1.46] }), 0.016), '#4a3a2e'));
 grava('pernas', 'short', 'Bermuda', so(casca(regiao({ y: [0.86, 1.46] }), 0.024), '#5b5f6b'));
 const sola = (p) => (p.y < 0.03 ? 0.012 : 0.024);
 grava('pes', 'botas', 'Botas', { principal: { cor: '#5a3622', tris: casca(regiao({ y: [-9, 0.46] }), sola) }, detalhe: { cor: '#8a5a38', tris: casca(regiao({ y: [0.42, 0.48] }), 0.036) } });
 grava('pes', 'grevas', 'Grevas', { principal: { tris: casca(regiao({ y: [-9, 0.62] }), sola) },
   metal: { tris: [...casca(regiao({ y: [0.58, 0.64] }), 0.036), ...casca(regiao({ y: [0.13, 0.17] }), 0.034),
-    ...lados((l) => peca(new T.SphereGeometry(0.085, 12, 8).scale(1, 1.15, 0.7), pose(V(CX + l * 0.2, 0.735, 0.085)), { [nome(l) + 'UpLeg']: 0.5, [nome(l) + 'Leg']: 0.5 }))] } });
+    ...lados((l) => peca(esfera(LOW ? 0.1 : 0.085, 12, 8).scale(1, 1.15, 0.7), pose(V(CX + l * 0.2, 0.735, LOW ? 0.105 : 0.085)), { [nome(l) + 'UpLeg']: 0.5, [nome(l) + 'Leg']: 0.5 }))] } });
 
 // capa
 {
-  const g = new T.PlaneGeometry(1, 1, 10, 12), P = g.attributes.position;
+  const g = new T.PlaneGeometry(1, 1, LOW ? 4 : 10, LOW ? 4 : 12), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) {
     const u = P.getX(i) * 2, k = 0.5 - P.getY(i);
     P.setXYZ(i, CX + u * (0.24 + k * 0.2), 2.14 - k * 1.55, -0.19 - k * 0.26 + 0.05 * u * u + Math.cos(u * 7) * 0.025 * k);
   }
   g.computeVertexNormals();
-  const w = (p) => { const k = T.MathUtils.smoothstep(2.1 - p.y, 0, 0.75); return { Spine2: 1 - k, Hips: k }; };
+  const w = (p) => { const k = T.MathUtils.clamp((2.12 - p.y) / 0.5, 0, 2.6), h = (c) => Math.max(0, 1 - Math.abs(k - c)); return { Spine2: h(0) * 0.6, Capa1: h(0) * 0.4 + h(1) * 0.5, Capa2: h(1) * 0.5 + h(2) * 0.4, Capa3: h(2) * 0.6 + (k > 2 ? 1 - h(2) : 0) }; };
   const a = peca(g, null, w);
   grava('capa', 'longa', 'Capa longa', { principal: { cor: '#8c2f35', tris: [...a, ...a.map(([x, y, z]) => [z, y, x].map((v) => ({ ...v, n: v.n.clone().negate(), p: v.p.clone().addScaledVector(v.n, -0.01) })))] },
-    metal: { tris: lados((l) => peca(new T.SphereGeometry(0.045, 10, 6), pose(V(CX + l * 0.2, 2.13, -0.17)), 'Spine2')) } });
+    metal: { tris: lados((l) => peca(esfera(0.045, 10, 6), pose(V(CX + l * 0.2, 2.13, -0.17)), 'Spine2')) } });
 }
 
 // armas na mão direita: o eixo Y da arma cruza a palma
@@ -294,7 +371,7 @@ grava('pes', 'grevas', 'Grevas', { principal: { tris: casca(regiao({ y: [-9, 0.6
   const forma = new T.Shape([[-0.055, 0.13], [0.055, 0.13], [0.045, 0.4], [0.055, 0.85], [0, 1.12], [-0.055, 0.85], [-0.045, 0.4]].map((q) => new T.Vector2(...q)));
   const lamina = new T.ExtrudeGeometry(forma, { depth: 0.012, bevelEnabled: true, bevelSize: 0.014, bevelThickness: 0.012, bevelSegments: 1 }).translate(0, 0, -0.006);
   arma('espada', 'Espada', { principal: { cor: '#c9d6e4', tris: p(lamina) }, detalhe: { tris: cabo(-0.14, 0.1) },
-    metal: { tris: [...p(new T.BoxGeometry(0.3, 0.045, 0.05).translate(0, 0.115, 0)), ...lados((l) => p(new T.SphereGeometry(0.035, 8, 6).translate(l * 0.15, 0.125, 0))), ...p(new T.SphereGeometry(0.042, 10, 8).translate(0, -0.16, 0))] } }, 1.12);
+    metal: { tris: [...p(new T.BoxGeometry(0.3, 0.045, 0.05).translate(0, 0.115, 0)), ...lados((l) => p(esfera(0.035, 8, 6).translate(l * 0.15, 0.125, 0))), ...p(esfera(0.042, 10, 8).translate(0, -0.16, 0))] } }, 1.12);
   const gume = new T.Shape(); gume.moveTo(0.02, 0.72); gume.lineTo(0.2, 0.62); gume.quadraticCurveTo(0.34, 0.82, 0.2, 1.04); gume.lineTo(0.02, 0.92);
   arma('machado', 'Machado', { principal: { cor: '#c9d6e4', tris: lados((l) => p(new T.ExtrudeGeometry(gume, { depth: 0.014, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.012, bevelSegments: 1 }).translate(0, 0, -0.007).rotateY(l > 0 ? 0 : Math.PI))) },
     detalhe: { tris: cabo(-0.25, 1.0, 0.025) }, metal: { tris: [...cabo(0.7, 0.94, 0.042), ...p(cone(0.04, 0.16).translate(0, 0.98, 0))] } }, 1.05);
@@ -304,5 +381,6 @@ grava('pes', 'grevas', 'Grevas', { principal: { tris: casca(regiao({ y: [-9, 0.6
 root.listAccessors().forEach((a) => { if (a.listParents().filter((q) => q !== root).length === 0) a.dispose(); });
 root.listAnimations()[0].setName('Guarda');
 root.getAsset().copyright = 'Animated Character Base por J-Toastie; dividido em peças e com guarda-roupa adicionado';
-await io.write(path.join(dir, 'personagem-partes.glb'), doc);
+await io.write(path.join(dir, LOW ? 'personagem-low.glb' : 'personagem-partes.glb'), doc);
 console.log(resumo.join('\n'));
+console.log('corpo:', corpo.length, 'faces antes dos cortes');
