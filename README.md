@@ -134,3 +134,34 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 - **Desempenho medido**: o JavaScript de cada quadro com 8 jogadores levou ~6 ms; a cena tem ~160 chamadas de desenho e ~320 mil triângulos no gráfico "Alto".
 
 **O que não deu para verificar aqui:** a taxa de quadros real em celulares Android e em placas de vídeo de verdade (o teste usou renderização por software), o toque físico na tela e o som. Se ficar pesado no celular, use **Configurações → Gráficos → Baixo**. Os bots e o equilíbrio de dano foram ajustados por simulação e ainda merecem partidas reais para afinar.
+
+## Arena do Personagem (teste do personagem modular)
+
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: arena de chão plano, luta melhor de três contra um adversário, treino livre e guarda-roupa.
+
+```bash
+npm run personagem:partes   # refaz assets/personagem/personagem-partes.glb a partir do modelo base
+npm run personagem          # gera ArenaPersonagem.html
+```
+
+**`personagem-partes.glb`** tem o mesmo esqueleto Mixamo e a mesma animação do original, com a malha dividida em peças. Cada peça é um nó `slot_opcao` com `extras` `{ slot, opcao, rotulo }`:
+
+| Slot | Opções |
+|---|---|
+| `corpo` (sempre visível, 15 peças) | cabeça, tronco, quadril e, de cada lado: braço, antebraço, mão, coxa, canela, pé |
+| `cabelo` | curto, moicano, rabo |
+| `elmo` | sol, chifres |
+| `peito` | tunica, couraca |
+| `ombros` | redondas, espinhos |
+| `bracos` | bracadeiras, luvas |
+| `cintura` | cinto, saiote |
+| `pernas` | calca, short |
+| `pes` | botas, grevas |
+| `capa` | longa |
+| `arma` | espada, machado (`extras.base` e `extras.ponta` marcam a lâmina, na pose T) |
+
+Os materiais têm nome de zona (`principal`, `metal`, `detalhe`, `brilho`), então dá para trocar a cor de cada zona. Para criar uma peça, acrescente um `grava('slot', 'opcao', 'Rótulo', …)` em `scripts/separar-personagem.mjs` e rode os dois comandos: ela aparece sozinha no guarda-roupa. `casca()` faz roupa a partir do próprio corpo; `peca()` prende um objeto rígido a um osso.
+
+O modelo só traz a animação de guarda. Andar, correr, pular, golpes, defesa, poder, dano, queda e vitória são calculados em `src/personagem/boneco.js` (tabela `ACOES`).
+
+Modelo base: *Animated Character Base*, por J-Toastie. Confira a licença na página de origem antes de publicar o jogo.

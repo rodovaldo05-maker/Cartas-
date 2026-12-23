@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Arena do Personagem</title>
+<meta name="claude:search" content="Jogo de luta 3D em arena de chão plano para testar um personagem modular. A pessoa anda, corre, pula, esquiva, defende, ataca com combos e lança poder contra um adversário, ou treina livre. Tem guarda-roupa com cabelo, elmo, armadura, capa, armas e cores. Visual de aquarela com céu estrelado, para teclado ou toque.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Alegreya+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="menu">
+<canvas id="jogo" aria-label="Arena 3D"></canvas>
+<div id="hud">
+  <section class="vida eu"><i class="med hp"></i><div class="b hp"><b id="hp0"></b></div><div class="b st"><b id="st0"></b></div><i class="med pw"></i><div class="b pw"><b id="pw0"></b></div><span class="nome">Herói</span><span class="pts" id="pts0"></span></section>
+  <div class="meio"><svg viewBox="0 0 330 84" aria-hidden="true"><path d="M0 34 60 26V66L0 80 20 56Z M330 34 270 26V66L330 80 310 56Z" fill="#cdbf9f" stroke="#3b2c22" stroke-width="2.5"/><path d="M42 8Q165-6 288 8V56Q165 42 42 56Z" fill="#f0e6cc" stroke="#3b2c22" stroke-width="2.5"/><text id="faixa" x="165" y="38" text-anchor="middle">ROUND 1</text></svg><div id="relogio">99</div></div>
+  <section class="vida ele"><i class="med hp"></i><div class="b hp"><b id="hp1"></b></div><div class="b st"><b id="st1"></b></div><i class="med pw"></i><div class="b pw"><b id="pw1"></b></div><span class="nome">Adversário</span><span class="pts" id="pts1"></span></section>
+  <button id="pausa" aria-label="Pausar">II</button>
+  <div id="combo"></div>
+  <div id="stick"><i></i></div>
+  <div id="botoes">
+    <button data-a="mira" class="mira"><span>Mira</span></button>
+    <button data-a="pwr"><span>PWR</span></button><button data-a="def"><span>DEF</span></button><button data-a="dash"><span>Dash</span></button><button data-a="jump"><span>Jump</span></button><button data-a="atk"><span>ATK</span></button>
+  </div>
+</div>
+<div id="aviso" role="status"></div>
+<main id="menu">
+  <h1>Arena do Personagem</h1>
+  <p id="sub">Carregando o personagem…</p>
+  <div class="acoes"><button id="lutar" class="forte">Lutar</button><button id="treino">Treino livre</button><button id="visual">Mudar visual</button></div>
+  <dl id="teclas"><div><dt>W A S D</dt><dd>mover</dd></div><div><dt>Mouse</dt><dd>câmera</dd></div><div><dt>Clique ou J</dt><dd>atacar</dd></div><div><dt>Botão direito ou K</dt><dd>defender</dd></div><div><dt>Espaço</dt><dd>pular</dd></div><div><dt>Shift</dt><dd>dash</dd></div><div><dt>E ou L</dt><dd>poder</dd></div><div><dt>Q</dt><dd>travar mira</dd></div></dl>
+  <label id="lento-l"><input type="checkbox" id="lento"> Câmera lenta, para conferir as animações</label>
+</main>
+<aside id="roupas" aria-label="Guarda-roupa">
+  <header><h2>Visual</h2><button id="pronto" class="forte">Pronto</button></header>
+  <div class="linha" id="conjuntos"></div>
+  <div class="linha abas" id="abas"></div>
+  <div class="linha" id="opcoes"></div>
+  <div class="linha" id="cores"></div>
+</aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>
