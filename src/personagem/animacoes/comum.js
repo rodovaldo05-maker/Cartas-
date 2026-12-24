@@ -1,6 +1,7 @@
 // O que todos os corpos sabem fazer: cair, levantar, apanhar, pular e correr. Cada lutador troca o que tiver de próprio.
 // As poses estão no formato de `pose` em ../motor.js: bacia, tronco, mãos e pés em medidas do corpo.
 import { pose as ler, vetor, curvas, I, CANAIS } from '../motor.js';
+import { nomeDe } from '../golpes.js';
 
 /** Um golpe em fases: 0 a 1 = preparação, 1 a 2 = impacto, 2 a 3 = retorno. O primeiro quadro-chave a partir da fase 1 é o do impacto. */
 export const fases = (op, ...quadros) => ({ ...op, fases: true, quadros });
@@ -13,6 +14,38 @@ export const espelha = (p) => {
   if (p.q) o.q = [-p.q[0], ...p.q.slice(1)]; for (const n of ['qr', 't', 'c']) if (p[n]) o[n] = [p[n][0], -(p[n][1] || 0), -(p[n][2] || 0)];
   return o;
 };
+/** O mesmo golpe no corpo de outro: `op` troca as opções e cada item de `p` troca a pose do quadro-chave de mesma posição. */
+export const veste = (g, op, ...p) => ({ ...g, ...op, quadros: g.quadros.map(([t, q, s], i) => [t, { ...q, ...p[i] }, s]) });
+const PD = { membro: 'Pe', lado: 'Right' };
+/** Golpes que qualquer corpo dá com as pernas ou caindo. Cada lutador os veste com os braços, o peso e a arma dele. */
+export const VOADORA = fases({ ...PD, alvo: 'peito', solto: true, reto: true, arco: { incl: 1.35, de: -1.6, ate: 0.3, raio: 1.7, alto: 1.2 } },
+  [0, { q: [0, 0.95, 0], qr: [12, -16, 0], t: [16, 4, 0], L: [10, -10, 0.6, 40, 40], R: [20, -20, 0.6, 40, 40], pE: { ar: [8, -56, 0.62], ponta: 30 }, pD: { ar: [8, -40, 0.5], ponta: 10, j: 10 } }],
+  [0.55, { q: [0, 1, -0.04], qr: [-4, 30, -12], t: [10, -4, 6], L: [30, 10, 0.7, 50, 40], R: [40, -30, 0.6, 50, 40], pE: { ar: [4, -62, 0.55], ponta: 40, j: 10 }, pD: { ar: [16, -4, 0.42], ponta: -10, j: 24 } }],
+  [1, { q: [0, 1, 0.06], qr: [-18, 56, -26], t: [0, -28, 14], c: [0, 0, 4], L: [16, 6, 0.8, 40, 40], R: [80, -30, 0.86, 40, 40], pE: { ar: [24, -62, 0.5], ponta: 46, j: 30 }, pD: { ar: [0, 2, 0.985], ponta: -10, j: 10 } }],
+  [2, { q: [0, 1, 0.06], qr: [-18, 60, -26], t: [0, -30, 14], c: [0, 0, 4], L: [20, 2, 0.8, 40, 40], R: [84, -34, 0.86, 40, 40], pE: { ar: [24, -64, 0.52], ponta: 46, j: 30 }, pD: { ar: [0, 0, 0.97], ponta: -10, j: 10 } }],
+  [2.5, { q: [0, 0.95, 0], qr: [10, 0, 0], t: [18, 6, 0], L: [20, -20, 0.7, 40, 40], R: [30, -20, 0.7, 40, 40], pE: { ar: [6, -66, 0.85], ponta: 24 }, pD: { ar: [6, -56, 0.8], ponta: 24 } }], [3, {}]);
+/** Cai de cima com tudo: arma no alto, segura a pose enquanto cai e, quando o chão chega (fase 1), já está de joelho com o golpe cravado. */
+export const MERGULHO = fases({ membro: 'Right', forte: true, mergulha: true, mira: false, chao: 1.5, arco: { incl: 1.5, de: 2.2, ate: -0.8, raio: 1.9, alto: 1.3 } },
+  [0, { q: [0, 0.95, 0], qr: [10, -10, 0], t: [14, 0, 0], pE: { ar: [8, -60, 0.7], ponta: 30 }, pD: { ar: [8, -60, 0.6], ponta: 30 } }],
+  [0.5, { q: [0, 1, 0], qr: [-8, -30, 0], t: [-14, -16, 0], c: [-6, 0, 0], L: [14, 20, 0.85, 40, 40], R: [34, 76, 0.9, 40, 0], sR: 12, pE: { ar: [6, -38, 0.5], ponta: 34 }, pD: { ar: [170, -62, 0.72], ponta: 50 } }],
+  [0.9, { q: [0, 1, 0], qr: [18, -16, 0], t: [8, -10, 0], c: [-16, 0, 0], L: [24, 10, 0.88, 50, 40], R: [16, 60, 0.92, 40, 20], sR: 12, pE: { ar: [6, -48, 0.62], ponta: 30 }, pD: { ar: [170, -58, 0.86], ponta: 50 } }],
+  [1, { q: [0.02, 0.5, 0.1], qr: [30, 4, 0], t: [34, 18, 0], c: [-14, 0, 0], L: [96, -4, 0.86, 40, 20], R: [-10, -62, 0.985, 30, 40], pE: [0.12, 0.38, 4, 0, 16], pD: [0.06, -0.4, 14, 62, 2] }],
+  [2, { q: [0.02, 0.47, 0.1], qr: [31, 4, 0], t: [37, 18, 0], c: [-16, 0, 0], L: [100, 2, 0.86, 40, 20], R: [-10, -66, 0.985, 30, 40], pE: [0.12, 0.38, 4, 0, 16], pD: [0.06, -0.4, 14, 62, 2] }],
+  [2.45, { q: [0.01, 0.56, 0.07], qr: [24, -4, 0], t: [30, 10, 0], c: [-10, 0, 0], L: [60, -24, 0.8, 40, 20], R: [-8, -58, 0.92, 30, 40], pE: [0.1, 0.34, 4, 0, 14], pD: [0.07, -0.36, 20, 52, 4] }], [3, {}]);
+/** Meia-volta rente ao chão com a perna de trás esticada, a mão da frente de apoio. */
+export const RASTEIRA = fases({ ...PD, giro: 360, solto: true, alvo: 'perna', mira: false, arco: { incl: 0.04, de: -2.1, ate: 1.2, raio: 1.75, alto: 0.3 } },
+  [0, { q: [0, 0.62, -0.02], qr: [24, -36, 0], t: [30, 0, 0], L: [10, -56, 0.92, 30, 40], R: [70, -20, 0.8, 50, 40], pE: [0.04, 0.12, 10, 30, 10], pD: { ar: [120, -40, 0.7], ponta: 10 } }],
+  [0.7, { q: [0.06, 0.4, -0.02], qr: [26, 10, -14], t: [34, -10, 0], c: [-14, 0, 0], L: { chao: [0.34, 0.36], c: 40 }, R: [96, 0, 0.9, 50, 40], pE: [0.02, 0.04, 10, 56, 20], pD: { ar: [80, -16, 0.96], ponta: 6 } }],
+  [1.05, { q: [0.06, 0.38, 0], qr: [22, 24, -18], t: [34, -20, 4], c: [-14, 0, 0], L: { chao: [0.36, 0.24], c: 40 }, R: [104, 6, 0.9, 50, 40], pE: [0.02, 0.04, 20, 58, 20], pD: { ar: [4, -14, 0.985], ponta: 4 } }],
+  [2, { q: [0.06, 0.4, 0], qr: [20, 50, -16], t: [34, -34, 4], c: [-12, 0, 0], L: { chao: [0.36, 0.16], c: 40 }, R: [110, 6, 0.9, 50, 40], pE: [0.02, 0.04, 40, 56, 20], pD: { ar: [-40, -14, 0.96], ponta: 4 } }],
+  [2.5, { q: [0.03, 0.66, 0], qr: [20, -10, 0], t: [26, 6, 0], L: [30, -50, 0.86, 40, 40], R: [60, -20, 0.75, 50, 40], pE: [0.02, 0.2, 0, 30, 10], pD: { ar: [150, -52, 0.76], ponta: 20 } }], [3, {}]);
+/** Gira de costas para o alvo e empurra a sola, com o corpo deitado para trás. */
+export const COSTAS = fases({ ...PD, giro: -360, alvo: 'peito', forte: true, reto: true, arco: { incl: 1.2, de: -1.9, ate: 0.3, raio: 1.85, alto: 1.35 } },
+  [0, { q: [0, 0.84, 0], qr: [10, 16, 0], t: [16, 10, 0], L: [-10, -6, 0.5, 30, 40], R: [6, -10, 0.5, 30, 40], pE: [0.02, 0.14, 0, 10, 8], pD: [0.06, -0.12, 40, 14, 8] }],
+  [0.6, { q: [0.02, 0.9, 0], qr: [14, 30, -4], t: [20, 16, 2], olho: 0.4, L: [-20, -10, 0.46, 30, 40], R: [-10, -20, 0.46, 30, 40], pE: [0.0, 0.06, 10, 26, 4], pD: { ar: [10, -30, 0.42], ponta: 0, j: 24 } }],
+  [1, { q: [0.06, 0.93, 0.04], qr: [-14, 70, -36], t: [-2, -34, 20], c: [0, 0, 8], L: [30, 6, 0.7, 40, 40], R: [70, -24, 0.86, 40, 40], pE: [0.0, 0.06, 96, 16, 0], pD: { ar: [0, 10, 0.985], ponta: -8, j: 10 } }],
+  [2, { q: [0.06, 0.93, 0.05], qr: [-14, 74, -36], t: [-2, -36, 20], c: [0, 0, 8], L: [34, 2, 0.7, 40, 40], R: [74, -28, 0.86, 40, 40], pE: [0.0, 0.06, 100, 18, 0], pD: { ar: [0, 8, 0.97], ponta: -8, j: 10 } }],
+  [2.45, { q: [0.03, 0.88, 0.02], qr: [2, 20, -8], t: [10, 0, 6], pE: [0.02, 0.12, 50, 10, 4], pD: { ar: [6, -34, 0.58], ponta: 14, j: 12 } }], [3, {}]);
 /** Queda e levantada. `queda` são os quadros próprios de cada corpo, até as costas baterem no chão (`bate`). Daí em diante o corpo faz o que qualquer um faz para sair do chão:
  *  gira para o lado do braço de apoio, planta a mão atrás do quadril, empurra o tronco até ficar sentado, puxa o pé do outro lado para perto, joga o peso nele e na mão, e só então fica de pé.
  *  O lugar da mão não está escrito aqui: cada corpo calcula o dele na hora, pelo ombro e pelo comprimento do próprio braço (`apoia`, em ../boneco.js), e ela não sai de lá até o corpo subir.
@@ -145,7 +178,7 @@ const VITORIA = cena(Infinity, {}, [0, { q: [0, 0.9, 0], qr: [4, -6, 0], t: [10,
 export function cronometra(a, [S, A, R]) {
   const s = S / 60, i = A / 60, r = R / 60, [t0, t1] = a.acerto || [1, 2], fim = a.dur, k = a.fases ? (x) => x : (t) => (t <= t0 ? t / t0 : t <= t1 ? 1 + (t - t0) / (t1 - t0) : 2 + (t - t1) / (fim - t1));
   const t = (x) => (x <= 1 ? x * s : x <= 2 ? s + (x - 1) * i : s + i + (x - 2) * r);
-  return { ...a, quadros: a.quadros.map(([x, p, q]) => [t(k(x)), p, q]), acerto: [s, s + i], dur: s + i + r, encadeia: s + i + r * 0.36, livre: s + i + r * 0.74, cronometrado: true, ...(a.mortal && { janela: a.janela.map(t) }) };
+  return { ...a, quadros: a.quadros.map(([x, p, q]) => [t(k(x)), p, q]), acerto: [s, s + i], dur: s + i + r, encadeia: s + i + r * 0.36, livre: s + i + r * 0.74, cronometrado: true, ...(a.mortal && { janela: a.janela.map(t) }), ...(a.antes && { antes: a.antes.map(([x, o]) => [t(x), o]) }) };
 }
 /** Cadeia cinética: em segundos, quanto cada parte se adianta (−) ou se atrasa (+). O pé pisa, o quadril gira, o tronco vai atrás e o punho chega por último. */
 const cadeia = (a) => { const k = Math.min(1, a.acerto[0] / 0.16), m = a.membro, r = { pes: -0.03 * k, quadril: -0.024 * k, tronco: -0.012 * k, cabeca: 0, Left: 0.016 * k, Right: 0.016 * k }; if (m === 'Left' || m === 'Ambos') r.Left = 0; if (m === 'Right' || m === 'Ambos') r.Right = 0; if (m === 'Pe') { r.pes = 0; r.quadril = -0.016 * k; } return r; };
@@ -172,7 +205,7 @@ export function criarAcoes(e, kit) {
   for (const [n, q] of Object.entries(lib)) if (!q.fases) a[n] = pronta(q);
   a.gesto_propria = { ...a.vitoria, dur: Math.min(2.2, a.vitoria.laco?.[1] ?? 1.7), laco: null };
   const faz = (m, extra = {}) => { const base = lib[m.anim]; if (!base) throw new Error('sem animação: ' + m.anim); return pronta({ ...cronometra(base, m.saq), ...m, ...extra, forte: !!(m.derruba || m.lanca || m.parede || m.quebra || m.tonteia || base.forte) }); };
-  for (const [via, m] of Object.entries(kit)) if (/^[SC]+$/.test(via)) a[(via.at(-1) === 'S' ? 'soco_' : 'chute_') + via] = faz(m, { via });
+  for (const [via, m] of Object.entries(kit)) if (/^[DEP]?[SCF]+$/.test(via)) a[nomeDe(via)] = faz(m, { via });
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));
   const vet = (p) => vetor({ ...G, ...pose(p) }); a.guarda = vetor(G); a.parado = vet(e.parado); a.sobe = vet({ ...AR.sobe, ...e.sobe }); a.desce = vet({ ...AR.desce, ...e.desce });
   a.pose ??= { dur: Infinity, curva: curvas([[0, pose(e.pose || e.parado)]], G) };

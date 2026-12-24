@@ -5,7 +5,7 @@ import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { carregarModelo } from './boneco.js';
 import { criarLutador, limita, V, dirDe, difAng, amort, CUSTO, GOLPE } from './lutador.js';
 import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
-import { KITS, nomeDe } from './golpes.js';
+import { KITS, nomeDe, danoDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
 import { ENFEITES } from './enfeites.js';
 import { criarEfeitos } from './efeitos.js';
@@ -112,15 +112,15 @@ const copia = (o) => JSON.parse(JSON.stringify(o)), CHAVE = 'arena-personagem-vi
 const chaveDe = (id) => (id === 'original' ? CHAVE : CHAVE + '-' + id), visuais = Object.fromEntries(Object.entries(NATUREZAS).map(([id, n]) => [id, { ...copia(Object.values(n.conjuntos)[0]), ...le(chaveDe(id)) }]));
 const escolha = { eu: 'original', rival: 'original', ...le('arena-personagem-escolha') }; for (const q in escolha) if (!NATUREZAS[escolha[q]]) escolha[q] = 'original';
 const guarda = () => { grava(chaveDe(escolha.eu), visuais[escolha.eu]); grava('arena-personagem-escolha', escolha); };
-const NIVEIS = { aprendiz: { nome: 'Aprendiz', dano: 0.45, reage: 0.4, ritmo: 1.6, inteiro: 0.3, impeto: 0 }, guerreiro: { nome: 'Guerreiro', dano: 0.7, reage: 1, ritmo: 0.9, inteiro: 0.6, impeto: 0.5 }, mestre: { nome: 'Mestre', dano: 0.95, reage: 1.55, ritmo: 0.68, inteiro: 0.85, impeto: 1 } }; // `dano`: quanto do golpe dele o herói sente; `reage`: guarda e esquiva; `ritmo`: pausa entre decisões; `inteiro`: sequências até o fim; `impeto`: quanto procura a briga
+const NIVEIS = { aprendiz: { nome: 'Aprendiz', dano: 0.45, reage: 0.4, ritmo: 1.6, inteiro: 0.3, impeto: 0, esperto: 0.1 }, guerreiro: { nome: 'Guerreiro', dano: 0.7, reage: 1, ritmo: 0.9, inteiro: 0.6, impeto: 0.5, esperto: 0.6 }, mestre: { nome: 'Mestre', dano: 0.95, reage: 1.55, ritmo: 0.68, inteiro: 0.85, impeto: 1, esperto: 1 } }; // `esperto`: quanto escolhe a sequência pela situação; `dano`: quanto do golpe dele o herói sente; `reage`: guarda e esquiva; `ritmo`: pausa entre decisões; `inteiro`: sequências até o fim; `impeto`: quanto procura a briga
 if (!NIVEIS[opcoes.nivel]) opcoes.nivel = 'guerreiro';
 
 // ---------- entrada ----------
 const toque = matchMedia('(pointer: coarse)').matches; corpo.classList.toggle('toque', toque);
-const tecla = new Set(), stick = { x: 0, y: 0 }; let defBotao = false, giro = 0;
+const tecla = new Set(), stick = { x: 0, y: 0 }; let defBotao = false, forteBotao = false, giro = 0;
 const jogando = () => estado === 'luta' && !ensaio;
-const comando = { ...Object.fromEntries(['soco', 'chute', 'habilidade', 'agarrar', 'pulo'].map((q) => [q, () => heroi.pede(q)])), provoca: () => heroi.provocar(), esquiva: () => heroi.pede('esquiva', direcao()) };
-const MAPA = { KeyJ: 'soco', KeyK: 'chute', KeyL: 'habilidade', KeyU: 'agarrar', ShiftLeft: 'esquiva', ShiftRight: 'esquiva', Space: 'pulo', KeyT: 'provoca' };
+const comando = { ...Object.fromEntries(['soco', 'chute', 'forte', 'habilidade', 'agarrar', 'pulo'].map((q) => [q, () => heroi.pede(q)])), provoca: () => heroi.provocar(), esquiva: () => heroi.pede('esquiva', direcao()) };
+const MAPA = { KeyJ: 'soco', KeyK: 'chute', KeyI: 'forte', KeyL: 'habilidade', KeyU: 'agarrar', ShiftLeft: 'esquiva', ShiftRight: 'esquiva', Space: 'pulo', KeyT: 'provoca' };
 const acende = (a, on) => { const b = $(`#botoes [data-a=${a}]`); if (b) b.classList.toggle('on', on); };
 addEventListener('keydown', (e) => {
   if (e.target.matches?.('input') || !$('#ajustes').hidden) return; if (ensaio && estado === 'luta') fimEnsaio();
@@ -130,7 +130,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyQ') acende('defesa', true);
   if (jogando() && MAPA[e.code]) { comando[MAPA[e.code]](); acende(MAPA[e.code], true); }
 });
-const soltaTeclas = () => { tecla.clear(); defBotao = false; document.querySelectorAll('#botoes .on').forEach((b) => b.classList.remove('on')); };
+const soltaTeclas = () => { tecla.clear(); defBotao = forteBotao = false; document.querySelectorAll('#botoes .on').forEach((b) => b.classList.remove('on')); };
 addEventListener('keyup', (e) => { tecla.delete(e.code); if (MAPA[e.code]) acende(MAPA[e.code], false); if (e.code === 'KeyQ') acende('defesa', false); }); addEventListener('blur', soltaTeclas);
 function direcao() {
   const t = (...c) => (c.some((k) => tecla.has(k)) ? 1 : 0);
@@ -142,36 +142,44 @@ const tela = $('#jogo'); let arrasta = null;
 const area = $('#stick'), pino = $('#stick i'); let dedo = null;
 const mexe = (e) => { const r = area.getBoundingClientRect(), R = r.width * 0.36; let x = e.clientX - dedo.x, y = e.clientY - dedo.y; const l = Math.hypot(x, y) || 1, k = Math.min(1, R / l); x *= k; y *= k; pino.style.transform = `translate(${x}px,${y}px)`; const f = Math.hypot(x, y) / R; stick.x = f < 0.12 ? 0 : x / R; stick.y = f < 0.12 ? 0 : -y / R; };
 tela.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse') { if (jogando()) { if (e.button === 0) comando.soco(); if (e.button === 2) defBotao = true; return; } } else if (!toque) corpo.classList.add('toque');
+  if (e.pointerType === 'mouse') { if (jogando()) { if (e.button === 0) comando.soco(); if (e.button === 1) { e.preventDefault(); forteBotao = true; comando.forte(); } if (e.button === 2) defBotao = true; return; } } else if (!toque) corpo.classList.add('toque');
   const r = area.getBoundingClientRect();
   if (jogando() && e.pointerType !== 'mouse' && !dedo && (opcoes.canhoto ? e.clientX > innerWidth * 0.55 : e.clientX < innerWidth * 0.45) && e.clientY > innerHeight * 0.35) { const cx = r.left + r.width / 2, cy = r.top + r.height / 2, perto = Math.hypot(e.clientX - cx, e.clientY - cy) < r.width * 0.75; dedo = { id: e.pointerId, x: perto ? cx : e.clientX, y: perto ? cy : e.clientY }; mexe(e); }
   else arrasta = { id: e.pointerId, x: e.clientX, x0: e.clientX, y0: e.clientY, t: e.timeStamp };
   try { tela.setPointerCapture(e.pointerId); } catch { /* ok */ }
 });
 tela.addEventListener('pointermove', (e) => { if (dedo?.id === e.pointerId) mexe(e); else if (arrasta?.id === e.pointerId) { if (estado in PALCOS && estado !== 'vs') { const d = (e.clientX - arrasta.x) * 0.01; palco.roda += d; palco.vroda = d * 40; palco.alvo = null; } arrasta.x = e.clientX; } });
-const larga = (e) => { if (e.button === 2) defBotao = false; if (dedo?.id === e.pointerId) { dedo = null; stick.x = stick.y = 0; pino.style.transform = ''; } if (arrasta?.id === e.pointerId) { if (estado in PALCOS && e.type === 'pointerup' && Math.hypot(e.clientX - arrasta.x0, e.clientY - arrasta.y0) < 9 && e.timeStamp - arrasta.t < 450) tocaPalco(e.clientX, e.clientY); arrasta = null; } };
+const larga = (e) => { if (e.button === 2) defBotao = false; if (e.button === 1) forteBotao = false; if (dedo?.id === e.pointerId) { dedo = null; stick.x = stick.y = 0; pino.style.transform = ''; } if (arrasta?.id === e.pointerId) { if (estado in PALCOS && e.type === 'pointerup' && Math.hypot(e.clientX - arrasta.x0, e.clientY - arrasta.y0) < 9 && e.timeStamp - arrasta.t < 450) tocaPalco(e.clientX, e.clientY); arrasta = null; } };
 tela.addEventListener('pointerup', larga); tela.addEventListener('pointercancel', larga);
 addEventListener('contextmenu', (e) => e.preventDefault());
 document.querySelectorAll('#botoes button').forEach((b) => {
   const a = b.dataset.a;
-  b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* ok */ } b.classList.add('on'); if (a === 'defesa') defBotao = true; else if (jogando()) comando[a](); });
-  for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { b.classList.remove('on'); if (a === 'defesa') defBotao = false; });
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* ok */ } b.classList.add('on'); if (a === 'defesa') defBotao = true; else if (jogando()) { if (a === 'forte') forteBotao = true; comando[a](); } });
+  for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { b.classList.remove('on'); if (a === 'defesa') defBotao = false; if (a === 'forte') forteBotao = false; });
 });
 
 // ---------- adversário ----------
-const ia = { nivel: NIVEIS.guerreiro, t: 0, faz: 'chega', lado: 1, plano: '', cadeia: 0, medo: 0, hp: 1, visto: 0 };
-/** Sequência inteira ou cortada no meio, sorteada entre as da natureza. */
-const sorteiaPlano = (id) => { const f = Object.keys(KITS[id]).filter((k) => /^[SC]+$/.test(k) && !['S', 'C'].some((q) => KITS[id][k + q])), p = f[Math.floor(Math.random() * f.length)]; return Math.random() < ia.nivel.inteiro ? p : p.slice(0, 1 + Math.floor(Math.random() * p.length)); };
+const ia = { nivel: NIVEIS.guerreiro, t: 0, faz: 'chega', lado: 1, plano: '', cadeia: 0, medo: 0, hp: 1, visto: 0, guardou: 0, avanca: false, ultimo: '' }, BOTAO = { S: 'soco', C: 'chute', F: 'forte' };
+/** As sequências de cada corpo, da raiz até a ponta, com o último golpe de cada uma. */
+const ROTAS = {}, rotasDe = (id) => (ROTAS[id] ??= Object.keys(KITS[id]).filter((v) => /^[SCF]+$/.test(v) && !['S', 'C', 'F'].some((q) => KITS[id][v + q])).map((v) => ({ v, fim: KITS[id][v], dano: danoDe(id, v) })));
+/** Quanto uma sequência serve agora: contra a guarda, a que a rompe; com o herói perto da borda, a que o joga contra ela; no ar, as rápidas; tonto, as fortes; perto do fim, a que fecha a luta. */
+function valor({ v, fim, dano }, h, d) {
+  let p = 1; const borda = Math.hypot(h.p.x + d.x * 3.4, h.p.z + d.z * 3.4) > RAIO; if (h.defende || h.tBloq > 0 || ia.guardou > 0.4) p *= fim.quebra ? 6 : v.length < 3 ? 1.3 : 0.6;
+  if (borda) p *= fim.parede ? 5 : fim.empurra >= 7 ? 2.4 : 1; if (h.voa) p *= v[0] === 'S' ? 3 : 0.4; if (h.tonto > 0) p *= v[0] === 'F' ? 3 : dano / 1200; if (h.hp < dano * 0.75) p *= 2.2; if (v === ia.ultimo) p *= 0.2; return 1 + (p - 1) * ia.nivel.esperto;
+}
+/** Sorteia uma sequência com peso pela situação. `inicio`: só as que começam assim, para trocar de caminho no meio. */
+function escolheRota(id, h, d, inicio = '') { const l = rotasDe(id).filter((r) => r.v.startsWith(inicio) && r.v.length > inicio.length), w = l.map((r) => valor(r, h, d)); let s = Math.random() * w.reduce((a, b) => a + b, 0); return l[w.findIndex((x) => (s -= x) <= 0)] || l[0]; }
+function sorteiaPlano(id, h = heroi, d = V(0, 0, 1)) { const { v } = escolheRota(id, h, d); ia.ultimo = v; ia.carrega = v[0] === 'F' && (h.tonto > 0.5 || h.defende || Math.random() < 0.25); return Math.random() < ia.nivel.inteiro ? v : v.slice(0, 1 + Math.floor(Math.random() * v.length)); }
 /** Temperamento de cada corpo: quanto demora entre decisões, quanto devolve depois de bloquear e quanto o golpe dele pesa quando é o rival. O Bruto é lento e não recua; o Vanguarda vive do contra-ataque. */
 const TEMPERAMENTO = { original: [0.85, 0.6, 1.15], bruto: [1.7, 0.3, 0.72], septico: [1, 0.45, 1], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1] };
 function pensar(dt) {
   const e = rival, h = heroi, N = ia.nivel, [calma, troco] = TEMPERAMENTO[e.id]; e.foco = true; e.mov.set(0, 0, 0); if (e.morto || h.morto || estado !== 'luta') { e.defende = false; return; }
   const d = h.p.clone().sub(e.p).setY(0), L = d.length(); d.normalize(); ia.t -= dt; if (h.acao === 'tombo') ia.caiu = true; if (h.acao === 'tombo' && L < 3.6 && /^gesto/.test(e.acao || '')) e.b.soltar(); const longa = (e.nat.haste || 0) * 0.85, ameaca = GOLPE.test(h.acao || '') && h.b.tAcao > 0.06 && L < 3 + e.folga + (h.nat.haste || 0) * 0.9; // `longa`: quanto a lâmina dele alcança além do punho
   // quem apanha fica mais arisco por um tempo; cada golpe do herói é uma ameaça nova
-  if (e.hp < ia.hp) ia.medo = Math.min(1, ia.medo + (ia.hp - e.hp) / e.nat.vida * 2.8); ia.hp = e.hp; ia.medo *= Math.exp(-0.16 * dt); if (h.b.tAcao < ia.visto) ia.viu = false; ia.visto = h.b.tAcao;
+  if (e.hp < ia.hp) ia.medo = Math.min(1, ia.medo + (ia.hp - e.hp) / e.nat.vida * 2.8); ia.hp = e.hp; ia.medo *= Math.exp(-0.16 * dt); ia.guardou += ((h.defende ? 1 : 0) - ia.guardou) * amort(1.2, dt); if (h.b.tAcao < ia.visto) ia.viu = false; ia.visto = h.b.tAcao;
   const arisco = N.reage * (1 + ia.medo), livre = !e.ocupado, perto = L < 2.7 + e.folga + longa;
   if (livre && !ia.livre && perto) { const s = Math.random(), k = Math.min(0.75, arisco * 0.3); if (s < k * 0.5) e.esquivar(ia.lado > 0 ? V(-d.z, 0, d.x) : d.clone().negate()); else if (s < k) { ia.faz = 'defende'; ia.t = 0.55; } else ia.t = Math.min(ia.t, 0.12 * N.ritmo); } ia.livre = livre; // acabou de se soltar
-  if (e.tBloq > 0) ia.barrou = true; else if (ia.barrou) { ia.barrou = false; if (perto && livre && Math.random() < troco * N.reage) { ia.faz = 'bate'; ia.plano = sorteiaPlano(e.id); ia.passo = 0; ia.t = 1.2; } } // bloqueou: contra-ataca
+  if (e.tBloq > 0) ia.barrou = true; else if (ia.barrou) { ia.barrou = false; if (perto && livre && Math.random() < troco * N.reage) { ia.faz = 'bate'; ia.plano = sorteiaPlano(e.id, h, d); ia.passo = 0; ia.t = 1.2; } } // bloqueou: contra-ataca
   if (ameaca && !e.ocupado && !ia.viu) { ia.viu = true; const s = Math.random(); const [guarda, foge] = e.nat.baluarte ? [0.5, 0.55] : e.nat.vapor || e.nat.navalha || e.nat.petala || e.nat.frenesi ? [0.18, 0.5] : [0.34, 0.44]; if (s < Math.min(0.72, guarda * arisco)) { ia.faz = 'defende'; ia.t = 0.7; if (Math.random() < 0.8) e.foraGuarda = 0; } else if (s < Math.min(0.86, foge * arisco)) e.esquivar(d.clone().negate()); } else if (!h.acao) ia.viu = false; // poucas vezes ele ergue a guarda na hora exata de aparar
   if (h.acao === 'habilidade' && h.b.tAcao > (h.nat.investida || h.nat.jato || h.nat.vulto || h.nat.bote ? 0.14 : 0.32) && !e.ocupado && !ia.saiu) { ia.saiu = true; if (Math.random() < 0.4 * N.reage) e.esquivar(V(-d.z, 0, d.x).multiplyScalar(ia.lado)); } else if (h.acao !== 'habilidade') ia.saiu = false;
   if (e.cadeia && e.cadeia !== ia.cadeia) { ia.cadeia = e.cadeia; if (Math.random() < 0.55) ia.emenda = 0.12 + Math.random() * 0.12; } else if (!e.cadeia && !/^habilidade/.test(e.acao || '')) ia.cadeia = 0; // continua a habilidade em cadeia
@@ -180,7 +188,8 @@ function pensar(dt) {
     ia.lado = Math.random() < 0.5 ? -1 : 1; const s = Math.random();
     const { cone, poca, investida, jato, vulto, bote, cacada, jardim } = e.nat, reta = jardim ? jardim.raio - 0.4 : cacada ? cacada.alcance + 0.8 : investida ? investida.veloc * investida.dura : jato ? jato.alcance + 1 : vulto ? vulto.alcance : bote ? bote.alcance + 0.8 : 99, pode = e.en >= e.custoH; ia.atravessa = Math.random() < 0.4;
     if (L > 4.6) { ia.faz = s < 0.28 && pode && !poca && (!cone || L < cone.alcance - 0.4) && L < reta ? 'habilidade' : 'chega'; ia.t = 0.8; } else if (L > 2.3 + e.folga + longa) { ia.faz = (cone || cacada || jardim || investida || jato || vulto || bote || (poca && L < 3.6)) && pode && s < 0.24 ? 'habilidade' : s < 0.55 + 0.33 * N.impeto ? 'chega' : 'rodeia'; ia.t = 0.4 + Math.random() * 0.5; }
-    else { ia.faz = (poca || cacada || jardim) && pode && Math.random() < 0.2 ? 'habilidade' : h.defende && s < 0.45 ? 'agarra' : s < 0.55 + 0.2 * N.impeto ? 'bate' : s < 0.68 + 0.16 * N.impeto ? 'agarra' : s < 0.8 + 0.09 * N.impeto ? 'recua' : s < 0.93 ? 'rodeia' : 'defende'; ia.t = ia.faz === 'bate' ? 1 + Math.random() * 0.7 : 0.6; if (ia.faz === 'bate') { ia.plano = sorteiaPlano(e.id); ia.passo = 0; } }
+    else { ia.faz = (poca || cacada || jardim) && pode && Math.random() < 0.2 ? 'habilidade' : h.defende && s < 0.45 ? 'agarra' : s < 0.55 + 0.2 * N.impeto ? 'bate' : s < 0.68 + 0.16 * N.impeto ? 'agarra' : s < 0.8 + 0.09 * N.impeto ? 'recua' : s < 0.93 ? 'rodeia' : 'defende'; ia.t = ia.faz === 'bate' ? 1 + Math.random() * 0.7 : 0.6; if (ia.faz === 'bate') { ia.plano = sorteiaPlano(e.id, h, d); ia.passo = 0; } }
+    ia.avanca = ia.faz === 'chega' && L > 3 + e.folga && L < 7 && Math.random() < 0.12 + 0.3 * N.impeto; ia.pula = ia.faz === 'chega' && !ia.avanca && L < 4.6 && Math.random() < 0.05 + 0.1 * N.impeto; // às vezes chega correndo com o golpe forte, ou pulando
     ia.t *= N.ritmo * calma; if (L > 3.4 && ia.caiu && Math.random() < 0.5) { ia.faz = 'para'; ia.t = 1.3; e.provocar(); } ia.caiu = false; // depois de derrubar, às vezes provoca
     if (ia.faz === 'habilidade') e.habilidade(); if (ia.faz === 'agarra') e.agarrar();
   }
@@ -192,8 +201,14 @@ function pensar(dt) {
     if (q.dono === e || !q.raio || !e.noChao) continue; const o = e.p.clone().sub(q.p).setY(0), D = o.length() || 1, vai = e.mov.lengthSq() > 0.01; o.divideScalar(D);
     if (D < q.raio + 0.15) { if (ia.atravessa && vai && !e.ocupado) e.pular(); else e.mov.addScaledVector(o, 1).clampLength(0, 1); } else if (vai && D < q.raio + 0.7 && e.mov.dot(o) < 0) { if (ia.atravessa && !e.ocupado) { e.mov.setLength(0.9); e.pular(); } else { const m = e.mov.length(); e.mov.addScaledVector(o, -e.mov.dot(o)); if (e.mov.lengthSq() < 0.01) e.mov.set(-o.z, 0, o.x).multiplyScalar(ia.lado); e.mov.setLength(m); } }
   }
-  // cumpre o plano golpe a golpe; se errou o último, às vezes desiste
-  if (ia.faz === 'bate' && ia.passo < ia.plano.length) { const q = ia.plano[ia.passo] === 'S' ? 'soco' : 'chute'; if (ia.passo === 0) { if (!e.ocupado && e.bater(q)) ia.passo = 1; } else if (GOLPE.test(e.acao || '') && e.via === ia.plano.slice(0, ia.passo)) { if (e.brecha) { if (!e.ligou && Math.random() < 0.4) ia.passo = 9; else if (e.bater(q)) { ia.passo++; ia.t = Math.max(ia.t, 0.5); } } } else if (!e.ocupado) ia.passo = 9; }
+  // entradas: a investida correndo, o ataque no pulo e o golpe que sai da esquiva
+  if (ia.avanca && ia.faz === 'chega') { e.mov.copy(d); ia.t = Math.max(ia.t, 0.2); if (e.correndo && L < 4.2 + e.folga) { ia.avanca = false; e.bater('forte'); ia.t = 0.4; } }
+  if (ia.pula && ia.faz === 'chega') { e.mov.copy(d); if (L < 3.7 + e.folga && !e.ocupado && e.noChao) { ia.pula = false; e.pular(); ia.noAr = Math.random() < 0.55 ? 'forte' : 'chute'; } }
+  if (ia.noAr && (e.noChao || e.travado) && e.vy <= 0) ia.noAr = null; else if (ia.noAr && e.vy < 2.6) { e.bater(ia.noAr); ia.noAr = null; }
+  if (e.tSaiu > 0.2 && !ia.voltou) { ia.voltou = true; if (L < 4.6 && Math.random() < 0.3 * N.reage) e.bater('forte'); } else if (e.tSaiu <= 0) ia.voltou = false;
+  e.segura = !!ia.carrega && e.via === 'F' && !ameaca && (h.tonto > 0 || h.defende || ia.guardou > 0.3 || L > 2.4 + e.folga || e.forca < 0.5);
+  // cumpre o plano golpe a golpe; se o herói ergueu a guarda ou saiu do chão, troca de caminho; se errou o último, às vezes desiste
+  if (ia.faz === 'bate' && ia.passo < ia.plano.length) { if (ia.passo && e.brecha && !ia.trocou && (h.defende || h.tBloq > 0 || h.voa) && Math.random() < N.esperto) { ia.trocou = true; const r = escolheRota(e.id, h, d, ia.plano.slice(0, ia.passo)); if (r) ia.plano = r.v; } const q = BOTAO[ia.plano[ia.passo]]; if (ia.passo === 0) ia.trocou = false; if (ia.passo === 0) { if (!e.ocupado && e.bater(q)) ia.passo = 1; } else if (GOLPE.test(e.acao || '') && e.via === ia.plano.slice(0, ia.passo)) { if (e.brecha) { if (!e.ligou && Math.random() < 0.4) ia.passo = 9; else if (e.bater(q)) { ia.passo++; ia.t = Math.max(ia.t, 0.5); } } } else if (!e.ocupado) ia.passo = 9; }
 }
 
 // ---------- partida ----------
@@ -259,15 +274,18 @@ $('#pausa').onclick = () => estado === 'luta' && pausar();
 const icone = () => $('#botoes [data-a=habilidade] use').setAttribute('href', '#i-' + NATUREZAS[escolha.eu].icone);
 
 // ---------- demonstração de golpes e desafio do relógio ----------
-/** Mostra uma sequência inteira no rival, que fica parado. No início, a câmera vai para o lado; no treino, os dois se ajeitam na arena. */
+/** Mostra uma sequência inteira no rival, que fica parado. No início, a câmera vai para o lado; no treino, os dois se ajeitam na arena. D, P e E no começo: correndo, no pulo e saindo da esquiva. */
 function ensaia(via) {
-  if (ensaio) fimEnsaio(); const menu = estado === 'menu', L = 1.7 + (heroi.nat.raio + NATUREZAS[escolha.rival].raio - 1.28), z = menu ? -0.8 : 0; if (menu) { heroi.nasce(-L / 2, z, Math.PI / 2); rival.nasce(L / 2, z, -Math.PI / 2); } else { const f = dirDe(giro); heroi.nasce(-f.x * L / 2, -f.z * L / 2, giro); rival.nasce(f.x * L / 2, f.z * L / 2, giro + Math.PI); }
-  rival.b.raiz.visible = true; ensaio = { via, i: 0, t: -0.45, fim: 0, menu }; combo = 0;
+  if (ensaio) fimEnsaio(); const menu = estado === 'menu', L = 1.7 + (heroi.nat.raio + NATUREZAS[escolha.rival].raio - 1.28) + ({ D: 2.9, P: 1.3, E: 0.3 }[via[0]] || 0), z = menu ? -0.8 : 0; if (menu) { heroi.nasce(-L / 2, z, Math.PI / 2); rival.nasce(L / 2, z, -Math.PI / 2); } else { const f = dirDe(giro); heroi.nasce(-f.x * L / 2, -f.z * L / 2, giro); rival.nasce(f.x * L / 2, f.z * L / 2, giro + Math.PI); }
+  rival.b.raiz.visible = true; ensaio = { via, i: 0, t: -0.45, fim: 0, menu, mov: V() }; combo = 0;
 }
 function fimEnsaio() { const { menu } = ensaio; ensaio = null; combo = 0; fx.limpa(); if (menu && estado === 'menu') noPalco(heroi); }
 function passoEnsaio(dt) {
   const e = ensaio, h = heroi, n = e.via.length, q = e.via[e.i]; e.t += dt; h.en = 100; if (e.t < 0) return;
-  if (e.i >= n) { if (!h.acao) e.fim += dt; } else if (q === 'H') { if (e.i ? h.cadeia === e.i && (h.jato ? h.jato.t > 0.2 : h.b.tAcao > 0.2 || !h.acao) : h.solto) { if (h.habilidade()) e.i++; } else if (e.i && !h.acao) e.fim += dt; } else if (e.i ? h.brecha && h.via === e.via.slice(0, e.i) : h.solto) { if (h.bater(q === 'S' ? 'soco' : 'chute')) e.i++; } else if (e.i && !h.acao) e.fim += dt;
+  const antes = /[DPE]/.test(e.via[0]) ? 1 : 0, f = dirDe(h.dir); e.mov.set(0, 0, 0);
+  if (e.i >= n) { if (!h.acao) e.fim += dt; } else if (q === 'H') { if (e.i ? h.cadeia === e.i && (h.jato ? h.jato.t > 0.2 : h.b.tAcao > 0.2 || !h.acao) : h.solto) { if (h.habilidade()) e.i++; } else if (e.i && !h.acao) e.fim += dt; }
+  else if (q === 'D') { e.mov.copy(f); if (h.correndo && h.distancia() < 3.9 + h.folga) e.i++; } else if (q === 'P') { if (h.noChao) { if (h.solto) h.pular(); } else if (h.vy < 2.6) e.i++; } else if (q === 'E') { if (!e.saiu) e.saiu = h.esquivar(f.clone().negate()) === true; else if (h.tDash <= 0) e.i++; }
+  else if (e.i > antes ? h.brecha && h.via === e.via.slice(0, e.i) : h.solto) { if (e.via[0] === 'D') e.mov.copy(f); if (h.bater(BOTAO[q])) e.i++; } else if (e.i > antes && !h.acao) e.fim += dt;
   if (e.fim > 0.75 || e.t > 7) fimEnsaio();
 }
 /** Trinta segundos para tirar o máximo de vida do rival parado. */
@@ -295,7 +313,7 @@ function cutuca(lado = 1, alto = 0.7) {
   const p = a.p.clone().setY(0.2 + alto * 2); fx.anel(p, b.cor.energia.value, 0.2, 0.85, 0.35); fx.estilhaca(p, 7, ['#' + b.cor.energia.value.getHexString(), '#ffffff'], { f: 3.4, t: 0.09, d: 0.45, g: 4 });
   if (a.tonto > 0) return; if (toques >= 6) { toques = 0; a.tonto = 1.7; b.fazer('atordoado'); fx.atordoa(a); som('quebra'); return; }
   if (toques > 1) { b.sente(lado * 0.8, -1, 0.75, alto > 0.75 ? 'cabeca' : alto > 0.35 ? 'barriga' : 'perna'); som('bloqueio'); return; }
-  const gestos = ['propria', 'chamar', 'peito', 'reverencia', 'gargalhada', 'pescoco', 'punho'], golpes = Object.keys(a.kit).filter((k) => /^[SC]+$/.test(k)); if (Math.random() < 0.5) { b.fazer('gesto_' + gestos[Math.floor(Math.random() * gestos.length)]); som('provoca'); } else a.golpear(golpes[Math.floor(Math.random() * golpes.length)]);
+  const gestos = ['propria', 'chamar', 'peito', 'reverencia', 'gargalhada', 'pescoco', 'punho'], golpes = Object.keys(a.kit).filter((k) => /^E?[SCF]+$/.test(k)); if (Math.random() < 0.5) { b.fazer('gesto_' + gestos[Math.floor(Math.random() * gestos.length)]); som('provoca'); } else a.golpear(golpes[Math.floor(Math.random() * golpes.length)]);
 }
 
 // ---------- câmera ----------
@@ -341,7 +359,7 @@ function passo(dt) {
   if (jogo.parada > 0) { const k = Math.min(jogo.parada, dt); jogo.parada -= k; dt -= k; const b = jogo.abalado?.b; if (jogo.parada > 1e-6) { if (b) { b.vibra = b.vibra > 0 ? -0.03 : 0.03; b.corpo.position.x = b.vibra; } return; } jogo.parada = 0; if (b) b.corpo.position.x = 0; if (dt < 1e-5) return; }
   for (const f of fila.splice(0)) { f.s -= dt; if (f.s <= 0) f.f(); else fila.push(f); }
   if (ensaio) passoEnsaio(dt); const lutando = /luta|intro|fim|vs/.test(estado) || !!ensaio, solo = /menu|visual|torre|resultado/.test(estado) && !ensaio;
-  heroi.mov.copy(jogando() ? direcao() : V()); heroi.foco = lutando; heroi.defende = jogando() && (!heroi.ocupado || heroi.corta('defesa')) && heroi.noChao && (defBotao || tecla.has('KeyQ'));
+  heroi.mov.copy(jogando() ? direcao() : ensaio ? ensaio.mov : V()); heroi.segura = jogando() && (forteBotao || tecla.has('KeyI')); heroi.foco = lutando; heroi.defende = jogando() && (!heroi.ocupado || heroi.corta('defesa')) && heroi.noChao && (defBotao || tecla.has('KeyQ'));
   if (treino || ensaio) {
     const modoR = ensaio ? 'parado' : treinoOp.rival; if (modoR === 'luta') pensar(dt); else { rival.mov.set(0, 0, 0); rival.foco = true; rival.defende = modoR === 'defende' && !rival.ocupado; if (modoR === 'defende' && rival.eras < -1.5) rival.en = Math.min(100, rival.en + 60 * dt); }
     if (rival.eras < -1.5 && !rival.marcas && !rival.poca) rival.hp = Math.min(rival.nat.vida, rival.hp + rival.nat.vida * 0.4 * dt); const piso = rival.nat.vida * (corrida ? 0.7 : 0.25); if (rival.hp < piso) rival.hp = piso; heroi.en = Math.min(100, heroi.en + 14 * dt); if (modoR === 'luta' && heroi.hp < heroi.nat.vida * 0.3) heroi.hp = heroi.nat.vida;
@@ -358,7 +376,7 @@ const ESC = (id, x) => { $(id).style.transform = `scaleX(${limita(x, 0, 1)})`; }
 const cargasDe = (l) => { const k = l.nat; return k.vapor ? [l.pressao, l.tPressao / k.vapor.dura, l.pressao >= k.vapor.max] : k.petala ? [Math.ceil((l.rival?.petalas || 0) * 0.6), (l.rival?.tPetala || 0) / k.petala.dura, l.rival?.petalas >= k.petala.avisa] : k.fenda ? [l.rival?.fendas || 0, (l.rival?.tFenda || 0) / k.fenda.dura, l.rival?.fendas >= k.fenda.max] : k.baluarte ? [l.carregado ? 3 : l.blocos, l.carregado || l.blocos ? 1 : 0, l.carregado] : k.navalha ? [l.navalha >= k.navalha.max ? 3 : Math.min(3, l.fios % k.navalha.cada || (l.navalha ? 3 : 0)), l.tFio / TCOMBO, l.navalha > 0] : k.frenesi ? [l.frenesi, l.frenesi / k.frenesi.max, l.frenesi >= k.frenesi.max] : [0, 0, false]; };
 function hud(dt) {
   [heroi, rival].forEach((l, i) => { const vida = l.hp / l.nat.vida * 100; atraso[i] = vida > atraso[i] ? vida : atraso[i] + (vida - atraso[i]) * amort(3, dt); ESC('#hp' + i, vida / 100); if (firmes[i] !== (l.firmeza | 0)) { firmes[i] = l.firmeza | 0; const f = $('#fi' + i); f.style.transform = `scaleX(${l.firmeza / 100})`; f.classList.toggle('on', l.firmeza < 99); } ESC('#at' + i, atraso[i] / 100); ESC('#en' + i, l.en / 100); const k = l.marcas + (l.poca ? '+' : ''); if (acidos[i] !== k) { acidos[i] = k; const e = $('#ac' + i); e.className = 'acido n' + l.marcas; $('#hp' + i).classList.toggle('corroi', l.marcas > 0 || !!l.poca); } const [n, resta, cheio] = cargasDe(l), u = l.id + n + cheio + '|' + Math.ceil(resta * 80); if (cargas[i] !== u) { cargas[i] = u; $('#pr' + i).setAttribute('class', `pressao ${l.nat.estilo} n${n}${cheio ? ' cheio' : ''}`); ESC('#pt' + i, resta); } });
-  ESC('#tc', combo ? tCombo / TCOMBO : 0); const elo = heroi.cadeia, bh = $('#botoes [data-a=habilidade]'); bh.classList.toggle('vazio', heroi.en < (elo ? heroi.kit.H[elo].custo : heroi.custoH)); bh.classList.toggle('elo', elo > 0 && heroi.en >= (heroi.kit.H[elo]?.custo ?? 99)); $('#botoes [data-a=esquiva]').classList.toggle('vazio', heroi.en < CUSTO.esquiva);
+  ESC('#tc', combo ? tCombo / TCOMBO : 0); const elo = heroi.cadeia, bh = $('#botoes [data-a=habilidade]'); bh.classList.toggle('vazio', heroi.en < (elo ? heroi.kit.H[elo].custo : heroi.custoH)); bh.classList.toggle('elo', elo > 0 && heroi.en >= (heroi.kit.H[elo]?.custo ?? 99)); $('#botoes [data-a=esquiva]').classList.toggle('vazio', heroi.en < CUSTO.esquiva); $('#botoes [data-a=forte]').classList.toggle('elo', heroi.forca >= 1);
   rival.b.osso('Head', tp); tp.y += 0.52; tp.project(camera); const a = $('#alvo'), some = tp.z > 1 || Math.abs(tp.x) > 1.1; a.style.opacity = some || !/luta|intro/.test(estado) ? 0 : 1; a.style.transform = `translate(${((tp.x + 1) / 2 * innerWidth).toFixed(1)}px,${(Math.max(0.03, (1 - tp.y) / 2) * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
 }
 let antes = performance.now();

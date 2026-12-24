@@ -10,6 +10,13 @@ export const KITS = {
     S: g('jab', [5, 5, 12], 205, 3, 4, -2), SS: g('cruzado', [6, 6, 16], 285, 4, 3, -3), SSS: g('uper', [10, 8, 23], 490, 6, 0, -8, { derruba: true }),
     SC: g('circular', [10, 7, 20], 410, 4, 3, -4), SSC: g('circular', [10, 7, 20], 410, 4, 3, -4), SCC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }), SSCC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }),
     C: g('circular', [10, 7, 20], 410, 4, 3, -4), CC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }), CS: g('uper', [10, 8, 23], 490, 6, 0, -8, { derruba: true }),
+    // >>> forte
+    F: g('machado', [15, 6, 24], 590, 7, 5, -8, { carrega: true, derruba: false }), FF: g('tronco', [15, 6, 26], 520, 6, 0, -9, { parede: true, empurra: 12 }), // Machado e Tronco
+    SF: g('cotovelo', [13, 6, 22], 430, 5, 0, -6, { tonteia: 0.7 }), SSF: g('raizes', [22, 6, 26], 620, 6, 0, -10, { lanca: 8.4 }), // Três Raízes
+    CF: g('tronco', [16, 6, 26], 540, 6, 0, -9, { parede: true, empurra: 12 }), SCF: g('joelho', [13, 6, 26], 520, 6, 0, -9, { quebra: true, derruba: true }), // Galho Quebrado
+    DF: g('joelho', [16, 7, 26], 560, 6, 0, -9, { avanca: 9.5, derruba: true, empurra: 9 }), EF: g('rasteira', [11, 5, 22], 380, 4, 0, -8, { avanca: 9, derruba: true }),
+    PC: g('voadora', [7, 9, 14], 330, 4, 6, -2), PF: g('mergulho', [14, 6, 26], 560, 7, 0, -10, { derruba: true }), PCF: g('mergulho', [12, 6, 26], 480, 7, 0, -10, { derruba: true }),
+    // <<<
     H: [g('habilidade', [30, 4, 26], 985, 8, 0, -10)], A: [7, 7, 16], danoA: 760,
   },
   bruto: {
@@ -17,64 +24,113 @@ export const KITS = {
     SSC: g('coice', [16, 7, 32], 515, 8, 0, -10, { parede: true, empurra: 13 }), // Quebra-Costelas
     C: g('arrasto', [15, 6, 26], 345, 5, 3, -7, { alc: 0.1 }), CC: g('pisao', [18, 8, 34], 550, 8, 0, -12, { derruba: true }), // Fissura Baixa
     SC: g('joelhada', [13, 5, 24], 345, 5, 5, -5), SCS: g('ariete', [19, 8, 38], 620, 9, 0, -8, { quebra: true, derruba: true }), // Britadeira
+    // >>> forte
+    F: g('desenterra', [20, 7, 32], 640, 8, 0, -12, { carrega: true, lanca: 7.6 }), SF: g('cabecada', [14, 5, 28], 480, 7, 0, -8, { tonteia: 0.8 }), // Testa de Pedra
+    SSF: g('palmas', [17, 6, 32], 560, 8, 0, -9, { quebra: true, derruba: true, empurra: 11 }), CF: g('moinho', [21, 8, 36], 610, 8, 0, -12, { derruba: true, empurra: 9 }), // Moinho de Rocha
+    SCF: g('desenterra', [17, 7, 32], 560, 8, 0, -12, { lanca: 8.4 }), DF: g('estouro', [17, 7, 32], 660, 9, 0, -10, { avanca: 8, parede: true, empurra: 14 }), // Estouro da Manada
+    EF: g('palmas', [13, 6, 30], 480, 7, 0, -8, { avanca: 8, quebra: true, derruba: true, empurra: 8 }), PC: g('pedregulho', [9, 9, 22], 430, 6, 4, -4, { derruba: true, empurra: 8 }), PF: g('cometa', [16, 7, 36], 690, 9, 0, -14, { derruba: true }), PCF: g('cometa', [14, 7, 36], 600, 9, 0, -14, { derruba: true }),
+    // <<<
     H: [g('habilidade', [24, 6, 34], 620, 8, 0, -10), g('habilidade2', [16, 8, 36], 480, 8, 0, -12, { custo: 14 }), g('habilidade3', [20, 8, 40], 690, 9, 0, -14, { custo: 16 })], A: [12, 6, 34], danoA: 940,
   },
   septico: {
     S: g('rasgo', [7, 5, 15], 190, 3, 5, -2), SS: g('garraE', [8, 5, 18], 190, 3, 4, -3), SSS: g('foice', [10, 6, 20], 260, 4, 2, -5), SSSS: g('estocada', [14, 7, 28], 450, 6, 0, -9, { marcas: 2, derruba: true }), // Fúria Pestilenta
     SSC: g('ferrao', [11, 5, 22], 410, 5, 0, -6, { derruba: true, recua: 5 }), // Ferrão Dorsal
     C: g('raspa', [9, 5, 18], 260, 3, 3, -4), CS: g('rasgoSobe', [9, 5, 19], 260, 3, 4, -4), CSS: g('xis', [13, 6, 26], 410, 5, 0, -7, { tonteia: 0.75 }), // Bote Tóxico
+    // >>> forte
+    F: g('arado', [16, 6, 26], 520, 6, 0, -9, { carrega: true, lanca: 7.4 }), SF: g('dupla', [17, 6, 26], 470, 5, 0, -8, { marcas: 2, tonteia: 0.6 }), // Dupla Infecção
+    SSF: g('ciclone', [19, 6, 28], 540, 6, 0, -9, { marcas: 2, derruba: true, empurra: 8 }), CF: g('tesoura', [13, 6, 26], 400, 4, 0, -8, { derruba: true }), // Tesoura de Brejo
+    CSF: g('ciclone', [18, 6, 28], 500, 6, 0, -9, { quebra: true, derruba: true }), DF: g('bote', [15, 7, 26], 500, 6, 0, -9, { avanca: 9.5, marcas: 2, derruba: true }), // Bote Rastejante
+    EF: g('ferrao', [11, 5, 24], 410, 5, 0, -8, { avanca: 9, derruba: true, recua: 4 }), PC: g('voadora', [7, 9, 14], 280, 4, 6, -2), PF: g('cravada', [14, 6, 28], 520, 7, 0, -10, { marcas: 2, derruba: true }), PCF: g('cravada', [12, 6, 28], 450, 7, 0, -10, { derruba: true }),
+    // <<<
     H: [g('habilidade', [18, 7, 24], 340, 4, 0, -8), g('habilidade2', [12, 5, 20], 110, 3, 0, -8, { custo: 10 }), g('habilidade3', [14, 6, 26], 375, 7, 0, -10, { custo: 14 })], A: [9, 6, 29], danoA: 660,
   },
   vanguarda: {
     S: g('manopla', [8, 4, 15], 230, 4, 4, -2), SS: g('face', [10, 6, 18], 305, 5, 3, -3), SSS: g('empurrao', [13, 7, 24], 455, 6, 0, -6, { tonteia: 0.7, empurra: 5 }), // Falange de Aço
     SSC: g('bota', [12, 6, 24], 455, 6, 0, -6, { derruba: true, empurra: 12 }), // Quebra-Linha
     C: g('baixo', [10, 5, 18], 305, 3, 3, -4), CS: g('ombrada', [9, 5, 16], 305, 4, 4, -2), CSC: g('lateral', [14, 6, 26], 495, 6, 0, -8, { derruba: true }), // Avanço Marcial
+    // >>> forte
+    F: g('giroEscudo', [17, 6, 26], 560, 7, 4, -6, { carrega: true, derruba: false, empurra: 5 }), FF: g('prensa', [18, 6, 28], 500, 7, 0, -8, { parede: true, empurra: 12 }), // Portas Fechadas
+    SF: g('gancho', [12, 6, 24], 440, 6, 0, -8, { lanca: 7.8 }), SSF: g('prensa', [18, 6, 28], 590, 7, 0, -8, { parede: true, empurra: 13 }), // Muro que Avança
+    CF: g('sentenca', [15, 6, 26], 520, 7, 0, -9, { quebra: true, derruba: true }), CSF: g('giroEscudo', [16, 6, 26], 520, 7, 0, -7, { tonteia: 0.8 }), // Portão Giratório
+    DF: g('carga', [16, 8, 28], 600, 8, 0, -8, { avanca: 8.8, parede: true, empurra: 13 }), EF: g('face', [10, 6, 20], 380, 5, 0, -5, { avanca: 9, tonteia: 0.6 }),
+    PC: g('voadora', [8, 9, 16], 330, 4, 6, -2), PF: g('bigorna', [15, 6, 30], 600, 8, 0, -11, { derruba: true }), PCF: g('bigorna', [13, 6, 30], 510, 8, 0, -11, { derruba: true }),
+    // <<<
     H: [g('habilidade', [14, 18, 18], 610, 6, 0, -8), g('habilidade2', [10, 6, 22], 230, 6, 0, -8, { custo: 10 }), g('habilidade3', [14, 6, 28], 560, 9, 0, -12, { custo: 14 })], A: [10, 8, 28], danoA: 700,
   },
   imperial: { // Vanguarda com a lança. `reta`: estocada, o golpe que explode as runas. `armadura`: quadro a partir do qual golpes leves não o interrompem. `fura`: parte do dano que passa pela guarda. `afasta`: empurra o alvo até esta distância
     S: g('manopla', [9, 5, 14], 480, 4, 4, -3, { armadura: 6 }), SS: g('face', [11, 6, 16], 520, 4, 3, -4), SSS: g('estocadaAlta', [13, 6, 20], 680, 6, 0, -7, { derruba: true, armadura: 8, fura: 0.4 }), // Falange Imperial
     C: g('bota', [12, 5, 18], 540, 5, 3, -4, { afasta: 3.1, derruba: false }), SSC: g('bota', [12, 5, 18], 540, 6, 0, -6, { derruba: true, empurra: 12 }), // Quebra-Linha
     CS: g('baixo', [11, 6, 18], 500, 4, 4, -5), CSC: g('lateral', [15, 6, 26], 700, 6, 0, -9, { derruba: true }), // Ceifa do Leão
+    // >>> forte
+    F: g('arremate', [18, 6, 28], 700, 7, 0, -10, { carrega: true, armadura: 10, derruba: true }), SF: g('cabo', [12, 5, 22], 460, 6, 0, -6, { tonteia: 0.75 }), // Cabo do Leão
+    SSF: g('rajada', [24, 6, 26], 740, 6, 0, -9, { fura: 0.35, derruba: true, empurra: 9 }), CF: g('roda', [19, 6, 28], 660, 6, 0, -9, { derruba: true, empurra: 6 }), // Roda Solar
+    CSF: g('cabo', [12, 5, 22], 440, 6, 0, -7, { lanca: 7.8 }), DF: g('cavalaria', [16, 8, 28], 720, 7, 0, -10, { avanca: 9, armadura: 8, parede: true, empurra: 13 }), // Carga da Cavalaria
+    EF: g('estocadaAlta', [12, 6, 22], 520, 6, 0, -8, { avanca: 8.5, derruba: true }), PC: g('voadora', [8, 9, 16], 420, 4, 6, -3), PF: g('cravar', [15, 6, 30], 680, 8, 0, -11, { derruba: true, empala: true }), PCF: g('cravar', [13, 6, 30], 580, 8, 0, -11, { derruba: true }),
+    // <<<
     H: [g('habilidade', [20, 76, 30], 1650, 6, 0, -12, { armadura: 8 })], A: [16, 6, 28], danoA: 980,
   },
   laminar: {
     S: g('corteH', [5, 4, 10], 200, 2, 6, -1), SS: g('corteSobe', [6, 4, 12], 200, 2, 5, -2), SSS: g('corteX', [7, 5, 14], 300, 3, 4, -3), SSSS: g('corteDesce', [10, 6, 20], 550, 5, 0, -7, { derruba: true }), // Tempestade de Aço
     SSC: g('rasteira', [7, 4, 14], 300, 3, 4, -3), SSCC: g('calcanhar', [11, 6, 22], 500, 5, 0, -8, { lanca: 8.2 }), // Lâmina Giratória
     C: g('baixo', [7, 4, 14], 250, 2, 4, -2), CS: g('cruzado', [6, 4, 12], 300, 2, 5, -2), CSC: g('giro360', [9, 5, 18], 500, 4, 0, -5, { tonteia: 0.6 }), // Finta Letal
+    // >>> forte
+    F: g('guilhotina', [14, 6, 22], 500, 5, 0, -7, { carrega: true, derruba: true }), SF: g('pinca', [10, 5, 20], 380, 4, 0, -5, { tonteia: 0.65 }), // Pinça de Prata
+    SSF: g('helice', [22, 6, 24], 560, 5, 0, -9, { lanca: 8.4 }), CF: g('meiaLua', [14, 6, 22], 440, 5, 0, -8, { derruba: true }), // Meia-Lua
+    CSF: g('pinca', [10, 5, 20], 420, 5, 0, -6, { quebra: true, derruba: true }), DF: g('risco', [13, 6, 22], 500, 5, 0, -7, { avanca: 12, derruba: true, empurra: 6 }), // Risco Carmesim
+    EF: g('risco', [10, 6, 20], 380, 4, 4, -5, { avanca: 12, derruba: false }), PC: g('voadora', [6, 9, 12], 280, 3, 6, -2), PF: g('falcao', [12, 6, 22], 480, 6, 0, -8, { derruba: true }), PCF: g('falcao', [10, 6, 22], 420, 6, 0, -8, { derruba: true }),
+    // <<<
     H: [g('habilidade', [12, 14, 20], 650, 4, 0, -8), g('habilidade2', [8, 10, 16], 500, 4, 0, -8, { custo: 10 }), g('habilidade3', [10, 6, 24], 950, 7, 0, -10, { custo: 12 })], A: [8, 14, 18], danoA: 720,
   },
   lord: { // Laminar com uma katana só. `reta`: a estocada vai até o corpo do rival
     S: g('corteSobe', [5, 4, 10], 320, 3, 6, -1), SS: g('corteDuplo', [6, 5, 11], 360, 3, 5, -2), SSS: g('vortice', [8, 7, 14], 440, 4, 4, -4), SSSS: g('estocada', [9, 5, 18], 510, 6, 0, -8, { derruba: true, empurra: 8 }), // Florada de Aço
     SSC: g('danca', [8, 5, 14], 410, 4, 0, -6, { lanca: 8.2, alc: -0.15 }), // Pétala ao Vento
     C: g('danca', [8, 5, 14], 410, 4, 0, -6, { lanca: 8.2, alc: -0.15 }), CS: g('corteDuplo', [6, 5, 11], 360, 3, 5, -3), CSS: g('estocada', [9, 5, 18], 510, 6, 0, -8, { derruba: true, empurra: 8 }), // Dança da Flor
+    // >>> forte
+    F: g('iai', [18, 5, 24], 560, 6, 0, -8, { carrega: true, corta: true, derruba: true, empurra: 6 }), SF: g('punho', [10, 5, 18], 330, 5, 0, -5, { tonteia: 0.65 }), // Punho do Lótus
+    SSF: g('petalas', [22, 6, 24], 540, 5, 0, -9, { corta: true, lanca: 8.4 }), CF: g('queda', [14, 6, 24], 470, 6, 0, -8, { corta: true, derruba: true }), // Queda da Flor
+    CSF: g('queda', [14, 6, 24], 470, 6, 0, -8, { corta: true, quebra: true, derruba: true }), DF: g('travessia', [13, 6, 22], 500, 6, 0, -7, { avanca: 12.5, corta: true, derruba: true }), // Travessia
+    EF: g('travessia', [10, 6, 20], 390, 5, 4, -5, { avanca: 12.5, corta: true, derruba: false }), PC: g('voadora', [6, 9, 12], 280, 3, 6, -2), PF: g('lua', [13, 6, 24], 500, 7, 0, -9, { corta: true, derruba: true }), PCF: g('lua', [11, 6, 24], 430, 7, 0, -9, { corta: true, derruba: true }),
+    // <<<
     H: [g('habilidade', [14, 62, 24], 1580, 6, 0, -12)], A: [12, 6, 20], danoA: 840,
   },
   lobisomem: { // `garra`: só golpe de garra enche o Frenesi. `boca`: quanto a mandíbula abre, em graus
     S: g('rasgo', [5, 4, 12], 170, 2, 6, -1, { garra: true }), SS: g('rasgoCruzado', [6, 4, 13], 215, 2, 5, -2, { garra: true }), SSS: g('saltoX', [7, 5, 15], 300, 3, 4, -3, { garra: true, boca: 16 }), SSSS: g('mordida', [11, 6, 22], 515, 5, 0, -8, { garra: true, derruba: true, boca: 40 }), // Frenesi Lupino
     SSC: g('caudada', [9, 5, 19], 385, 4, 0, -7, { lanca: 7.4 }), // Chicote de Cauda
     C: g('patada', [7, 4, 15], 260, 2, 4, -2), CS: g('rasgoCurto', [6, 4, 12], 215, 2, 5, -2, { garra: true }), CSC: g('giro360', [10, 5, 20], 430, 4, 0, -6, { tonteia: 0.7 }), // Bote da Matilha
+    // >>> forte
+    F: g('dilacera', [15, 6, 24], 500, 5, 0, -8, { garra: true, carrega: true, lanca: 7.8, boca: 30 }), SF: g('rasgaMorde', [18, 6, 22], 440, 5, 0, -7, { garra: true, tonteia: 0.65, boca: 40 }), // Rasga e Morde
+    SSF: g('matilha', [24, 6, 24], 540, 5, 0, -8, { garra: true, parede: true, empurra: 13, boca: 26 }), CF: g('luaCheia', [17, 6, 24], 480, 6, 0, -9, { derruba: true }), // Lua Cheia
+    CSF: g('luaCheia', [17, 6, 24], 480, 6, 0, -9, { quebra: true, derruba: true }), DF: g('cacada', [14, 7, 24], 500, 6, 0, -8, { avanca: 11, garra: true, derruba: true, boca: 40 }), // Caçada
+    EF: g('caudada', [10, 5, 20], 380, 4, 0, -7, { avanca: 9, lanca: 7.2 }), PC: g('voadora', [6, 9, 12], 280, 3, 6, -2, { boca: 20 }), PF: g('eclipse', [13, 6, 24], 500, 6, 0, -9, { garra: true, derruba: true, boca: 36 }), PCF: g('eclipse', [11, 6, 24], 430, 6, 0, -9, { garra: true, derruba: true, boca: 36 }),
+    // <<<
     H: [g('habilidade', [10, 14, 16], 515, 4, 6, -4, { garra: true, boca: 34 }), g('habilidade2', [8, 6, 16], 430, 3, 0, -6, { custo: 10 }), g('habilidade3', [12, 8, 22], 600, 6, 0, -10, { custo: 12, boca: 40 })], A: [8, 12, 20], danoA: 660,
   },
   automato: {
     S: g('pistao', [7, 4, 14], 265, 4, 5, -2), SS: g('soco2', [8, 5, 16], 310, 4, 4, -3, { bocal: 'Right' }), SSS: g('soco3', [12, 6, 22], 530, 6, 0, -7, { derruba: true, empurra: 11, vapor: true }), // Ciclo de Pistão
     SC: g('jatoPe', [10, 5, 16], 395, 4, 4, -3), SCS: g('soco3', [13, 6, 24], 530, 6, 0, -8, { lanca: 8.6, vapor: true }), // Válvula Dupla
     C: g('baixo', [10, 5, 16], 350, 3, 3, -4), CC: g('jatoPe', [11, 5, 18], 440, 4, 4, -2, { cancelaH: true }), // Caldeira em Fúria: emenda direto no jato
+    // >>> forte
+    F: g('canhao', [18, 6, 26], 570, 7, 0, -8, { carrega: true, vapor: true, parede: true, empurra: 12 }), SF: g('morsa', [14, 6, 24], 440, 6, 0, -7, { tonteia: 0.75 }), // Morsa a Vapor
+    SSF: g('rebite', [24, 6, 24], 600, 6, 0, -9, { quebra: true, derruba: true, empurra: 8 }), CF: g('volante', [18, 6, 26], 540, 6, 0, -9, { derruba: true, empurra: 9 }), // Volante
+    SCF: g('volante', [17, 6, 26], 500, 6, 0, -9, { tonteia: 0.7 }), DF: g('trem', [16, 7, 26], 560, 7, 0, -9, { avanca: 9.6, parede: true, empurra: 13 }), // Trem das Seis
+    EF: g('morsa', [11, 6, 24], 390, 6, 0, -7, { avanca: 9.5, tonteia: 0.6 }), PC: g('voadora', [7, 9, 14], 320, 4, 6, -2), PF: g('estaca', [15, 6, 28], 580, 8, 0, -11, { derruba: true }), PCF: g('estaca', [13, 6, 28], 490, 8, 0, -11, { derruba: true }),
+    // <<<
     H: [g('habilidade', [15, 17, 26], 615, 5, 0, -8), g('habilidade2', [8, 6, 18], 880, 7, 0, -10, { custo: 8 }), g('habilidade3', [10, 8, 20], 395, 5, 0, -8, { custo: 8 })], A: [10, 8, 30], danoA: 700,
   },
 };
 /** Sequências com nome, na ordem em que aparecem na lista de golpes e nas provas de combo. H = habilidade. */
 export const SEQUENCIAS = {
-  original: [['SSS', 'Três Machadadas'], ['CC', 'Corta-Raiz'], ['CS', 'Broto Alto'], ['SCC', 'Galho Partido'], ['SSCC', 'Quatro Estações'], ['H', 'Raízes Vivas']],
-  bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HHH', 'Impacto Terrestre']],
-  septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo']],
-  vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HHH', 'Investida de Escudo']],
-  imperial: [['SSS', 'Falange Imperial'], ['SSC', 'Quebra-Linha'], ['CSC', 'Ceifa do Leão'], ['H', 'Lança Caçadora de Demônios']],
-  laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim']],
-  lord: [['SSSS', 'Florada de Aço'], ['SSC', 'Pétala ao Vento'], ['CSS', 'Dança da Flor'], ['H', 'Jardim do Lord Demônio']],
-  lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo']],
-  automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor']],
+  original: [['SSS', 'Três Machadadas'], ['CC', 'Corta-Raiz'], ['CS', 'Broto Alto'], ['SCC', 'Galho Partido'], ['SSCC', 'Quatro Estações'], ['H', 'Raízes Vivas'], ['SF', 'Nó de Madeira'], ['SSF', 'Três Raízes'], ['CF', 'Tronco Rolante'], ['SCF', 'Galho Quebrado'], ['F', 'Machado do Cerne'], ['FF', 'Machado e Tronco'], ['DF', 'Cervo em Disparada'], ['EF', 'Raiz Traiçoeira'], ['PF', 'Queda do Carvalho'], ['PCF', 'Folha e Trovão']],
+  bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HHH', 'Impacto Terrestre'], ['SF', 'Testa de Pedra'], ['SSF', 'Trovão Seco'], ['CF', 'Moinho de Rocha'], ['SCF', 'Pedra Arrancada'], ['F', 'Desenterro'], ['DF', 'Estouro da Manada'], ['EF', 'Eco da Montanha'], ['PF', 'Cometa']],
+  septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo'], ['SF', 'Dupla Infecção'], ['SSF', 'Ciclone de Bile'], ['CF', 'Tesoura de Brejo'], ['CSF', 'Praga Giratória'], ['F', 'Arado Podre'], ['DF', 'Bote Rastejante'], ['EF', 'Ferrão de Fuga'], ['PF', 'Chuva Ácida']],
+  vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HHH', 'Investida de Escudo'], ['SF', 'Por Cima do Muro'], ['SSF', 'Muro que Avança'], ['CF', 'Sentença de Ferro'], ['CSF', 'Portão Giratório'], ['F', 'Giro do Bastião'], ['FF', 'Portas Fechadas'], ['DF', 'Carga do Bastião'], ['EF', 'Troco do Escudo'], ['PF', 'Bigorna']],
+  imperial: [['SSS', 'Falange Imperial'], ['SSC', 'Quebra-Linha'], ['CSC', 'Ceifa do Leão'], ['H', 'Lança Caçadora de Demônios'], ['SF', 'Cabo do Leão'], ['SSF', 'Chuva de Lanças'], ['CF', 'Roda Solar'], ['CSF', 'Estandarte Erguido'], ['F', 'Arremate do Portão'], ['DF', 'Carga da Cavalaria'], ['EF', 'Resposta Imperial'], ['PF', 'Bandeira Cravada']],
+  laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim'], ['SF', 'Pinça de Prata'], ['SSF', 'Hélice de Sangue'], ['CF', 'Meia-Lua'], ['CSF', 'Tesoura do Alfaiate'], ['F', 'Guilhotina'], ['DF', 'Risco Carmesim'], ['EF', 'Fio de Volta'], ['PF', 'Mergulho do Falcão']],
+  lord: [['SSSS', 'Florada de Aço'], ['SSC', 'Pétala ao Vento'], ['CSS', 'Dança da Flor'], ['H', 'Jardim do Lord Demônio'], ['SF', 'Punho do Lótus'], ['SSF', 'Três Pétalas'], ['CF', 'Queda da Flor'], ['CSF', 'Corte da Lua Partida'], ['F', 'Iai do Demônio'], ['DF', 'Travessia Rubra'], ['EF', 'Eco da Pétala'], ['PF', 'Lua que Cai']],
+  lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo'], ['SF', 'Rasga e Morde'], ['SSF', 'Fúria da Matilha'], ['CF', 'Lua Cheia'], ['CSF', 'Quarto Minguante'], ['F', 'Dilacera'], ['DF', 'Caçada'], ['EF', 'Cauda de Fuga'], ['PF', 'Eclipse']],
+  automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor'], ['SF', 'Morsa a Vapor'], ['SSF', 'Rebitadeira'], ['CF', 'Volante'], ['SCF', 'Virabrequim'], ['F', 'Canhão de Caldeira'], ['DF', 'Trem das Seis'], ['EF', 'Freio de Mão'], ['PF', 'Bate-Estaca']],
 };
 /** Dano somado de uma sequência inteira. */
-export const danoDe = (id, via) => { const k = KITS[id]; let s = 0; for (let i = 1; i <= via.length; i++) s += via[0] === 'H' ? k.H[i - 1].dano : k[via.slice(0, i)].dano; return s; };
+export const danoDe = (id, via) => { const k = KITS[id]; let s = 0; for (let i = 1; i <= via.length; i++) s += via[0] === 'H' ? k.H[i - 1].dano : k[via.slice(0, i)]?.dano || 0; return s; };
 /** Nome da ação de um caminho: 'SSC' → 'chute_SSC'. */
-export const nomeDe = (via) => (via.at(-1) === 'S' ? 'soco_' : 'chute_') + via;
+export const nomeDe = (via) => ({ S: 'soco_', C: 'chute_', F: 'forte_' })[via.at(-1)] + via;

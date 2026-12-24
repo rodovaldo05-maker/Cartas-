@@ -1,6 +1,6 @@
 // VANGUARDA IMPERIAL — lanceiro. De perfil, com o ombro esquerdo à frente e a haste deitada ao longo do peito: a mão esquerda guia a ponta, a direita empurra lá de trás.
 // A lança passa sempre pelas duas mãos (../motor.js, `empunha`); aqui só se diz para onde ela aponta. `lan`: [azimute, elevação, giro da lâmina, deslize na mão]. Elevação acima de 90: a ponta passou por cima e o cabo vem para a frente.
-import { fases, cena, tombo, braco, bracosDeCorrida } from './comum.js';
+import { fases, cena, tombo, braco, bracosDeCorrida, veste, VOADORA, MERGULHO } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, LAN = { membro: 'Haste', escudo: true, haste: true }, TAU = Math.PI * 2, base = { pE: [0.04, 0.3, -6, 0, 8], pD: [0.1, -0.3, 58, 6, 12] };
@@ -21,6 +21,51 @@ export default {
       const p = { la: -2 + 3 * k, le: 7 + 3 * gd.onda, lg: 0, lp: 0, lw: 1, lR: 0 }; for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w; c[I.Lel] += 1.6 * gd.onda * v; c[I.le] += 3 * k * v; } },
   sobe: { L: [-10, -14, 0.7, 60, 0], R: { haste: 0.6, c: 60 }, lan: [10, 40] }, desce: { L: [-6, 6, 0.72, 60, 0], R: { haste: 0.6, c: 60 }, lan: [8, 4] },
   acoes: {
+    // >>> golpes novos
+    // arremate: a lança dá a volta por cima e desce de comprido, como quem racha um portão
+    arremate: fases({ ...LAN, alvo: 'cabeca', forte: true, chao: 1.3, arco: { incl: 1.5, de: 2.2, ate: -1, raio: 2.7, alto: 1.6 } },
+      [0, { q: [-0.02, 0.82, -0.06], qr: [4, -56, 0], t: [6, -8, 0], L: [-40, 10, 0.72, 50, 0], R: { haste: 0.6, c: 60 }, lan: [10, 50] }],
+      [0.62, { q: [-0.02, 0.92, -0.14], qr: [-6, -58, 0], t: [-10, -14, 0], c: [6, 0, 0], L: [-20, 62, 0.78, 40, 0], R: { haste: 0.56, c: 60 }, lan: [150, 66], sL: 14, sR: 12, pE: [0.05, 0.2, -6, 20, 6], pD: [0.11, -0.32, 56, 4, 14] }],
+      [1.02, { q: [0.02, 0.76, 0.2], qr: [16, -24, 0], t: [18, 10, 0], c: [-6, 0, 0], L: [-14, 6, 0.9, 50, 0], R: { haste: 0.56, c: 60 }, lan: [0, 4], pE: [0.06, 0.5, -2, 0, 12], pD: [0.09, -0.34, 34, 50, 2] }],
+      [2, { q: [0.02, 0.64, 0.22], qr: [26, -20, 0], t: [28, 12, 0], c: [-14, 0, 0], L: [-14, -34, 0.9, 50, 0], R: { haste: 0.56, c: 60 }, lan: [0, -24], pE: [0.07, 0.5, -2, 0, 18], pD: [0.1, -0.34, 30, 56, 6] }],
+      [2.5, { q: [0, 0.78, 0.08], qr: [12, -42, 0], t: [16, 0, 0], L: [-40, -34, 0.78, 50, 0], R: { haste: 0.6, c: 62 }, lan: [8, -2], pE: [0.05, 0.38, -4, 0, 10], pD: [0.1, -0.32, 48, 26, 10] }], [3, {}]),
+    // cabo do leão: a ponta desce para trás e o contrapeso sobe no queixo
+    cabo: fases({ ...LAN, membro: 'Cabo', alvo: 'cabeca', mira: false, forte: true, arco: { incl: 1.3, de: -1.5, ate: 1, raio: 1.7, alto: 1.4 } },
+      [0, { q: [-0.02, 0.8, -0.04], qr: [8, -50, 0], t: [12, -8, 0], L: [-30, 0, 0.66, 60, 0], R: { haste: 0.6, c: 60 }, lan: [10, 44] }],
+      [0.55, { q: [-0.03, 0.74, -0.08], qr: [10, -64, 0], t: [16, -16, 0], c: [-4, 0, 0], L: [-24, 34, 0.6, 60, 0], R: { haste: 0.62, c: 60 }, lan: [40, 82], pE: [0.05, 0.26, -6, 6, 8], pD: [0.11, -0.3, 60, 4, 14] }],
+      [1.02, { q: [0.03, 0.86, 0.2], qr: [4, 16, 0], t: [4, 26, 0], c: [2, 0, 0], L: [-50, 26, 0.7, 60, 0], R: { haste: 0.66, c: 60 }, lan: [172, 26], sR: 8, pE: [0.05, 0.46, 0, 0, 8], pD: [0.08, -0.26, 14, 48, 0] }],
+      [2, { q: [0.04, 0.88, 0.2], qr: [0, 26, 0], t: [-2, 32, 0], c: [0, 0, 0], L: [-56, 34, 0.7, 60, 0], R: { haste: 0.66, c: 60 }, lan: [176, 8], sR: 10, pE: [0.05, 0.46, 0, 6, 6], pD: [0.08, -0.26, 8, 54, 0] }],
+      [2.5, { q: [0, 0.84, 0.05], qr: [6, -26, 0], t: [10, 8, 0], L: [-46, 0, 0.7, 54, 0], R: { haste: 0.62, c: 62 }, lan: [60, 60], pE: [0.05, 0.34, -4, 0, 8], pD: [0.1, -0.3, 44, 24, 10] }], [3, {}]),
+    // rajada: duas estocadas curtas e a terceira com o corpo inteiro esticado
+    rajada: fases({ ...LAN, alvo: 'peito', reta: true, forte: true, antes: [[0.3, { membro: 'Haste', alvo: 'peito', dano: 0.2 }], [0.6, { membro: 'Haste', alvo: 'barriga', dano: 0.2 }]] },
+      [0, { q: [0, 0.8, -0.08], qr: [8, -66, 0], t: [12, -8, 0], L: [-58, -30, 0.64, 50, 0], R: { haste: 0.72, c: 60 }, lan: [6, 2, 0, -0.1] }],
+      [0.3, { q: [0, 0.8, 0.08], qr: [8, -44, 0], t: [10, 2, 0], L: [-28, -10, 0.92, 50, 0], R: { haste: 0.5, c: 60 }, lan: [0, 6, 0, 0.16], sL: 8, pE: [0.05, 0.38, -4, 0, 8], pD: [0.1, -0.3, 54, 20, 10] }, 1],
+      [0.45, { q: [0, 0.79, -0.02], qr: [8, -62, 0], t: [12, -8, 0], L: [-54, -26, 0.66, 50, 0], R: { haste: 0.7, c: 60 }, lan: [4, 0, 0, -0.06], pE: [0.05, 0.38, -4, 0, 8], pD: [0.1, -0.3, 58, 10, 12] }],
+      [0.6, { q: [0, 0.76, 0.12], qr: [12, -44, 0], t: [14, 2, 0], L: [-26, -22, 0.93, 50, 0], R: { haste: 0.5, c: 60 }, lan: [0, -4, 0, 0.18], sL: 8, pE: [0.05, 0.42, -4, 0, 10], pD: [0.1, -0.3, 52, 26, 10] }, 1],
+      [0.8, { q: [0, 0.7, -0.08], qr: [10, -72, 0], t: [16, -14, 0], c: [-4, 0, 0], L: [-62, -34, 0.6, 50, 0], R: { haste: 0.78, c: 60 }, lan: [4, 0, 0, -0.18], pE: [0.05, 0.36, -4, 0, 12], pD: [0.12, -0.34, 60, 4, 18] }],
+      [1, { q: [0, 0.72, 0.32], qr: [16, -26, 0], t: [10, 10, 0], c: [-4, 0, 0], L: [-18, 2, 0.985, 50, 0], R: { haste: 0.4, c: 60 }, lan: [0, 4, 0, 0.36], sL: 14, sR: 6, pE: [0.04, 0.64, -2, 0, 12], pD: [0.07, -0.46, 40, 58, 0] }],
+      [2, { q: [0, 0.72, 0.34], qr: [16, -24, 0], t: [10, 11, 0], c: [-4, 0, 0], L: [-18, 3, 0.98, 50, 0], R: { haste: 0.4, c: 60 }, lan: [0, 4, 0, 0.36], sL: 14, sR: 6, pE: [0.04, 0.64, -2, 0, 12], pD: [0.07, -0.46, 40, 60, 0] }],
+      [2.5, { q: [0, 0.8, 0.12], qr: [8, -46, 0], t: [11, -2, 0], L: [-46, -26, 0.76, 50, 0], R: { haste: 0.6, c: 62 }, lan: [8, 10], pE: [0.04, 0.42, -4, 0, 8], pD: [0.1, -0.34, 52, 26, 8] }], [3, {}]),
+    // roda solar: a lança aberta gira junto com ele, uma volta baixa e o corte no fim
+    roda: fases({ ...LAN, alvo: 'peito', forte: true, giro: 360, solto: true, mira: false, arco: { incl: 0.08, de: -2.6, ate: 1.5, raio: 2.8, alto: 1.5 }, antes: [[0.46, { membro: 'Haste', alvo: 'perna', dano: 0.35, arco: { incl: 0.03, de: -2.6, ate: 1.2, raio: 2.6, alto: 0.5 } }]] },
+      [0, { q: [-0.02, 0.74, -0.02], qr: [12, -64, 0], t: [16, -20, 0], L: [-60, -34, 0.78, 60, 0], R: { haste: 0.6, c: 60 }, lan: [-50, -14] }],
+      [0.42, { q: [0, 0.66, 0], qr: [16, -40, 0], t: [20, -4, 0], c: [-6, 0, 0], olho: 0.3, L: [-30, -44, 0.86, 60, 0], R: { haste: 0.6, c: 60 }, lan: [-40, -22], pE: [0.06, 0.14, 0, 20, 14], pD: [0.1, -0.12, 30, 30, 14] }],
+      [0.76, { q: [0, 0.82, 0], qr: [6, -40, 0], t: [8, -4, 0], olho: 0.3, L: [-40, 0, 0.86, 60, 0], R: { haste: 0.6, c: 60 }, lan: [-56, 8], pE: [0.05, 0.08, 6, 30, 6], pD: [0.08, -0.06, 24, 34, 6] }],
+      [1.04, { q: [0.02, 0.78, 0.14], qr: [12, -24, 0], t: [14, 8, 0], L: [-10, -10, 0.95, 60, 0], R: { haste: 0.58, c: 60 }, lan: [12, 0], sL: 8, pE: [0.06, 0.46, 0, 0, 12], pD: [0.1, -0.34, 34, 44, 4] }],
+      [2, { q: [0.05, 0.76, 0.15], qr: [13, 6, 0], t: [15, 28, 0], L: [32, -14, 0.9, 60, 0], R: { haste: 0.62, c: 50 }, lan: [86, -4], pE: [0.06, 0.46, 4, 0, 14], pD: [0.1, -0.34, 10, 52, 0] }],
+      [2.5, { q: [0.02, 0.8, 0.05], qr: [8, -28, 0], t: [12, 8, 0], L: [-18, -26, 0.78, 54, 0], R: { haste: 0.62, c: 60 }, lan: [42, 6] }], [3, {}]),
+    // carga da cavalaria: lança deitada na linha do quadril, sem parar
+    cavalaria: fases({ ...LAN, alvo: 'peito', reta: true, forte: true, corre: true },
+      [0, { q: [0, 0.8, 0.02], qr: [18, -30, 0], t: [14, 0, 0], c: [-6, 0, 0], L: [-20, -34, 0.7, 50, 0], R: { haste: 0.66, c: 60 }, lan: [2, 4] }],
+      [0.66, { q: [0, 0.74, 0.04], qr: [22, -44, 0], t: [16, -6, 0], c: [-10, 0, 0], L: [-40, -36, 0.62, 50, 0], R: { haste: 0.74, c: 60 }, lan: [2, 2, 0, -0.12], pE: [0.05, 0.32, 0, 8, 8], pD: [0.1, -0.34, 40, 40, 8] }],
+      [1, { q: [0, 0.72, 0.34], qr: [20, -22, 0], t: [10, 10, 0], c: [-8, 0, 0], L: [-18, -4, 0.985, 50, 0], R: { haste: 0.42, c: 60 }, lan: [0, 6, 0, 0.34], sL: 14, sR: 6, pE: [0.04, 0.66, -2, 0, 12], pD: [0.07, -0.46, 40, 58, 0] }],
+      [2, { q: [0, 0.73, 0.38], qr: [18, -20, 0], t: [8, 11, 0], c: [-6, 0, 0], L: [-18, 2, 0.98, 50, 0], R: { haste: 0.42, c: 60 }, lan: [0, 12, 0, 0.34], sL: 14, sR: 6, pE: [0.04, 0.66, -2, 0, 12], pD: [0.07, -0.46, 40, 60, 0] }],
+      [2.5, { q: [0, 0.8, 0.14], qr: [8, -44, 0], t: [11, -2, 0], L: [-46, -28, 0.76, 50, 0], R: { haste: 0.6, c: 62 }, lan: [8, 12], pE: [0.04, 0.44, -4, 0, 8], pD: [0.1, -0.34, 52, 28, 8] }], [3, {}]),
+    voadora: veste(VOADORA, {}, ...[[30, 10, 0.7, 10, 70], [50, 10, 0.8, 0, 76], [70, 6, 0.86, -20, 80], [72, 4, 0.86, -20, 80], [30, 0, 0.76, 8, 60]].map(([a, e, r, la, le]) => ({ L: [a, e, r, 40, 0], R: [30, -20, 0.55, 46, 30], lan: [la, le] }))),
+    // cravar: pendurado na lança, com a ponta para baixo, ele a enterra no piso
+    cravar: veste(MERGULHO, { ...LAN, chao: 1.7 }, { L: [-30, 20, 0.7, 50, 0], R: { haste: 0.6, c: 60 }, lan: [10, 60] }, { qr: [-8, -40, 0], L: [-14, 70, 0.8, 40, 0], R: { haste: 0.5, c: 60 }, lan: [8, 30], sL: 12 }, { qr: [18, -40, 0], L: [-16, 56, 0.84, 40, 0], R: { haste: 0.5, c: 60 }, lan: [4, -46], sL: 12 },
+      { q: [0, 0.54, 0.1], qr: [22, -30, 0], t: [22, 8, 0], L: [-14, 10, 0.88, 50, 0], R: { haste: 0.5, c: 60 }, lan: [2, -44] }, { q: [0, 0.52, 0.1], qr: [23, -30, 0], t: [24, 8, 0], L: [-14, 6, 0.88, 50, 0], R: { haste: 0.5, c: 60 }, lan: [2, -46] }, { q: [0, 0.62, 0.07], qr: [16, -40, 0], t: [18, 2, 0], L: [-30, -10, 0.8, 50, 0], R: { haste: 0.58, c: 60 }, lan: [6, -14] }),
+    // <<<
     // estocada: recua a haste rente ao peito e o corpo inteiro vai atrás da ponta; a mão da frente só guia, e a haste corre dentro dela
     manopla: fases({ ...LAN, alvo: 'cabeca', reta: true },
       [0, { ...TRAS, lan: [8, 10, 0, -0.1] }],

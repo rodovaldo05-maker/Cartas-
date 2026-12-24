@@ -23,7 +23,9 @@ const el = (nome, p = {}, ...filhos) => { const e = document.createElement(nome)
 const NS = 'http://www.w3.org/2000/svg', icone = (id, classe = '') => { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('aria-hidden', 'true'); if (classe) s.setAttribute('class', classe); u.setAttribute('href', '#i-' + id); s.append(u); return s; };
 const enche = (e, ...filhos) => e.replaceChildren(...filhos.flat().filter(Boolean));
 /** As fichas de uma sequência: um hexágono por golpe. */
-const fichas = (via, feitos = 0, hab = 'habilidade') => [...via].map((c, i) => el('i', { class: 'ficha ' + c + (i < feitos ? ' feita' : ''), title: { S: 'Soco', C: 'Chute', H: 'Habilidade' }[c] }, icone({ S: 'soco', C: 'chute', H: hab }[c])));
+const fichas = (via, feitos = 0, hab = 'habilidade') => [...via].map((c, i) => el('i', { class: 'ficha ' + c + (i < feitos ? ' feita' : ''), title: TOQUES[c] }, icone({ S: 'soco', C: 'chute', F: 'forte', D: 'corre', P: 'pulo', E: 'esquiva', H: hab }[c])));
+/** Cada letra de um caminho, por extenso. D, P e E dizem de onde o golpe sai. */
+const TOQUES = { S: 'Soco', C: 'Chute', F: 'Golpe forte', H: 'Habilidade', D: 'Correndo', P: 'No pulo', E: 'Depois da esquiva' };
 
 /** Onde a câmera olha para mostrar cada parte do corpo: `y` altura, `z` aproximação, `a` lado. */
 const FOCO = { topo: [2.38, 0.66, 0.45], mascara: [2.25, 0.42, 0.4], rosto: [2.2, 0.5, 0.35], orelhas: [2.4, 0.5, 0.55], coleira: [2.05, 0.6, 0.35], algemas: [1.3, 0.7, -0.7], cinto: [1.4, 0.65, 0.35], tornozeleiras: [0.4, 0.6, 0.5], cauda: [1, 0.9, 2.5], dorso: [1.75, 0.78, 2.75], canos: [1.75, 0.7, 2.6], flanco: [1.95, 0.68, 0.6], ombros: [1.95, 0.6, 0.55], ombreiras: [1.95, 0.6, 0.55], frisos: [1.95, 0.6, 0.55], alcas: [1.8, 0.6, 0.3], peito: [1.75, 0.6, 0.35], bracos: [1.35, 0.7, -0.7], engrenagens: [1.45, 0.75, 0.7], cravos: [1.1, 0.75, -0.6], laminas: [1.2, 0.85, 0.75], escudo: [1.25, 0.85, 0.85], emblema: [1.25, 0.7, 0.95], cintura: [1.15, 0.6, 0.35], cinturao: [1.2, 0.6, 0.35], tanga: [1, 0.65, 0.3], placas: [1, 0.65, 0.6], pernas: [0.75, 0.7, 0.4], joelheiras: [0.7, 0.55, 0.45], aletas: [0.6, 0.6, 0.6], pes: [0.35, 0.5, 0.5] };
@@ -34,7 +36,7 @@ const NOVOS = { topo: 'Cabeça', dorso: 'Costas', flanco: 'Ombros', emblema: 'Br
 /** Força, velocidade, defesa e alcance de cada corpo, tirados dos números do jogo e postos numa escala de 3 a 10. */
 const ATRIBUTOS = (() => {
   const nomes = ['Força', 'Velocidade', 'Defesa', 'Alcance'], q = Object.fromEntries(IDS.map((id) => {
-    const n = NATUREZAS[id], g = Object.entries(KITS[id]).filter(([v]) => /^[SC]+$/.test(v)).map(([, x]) => x), media = (f) => g.reduce((s, x) => s + f(x), 0) / g.length;
+    const n = NATUREZAS[id], g = Object.entries(KITS[id]).filter(([v]) => /^[SCF]+$/.test(v)).map(([, x]) => x), media = (f) => g.reduce((s, x) => s + f(x), 0) / g.length;
     return [id, [media((x) => x.dano) + KITS[id].H.reduce((s, h) => s + h.dano, 0) * 0.08, n.velocidade * 20 / media((x) => x.saq[0] + x.saq[2] * 0.4), n.vida / 12000 + n.mitiga * 2 + (n.armadura ? 0.1 : 0), 2 + n.alcance + (n.haste || 0) + ((n.garra || 0) + (n.lamina || 0)) * 0.7]];
   }));
   return Object.fromEntries(IDS.map((id) => [id, nomes.map((n, i) => { const t = IDS.map((x) => q[x][i]), a = Math.min(...t), b = Math.max(...t); return [n, Math.round(3 + 7 * (q[id][i] - a) / (b - a))]; })]));
@@ -66,7 +68,7 @@ export function criarTelas(J) {
   }
   function listaDeGolpes(id, f) {
     const hab = NATUREZAS[id].icone;
-    return el('ul', { class: 'golpes' }, SEQUENCIAS[id].map(([v, nome]) => { const feito = recordes.provas[id]?.includes(v), dentro = [el('span', { class: 'gn' }, nome, feito && icone('estrela', 'est')), el('span', { class: 'gf' }, fichas(v, 0, hab)), el('span', { class: 'gd' }, J.milhar(danoDe(id, v)))]; return el('li', {}, f ? el('button', { 'aria-label': `${nome}: ${[...v].map((c) => ({ S: 'soco', C: 'chute', H: 'habilidade' })[c]).join(', ')}. Dano ${J.milhar(danoDe(id, v))}`, onclick: toca(() => f(v)) }, dentro) : el('div', {}, dentro)); }));
+    return el('ul', { class: 'golpes' }, SEQUENCIAS[id].map(([v, nome]) => { const feito = recordes.provas[id]?.includes(v), dentro = [el('span', { class: 'gn' }, nome, feito && icone('estrela', 'est')), el('span', { class: 'gf' }, fichas(v, 0, hab)), el('span', { class: 'gd' }, J.milhar(danoDe(id, v)))]; return el('li', {}, f ? el('button', { 'aria-label': `${nome}: ${[...v].map((c) => TOQUES[c].toLowerCase()).join(', ')}. Dano ${J.milhar(danoDe(id, v))}`, onclick: toca(() => f(v)) }, dentro) : el('div', {}, dentro)); }));
   }
   $('#lutar').onclick = toca(() => { J.duelo(); rivais(); }, 'abre');
   $('#torre-b').onclick = toca(() => { J.modo('torre'); torre(); }, 'abre');
@@ -114,7 +116,7 @@ export function criarTelas(J) {
       el('div', { class: 'opcao' }, el('span', {}, 'Volume'), vol), escolhe('Hora do dia', 'hora', Object.entries(HORAS).map(([k, h]) => [k, h.nome])), escolhe('Imagem', 'leve', [[false, 'Completa'], [true, 'Leve']]),
       ...(J.toque() ? [escolhe('Botões', 'botoes', [['p', 'Pequenos'], ['m', 'Médios'], ['g', 'Grandes']]), liga('Controles para canhoto', 'canhoto', 'canhoto'), ...(navigator.vibrate ? [liga('Vibrar nos golpes', 'vibra', 'vibra')] : [])] : []),
       liga('Tremor da tela', 'tremor', 'tremor'), liga('Câmera lenta', 'lento', 'lento'),
-      ...(J.toque() ? [] : [el('h3', {}, 'Teclado'), el('dl', { id: 'teclas' }, [['W A S D', 'mover'], ['J ou clique', 'soco'], ['K', 'chute'], ['L', 'habilidade'], ['U', 'agarrar'], ['Q ou botão direito', 'defesa'], ['Shift', 'esquiva'], ['Espaço', 'pular'], ['T', 'provocar'], ['P ou Esc', 'pausar']].map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))))]));
+      ...(J.toque() ? [] : [el('h3', {}, 'Teclado'), el('dl', { id: 'teclas' }, [['W A S D', 'mover'], ['J ou clique', 'soco'], ['K', 'chute'], ['I ou botão do meio', 'golpe forte (segure para carregar)'], ['L', 'habilidade'], ['U', 'agarrar'], ['Q ou botão direito', 'defesa'], ['Shift', 'esquiva'], ['Espaço', 'pular'], ['T', 'provocar'], ['P ou Esc', 'pausar']].map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))))]));
     c.scrollTop = y; if (era) $('#aj-fecha').focus({ preventScroll: true });
   }
   $('#aj-fecha').onclick = toca(() => ajustes(false)); $('#ajustes').addEventListener('pointerdown', (e) => { if (e.target.id === 'ajustes') ajustes(false); });
