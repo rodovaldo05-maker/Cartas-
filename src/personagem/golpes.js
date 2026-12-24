@@ -31,6 +31,12 @@ export const KITS = {
     C: g('baixo', [10, 5, 18], 8, 3, 3, -4), CS: g('ombrada', [9, 5, 16], 8, 4, 4, -2), CSC: g('lateral', [14, 6, 26], 13, 6, 0, -8, { derruba: true }), // Avanço Marcial
     H: [g('habilidade', [14, 18, 18], 16, 6, 0, -8), g('habilidade2', [10, 6, 22], 6, 6, 0, -8, { custo: 10 })], A: [10, 8, 28],
   },
+  imperial: { // Vanguarda com a lança: alcança mais e recupera mais devagar do que com o escudo
+    S: g('manopla', [9, 4, 18], 6, 3, 3, -3), SS: g('face', [11, 6, 20], 8, 4, 2, -4), SSS: g('empurrao', [13, 7, 24], 11, 6, 0, -6, { tonteia: 0.7, empurra: 5 }), // Falange Imperial
+    SSC: g('bota', [12, 6, 24], 12, 6, 0, -6, { derruba: true, empurra: 12 }), // Quebra-Linha
+    C: g('baixo', [11, 5, 20], 8, 3, 2, -5), CS: g('ombrada', [9, 5, 17], 8, 4, 4, -3), CSC: g('lateral', [15, 6, 28], 14, 6, 0, -9, { derruba: true }), // Ceifa do Leão
+    H: [g('habilidade', [14, 18, 18], 16, 6, 0, -8), g('habilidade2', [11, 6, 22], 6, 6, 0, -8, { custo: 10 })], A: [10, 8, 28],
+  },
   laminar: {
     S: g('corteH', [5, 4, 11], 4, 2, 6, -1), SS: g('corteSobe', [6, 4, 12], 4, 2, 5, -2), SSS: g('corteX', [7, 5, 14], 6, 3, 4, -3), SSSS: g('corteDesce', [10, 6, 20], 11, 5, 0, -7, { derruba: true }), // Tempestade de Aço
     SSC: g('rasteira', [7, 4, 14], 6, 3, 4, -3), SSCC: g('calcanhar', [11, 6, 22], 10, 5, 0, -8, { lanca: 8.2 }), // Lâmina Giratória
@@ -56,6 +62,7 @@ export const SEQUENCIAS = {
   bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HH', 'Impacto Terrestre']],
   septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo']],
   vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HH', 'Investida de Escudo']],
+  imperial: [['SSS', 'Falange Imperial'], ['SSC', 'Quebra-Linha'], ['CSC', 'Ceifa do Leão'], ['HH', 'Carga Imperial']],
   laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim']],
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor']],

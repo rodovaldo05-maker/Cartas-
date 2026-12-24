@@ -14,23 +14,27 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), X = V(1), Y = V(0, 1)
 //      g = giro do antebraço (0 punho em pé, 90 palma para baixo), p = dobra do punho, f = 1 acompanha o tronco, m = 1 mão fechada, s = ombro erguido; w, cx, cz = palma no chão.
 // Pé:  x (0 = embaixo do quadril, + para fora), z e y no chão; a = ponta para fora, p = calcanhar erguido, j = joelho para fora;
 //      w = 1 perna no ar, com az, el, r a partir do quadril e pt = ponta do pé esticada.
-const MAO = ['az', 'el', 'r', 'c', 'g', 'p', 'f', 'm', 's', 'w', 'cx', 'cz'], PE = ['x', 'z', 'y', 'a', 'p', 'j', 'w', 'az', 'el', 'r', 'pt'];
-export const CANAIS = ['qx', 'qy', 'qz', 'qi', 'qg', 'qt', 'ti', 'tg', 'tt', 'hi', 'hg', 'ht', 'olho', ...['L', 'R'].flatMap((l) => MAO.map((k) => l + k)), ...['E', 'D'].flatMap((l) => PE.map((k) => l + k))];
+// Haste (só para quem luta com lança, sempre na mão esquerda): la, le = para onde a ponta aponta (azimute: 0 frente, + para a esquerda dele; elevação: + para cima), lg = giro da lâmina,
+//      lp = quanto a haste escorrega para a frente na mão, lw = 1 a pose manda no rumo (0: a haste segue o punho), lR = 1 a mão direita também segura, a `ld` metros da esquerda (+ para o lado do cabo).
+const MAO = ['az', 'el', 'r', 'c', 'g', 'p', 'f', 'm', 's', 'w', 'cx', 'cz'], PE = ['x', 'z', 'y', 'a', 'p', 'j', 'w', 'az', 'el', 'r', 'pt'], HASTE = ['la', 'le', 'lg', 'lp', 'lw', 'lR', 'ld'];
+export const CANAIS = ['qx', 'qy', 'qz', 'qi', 'qg', 'qt', 'ti', 'tg', 'tt', 'hi', 'hg', 'ht', 'olho', ...['L', 'R'].flatMap((l) => MAO.map((k) => l + k)), ...HASTE, ...['E', 'D'].flatMap((l) => PE.map((k) => l + k))];
 export const I = Object.fromEntries(CANAIS.map((n, i) => [n, i])), N = CANAIS.length;
-const GRUPO = CANAIS.map((n) => (n[0] === 'q' ? 'quadril' : /^t/.test(n) ? 'tronco' : /^h|olho/.test(n) ? 'cabeca' : n[0] === 'L' ? 'Left' : n[0] === 'R' ? 'Right' : 'pes'));
+const GRUPO = CANAIS.map((n) => (n[0] === 'q' ? 'quadril' : /^t/.test(n) ? 'tronco' : /^h|olho/.test(n) ? 'cabeca' : /^[Ll]/.test(n) ? 'Left' : n[0] === 'R' ? 'Right' : 'pes')), VOLTA = I.la; // a haste anda junto com a mão esquerda; o azimute dela dá a volta
 const BAIXO = CANAIS.map((n) => /^(q|E|D)/.test(n)); // canais das pernas e da bacia
 
 /** Pose escrita à mão → canais. Só entra o que foi dito; o resto vem da pose de base.
  *  q: [x, altura, z] · qr, t, c: [inclina à frente, gira p/ esquerda, tomba] · olho: 0 a 1
  *  L, R: [az, el, r, cotovelo, giro, punho] ou { chao: [x, z], c } · pE, pD: [x, z, ponta p/ fora, calcanhar, joelho p/ fora, altura] ou { ar: [az, el, r], ponta, j }
+ *  lan: [azimute, elevação, giro da lâmina, deslize] da ponta da lança, ou null (segue o punho) · R: { haste: distância, c }: a mão direita segura a haste também
  *  mL, mR: mão fechada (0 a 1) · fL, fR: a mão acompanha o tronco (0 a 1) · sL, sR: ombro erguido */
 export function pose(o) {
   const c = {}, poe = (nomes, v, pre = '') => v && nomes.forEach((n, i) => { if (v[i] !== undefined) c[pre + n] = v[i]; });
   poe(['qx', 'qy', 'qz'], o.q); poe(['qi', 'qg', 'qt'], o.qr); poe(['ti', 'tg', 'tt'], o.t); poe(['hi', 'hg', 'ht'], o.c); if (o.olho !== undefined) c.olho = o.olho;
   for (const l of ['L', 'R']) {
-    const a = o[l]; if (Array.isArray(a)) { poe(['az', 'el', 'r', 'c', 'g', 'p'], a, l); c[l + 'w'] = 0; } else if (a) { c[l + 'w'] = 1; c[l + 'cx'] = a.chao[0]; c[l + 'cz'] = a.chao[1]; if (a.c !== undefined) c[l + 'c'] = a.c; }
+    const a = o[l]; if (Array.isArray(a)) { poe(['az', 'el', 'r', 'c', 'g', 'p'], a, l); c[l + 'w'] = 0; if (l === 'R') c.lR = 0; } else if (a?.haste !== undefined) { c.lR = 1; c.ld = a.haste; if (a.c !== undefined) c.Rc = a.c; } else if (a) { if (l === 'R') c.lR = 0; c[l + 'w'] = 1; c[l + 'cx'] = a.chao[0]; c[l + 'cz'] = a.chao[1]; if (a.c !== undefined) c[l + 'c'] = a.c; }
     if (o['m' + l] !== undefined) c[l + 'm'] = o['m' + l]; if (o['f' + l] !== undefined) c[l + 'f'] = o['f' + l]; if (o['s' + l] !== undefined) c[l + 's'] = o['s' + l];
   }
+  if (o.lan) { poe(['la', 'le', 'lg', 'lp'], o.lan); c.lw = 1; } else if (o.lan === null) c.lw = 0;
   for (const [k, l] of [['pE', 'E'], ['pD', 'D']]) {
     const a = o[k]; if (Array.isArray(a)) { poe(['x', 'z', 'a', 'p', 'j', 'y'], a, l); c[l + 'w'] = 0; if (a[5] === undefined) c[l + 'y'] = 0; if (a[3] === undefined) c[l + 'p'] = 0; }
     else if (a) { c[l + 'w'] = 1; poe(['az', 'el', 'r'], a.ar, l); c[l + 'pt'] = a.ponta ?? 20; if (a.j !== undefined) c[l + 'j'] = a.j; }
@@ -38,7 +42,7 @@ export function pose(o) {
   return c;
 }
 const NEUTRO = pose({ q: [0, 0.97, 0], qr: [0, 0, 0], t: [0, 0, 0], c: [0, 0, 0], olho: 1, L: [12, -78, 0.93, 20, 20, 0], R: [12, -78, 0.93, 20, 20, 0], mL: 1, mR: 1, fL: 0, fR: 0, sL: 0, sR: 0, pE: [0.02, 0, 8, 0, 4], pD: [0.02, 0, 8, 0, 4] });
-for (const l of ['E', 'D']) Object.assign(NEUTRO, { [l + 'az']: 0, [l + 'el']: -60, [l + 'r']: 0.8, [l + 'pt']: 20 }); for (const l of ['L', 'R']) Object.assign(NEUTRO, { [l + 'cx']: 0.3, [l + 'cz']: 0.3 });
+for (const l of ['E', 'D']) Object.assign(NEUTRO, { [l + 'az']: 0, [l + 'el']: -60, [l + 'r']: 0.8, [l + 'pt']: 20 }); for (const l of ['L', 'R']) Object.assign(NEUTRO, { [l + 'cx']: 0.3, [l + 'cz']: 0.3 }); Object.assign(NEUTRO, { la: 0, le: 80, lg: 0, lp: 0, lw: 0, lR: 0, ld: 0.6 });
 /** Canais em vetor, a partir de uma pose e da base que completa o que falta. */
 export function vetor(p, base = NEUTRO) { const v = new Float32Array(N); for (let i = 0; i < N; i++) v[i] = p[CANAIS[i]] ?? base[CANAIS[i]] ?? NEUTRO[CANAIS[i]] ?? 0; return v; }
 
@@ -54,6 +58,7 @@ export function curvas(quadros, base, guarda) {
       if (v === undefined && so !== null && (brutos[j][l + 'w'] ?? 0) !== so) { // no chão, a direção da perna no ar vem do quadro vizinho em que ela está no ar (e vice-versa)
         for (let d = 1; d < n && v === undefined; d++) for (const q of [j + d, j - d]) if (v === undefined && brutos[q] && (brutos[q][l + 'w'] ?? 0) === so) v = brutos[q][nome] ?? base[nome];
       }
+      if (v === undefined && l === 'R' && /^(az|el|r|g|p|c)$/.test(k) && brutos[j].lR === 1) for (let d = 1; d < n && v === undefined; d++) for (const q of [j + d, j - d]) if (v === undefined && brutos[q]?.lR === 0) v = brutos[q][nome]; // com a mão na haste, a direção do braço vem do quadro em que ela solta
       val[j][i] = v ?? base[nome] ?? NEUTRO[nome] ?? 0;
     }
   }
@@ -118,7 +123,7 @@ export class Esqueleto {
     // cabeça: encara o alvo até onde o pescoço deixa
     const o = olhar || Z; gira(qb, -Math.asin(limita(o.y / (o.length() || 1), -1, 1)) / RAD, Math.atan2(o.x, o.z) / RAD, 0); q.copy(W.Spine2).invert().multiply(qb); let ang = 2 * Math.acos(limita(Math.abs(q.w), 0, 1)) / RAD; if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); q.slerp(ID, 1 - C('olho') * Math.min(1, 62 / Math.max(1, ang)) * suave((158 - ang) / 60)); // às costas dele, desiste de olhar
     q.multiply(gira(qb, C('hi'), C('hg'), C('ht'))); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); ang = 2 * Math.acos(limita(q.w, 0, 1)) / RAD; if (ang > 72) q.slerp(ID, 1 - 72 / ang); this.junta('Neck'); W.Neck.copy(W.Spine2).multiply(qb.copy(ID).slerp(q, 0.4)); this.junta('Head'); W.Head.copy(W.Spine2).multiply(q);
-    this.mao(c, 'Left', 'L', 1, chao); this.mao(c, 'Right', 'R', -1, chao); this.pe(c, 'Left', 'E', 1, chao); this.pe(c, 'Right', 'D', -1, chao);
+    this.mao(c, 'Left', 'L', 1, chao); if (this.lanca) this.empunha(c, chao); else this.mao(c, 'Right', 'R', -1, chao); this.pe(c, 'Left', 'E', 1, chao); this.pe(c, 'Right', 'D', -1, chao);
   }
   junta(n) { const p = PAI[n]; return this.P[n].copy(this.r[n]).sub(this.r[p]).applyQuaternion(this.W[p]).add(this.P[p]); }
   mao(c, l, k, s, chao) {
@@ -133,20 +138,45 @@ export class Esqueleto {
     const M = this.maos[l].copy(d).multiplyScalar(rr * b.L).add(O), w = C('w');
     if (w > 0.001) { vh.set(this.cx + s * C('cx') * this.L, chao + 0.13, C('cz') * this.L); M.lerp(vh, w); }
     if (b.mira) { M.lerp(b.mira, b.km); } // o punho vai até o corpo do rival
+    if (b.haste) M.lerp(b.haste, b.kh); // a mão vai até a haste
     this.desvia(M, 0.1); if (M.y < chao + 0.1) M.y = chao + 0.1;
     let dist = M.distanceTo(O); const min = Math.max(Math.abs(b.a - b.b) + 0.02, b.L * 0.27), max = b.L * 0.985; d.copy(M).sub(O).divideScalar(dist || 1); if (dist > max || dist < min) { dist = limita(dist, min, max); M.copy(O).addScaledVector(d, dist); }
     polo.addScaledVector(d, -polo.dot(d)); if (polo.lengthSq() < 1e-6) polo.copy(fora).addScaledVector(d, -fora.dot(d)); polo.normalize();
     const co = limita((b.a * b.a + dist * dist - b.b * b.b) / (2 * b.a * dist), -1, 1), si = Math.sqrt(1 - co * co), E = this.cot[l];
     for (let v = 0; v < 4; v++) { E.copy(O).addScaledVector(d, co * b.a).addScaledVector(polo, si * b.a); if (!this.dentro(E, 0.03)) break; polo.applyAxisAngle(d, s * (d.dot(Z) >= 0 ? 1 : -1) * 0.22); } // o cotovelo não entra nas costelas
     const u = vh.copy(E).sub(O).normalize(), g = vi.copy(M).sub(E).normalize(), n = vj.crossVectors(polo, d).normalize();
-    base(W[l + 'Arm'], u, n).multiply(b.iu); P[l + 'ForeArm'].copy(E); base(W[l + 'ForeArm'], g, n).multiply(b.if); P[l + 'Hand'].copy(M);
+    base(W[l + 'Arm'], u, n).multiply(b.iu); P[l + 'ForeArm'].copy(E); base(W[l + 'ForeArm'], g, n).multiply(b.if); P[l + 'Hand'].copy(M); b.reto?.copy(W[l + 'ForeArm']);
     let giro = s * C('g') * RAD; if (this.escudo === l) { // braço do escudo: `g` é para onde a face dele aponta (0 = frente, + para fora)
       const dorso = ve.copy(n).multiplyScalar(-s), quer = vf.set(s * Math.sin(C('g') * RAD), 0.02, Math.cos(C('g') * RAD)); if (f > 0.001) quer.applyQuaternion(qa.copy(ID).slerp(W.Spine2, f)); quer.addScaledVector(g, -quer.dot(g)); dorso.addScaledVector(g, -dorso.dot(g)); if (quer.lengthSq() > 0.01) giro = Math.atan2(vg.crossVectors(dorso, quer).dot(g), dorso.dot(quer)); }
     else if (this.palma) giro = s * this.rola(g, n, s, C('g')) * RAD;
     if (w > 0.001 && this.escudo !== l) { const palma = ve.copy(n).multiplyScalar(s), quer = vf.set(0, -0.6, -0.8); quer.addScaledVector(g, -quer.dot(g)); if (quer.lengthSq() > 0.01) giro += w * ((v) => Math.atan2(Math.sin(v), Math.cos(v)))(Math.atan2(vg.crossVectors(palma, quer).dot(g), palma.dot(quer)) - giro); } // apoiado: a palma vira para o piso
     W[l + 'Hand'].copy(W[l + 'ForeArm']).premultiply(qa.setFromAxisAngle(g, giro)).premultiply(qa.setFromAxisAngle(vj.copy(n).applyAxisAngle(g, giro), C('p') * RAD)); W[l + 'ForeArm'].premultiply(qa.setFromAxisAngle(g, giro * (this.fixo?.[l] ?? 0.55)));
-    this.deita(l, chao, C('m'));
+    if (!this.lanca || l === 'Right') this.deita(l, chao, C('m'));
   }
+  /** Mãos na lança. A esquerda sempre segura; a direita segura quando `lR` manda, e aí a haste passa pelas duas de verdade: se um braço não alcança, quem muda é o rumo da lança, nunca a mão que solta. A haste escorrega na mão antes de furar o piso. */
+  empunha(c, chao) {
+    const { W, P } = this, H = this.lanca, C = (n) => c[I[n]], b = this.braco.Right, u = H.u, k = limita(C('lR'), 0, 1), w = limita(C('lw'), 0, 1), a = C('la') * RAD, e = C('le') * RAD;
+    u.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); if (w < 0.999) { ha.copy(Z).applyQuaternion(W.LeftHand); if (ha.dot(u) < -0.9) ha.addScaledVector(X, 0.3); u.multiplyScalar(w).addScaledVector(ha, 1 - w).normalize(); }
+    const alto = Math.max(0.02, P.LeftHand.y - chao - 0.05); let p = Math.min(C('lp') + (H.folga || 0), H.teto ?? 9);
+    const cabe = () => { if (u.y > 0.02) p = Math.max(p, Math.min(H.sobe, H.fim - alto / u.y)); else if (u.y < -0.02) p = Math.max(-H.desce, Math.min(p, alto / -u.y - H.ponta)); const lim = u.y > 0 ? alto / Math.max(0.05, H.fim - p) : alto / Math.max(0.05, H.ponta + p); if (Math.abs(u.y) > lim) { const r = Math.hypot(u.x, u.z), q = Math.sqrt(Math.max(0, 1 - lim * lim)); if (r < 1e-3) { u.x = 0; u.z = q; } else { u.x *= q / r; u.z *= q / r; } u.y = Math.sign(u.y) * lim; } };
+    cabe(); this.agarra('Left', 1, u); const G = H.G, pega = (l, s, o) => o.set(s * H.pega[0], H.pega[1], H.pega[2]).applyQuaternion(W[l + 'Hand']).add(P[l + 'Hand']); pega('Left', 1, G);
+    if (k > 0.001) {
+      const d = C('ld'); b.haste ??= V(); b.kh = k; hb.copy(G).addScaledVector(u, -d); b.haste.copy(hb); this.mao(c, 'Right', 'R', -1, chao); qh.copy(W.RightHand); this.agarra('Right', -1, u);
+      for (let v = 0; v < 2; v++) { b.haste.set(-H.pega[0], H.pega[1], H.pega[2]).applyQuaternion(W.RightHand).negate().add(hb); this.mao(c, 'Right', 'R', -1, chao); qh.copy(W.RightHand); this.agarra('Right', -1, u); }
+      pega('Right', -1, hc); ha.copy(G).sub(hc).multiplyScalar(Math.sign(d)); if (ha.lengthSq() > 0.01) { u.lerp(ha.normalize(), k).normalize(); cabe(); this.agarra('Left', 1, u); this.agarra('Right', -1, u); pega('Left', 1, G); }
+      if (k < 0.999) { qh.slerp(W.RightHand, k); W.RightHand.copy(qh); }
+    } else { b.haste = null; this.mao(c, 'Right', 'R', -1, chao); }
+    // lâmina: a face larga fica visível de frente e de cima, e `lg` gira o fio
+    ha.copy(Y).addScaledVector(Z, -Math.sign(u.y || 1) * u.y * u.y).cross(u).normalize().applyAxisAngle(u, C('lg') * RAD); W.Lanca.setFromRotationMatrix(mb.makeBasis(ha, hb.crossVectors(u, ha), u)); H.p = p;
+  }
+  /** Vira a mão para a haste passar por dentro do punho, com o polegar para o lado da ponta. O punho cede até 42°; o que falta, a haste atravessa a palma inclinada. O antebraço acompanha metade do giro. */
+  agarra(l, s, u) {
+    const { W, P } = this, b = this.braco[l], f = ha.copy(P[l + 'Hand']).sub(P[l + 'ForeArm']).normalize(), p = hd.copy(f).addScaledVector(he.set(-s * 0.5, 0.5, 0.2), 0.22); p.addScaledVector(u, -p.dot(u)); if (p.lengthSq() < 1e-4) p.set(-s, 0, 0).addScaledVector(u, s * u.x); p.normalize();
+    const t = Math.atan2(f.dot(u), Math.max(1e-3, f.dot(p))), fi = limita(t - limita(t, -0.73, 0.73), -0.8, 0.8), x = he.copy(p).multiplyScalar(Math.cos(fi)).addScaledVector(u, Math.sin(fi)).multiplyScalar(s), z = hf.copy(p).multiplyScalar(-Math.sin(fi)).addScaledVector(u, Math.cos(fi)), Q = W[l + 'Hand'].setFromRotationMatrix(mb.makeBasis(x, hg.crossVectors(z, x), z));
+    qa.copy(b.reto).invert().multiply(Q); let g = 2 * Math.atan2(qa.x * b.eixo.x + qa.y * b.eixo.y + qa.z * b.eixo.z, qa.w); g = Math.atan2(Math.sin(g), Math.cos(g)); b.torce = g / RAD; W[l + 'ForeArm'].copy(b.reto).multiply(qa.setFromAxisAngle(b.eixo, g * 0.55));
+  }
+  /** Prepara o esqueleto para lutar com lança. `m`: medidas gravadas no modelo, em metros a partir da mão. */
+  arma(m) { this.lanca = { ponta: m.ponta, guarda: m.guarda, fim: -m.fim, pega: m.pega, u: V(0, 1), G: V(), p: 0, sobe: 0.6, desce: 1 }; this.W.Lanca = new T.Quaternion(); for (const l of ['Left', 'Right']) this.braco[l].reto = new T.Quaternion(); }
   /** Giro do antebraço (graus, a partir do plano do cotovelo) que deixa a palma a `alvo` graus do punho em pé, contados do chão: 90 = palma para baixo, por mais que o cotovelo suba. Fica no que um punho de verdade alcança. */
   rola(g, n, s, alvo) {
     const k = g.y * Math.abs(g.y), polegar = ve.set(0, 1 - Math.abs(k), 0).addScaledVector(Z, -k); polegar.addScaledVector(g, -polegar.dot(g)).normalize();
@@ -178,10 +208,10 @@ export class Esqueleto {
     const F = this.f ??= Object.entries(this.volume).map(([n, [osso, r, c]]) => ({ n, osso, r, c0: V(...c).sub(this.r[osso]), c: V(), q: this.W[osso] })); for (const f of F) f.c.copy(f.c0).applyQuaternion(f.q).add(this.P[f.osso]); return F;
   }
   /** Giro local de cada osso, no mesmo formato das poses por ângulo (nos eixos do personagem). */
-  local(n, out) { const p = PAI[n]; return p ? out.copy(this.W[p]).invert().multiply(this.W[n]) : out.copy(this.W[n]); }
+  local(n, out) { const p = n === 'Lanca' ? 'LeftHand' : PAI[n]; return p ? out.copy(this.W[p]).invert().multiply(this.W[n]) : out.copy(this.W[n]); }
 }
 export const RESOLVIDOS = ['Hips', ...Object.keys(PAI)];
-const qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), qf = { Left: new T.Quaternion(), Right: new T.Quaternion() }, vc = V(), vd = V(), ve = V(), vf = V(), vg = V(), vh = V(), vi = V(), vj = V();
+const qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), qf = { Left: new T.Quaternion(), Right: new T.Quaternion() }, vc = V(), vd = V(), ve = V(), vf = V(), vg = V(), vh = V(), vi = V(), vj = V(), qh = new T.Quaternion(), ha = V(), hb = V(), hc = V(), hd = V(), he = V(), hf = V(), hg = V();
 
 // ---------- passada ----------
 /** Escreve em `c` a corrida ou a caminhada na direção `ang` (em relação à frente). O pé apoiado anda para trás exatamente na velocidade do corpo: não escorrega.
@@ -219,14 +249,15 @@ export class Molas {
   }
   zera() { this.x.fill(0); this.v.fill(0); this.ativa = 0; }
 }
+const perto = (x) => x - 360 * Math.round(x / 360);
 /** Emenda sem corte: quando a animação muda, a diferença para a pose anterior (e a velocidade dela) se desfaz numa mola curta. O corpo nunca pula de uma pose para outra. */
 export class Emenda {
   constructor() { this.x = new Float32Array(N); this.v = new Float32Array(N); this.w = 20; this.saida = new Float32Array(N); this.vel = new Float32Array(N); this.pronto = false; }
   /** `alvo`: canais da animação nova neste instante. */
-  troca(alvo, w) { if (!this.pronto) return; for (let i = 0; i < N; i++) { this.x[i] = this.saida[i] - alvo[i]; this.v[i] = this.vel[i] * 0.6; } this.w = w; }
+  troca(alvo, w) { if (!this.pronto) return; for (let i = 0; i < N; i++) { this.x[i] = this.saida[i] - alvo[i]; this.v[i] = this.vel[i] * 0.6; } this.x[VOLTA] = perto(this.x[VOLTA]); this.w = w; }
   passo(dt, c) {
     const w = this.w, z = 0.86, ex = Math.exp(-z * w * dt), wd = w * Math.sqrt(1 - z * z), co = Math.cos(wd * dt), si = Math.sin(wd * dt);
-    for (let i = 0; i < N; i++) { const x = this.x[i], v = this.v[i]; if (x || v) { const b = (v + z * w * x) / wd, nx = ex * (x * co + b * si), nv = ex * (v * co - (w * w * x + z * w * v) / wd * si); this.x[i] = Math.abs(nx) + Math.abs(nv) * 0.01 < 1e-4 ? 0 : nx; this.v[i] = this.x[i] ? nv : 0; c[i] += this.x[i]; } this.vel[i] = this.pronto && dt > 1e-5 ? limita((c[i] - this.saida[i]) / dt, -1200, 1200) : 0; this.saida[i] = c[i]; }
+    for (let i = 0; i < N; i++) { const x = this.x[i], v = this.v[i]; if (x || v) { const b = (v + z * w * x) / wd, nx = ex * (x * co + b * si), nv = ex * (v * co - (w * w * x + z * w * v) / wd * si); this.x[i] = Math.abs(nx) + Math.abs(nv) * 0.01 < 1e-4 ? 0 : nx; this.v[i] = this.x[i] ? nv : 0; c[i] += this.x[i]; } this.vel[i] = this.pronto && dt > 1e-5 ? limita((i === VOLTA ? perto(c[i] - this.saida[i]) : c[i] - this.saida[i]) / dt, -1200, 1200) : 0; this.saida[i] = c[i]; }
     this.pronto = true;
   }
   zera() { this.x.fill(0); this.v.fill(0); this.vel.fill(0); this.pronto = false; }

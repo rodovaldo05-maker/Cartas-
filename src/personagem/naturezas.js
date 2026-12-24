@@ -8,6 +8,7 @@ import original_ from './animacoes/original.js';
 import bruto_ from './animacoes/bruto.js';
 import septico_ from './animacoes/septico.js';
 import vanguarda_ from './animacoes/vanguarda.js';
+import imperial_ from './animacoes/imperial.js';
 import automato_ from './animacoes/automato.js';
 import laminar_ from './animacoes/laminar.js';
 import lobisomem_ from './animacoes/lobisomem.js';
@@ -25,6 +26,8 @@ const septico = vis({ cinturao: 'aco', tanga: 'tasseta', placas: 'saiote', cravo
 const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#50555c', rosto: '#5f6266', junta: '#85533f', energia: '#ff9a45' });
 
 const vanguarda = vis({ escudo: 'torre', frisos: 'bronze', cinturao: 'fivelas', placas: 'tassetas', joelheiras: 'facetadas' }, { pele: '#435265', rosto: '#715b48', junta: '#34312d', energia: '#6fe6ff' });
+
+const imperial = vis({ lanca: 'imperial', capa: 'imperial', penacho: 'leque', ombreiras: 'leao', cinturao: 'leao', saiote: 'tiras', placas: 'tassetas', joelheiras: 'leoes' }, { pele: '#2d3238', rosto: '#a08350', junta: '#453029', energia: '#ff9234', pano: '#561b25' });
 
 const automato = vis({ canos: 'escapamentos', engrenagens: 'dentadas', alcas: 'couro' }, { pele: '#7d6142', rosto: '#647c6c', junta: '#474541', energia: '#ff9d30' });
 
@@ -145,6 +148,18 @@ export const NATUREZAS = {
       pele: ['#3a557b', '#363e4c', '#6b7077', '#35565b', '#8595a6', '#4b4f6b', '#6d4a42', '#2c3036'], junta: ['#46433f', '#33312f', '#3a3735', '#5a5148', '#2b2f36', '#5c4438'],
       ...Object.fromEntries(['rosto', 'frisos', 'joelheiras', 'cinturao'].map((s) => [s, ['#756a5e', '#a37f45', '#8a583e', '#8f8455', '#7b7f86', '#5e4a3a', '#a9a294']])), '': ['#3a557b', '#363e4c', '#6b7077', '#35565b', '#8595a6', '#6d4a42', '#d3d5d2'],
     },
+  },
+  imperial: {
+    nome: 'Vanguarda Imperial', apelido: 'Lança do Império', tipo: 'Defesa · Metal', resumo: 'Trocou o escudo por uma lança.',
+    passiva: ['Baluarte', 'x'], ativa: ['Investida', 'x'],
+    efeitos: ['investida', 'pulso'], icone: 'investida', carga: [COR.ambar, COR.golpe], velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
+    baluarte: { energia: 1.2 }, investida: { veloc: 21, dura: 0.3, contato: 1.55, largura: 0.35, empurra: 9, atropela: 0.1, atordoa: 1.5 }, pulso: { alcance: 3.4, atordoa: 30 },
+    estilo: 'aco', guarda: { com: 'haste', reduz: 0.9, aparo: 8, folga: 12, cor: COR.ambar }, esquiva: { quadros: 24, dist: 2.6, livre: 13, encara: true }, agarra: 'prensa',
+    fixos: ['lanca'], acoes: criarAcoes(imperial_, KITS.imperial),
+    conjuntos: { Imperador: imperial() },
+    rival: { ...imperial(), contra: QUENTE },
+    abas: { pele: 'Aço', rosto: 'Ouro', junta: 'Couro', energia: 'Runas', pano: 'Pano' },
+    paletas: { pele: ['#3b3d43'], rosto: ['#b58a45'], junta: ['#4a3029'], '': ['#3b3d43'] },
   },
   automato: {
     nome: 'Autômato', apelido: 'Coração de Caldeira', tipo: 'Vapor · Agilidade e Alcance', resumo: 'Latão ligeiro, com dedos em garra.',

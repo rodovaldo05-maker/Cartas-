@@ -147,6 +147,8 @@ export function criarAcoes(e, kit) {
   if (e.garra) for (const n in GESTOS_) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => { const { L, R, mL, mR, ...resto } = p; return [t, L ? { ...resto, L: R, R: n === 'gesto_reverencia' ? L : [20, -60, 0.8, 50, 20], ...(mR !== undefined && { mL: mR }), ...(mL !== undefined && { mR: mL }) } : p, s]; }) };
   // quem tem escudo no braço esquerdo nunca aponta o antebraço para cima: a ponta do escudo bateria no rosto
   if (e.escudo) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, Array.isArray(p.L) ? { ...p, L: [p.L[0], Math.min(p.L[1], -30), p.L[2], Math.max(p.L[3], 110), 10] } : p, s]) };
+  // quem luta com lança nunca a larga: no que é comum a todos, a mão esquerda segura a haste em pé ao lado do corpo nos gestos, e ela acompanha o punho nas quedas
+  if (e.lanca) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { L: e.parado.L, lan: e.parado.lan, mL: 1, sL: 0, R: p.R || e.parado.R } : {}) } : { ...p, lan: null, mL: 1, ...(p.R ? {} : { R: e.parado.R }) }, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
   if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
   const pronta = (q) => {
