@@ -60,7 +60,7 @@ export const NATUREZAS = {
     },
   },
   bruto: {
-    nome: 'Bruto', tipo: 'Impacto · Rocha', resumo: 'Pesado, com punhos de marreta.',
+    nome: 'Bruto', apelido: 'Punho da Montanha', tipo: 'Impacto · Rocha', resumo: 'Pesado, com punhos de marreta.',
     passiva: ['Massa Inercial', 'golpes leves não o interrompem enquanto ele ataca, e ferem só 60%. Anda 15% mais devagar.'],
     ativa: ['Impacto Terrestre', 'um soco em martelo ergue um cone de espinhos de pedra, que lança e derruba. De novo: arranca uma laje e a explode para a frente.'],
     efeitos: ['impacto', 'laje'], abre: [0], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
@@ -86,7 +86,7 @@ export const NATUREZAS = {
     },
   },
   septico: {
-    nome: 'Séptico', tipo: 'Bio · Ácido', resumo: 'Curvado, com uma garra comprida.',
+    nome: 'Séptico', apelido: 'Garra do Pântano', tipo: 'Bio · Ácido', resumo: 'Curvado, com uma garra comprida.',
     passiva: ['Toque Corrosivo', 'golpes marcam o alvo com ácido: ele perde vida aos poucos e a defesa cai 10%. Na terceira marca, o ácido estoura.'],
     ativa: ['Disparo de Lodo', 'a garra varre a frente e deixa uma poça que fere e atrasa. De novo: três agulhas dorsais. Se acertarem, mais uma vez: uma coluna de veneno sob o alvo.'],
     efeitos: ['lodo', 'agulhas', 'coluna'], abre: [0], icone: 'lodo', carga: [COR.acido, COR.bile, COR.lodo], velocidade: 1, armadura: false, raio: 0.7, alcance: 0.04,
@@ -115,7 +115,7 @@ export const NATUREZAS = {
     },
   },
   vanguarda: {
-    nome: 'Vanguarda', tipo: 'Defesa · Metal', resumo: 'Blindado, com um escudo no braço.',
+    nome: 'Vanguarda', apelido: 'Muralha de Aço', tipo: 'Defesa · Metal', resumo: 'Blindado, com um escudo no braço.',
     passiva: ['Baluarte', 'o escudo barra 92% do dano, e cada golpe absorvido vira energia. A cada 3 bloqueios ele carrega, e o próximo golpe de escudo rompe a guarda.'],
     ativa: ['Investida de Escudo', 'corre em linha reta com o escudo à frente, atropela e atordoa o primeiro inimigo que atingir. Na batida, de novo: um pulso hexagonal que atordoa outra vez.'],
     efeitos: ['investida', 'pulso'], icone: 'investida', carga: [COR.energia, COR.gelo], velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
@@ -144,7 +144,7 @@ export const NATUREZAS = {
     },
   },
   automato: {
-    nome: 'Autômato', tipo: 'Vapor · Agilidade e Alcance', resumo: 'Latão ligeiro, com dedos em garra.',
+    nome: 'Autômato', apelido: 'Coração de Caldeira', tipo: 'Vapor · Agilidade e Alcance', resumo: 'Latão ligeiro, com dedos em garra.',
     passiva: ['Pressão Constante', 'cada esquiva bem-sucedida ou golpe de vapor sobe um nível no manômetro: ataques 10% mais rápidos por 4 segundos, até 3 níveis.'],
     ativa: ['Jato Propulsor', 'uma explosão de vapor nas costas o lança pelo ar, e o pisão na queda joga os inimigos para o alto. No ar, de novo: queda vertical, bem mais forte. Se acertar, mais uma vez: vapor escaldante em volta.'],
     efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], velocidade: 1.08, armadura: false, raio: 0.7, alcance: 0.2, // garras compridas: todo golpe chega um pouco mais longe
@@ -173,7 +173,7 @@ export const NATUREZAS = {
     },
   },
   laminar: {
-    nome: 'Laminar', tipo: 'Corte · Velocidade', resumo: 'Esguio, com uma lâmina em cada antebraço.',
+    nome: 'Laminar', apelido: 'Fio Carmesim', tipo: 'Corte · Velocidade', resumo: 'Esguio, com uma lâmina em cada antebraço.',
     passiva: ['Fio de Navalha', 'a cada 4 golpes sem perder o combo, ataca 15% mais rápido (até 2 vezes) e os cortes fazem sangrar.'],
     ativa: ['Dança Carmesim', 'atravessa o alvo com um corte em X e para às costas dele. De novo: gira e corta na volta. Mais uma vez: salta, crava as lâminas no chão, e o corte explode.'],
     efeitos: ['sombra', 'retorno', 'execucao'], abre: [0, 1], icone: 'laminas', carga: [COR.carmesim, COR.prata], velocidade: 1.12, armadura: false, raio: 0.62, alcance: 0,
