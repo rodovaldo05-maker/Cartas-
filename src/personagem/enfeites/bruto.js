@@ -75,7 +75,12 @@ export default {
   ],
   cravos: [
     { op: 'cristais', rotulo: 'Cravos de cristal', de: 'cristal', faz(k) { lados((s, l) => { const g = k.em(l + 'Hand'); for (const [x, z, L] of [[1.63, 0.02, 0.17], [1.65, -0.06, 0.2], [1.64, -0.14, 0.17], [1.52, -0.02, 0.13], [1.52, -0.11, 0.13]]) { const p = k.sobre(V(k.cx + s * x, 2.17, z), Y, MAO(l)).p; g.principal(cristal(mais(p, Y, -0.03), dir(s * 0.45, 1, (z + 0.06) * 2), L, 0.034, 6)); } }); } },
-    { op: 'ferro', rotulo: 'Soqueiras de ferro', de: 'metal', cor: FERRO, faz(k) { lados((s, l) => { const g = k.em(l + 'Hand'); for (const x of [1.47, 1.6]) { const c = V(k.cx + s * x, 2.165, -0.06), v = k.volta(c, X, 10, { serve: MAO(l), folga: 0.006 }); g.principal(cinta(v, c, X, [[-0.036, -0.01], [-0.036, 0.022], [0.036, 0.022], [0.036, -0.01]])); if (x > 1.5) v.forEach((p) => { const e = p.clone().sub(c).normalize(); if (e.y > 0.1) g.principal(torno(mais(p, e, 0.014), e, [[0, 0], [0.026, 0], [0.018, 0.026], [0, 0.05]], 5)); }); } }); } },
+    { op: 'ferro', rotulo: 'Soqueiras de ferro', de: 'metal', cor: FERRO, faz(k) {
+      // algema no pulso e uma barra grossa só sobre os nós dos dedos: a palma e o polegar ficam livres para fechar
+      lados((s, l) => { const g = k.em(l + 'Hand'), S = new RegExp(`^${l}Hand($|Index|Middle|Ring|Pinky)`), a = V(k.cx + s * 1.44, 2.165, -0.06), c = V(k.cx + s * 1.61, 2.165, -0.06);
+        g.principal(cinta(k.volta(a, X, 10, { serve: S, folga: 0.004 }), a, X, [[-0.034, 0.004], [-0.034, 0.03], [-0.02, 0.04], [0.02, 0.04], [0.034, 0.03], [0.034, 0.004]]));
+        const v = k.volta(c, X, 16, { serve: S, folga: 0.004 }).map((p) => ({ p, e: p.clone().sub(c).setX(0).normalize() })).filter((q) => q.e.y > 0.12).sort((m, n) => m.p.z - n.p.z), f = (d) => v.map(({ p, e }) => [p.z + e.z * d, p.y + e.y * d]);
+        g.principal(chapa(V(c.x, 0, 0), Z, Y, [...f(0.04), ...f(0.002).reverse()], 0.085, 0.008)); const z0 = v[0].p.z, z1 = v[v.length - 1].p.z; for (const t of [0.14, 0.38, 0.62, 0.86]) { const z = z0 + (z1 - z0) * t, q = k.sobre(V(c.x, 2.165, z), Y, S).p; g.principal(torno(mais(q, Y, 0.034), dir(s * 0.25, 1, (t - 0.5) * 0.5), [[0, 0], [0.03, 0], [0.024, 0.026], [0, 0.066]], 5)); } }); } },
     { op: 'magma', rotulo: 'Punhos de magma', de: 'lava', faz(k) { k.casca('principal', (p, n, o) => /(Hand|ForeArm)/.test(o) && Math.abs(p.x - k.cx) > 1.2, (p) => 0.012 + 0.008 * Math.sin(p.z * 60 + p.x * 40)); } },
   ],
 };
