@@ -15,7 +15,7 @@ function ruido(nx, ny) { const g = Array.from({ length: nx * ny }, rnd), s = (x)
 /** Horas do dia. `faixas`: do horizonte ao alto; `nuvens`: escura e clara, embaixo e no alto. O pôr do sol é o da direção de arte. */
 export const HORAS = {
   poente: { nome: 'Pôr do sol', faixas: [[252, 190, 112], [226, 128, 88], [122, 78, 102], [60, 52, 96], [28, 30, 72]], astro: [255, 206, 132], nuvens: [[146, 86, 96], [80, 62, 102], [244, 156, 100], [126, 84, 110]], nevoa: '#8a6e74', luz: ['#ffcf98', 3.1], ceu: ['#a4aee0', '#7c6a56', 1.3], bruma: ['#c9a3a2', '#a08ea6'] },
-  noite: { nome: 'Noite de lua', faixas: [[74, 104, 150], [50, 72, 122], [36, 48, 94], [22, 30, 70], [9, 12, 38]], astro: [150, 184, 236], nuvens: [[46, 58, 98], [28, 36, 72], [92, 120, 168], [48, 62, 106]], nevoa: '#3b4668', luz: ['#a9c6ff', 2.5], ceu: ['#8fa4ee', '#454a68', 1.3], bruma: ['#7f93bd', '#6d78a8'], estrelas: true },
+  noite: { nome: 'Noite de lua', faixas: [[74, 104, 150], [50, 72, 122], [36, 48, 94], [22, 30, 70], [9, 12, 38]], astro: [150, 184, 236], nuvens: [[46, 58, 98], [28, 36, 72], [92, 120, 168], [48, 62, 106]], nevoa: '#3b4668', luz: ['#cddaff', 2.7], ceu: ['#a9b3e6', '#6a6472', 1.45], bruma: ['#7f93bd', '#6d78a8'], estrelas: true },
   aurora: { nome: 'Amanhecer', faixas: [[255, 220, 190], [246, 176, 170], [186, 152, 196], [118, 142, 206], [72, 104, 180]], astro: [255, 232, 190], nuvens: [[206, 150, 170], [140, 140, 196], [255, 206, 176], [196, 176, 214]], nevoa: '#b3a0b2', luz: ['#ffe2c4', 2.9], ceu: ['#c8d4ff', '#94887f', 1.5], bruma: ['#f0d2cc', '#c9bbd6'] },
 };
 function ceu({ faixas: F, astro, nuvens, estrelas }) {

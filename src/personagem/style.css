@@ -62,7 +62,7 @@ body:not(.luta,.intro,.fim) #hud{opacity:0;visibility:hidden}
 #provoca>svg{grid-area:1/1;width:100%}#provoca .ic{width:52%}#provoca path{stroke-width:4}#provoca>svg:first-child path{fill:#1c1d3866;stroke:#d5dbe6}
 #provas{display:none;position:absolute;inset:0}.treino.luta #provas{display:block}
 .fita{display:flex;gap:6px;align-items:center;position:absolute;pointer-events:auto;left:50%;top:calc(var(--h)*1.6);translate:-50% 0}.fita+.fita{left:calc(var(--h)*2.6 + var(--esq));top:calc(var(--h)*10.4);translate:none}
-.fita>button{min-height:36px;padding:3px 13px;font-size:14px;background:#1c1d38b3;border:1px solid #d5dbe680;color:#f3f6fa;white-space:nowrap}.fita>button:active,.fita>button:hover{background:#32356acc}
+.fita>button{min-height:36px;padding:3px 13px;font-size:14px;background:#1c1d38b3;border:1px solid #d5dbe680;color:#f3f6fa;white-space:nowrap}.fita>button{position:relative}.fita+.fita>button::after{content:"";position:absolute;inset:-6px -3px}.fita>button:active,.fita>button:hover{background:#32356acc}
 #pv-ant,#pv-prox{width:40px;min-height:52px;padding:10px;background:none;border:0}#pv-ant svg,#pv-prox svg{width:20px}
 .alvo-prova{min-width:190px;padding:5px 14px 7px;display:grid;justify-items:center;gap:4px;background:#1c1d38b3;border:1px solid #d5dbe680}.alvo-prova b{font-size:15px;line-height:1.2;display:flex;gap:6px;align-items:center}#pv-fichas,.gf{display:flex;gap:4px}
 .ficha{width:24px;height:27px;display:grid;place-items:center;color:#cfd6e2;background:#50587a;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}.ficha svg{width:15px}.ficha.S{background:#7a4a17;color:#ffcf66}.ficha.C{background:#4a5068}.ficha.H{background:#6d3f7a;color:#ffd675}.ficha.feita{background:var(--ouro);color:#2a1a08}
@@ -154,5 +154,6 @@ header.topo{display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px #0b0a1
 #resultado .painel{gap:9px;padding:12px 16px}#r-dados div{padding:4px 12px}#r-dados dd{font-size:21px}#resultado .acoes button{min-height:44px;padding-inline:14px;font-size:15px}
 #roupas .palco{margin-top:6px}.ferramentas{padding:0 0 6px}.ferramentas button{min-height:46px}.ferramentas svg{width:23px}#pausado .painel{gap:8px;padding:12px 16px}
 }
+@media(max-width:760px) and (min-aspect-ratio:1/1){.fita:not(.fita+.fita){left:55%}.alvo-prova{min-width:158px;padding-inline:8px}}
 @media(max-height:380px) and (min-aspect-ratio:1/1){#menu .retrato span{display:none}#menu{gap:6px}}
 @media(prefers-reduced-motion:reduce){#aviso,#combo,#botoes button,.carta canvas{transition:none}#combo.bate i,.vida.falta{animation:none}}

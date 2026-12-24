@@ -10,7 +10,7 @@ import { Aura } from './auras.js';
 export const limita = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const dirDe = (a) => V(Math.sin(a), 0, Math.cos(a)), difAng = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), amort = (k, dt) => 1 - Math.exp(-k * dt);
 export const CUSTO = { esquiva: 16, habilidade: 45 }, GOLPE = /^(soco|chute)_/;
-const Q = 1 / 60, ESPERA = 12 * Q; // um quadro; quanto tempo um comando adiantado fica guardado
+const Q = 1 / 60, ESPERA = 12 * Q, FOLEGO = 14 * Q; // um quadro; quanto tempo um comando adiantado fica guardado; quanto a sequência espera pelo próximo comando depois que o golpe acaba
 const ATAQUE = /^(soco_|chute_|habilidade|agarrar|arremessar)/, OCUPA = /^(soco|chute|habilidade|trombada|agarrar|arremessar|preso|atordoado|voo|tombo|vitoria)/;
 const LEVANTA = 1.1; // invulnerável do tombo até uns quadros depois de ficar em pé: ninguém apanha sem ter tido a chance de agir
 const CIMA = new T.Vector3(0, 1, 0), VERDE = new T.Color(COR.acido), RUBRO = new T.Color(COR.carmesim), COMBO = 2;
@@ -69,7 +69,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     bater(tipo) {
       if (this.travado) return false; const L = tipo === 'soco' ? 'S' : 'C'; if (this.jato) return tipo === 'chute' ? this.avanca(1) : false;
       if (GOLPE.test(this.acao || '') && this.kit[this.via + L]) return this.brecha ? this.golpear(this.via + L) : false;
-      return this.solto ? this.golpear(L) : false;
+      return this.solto ? this.golpear(this.tVia > 0 && !this.acao && this.kit[this.via + L] ? this.via + L : L) : false; // logo depois do golpe, a sequência ainda continua
     }
     comeca(nome, ritmo = 1) { this.acertou = this.ligou = this.arcou = this.bateu = this.defende = false; this.pedido = null; this.invuln = 0; this.b.fazer(nome, ritmo); }
     /** `via` = caminho da sequência até este golpe: 'S', 'SS', 'SSC'… */
@@ -274,6 +274,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       for (const x of this.agenda.splice(0)) { x.t -= dt; if (x.t <= 0) x.f(); else this.agenda.push(x); }
       const n = this.nat, b = this.b, r = this.rival;
       for (const k of ['tDano', 'invuln', 'tBloq', 'tCadeia', 'tParede']) this[k] = Math.max(0, this[k] - dt); this.eras -= dt;
+      this.tVia = GOLPE.test(this.acao || '') ? FOLEGO : this.acao || this.defende || this.tDano > 0 ? 0 : (this.tVia || 0) - dt;
       if (this.pedido) { const w = this.pedido, g = this.golpe; if (!(g?.cronometrado && b.tAcao >= g.acerto[0] && !this.brecha)) w.t -= dt; if (this.tenta(w.q, w.d) !== false) { if (this.pedido === w) this.pedido = null; } else if (w.t <= 0) this.pedido = null; } // enquanto o golpe não abre a brecha, o comando guardado não vence
       if (!this.travado) { this.tSurra -= dt; if (this.tSurra <= 0) { this.surra = 0; this.tonteou = false; } }
       if (this.tEsquiva > 0) { this.tEsquiva -= dt; if (this.risco && this.tDash - dt <= 0) this.escapou(); else if (this.tEsquiva <= 0) this.risco = false; }

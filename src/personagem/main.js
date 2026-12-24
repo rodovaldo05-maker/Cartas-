@@ -172,7 +172,7 @@ let estado = 'menu', tipo = 'luta', treino = false, andar = 0, round = 1, alvoPt
 const TCOMBO = 2, ANDARES = 6, treinoOp = { get on() { return treino; }, rival: 'parado' };
 const depois = (s, f) => fila.push({ s, f });
 const avisa = (t, s = 1.1) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('longo', t.length > 13); a.classList.add('on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('on'), s * 1000); };
-function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.volume ? '' : 'calado', e].join(' '); if (e !== 'luta') soltaTeclas(); }
+function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.volume ? '' : 'calado', e].join(' '); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); }
 /** Põe as preferências em prática. */
 function aplicaOpcoes() { if (mestre) mestre.gain.value = opcoes.volume; luzes.hora(opcoes.hora); luzes.leve(opcoes.leve); medir(); modo(estado); }
 function pontos() { [heroi, rival].forEach((l, i) => { $('#pts' + i).innerHTML = treino || alvoPts < 2 ? '' : [0, 1].map((k) => `<i class="${l.pts > k ? 'v' : ''}"></i>`).join(''); }); }
@@ -310,7 +310,7 @@ function passo(dt) {
   if (ensaio) passoEnsaio(dt); const lutando = /luta|intro|fim|vs/.test(estado) || !!ensaio, solo = /menu|visual|torre|resultado/.test(estado) && !ensaio;
   heroi.mov.copy(jogando() ? direcao() : V()); heroi.foco = lutando; heroi.defende = jogando() && !heroi.ocupado && heroi.noChao && (defBotao || tecla.has('KeyQ'));
   if (treino || ensaio) {
-    const modoR = ensaio ? 'parado' : treinoOp.rival; if (modoR === 'luta') pensar(dt); else { rival.mov.set(0, 0, 0); rival.foco = true; rival.defende = modoR === 'defende' && !rival.ocupado; if (rival.defende) rival.en = 100; }
+    const modoR = ensaio ? 'parado' : treinoOp.rival; if (modoR === 'luta') pensar(dt); else { rival.mov.set(0, 0, 0); rival.foco = true; rival.defende = modoR === 'defende' && !rival.ocupado; if (modoR === 'defende' && rival.eras < -1.5) rival.en = Math.min(100, rival.en + 60 * dt); }
     if (rival.eras < -1.5 && !rival.marcas && !rival.poca) rival.hp = Math.min(100, rival.hp + 40 * dt); const piso = corrida ? 70 : 25; if (rival.hp < piso) rival.hp = piso; heroi.en = Math.min(100, heroi.en + 14 * dt); if (modoR === 'luta' && heroi.hp < 30) heroi.hp = Math.min(100, heroi.hp + 70);
   } else pensar(dt);
   const vida = rival.hp; heroi.passo(dt); rival.passo(dt); heroi.aura.passo(dt, heroi); rival.aura.passo(dt, rival); const dano = Math.max(0, vida - rival.hp);
