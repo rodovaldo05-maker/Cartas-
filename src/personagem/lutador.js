@@ -11,7 +11,7 @@ export const limita = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vect
 export const dirDe = (a) => V(Math.sin(a), 0, Math.cos(a)), difAng = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), amort = (k, dt) => 1 - Math.exp(-k * dt);
 export const CUSTO = { esquiva: 16, habilidade: 45 }, GOLPE = /^(soco|chute)_/;
 const Q = 1 / 60, ESPERA = 12 * Q, FOLEGO = 14 * Q; // um quadro; quanto tempo um comando adiantado fica guardado; quanto a sequência espera pelo próximo comando depois que o golpe acaba
-const ATAQUE = /^(soco_|chute_|habilidade|agarrar|arremessar)/, OCUPA = /^(soco|chute|habilidade|trombada|agarrar|arremessar|preso|atordoado|voo|tombo|vitoria)/;
+const ATAQUE = /^(soco_|chute_|habilidade|agarrar|arremessar)/, OCUPA = /^(soco|chute|habilidade|trombada|agarrar|arremessar|preso|carregado|atordoado|voo|tombo|vitoria)/;
 const LEVANTA = 1.1; // invulnerável do tombo até uns quadros depois de ficar em pé: ninguém apanha sem ter tido a chance de agir
 const CIMA = new T.Vector3(0, 1, 0), VERDE = new T.Color(COR.acido), RUBRO = new T.Color(COR.carmesim), COMBO = 2;
 const TINTAS = { fogo: [COR.golpe, COR.claro], pedra: ['#8a5a40', '#ffb27a'], acido: [COR.lodo, COR.bile], aco: ['#c8702a', '#fff0cf'], lamina: [COR.carmesim, '#ffffff'], vapor: ['#d9863a', '#fff2d6'] };
@@ -50,7 +50,9 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     /** Quanto os dois corpos juntos são mais largos que dois lutadores originais. */
     get folga() { return this.rival ? this.nat.raio + this.rival.nat.raio - 1.28 : 0; }
     /** Sem controle do corpo: nocauteado, levando um golpe, atordoado, lançado para o alto ou no meio da esquiva. */
-    get travado() { return this.morto || this.tDano > 0 || this.tonto > 0 || this.voa || this.tDash > 0; }
+    /** Nas mãos do rival, do agarrão até o arremesso. */
+    get agarrado() { return !!this.rival?.pego && this.rival.vitima === this; }
+    get travado() { return this.morto || this.agarrado || this.tDano > 0 || this.tonto > 0 || this.voa || this.tDash > 0; }
     get ocupado() { return this.travado || OCUPA.test(this.acao || ''); }
     /** Velocidade dos golpes: Pressão Constante e Fio de Navalha. */
     get pressa() { return (1 + this.pressao * (this.nat.vapor?.ritmo || 0)) * (1 + this.navalha * (this.nat.navalha?.ritmo || 0)); }
@@ -91,7 +93,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     }
     agarrar() { if (!this.solto || !this.noChao) return false; this.tCadeia = 0; this.comeca('agarrar'); this.encara(6); this.emp.add(dirDe(this.dir).multiplyScalar(this.distancia() - this.folga > 1.3 ? 6 : 2)); som('agarrar'); return true; }
     esquivar(d) {
-      const a = this.acao || '', E = this.nat.esquiva; if (this.travado || this.tBloq > 0 || this.jato || this.vulto || this.investe || /preso|tombo|arremessar/.test(a)) return false;
+      const a = this.acao || '', E = this.nat.esquiva; if (this.travado || this.tBloq > 0 || this.jato || this.vulto || this.investe || /preso|carregado|tombo|arremessar/.test(a)) return false;
       if (ATAQUE.test(a) && !(this.b.tAcao < 3 * Q || (E.cancela ? this.b.tAcao >= this.golpe.acerto[1] : this.brecha >= (this.ligou || E.solta ? 1 : 2)))) return false; // o Laminar corta o retorno de qualquer golpe; os outros esperam a brecha
       if (!this.gasta(CUSTO.esquiva)) return null; this.tCadeia = 0; this.defende = false; this.pedido = null;
       this.tDash = this.duraDash = E.quadros * Q; this.invuln = Math.max(this.invuln, E.livre * Q); this.marcos = 0; this.dirDash = d && d.lengthSq() > 0.05 ? d.clone().normalize() : dirDe(this.dir).negate();
@@ -319,7 +321,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       if (t > t1 + 0.02 || !r || r.fora) return;
       const d = r.p.clone().sub(this.p), h = Math.abs(d.y); d.y = 0; const L = d.length(); d.normalize(); if (h > 1.6 + (g.lanca || r.voa ? 0.7 : 0) || f.dot(d) < 0.3) return;
       if (a === 'agarrar') {
-        if (L >= 1.75 + this.folga) return; if (r.tEsquiva > 0) { r.escapou(); return; } if (r.morto || r.invuln > 0 || !r.noChao || /preso|tombo/.test(r.acao || '')) return;
+        if (L >= 1.75 + this.folga) return; if (r.tEsquiva > 0) { r.escapou(); return; } if (r.morto || r.invuln > 0 || !r.noChao || /preso|carregado|tombo/.test(r.acao || '')) return;
         this.acertou = true; this.vitima = r; this.pego = true; this.pegada = { fase: 0, dir: this.dir, centro: r.p.clone(), ang: Math.atan2(-d.x, -d.z) }; this.marcos = 0; Object.assign(r, { defende: false, tonto: 0, tDano: 0, tDash: 0, investe: null, jato: null, vulto: null, salto: null, pedido: null }); r.b.fazer('preso'); r.dir = Math.atan2(-d.x, -d.z); r.emp.set(0, 0, 0); this.v.set(0, 0, 0); this.emp.set(0, 0, 0); this.b.fazer('arremessar'); som('acerto'); fx.anel(r.p.clone().setY(1.6), COR.golpe, 0.2, 0.9, 0.25); this.aoAcertar?.(); return;
       }
       if (L >= this.alcance(a) + this.folga) return; this.acertou = true;
