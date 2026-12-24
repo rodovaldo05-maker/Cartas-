@@ -2,6 +2,7 @@
 // Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico; âmbar para o vapor do Autômato; prata e carmesim para as lâminas do Laminar; raízes de verdade para o Cerne; magenta e violeta com ponta ciano para o Lobisomem.
 import * as T from 'three';
 import { tubo } from './enfeites/formas.js';
+import { criarDefesas } from './defesas.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
 export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753', acido: '#b9cc34', bile: '#e6f27c', lodo: '#66771d', vapor: '#f3e2c2', ambar: '#ffb648', brasa: '#ff8a2a', prata: '#e9edf4', carmesim: '#e0303c', sangue: '#8f1822', aco: '#7fb2ea', eter: '#a94cff', magenta: '#ff52e0', abismo: '#3b2466', nucleo: '#48e6ec' };
@@ -229,14 +230,7 @@ export function criarEfeitos(cena, camera) {
   function unhada(p, dir, tam, lado) { const o = new T.Group(), a = new T.Mesh(BRILHO, luz({ color: '#eafdff' })), b = new T.Mesh(BRILHO, veu({ color: COR.magenta })); a.renderOrder = 7; b.renderOrder = 6; o.add(a, b); o.position.copy(p); nasce(o, 0.2, (k) => { o.quaternion.copy(camera.quaternion); o.rotateZ(-0.75); o.position.copy(p); o.translateX(lado); const s = tam * (0.45 + 0.6 * Math.sqrt(k)) * (lado ? 0.8 : 1); a.scale.set(0.03 * (1 - k), s * 0.8, 0.01); b.scale.set(0.08 * (1 - k), s, 0.01); a.material.opacity = b.material.opacity = 1 - k * k; }); }
   const TRI = new T.RingGeometry(0.8, 1, 3, 1).rotateZ(Math.PI / 2), TRIF = new T.RingGeometry(0.93, 1, 3, 1).rotateZ(Math.PI / 2), ESCURO = ['#33204f', '#452a72', '#5a3596', '#241838'];
 
-  // ---------- presos ao lutador ----------
-  /** Escudo hexagonal translúcido. */
-  function escudo(pai) {
-    const o = new T.Group(), f = new T.Mesh(new T.CircleGeometry(1, 6), luz({ color: COR.energia, opacity: 0 })), b = new T.Mesh(HEXF, luz({ color: COR.gelo, opacity: 0 })), d = new T.Mesh(HEXF, luz({ color: COR.energia, opacity: 0 })); d.scale.setScalar(0.62); o.add(f, b, d);
-    for (let i = 0; i < 6; i++) { const l = new T.Mesh(new T.PlaneGeometry(0.36, 0.014).translate(0.79, 0, 0), b.material); l.rotation.z = i * Math.PI / 3; o.add(l); }
-    o.rotation.z = Math.PI / 6; o.position.set(0, 1.5, 0.95); o.visible = false; pai.add(o); let k = 0, pulso = 0;
-    return { bate() { pulso = 1; }, passo(liga, dt) { k += ((liga ? 1 : 0) - k) * amort(18, dt); pulso *= Math.exp(-7 * dt); o.visible = k > 0.02; f.material.opacity = k * (0.13 + pulso * 0.45); b.material.opacity = k * 0.95; d.material.opacity = k * (0.4 + pulso * 0.5); o.scale.setScalar(1.08 * (0.8 + 0.2 * k) * (1 + pulso * 0.12)); } };
-  }
+  // ---------- preso ao lutador ----------
   /** Sombra de contato: uma mancha sob o corpo e uma mais forte sob cada pé. */
   const cs = document.createElement('canvas'); cs.width = cs.height = 64; { const x = cs.getContext('2d'), r = x.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, '#000f'); r.addColorStop(0.45, '#000b'); r.addColorStop(1, '#0000'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); }
   const ts = new T.CanvasTexture(cs), GS = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), GPE = GS.clone();
@@ -248,8 +242,12 @@ export function criarEfeitos(cena, camera) {
     };
   }
 
-  return {
-    estilhaca, pedras: pedras.solta, centelhas: centelhas.solta, vapor, anel, clarao, arco, Rastro, raizes, terremoto, poca, pocas, escudo, sombra,
+  const fx = {
+    estilhaca, pedras: pedras.solta, centelhas: centelhas.solta, vapor, anel, clarao, arco, Rastro, raizes, terremoto, poca, pocas, sombra, triangulo, octas: octas.solta,
+    /** Um brilho que corre de `a` a `b` e afina: o fio da lâmina, a haste da lança. */
+    risco(a, b, cor, dur = 0.2) { const m = new T.Mesh(BRILHO, luz({ color: cor })), n = new T.Mesh(BRILHO, luz({ color: '#ffffff' })), d = b.clone().sub(a), L = d.length() || 0.1; n.scale.set(0.45, 1, 0.45); m.add(n); m.renderOrder = 6; m.quaternion.setFromUnitVectors(Y, d.clone().divideScalar(L)); nasce(m, dur, (k) => { m.position.copy(a).addScaledVector(d, 0.5); const s = 0.045 * (1 - k); m.scale.set(s, L * (0.35 + 0.2 * Math.min(1, k * 3)), s); m.material.opacity = 1 - k * k; }); },
+    /** Hexágono de luz colado numa face que olha para `dir`: a pancada se espalha pela chapa do escudo. */
+    placa(p, dir, cor, r0, r1, dur) { for (const [g, e] of [[HEX, 1], [HEXF, 0.62]]) { const m = new T.Mesh(g, luz({ color: cor })); m.position.copy(p); m.rotation.y = Math.atan2(dir.x, dir.z); m.rotateZ(Math.PI / 6); m.renderOrder = 5; nasce(m, dur, (k) => { m.scale.setScalar((r0 + (r1 - r0) * (1 - (1 - k) ** 2)) * e); m.material.opacity = (1 - k) ** 1.2; }); } },
     /** Impacto completo de golpe: laranja e dourado, mais o material de quem bateu. */
     impacto(p, dir, forte, estilo = 'fogo') {
       clarao(p, forte ? COR.forte : COR.golpe, forte ? 0.95 : 0.7); anel(p, forte ? COR.forte : COR.golpe, 0.15, forte ? 1.35 : 0.85, forte ? 0.4 : 0.28); if (forte) anel(p, COR.claro, 0.1, 1.15, 0.3, { lados: 8, fino: true });
@@ -353,8 +351,6 @@ export function criarEfeitos(cena, camera) {
     carrega(p, dir) { for (const [r, d, cor] of [[0.75, 0, COR.aco], [0.55, 0.05, COR.gelo], [0.95, 0.1, COR.energia]]) { const m = new T.Mesh(HEXF, luz({ color: cor })); m.renderOrder = 5; nasce(m, 0.34 + d, (k) => { m.position.copy(p).addScaledVector(dir, 0.12 + k * 0.5); m.rotation.y = Math.atan2(dir.x, dir.z); m.scale.setScalar(r * (0.7 + 0.5 * k)); m.material.opacity = (1 - k) ** 1.2; }); } centelhas.solta(p, 14, [COR.aco, COR.gelo, '#fff3d2'], { f: 6, t: 0.12, dir, d: 0.4, g: 4, alonga: 1.2 }); },
     /** Contra-Pulso: ondas hexagonais que saem da face do escudo. */
     pulso(p, dir, alcance) { for (let i = 0; i < 4; i++) { const m = new T.Mesh(i % 2 ? HEXF : HEX, luz({ color: [COR.energia, COR.gelo, COR.aco, COR.energia][i] })), at = i * 0.035; m.renderOrder = 5; nasce(m, 0.4 + at, (k) => { const t = Math.max(0, k * (0.4 + at) - at) / 0.4; m.visible = t > 0; m.position.copy(p).addScaledVector(dir, t * alcance * 0.85); m.rotation.y = Math.atan2(dir.x, dir.z); m.scale.setScalar(0.5 + t * 1.55); m.material.opacity = (1 - t) ** 1.1; }); } clarao(p, COR.gelo, 1.3); anel(p, COR.energia, 0.5, alcance, 0.45, { chao: true }); centelhas.solta(p, 22, [COR.aco, COR.gelo, COR.energia], { f: 11, t: 0.15, dir, d: 0.42, g: 1, alonga: 1.8 }); },
-    /** Guarda rompida: o hexágono estilhaça. */
-    quebraGuarda(p, dir) { anel(p, COR.energia, 0.5, 1.6, 0.4, { fino: true }); clarao(p, COR.gelo, 1.4); estilhaca(p, 26, [COR.energia, COR.gelo, '#8fd8ff', '#ffffff'], { f: 8, t: 0.24, dir, d: 0.7, g: 8, raio: 0.6 }); },
     /** Aparo: a estrela no ponto do contato e o hexágono que abre. */
     apara(p, dir, cor = COR.energia) { clarao(p, cor, 1.35); anel(p, cor, 0.2, 1.7, 0.4); anel(p, COR.claro, 0.15, 1.15, 0.3, { fino: true }); centelhas.solta(p, 16, [cor, '#ffffff', COR.gelo], { f: 9, t: 0.13, dir, d: 0.4, g: 5, alonga: 1.8 }); },
     // ---- Laminar
@@ -399,8 +395,6 @@ export function criarEfeitos(cena, camera) {
       estilhaca(V(p.x, 0.4, p.z), 28, [COR.eter, COR.magenta, COR.nucleo], { f: 8, cima: 1.8, t: 0.19, d: 0.55, g: 6, alonga: 1, raio: 0.4 }); octas.solta(V(p.x, 0.3, p.z), 16, [...ESCURO, COR.eter], { f: 5, cima: 1.6, t: 0.13, d: 0.7, g: 5, raio: 0.4 });
     },
     // ---- Autômato
-    /** Cortina de vapor das válvulas do antebraço, na guarda. */
-    cortina(b, dir) { const p = V(); for (const l of ['Left', 'Right']) { b.osso(l + 'ForeArm', p); p.addScaledVector(dir, 0.3); vapor(p, V(dir.x * 0.3, 0.7, dir.z * 0.3), 1, { f: 1.5, r: 0.13, d: 0.6, abre: 0.7, atrito: 2, quente: 0.1, raio: 0.2 }); } },
     /** Sopro curto por uma junta: cotovelo ou calcanhar. */
     sopro(p, dir, n = 5) { vapor(p, dir, n, { f: 4.5, r: 0.11, d: 0.45, abre: 0.3, atrito: 4, quente: 0.45 }); estilhaca(p, 3, [COR.ambar, COR.brasa, COR.vapor], { f: 5, g: 0, t: 0.09, d: 0.25, dir, alonga: 2 }); },
     /** Alívio Térmico: a caldeira solta vapor escaldante em todas as direções. */
@@ -409,7 +403,6 @@ export function criarEfeitos(cena, camera) {
     descarga(p, dir) { clarao(p, COR.ambar, 1.4); anel(p, COR.golpe, 0.3, 1.6, 0.36); vapor(p, dir, 18, { f: 9, r: 0.22, d: 0.8, abre: 0.4, atrito: 4, quente: 0.5 }); estilhaca(p, 18, [COR.ambar, COR.brasa, COR.vapor], { f: 10, t: 0.15, dir, d: 0.4, g: 2, alonga: 2.4 }); },
     /** Queda do Pisão de Caldeira: riscos verticais acima dele. */
     mergulho(p) { estilhaca(V(p.x, p.y + 2, p.z), 2, [COR.ambar, COR.claro, COR.vapor], { f: 0.6, g: -14, t: 0.12, d: 0.22, raio: 0.45, alonga: 5, cima: 3 }); },
-    bloqueio(p, dir) { anel(p, COR.energia, 0.2, 1.15, 0.32); anel(p, COR.gelo, 0.1, 0.7, 0.24, { fino: true }); estilhaca(p, 12, [COR.energia, COR.gelo, '#8fd8ff'], { f: 5, t: 0.12, dir, alonga: 1, d: 0.35 }); },
     esquiva(p, dir) { anel(p, COR.energia, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [COR.energia, COR.gelo], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },
     limpa() { pocas.length = 0; for (const r of [cacos, pedras, centelhas, octas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) cena.remove(v.o); for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); },
@@ -418,4 +411,5 @@ export function criarEfeitos(cena, camera) {
       for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); cena.remove(v.o); v.o.traverse((o) => { o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
     },
   };
+  fx.defesa = criarDefesas(fx, COR); return fx; // a defesa própria de cada lutador: escudo de magia, corpo ou arma
 }

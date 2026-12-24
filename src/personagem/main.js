@@ -57,8 +57,13 @@ function som(tipo) {
   else if (tipo === 'terremoto') { env(0.75, 0.95); ruido(210, 0.95, 0.5); tom(96, 24, 0.8, 'triangle'); }
   else if (tipo === 'lodo') { env(0.5, 0.6); ruido(520, 0.6, 2.2); tom(170, 48, 0.42, 'sine'); }
   else if (tipo === 'acido') { env(0.045, 0.2); ruido(5200, 0.2, 0.7); }
-  else if (tipo === 'bloqueio') { env(0.2, 0.3); tom(980, 640, 0.3, 'square'); }
-  else if (tipo === 'escudo') { env(0.3, 0.55); tom(420, 300, 0.5, 'triangle'); tom(1130, 860, 0.35, 'sine'); }
+  else if (tipo === 'def_raizes') { env(0.42, 0.26); ruido(900, 0.12, 2.4); tom(260, 150, 0.2, 'triangle'); }
+  else if (tipo === 'def_membrana') { env(0.4, 0.4); ruido(700, 0.3, 3); tom(120, 260, 0.32, 'sine'); }
+  else if (tipo === 'def_pedra') { env(0.46, 0.24); ruido(420, 0.2, 1.2); tom(150, 80, 0.16, 'square'); }
+  else if (tipo === 'def_latao') { env(0.26, 0.5); ruido(4600, 0.3, 0.5); tom(540, 500, 0.45, 'triangle'); tom(812, 790, 0.3, 'square'); }
+  else if (tipo === 'def_laminas' || tipo === 'def_haste') { env(0.24, 0.42); ruido(5200, 0.1, 1.4); tom(tipo === 'def_haste' ? 1240 : 1960, tipo === 'def_haste' ? 1130 : 1700, 0.4, 'triangle'); tom(3010, 2700, 0.24, 'sine'); }
+  else if (tipo === 'def_jade') { env(0.3, 0.34); ruido(1500, 0.08, 1.8); tom(1180, 1010, 0.32, 'sine'); tom(420, 300, 0.2, 'triangle'); }
+  else if (tipo === 'escudo' || tipo === 'def_escudo') { env(0.3, 0.55); tom(420, 300, 0.5, 'triangle'); tom(1130, 860, 0.35, 'sine'); }
   else if (tipo === 'investida') { env(0.4, 0.6); ruido(420, 0.6, 0.8); tom(70, 130, 0.5, 'sawtooth'); }
   else if (tipo === 'trombada') { env(0.75, 0.6); ruido(360, 0.4, 0.6); tom(150, 40, 0.45, 'triangle'); tom(610, 380, 0.5, 'square'); }
   else if (tipo === 'vapor') { env(0.26, 0.7); ruido(5200, 0.7, 0.4); }

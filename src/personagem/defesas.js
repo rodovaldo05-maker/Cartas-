@@ -1,0 +1,146 @@
+// Como cada lutador se defende. Quem usa magia ergue um escudo feito da matéria dele: o Cerne tece raízes, o Séptico sopra uma bolha de ácido.
+// Quem luta corpo a corpo recebe a pancada no próprio corpo (pedra, latão, braceletes) ou na arma (escudo, lâminas, haste da lança): aí o efeito nasce onde o golpe bate.
+import * as T from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { tubo, FOLHA } from './enfeites/formas.js';
+
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt), limita = (x) => Math.min(1, Math.max(0, x)), suave = (x) => { x = limita(x); return x * x * (3 - 2 * x); };
+const TINTA = '#0c0e18', BRANCO = new T.Color('#ffffff');
+
+/** Some com o que ainda não brotou: `cresce` diz em que altura do crescimento (0 a 1) cada ponto aparece. */
+const brota = (m, uK) => {
+  m.onBeforeCompile = (s) => { s.uniforms.uK = uK; s.vertexShader = 'attribute float cresce;varying float vCresce;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCresce=cresce;'); s.fragmentShader = 'uniform float uK;varying float vCresce;\n' + s.fragmentShader.replace('void main() {', 'void main() {\nif(vCresce>uK)discard;'); };
+  m.customProgramCacheKey = () => 'brota'; return m;
+};
+/** Um tom por face, para o volume aparecer mesmo sem luz forte. */
+const tons = (g, cor, [cima, meio, baixo] = [1.35, 1, 0.68]) => { const P = g.attributes.position, C = new Float32Array(P.count * 3), N = new Float32Array(P.count * 3), a = V(), b = V(), d = V(), c = new T.Color(); for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); d.fromBufferAttribute(P, i + 2).sub(a); b.cross(d).normalize(); c.set(cor).multiplyScalar((b.y > 0.3 ? cima : b.y > -0.35 ? meio : baixo) * (0.9 + (i * 7 % 5) * 0.05)); for (let k = 0; k < 3; k++) { c.toArray(C, (i + k) * 3); b.toArray(N, (i + k) * 3); } } g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); return g; };
+const so = (g, nomes) => { for (const n of Object.keys(g.attributes)) if (!nomes.includes(n)) g.deleteAttribute(n); return g; };
+
+// ---------- Escudo de Raízes (Cerne) ----------
+/** Um broquel em forma de folha: duas raízes mestras sobem do chão e se cruzam no alto, a do meio serpenteia e quatro ramos trançam a malha. Entre elas, a seiva fecha o vão. */
+const RAIZES = (() => {
+  let feito; return () => {
+    if (feito) return feito;
+    const M = (l) => l.map(([x, y, z]) => V(-x, y, z)), A = [[0.16, -0.3, 0.72], [0.36, 0.1, 0.88], [0.68, 0.62, 0.8], [0.77, 1.18, 0.74], [0.6, 1.72, 0.83], [0.24, 2.14, 0.96], [-0.1, 2.42, 1.0]], B = [[0.14, -0.3, 0.82], [0.4, 0.14, 0.98], [0.66, 0.72, 0.86], [0.74, 1.26, 0.78], [0.52, 1.82, 0.9], [0.14, 2.16, 1.06], [-0.2, 2.34, 1.02]];
+    const R = [ // [caminho, grossuras, tom, nasce, termina]
+      [A.map((p) => V(...p)), [0.12, 0.115, 0.1, 0.09, 0.075, 0.05, 0.006], '#5d4637', 0, 0.8], [M(B), [0.125, 0.115, 0.1, 0.085, 0.07, 0.045, 0.006], '#54402f', 0, 0.86],
+      [[V(0.02, -0.3, 0.9), V(0.09, 0.32, 1.04), V(-0.1, 0.86, 1.1), V(0.1, 1.42, 1.09), V(-0.05, 1.88, 1.05), V(0.05, 2.12, 1.0)], [0.105, 0.095, 0.08, 0.066, 0.045, 0.006], '#6a5140', 0, 0.72],
+      [[V(0.66, 0.6, 0.82), V(0.26, 0.86, 1.06), V(-0.2, 1.02, 1.14), V(-0.73, 1.24, 0.82)], [0.05, 0.052, 0.046, 0.016], '#4c392e', 0.36, 0.78], [[V(-0.64, 0.62, 0.86), V(-0.24, 0.72, 1.12), V(0.24, 0.62, 1.1), V(0.6, 0.42, 0.9)], [0.048, 0.05, 0.04, 0.012], '#60493a', 0.34, 0.7],
+      [[V(0.77, 1.16, 0.77), V(0.3, 1.24, 1.12), V(-0.16, 1.52, 1.1), V(-0.62, 1.74, 0.84)], [0.046, 0.048, 0.042, 0.014], '#513c30', 0.5, 0.92], [[V(-0.74, 1.24, 0.8), V(-0.28, 1.36, 1.13), V(0.2, 1.68, 1.08), V(0.52, 1.84, 0.86)], [0.042, 0.044, 0.038, 0.012], '#6a5140', 0.54, 0.96],
+    ];
+    const nasce = (g, pts, a, b) => { const linha = new T.CatmullRomCurve3(pts), am = linha.getPoints(28), P = g.attributes.position, C = new Float32Array(P.count), p = V(); for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i); let k = 0, m = 9; am.forEach((q, j) => { const d = q.distanceToSquared(p); if (d < m) { m = d; k = j; } }); C[i] = a + (b - a) * k / 28; } g.setAttribute('cresce', new T.BufferAttribute(C, 1)); return g; };
+    const pele = [], traco = [], seiva = [];
+    for (const [pts, r, cor, a, b] of R) {
+      pele.push(so(nasce(tons(tubo(pts, r, { liso: 2, n: 6 }), cor), pts, a, b), ['position', 'normal', 'color', 'cresce'])); traco.push(so(nasce(tubo(pts, r.map((x) => x + 0.026), { liso: 2, n: 6 }), pts, a, b), ['position', 'cresce']));
+      const f = pts.map((p, i) => p.clone().add(V(0, 0, r[i] * 0.72))); if (r[0] > 0.09) seiva.push(so(nasce(tubo(f, r.map((x) => x * 0.34), { liso: 2, n: 4 }), f, a, b), ['position', 'cresce'])); // a seiva acesa numa fenda da casca
+    }
+    const FO = [[0.73, 1.42, 0.8, 1.1, 0.3], [-0.7, 1.5, 0.86, -1.2, 0.26], [-0.12, 2.38, 1.02, -0.5, 0.28], [0.12, 2.3, 1.06, 0.4, 0.24], [0.62, 0.5, 0.9, 1.9, 0.22], [-0.66, 0.8, 0.92, -1.8, 0.24], [0.02, 1.6, 1.16, 0.2, 0.16]], P = [], C = [], K = [], c = new T.Color();
+    FO.forEach(([x, y, z, g, L], j) => { const f = FOLHA(L, L * 0.3), co = Math.cos(g), si = Math.sin(g), em = ([a, b], d = 0) => [x + a * co + b * si, y - a * si + b * co, z + d + b * 0.25]; for (let i = 0; i < f.length; i++) { P.push(...em([0, L * 0.45], 0.05), ...em(f[i]), ...em(f[(i + 1) % f.length])); c.set(i < f.length / 2 ? '#8fbf4f' : '#6a9440'); for (let k = 0; k < 3; k++) { C.push(c.r, c.g, c.b); K.push(0.62 + j * 0.05); } } });
+    const folhas = new T.BufferGeometry(); folhas.setAttribute('position', new T.Float32BufferAttribute(P, 3)); folhas.setAttribute('color', new T.Float32BufferAttribute(C, 3)); folhas.setAttribute('normal', new T.Float32BufferAttribute(P.map((_, i) => [0, 0.55, 0.83][i % 3]), 3)); folhas.setAttribute('cresce', new T.Float32BufferAttribute(K, 1));
+    // a película de seiva: a mesma folha, em facetas
+    const L = 7, W = 4, meia = [0.2, 0.56, 0.7, 0.72, 0.6, 0.36, 0.04], em = (i, j) => { const y = 0.12 + i * 0.36, x = (j / W * 2 - 1) * meia[i]; return V(x, y, 1.0 - x * x * 0.42 + ((i + j) % 2) * 0.03); }, F = [], FC = [], FK = [];
+    for (let i = 0; i < L - 1; i++) for (let j = 0; j < W; j++) { const q = [em(i, j), em(i, j + 1), em(i + 1, j + 1), em(i + 1, j)]; for (const t of (i + j) % 2 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) { const b = 0.45 + ((i * 5 + j * 3 + t[1]) % 4) * 0.2; for (const k of t) { F.push(q[k].x, q[k].y, q[k].z); FC.push(b, b, b); FK.push(0.45 + i * 0.09); } } }
+    const filme = new T.BufferGeometry(); filme.setAttribute('position', new T.Float32BufferAttribute(F, 3)); filme.setAttribute('color', new T.Float32BufferAttribute(FC, 3)); filme.setAttribute('cresce', new T.Float32BufferAttribute(FK, 1));
+    return (feito = { pele: mergeGeometries(pele), traco: mergeGeometries(traco), seiva: mergeGeometries(seiva), folhas, filme });
+  };
+})();
+
+export function criarDefesas(fx, COR) {
+  const p = V(), q = V(), r = V(), MADEIRA = ['#6a5140', '#8a6a4c', '#4c392e'], FOLHAS = ['#8fbf4f', '#6f9a45'], LODOS = [COR.acido, COR.bile, COR.lodo], luz = (op) => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, ...op });
+
+  /** Magia do Cerne. */
+  function raizes(b) {
+    const G = RAIZES(), o = new T.Group(), uK = { value: 0 }, cor = b.cor.energia.value, pele = brota(new T.MeshToonMaterial({ vertexColors: true, emissive: '#2a1608', emissiveIntensity: 0.5, side: T.DoubleSide }), uK), folha = brota(new T.MeshToonMaterial({ vertexColors: true, emissive: '#1d2a0c', side: T.DoubleSide }), uK), traco = brota(new T.MeshBasicMaterial({ color: TINTA, side: T.BackSide, fog: false }), uK), seiva = brota(new T.MeshBasicMaterial({ color: cor, fog: false }), uK), filme = brota(luz({ color: cor, vertexColors: true, opacity: 0 }), uK);
+    const M = [new T.Mesh(G.pele, pele), new T.Mesh(G.traco, traco), new T.Mesh(G.seiva, seiva), new T.Mesh(G.folhas, folha), new T.Mesh(G.filme, filme)]; M[0].castShadow = true; M[4].renderOrder = 3; for (const m of M) m.frustumCulled = false; o.add(...M); o.visible = false; b.raiz.add(o);
+    let k = 0, pulso = 0, on = false; const onde = (y = 1.2) => o.localToWorld(p.set(0, y, 1.05));
+    return {
+      passo(liga, dt) {
+        if (liga && !on && dt) { b.raiz.updateMatrixWorld(true); const c = onde(0.1); fx.pedras(c, 5, MADEIRA, { f: 3, cima: 2.4, t: 0.08, d: 0.6 }); fx.anel(c.setY(0.05), COR.energia, 0.3, 1.15, 0.3, { chao: true }); } on = liga;
+        k = liga ? Math.min(1, k + dt / 0.17) : Math.max(0, k - dt / 0.14); pulso *= Math.exp(-7 * dt); o.visible = k > 0.01; if (!o.visible) return; uK.value = k * 1.02; seiva.color.copy(cor).lerp(BRANCO, 0.12 + pulso * 0.7); filme.color.copy(cor); filme.opacity = 0.24 * k + pulso * 0.6;
+        const x = liga ? 1 : suave(k * 1.2), t = b.t * 1.8; o.scale.set((0.9 + 0.1 * k) * (1 + pulso * 0.05), 0.35 + 0.65 * x + pulso * 0.02, 1 - pulso * 0.09); o.position.y = -0.4 * (1 - x); o.rotation.set(pulso * -0.05, Math.sin(t) * 0.012, Math.sin(t * 0.7) * 0.01);
+      },
+      bate(P, dir, d, forte) { pulso = 1; const c = onde(); fx.anel(c, COR.energia, 0.2, forte ? 1.3 : 1, 0.3, { fino: true }); fx.pedras(c, forte ? 7 : 4, MADEIRA, { f: 4, t: 0.08, dir: q.copy(dir).negate(), d: 0.6, g: 12, raio: 0.3 }); fx.estilhaca(c, 7, [COR.energia, COR.gelo, ...FOLHAS], { f: 4.4, t: 0.12, dir: q, d: 0.5, g: 4, alonga: 0.8, raio: 0.3 }); },
+      apara(P, dir) { pulso = 1.6; const c = onde(); fx.estilhaca(c, 14, [...FOLHAS, COR.energia, COR.gelo], { f: 6.5, t: 0.14, dir: q.copy(dir).negate(), d: 0.7, g: 2, raio: 0.45 }); },
+      quebra(P, dir) { k = 0; const c = onde(); fx.pedras(c, 22, MADEIRA, { f: 6.5, cima: 1.2, t: 0.16, d: 0.9, g: 13, dir, raio: 0.7, firme: 0.35 }); fx.estilhaca(c, 24, [...FOLHAS, COR.energia, COR.gelo], { f: 7, t: 0.18, dir, d: 0.8, g: 5, raio: 0.7, firme: 0.35 }); },
+    };
+  }
+
+  /** Magia do Séptico: uma bolha de ácido grosso, presa entre a garra e o chão. Incha, treme quando apanha e estoura. */
+  function membrana(b) {
+    const A = 5, S = 16, RX = 0.86, RY = 1.02, base = [], o = new T.Group(), sorte = (i) => { const h = Math.sin(i * 91.7 + 3.1) * 437.5; return h - Math.floor(h); }; let k = 0, vk = 0, pulso = 0, on = false, gota = 0;
+    for (let a = 0; a <= A; a++) for (let s = 0; s < S; s++) { const f = a / A, g = s / S * Math.PI * 2 + (a % 2) * Math.PI / S, bo = a === A ? 1 + (sorte(s) - 0.5) * 0.14 : 1; base.push(V(Math.cos(g) * RX * f * bo, Math.sin(g) * RY * f * bo, 0.4 * Math.cos(f * Math.PI / 2))); }
+    const T3 = [], cores = [], c = new T.Color(), PELE = [['#e6f27c', 0.16], ['#c9dc48', 0.22], ['#a9bd36', 0.32], ['#7f942d', 0.5], ['#4d5c18', 0.8]]; for (let a = 0; a < A; a++) for (let s = 0; s < S; s++) { const i = (x, y) => x * S + (y + S) % S, u = a % 2, F = [[i(a, s), i(a + 1, s), i(a + 1, s + 1)], [i(a, s), i(a + 1, s + 1), i(a, s + 1)]], F2 = [[i(a, s), i(a + 1, s), i(a, s + 1)], [i(a, s + 1), i(a + 1, s), i(a + 1, s + 1)]]; for (const t of u ? F2 : F) { if (!a && t.filter((x) => x < S).length > 1) continue; T3.push(...t); const [h, op] = PELE[a], tom = 0.88 + sorte(T3.length) * 0.24; c.set(h).multiplyScalar(tom); for (let n = 0; n < 3; n++) cores.push(c.r, c.g, c.b, op); } }
+    const g = new T.BufferGeometry(), pos = new T.BufferAttribute(new Float32Array(T3.length * 3), 3); g.setAttribute('position', pos); g.setAttribute('color', new T.Float32BufferAttribute(cores, 4)); const bolha = new T.Mesh(g, luz({ vertexColors: true, blending: T.NormalBlending }));
+    const aro = new T.Mesh(new T.BufferGeometry(), new T.MeshToonMaterial({ color: '#7d8c2b', emissive: '#2c3417', side: T.DoubleSide })), tinta = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: TINTA, side: T.BackSide, fog: false })), AN = 5, PA = new T.BufferAttribute(new Float32Array(S * AN * 6 * 3), 3), PT = PA.clone(); aro.geometry.setAttribute('position', PA); tinta.geometry.setAttribute('position', PT); aro.geometry.setAttribute('normal', new T.BufferAttribute(new Float32Array(PA.array.length), 3)); const grosso = Array.from({ length: S }, (_, s) => 0.05 + sorte(s + 40) * 0.05);
+    const olho = new T.IcosahedronGeometry(1, 0), bolhas = Array.from({ length: 9 }, (_, i) => { const m = new T.Mesh(olho, new T.MeshBasicMaterial({ color: ['#e6f27c', '#c4d650', '#93a836'][i % 3], transparent: true, opacity: 0.85, fog: false })); m.userData = { a: sorte(i + 9) * 1.4 - 0.7, f: sorte(i + 21), v: 0.25 + sorte(i + 33) * 0.35, s: 0.03 + sorte(i + 5) * 0.045 }; m.renderOrder = 4; o.add(m); return m; });
+    o.add(tinta, aro, bolha); bolha.renderOrder = 3; for (const m of [bolha, aro, tinta]) m.frustumCulled = false; o.position.set(-0.06, 1.24, 0.72); o.visible = false; b.raiz.add(o); const pts = base.map((x) => x.clone()), volta = (A - 0) * S, onde = () => o.localToWorld(p.set(0, 0.1, 0.4));
+    const anel = (at, e) => { const C2 = []; for (let s = 0; s < S; s++) { const c0 = pts[volta + s], f = q.copy(c0).setZ(0).normalize(), R = grosso[s] * (1 + 0.15 * Math.sin(b.t * 3 + s)) + e; C2.push(Array.from({ length: AN }, (_, n) => { const a = n / AN * Math.PI * 2; return V(c0.x + f.x * Math.cos(a) * R, c0.y + f.y * Math.cos(a) * R, c0.z + Math.sin(a) * R); })); } let i = 0; const poe = (x) => at.setXYZ(i++, x.x, x.y, x.z); for (let s = 0; s < S; s++) for (let n = 0; n < AN; n++) { const a = C2[s][n], d = C2[(s + 1) % S][n], e2 = C2[(s + 1) % S][(n + 1) % AN], h = C2[s][(n + 1) % AN]; poe(a); poe(d); poe(e2); poe(a); poe(e2); poe(h); } at.needsUpdate = true; };
+    return {
+      passo(liga, dt) {
+        if (liga && !on && dt) { b.osso(b.modelo.garra || 'RightHand', p); fx.goteja(p, 8); } on = liga; const h = Math.min(dt, 0.033); vk += ((liga ? 1 : 0) - k) * (liga ? 520 : 420) * h - vk * (liga ? 25 : 40) * h; k = Math.max(0, k + vk * h); pulso *= Math.exp(-5 * dt); o.visible = liga || k > 0.03; if (!o.visible) return;
+        const t = b.t; for (let i = 0; i < base.length; i++) { const x = base[i], a = (i / S) | 0, f = a / A, onda = Math.sin(t * 2.6 + i * 1.7) * 0.012 + Math.sin(t * 5 + f * 6) * 0.01, soco = pulso * Math.sin(f * 7 - (1 - pulso) * 16) * 0.11 * (1 - f * 0.4); pts[i].set(x.x * (1 + onda + soco * 0.3), x.y * (1 - onda) - (x.y < 0 ? 0.06 * f * Math.max(0, Math.sin(t * 1.7 + i)) : 0), x.z + soco - pulso * 0.16 * (1 - f)); }
+        T3.forEach((i, n) => pos.setXYZ(n, pts[i].x, pts[i].y, pts[i].z)); pos.needsUpdate = true; anel(PA, 0); anel(PT, 0.018); aro.geometry.computeVertexNormals(); bolha.material.opacity = Math.min(1, 0.9 + pulso * 0.3); bolha.material.color.setScalar(1 + pulso * 0.6);
+        for (const m of bolhas) { const u = m.userData, f = (t * u.v + u.f) % 1, y = f * 1.7 - 0.85, x = u.a * (1 - Math.abs(y) * 0.5) + Math.sin(t * 2 + u.f * 9) * 0.03; m.position.set(x, y, 0.4 * Math.sqrt(Math.max(0, 1 - (x / RX) ** 2 - (y / RY) ** 2)) + 0.01); m.scale.setScalar(u.s * (f < 0.1 ? f * 10 : f > 0.93 ? (1 - f) * 14 : 1)); }
+        o.scale.set(Math.max(0.01, k), Math.max(0.01, k * (2 - Math.min(1.4, k)) * 0.5 + k * 0.5), Math.max(0.01, k)); if (!dt) return; gota -= dt; if (gota <= 0) { gota = 0.16; const s = 9 + ((t * 7) | 0) % 6; o.localToWorld(q.copy(pts[volta + s])); fx.estilhaca(q, 1, LODOS, { f: 0.4, g: 8, t: 0.1, d: 0.6, raio: 0.04, cima: 0 }); }
+      },
+      bate(P, dir, d, forte) { pulso = 1; const c = onde(); fx.anel(c, COR.acido, 0.2, forte ? 1.25 : 0.95, 0.34, { fino: true }); fx.estilhaca(c, forte ? 18 : 11, LODOS, { f: 5, t: 0.14, dir: q.copy(dir).negate(), d: 0.6, g: 11, alonga: 0.9, raio: 0.25 }); },
+      apara(P, dir) { pulso = 1.4; fx.estilhaca(onde(), 20, LODOS, { f: 7.5, t: 0.16, dir: q.copy(dir).negate(), d: 0.6, g: 9, alonga: 1.6, raio: 0.3 }); },
+      quebra(P, dir) { k = vk = 0; const c = onde(); fx.anel(c, COR.bile, 0.4, 1.7, 0.36); fx.estilhaca(c, 40, LODOS, { f: 7.5, t: 0.2, dir, d: 0.8, g: 11, raio: 0.7, firme: 0.3, alonga: 0.7 }); },
+    };
+  }
+
+  // ---------- corpo e arma: nada na frente dele; quem fala é o material que recebe a pancada ----------
+  /** Entre os dois antebraços, um pouco à frente: é ali que o golpe bate. */
+  const nosBracos = (b, dir, t = 0.55) => { p.set(0, 0, 0); for (const l of ['Left', 'Right']) { b.osso(l + 'ForeArm', q); b.osso(l + 'Hand', r); p.add(q.lerp(r, t)); } return p.multiplyScalar(0.5).addScaledVector(dir, -0.2); };
+  const fora = (dir) => V(-dir.x, 0.25, -dir.z).normalize();
+  /** Aviso de guarda armada: um brilho curto no lugar onde ele vai receber o golpe. Dura o tempo do aparo. */
+  const arma = (faz) => { let on = false; return (liga, dt) => { if (liga && !on && dt) faz(); on = liga; }; };
+  const frente = (b) => V(Math.sin(b.raiz.rotation.y), 0, Math.cos(b.raiz.rotation.y));
+
+  const TIPOS = {
+    raizes, membrana,
+    /** Bruto: os antebraços de pedra fechados na frente do rosto. */
+    pedra: (b) => ({
+      passo: arma(() => { const c = nosBracos(b, frente(b).negate()); fx.pedras(c, 5, ['#8a837e', COR.rocha], { f: 2.2, t: 0.07, d: 0.5, g: 12, raio: 0.35 }); fx.poeira(b.raiz.position, 6, 2); b.acender(COR.argila, 0.8); }),
+      bate(P, dir, d, forte) { const c = nosBracos(b, dir), f = fora(dir); fx.anel(c, COR.argila, 0.18, forte ? 1.1 : 0.8, 0.28); fx.pedras(c, forte ? 12 : 7, ['#8a837e', COR.rocha, '#a59a90', COR.argila], { f: 5, t: 0.1, dir: f, d: 0.6, g: 14, raio: 0.3 }); fx.estilhaca(c, 6, [COR.argila, '#ffb27a'], { f: 5, t: 0.1, dir: f, d: 0.35, g: 6, alonga: 1.6 }); b.acender(COR.argila, 1); },
+      apara(P, dir) { const c = nosBracos(b, dir); fx.pedras(c, 12, ['#8a837e', COR.argila, '#a59a90'], { f: 7, t: 0.11, dir: fora(dir), d: 0.6, g: 12, raio: 0.3 }); b.gesto('couraca'); },
+      quebra(P, dir) { const c = nosBracos(b, dir); fx.pedras(c, 26, ['#8a837e', COR.rocha, '#a59a90', COR.argila], { f: 7, t: 0.17, dir, d: 0.9, g: 13, raio: 0.5, firme: 0.3 }); fx.anel(c, COR.argila, 0.3, 1.6, 0.4); },
+    }),
+    /** Autômato: braçadeiras de latão fechadas, com a caldeira soprando por elas. */
+    latao: (b) => { const jato = (n, f) => { for (const [l, s] of [['Left', 1], ['Right', -1]]) { b.osso(l + 'ForeArm', q); fx.vapor(q, frente(b).applyAxisAngle(V(0, 1, 0), s * 1.5).setY(-0.35), n, { f, r: 0.075, d: 0.42, abre: 0.3, atrito: 3, quente: 0.25 }); } }; let solta = 0; const pronto = arma(() => { jato(3, 3); b.gesto('alivio'); }); return {
+      passo(liga, dt) { pronto(liga, dt); if (liga && dt && (solta -= dt) <= 0) { solta = 0.11; jato(1, 1.9); } }, // sai pelos cotovelos, para os lados: não tapa os braços
+      bate(P, dir, d, forte) { const c = nosBracos(b, dir), f = fora(dir); fx.anel(c, COR.ambar, 0.18, forte ? 1.05 : 0.8, 0.28, { lados: 8 }); fx.centelhas(c, forte ? 16 : 10, ['#fff3d2', COR.ambar, COR.brasa, '#d8a24a'], { f: 7, t: 0.12, dir: f, d: 0.35, g: 9, alonga: 1.3, raio: 0.2 }); jato(forte ? 4 : 2, 4); },
+      apara(P, dir) { const c = nosBracos(b, dir); fx.vapor(c, fora(dir), 9, { f: 5, r: 0.14, d: 0.6, abre: 0.5, atrito: 3.2, quente: 0.4 }); fx.centelhas(c, 14, ['#fff3d2', COR.ambar], { f: 9, t: 0.13, dir: fora(dir), d: 0.35, g: 6, alonga: 1.8 }); },
+      quebra(P, dir) { const c = nosBracos(b, dir); fx.vapor(c, dir, 16, { f: 4, r: 0.18, d: 0.8, abre: 1, atrito: 2.4, quente: 0.6, raio: 0.3 }); fx.centelhas(c, 22, ['#fff3d2', COR.ambar, COR.brasa], { f: 8, t: 0.15, dir, d: 0.5, g: 10, alonga: 1, firme: 0.3 }); },
+    }; },
+    /** Lobisomem: os braceletes de jade cruzados. O éter só aparece onde o golpe encosta. */
+    jade: (b) => ({
+      passo: arma(() => fx.braceletes(b)),
+      bate(P, dir, d, forte) { const c = nosBracos(b, dir, 0.8), f = fora(dir); fx.triangulo(c, COR.nucleo, 0.2, forte ? 1.05 : 0.8, 0.3); fx.triangulo(c, COR.eter, 0.12, forte ? 0.8 : 0.6, 0.36, true); fx.estilhaca(c, 9, ['#8fc7ae', '#5f9e88', COR.nucleo, '#d6f3e4'], { f: 5.5, t: 0.12, dir: f, d: 0.45, g: 7, alonga: 0.8, raio: 0.2 }); fx.octas(c, 4, [COR.eter, COR.magenta], { f: 3.6, t: 0.05, dir: f, d: 0.6, g: 0 }); },
+      apara(P, dir) { const c = nosBracos(b, dir, 0.8); fx.braceletes(b); fx.estilhaca(c, 14, [COR.eter, COR.magenta, COR.nucleo], { f: 8, t: 0.14, dir: fora(dir), d: 0.4, g: 1, alonga: 2.4 }); },
+      quebra(P, dir) { const c = nosBracos(b, dir, 0.8); fx.estilhaca(c, 26, ['#8fc7ae', '#5f9e88', COR.eter, COR.magenta], { f: 7.5, t: 0.17, dir, d: 0.7, g: 7, raio: 0.4, firme: 0.3 }); fx.triangulo(c, COR.magenta, 0.4, 1.6, 0.4); },
+    }),
+    /** Laminar: as duas lâminas cruzadas em X. */
+    laminas: (b) => { const x = (l) => { const de = V(), ate = V(); b.gume(l, de, ate); return [de, ate]; }, cruz = (dir) => { const [a, c] = x('Left'), [d, e] = x('Right'); return p.copy(a).add(c).add(d).add(e).multiplyScalar(0.25).addScaledVector(dir, -0.08); }, fio = (cor, dur = 0.2) => { for (const l of ['Left', 'Right']) { const [a, c] = x(l); fx.risco(a, c, cor, dur); } }; return {
+      passo: arma(() => { fio('#ffffff'); }),
+      bate(P, dir, d, forte) { const c = cruz(dir), f = fora(dir); fio(forte ? COR.carmesim : COR.prata, 0.16); fx.clarao(c, '#ffffff', forte ? 0.8 : 0.55); fx.centelhas(c, forte ? 24 : 15, ['#ffffff', '#fff3d2', COR.forte, COR.carmesim], { f: 9.5, t: 0.12, dir: f, d: 0.38, g: 9, alonga: 1.8, raio: 0.1 }); },
+      apara(P, dir) { const c = cruz(dir); fio('#ffffff', 0.26); fx.centelhas(c, 20, ['#ffffff', COR.carmesim, COR.prata], { f: 11, t: 0.13, dir: fora(dir), d: 0.4, g: 5, alonga: 2.4 }); },
+      quebra(P, dir) { const c = cruz(dir); fx.centelhas(c, 26, ['#ffffff', '#fff3d2', COR.carmesim], { f: 10, t: 0.15, dir, d: 0.5, g: 9, alonga: 1.6, firme: 0.3 }); fx.anel(c, COR.carmesim, 0.3, 1.6, 0.36, { fino: true }); },
+    }; },
+    /** Vanguarda: o escudo de aço, com o corpo encolhido atrás dele. */
+    escudo: (b) => { const face = () => { b.osso('LeftHand', p); b.osso('LeftForeArm', q); return p.lerp(q, 0.5).addScaledVector(frente(b), 0.26); }; return {
+      passo: arma(() => { const f = frente(b), c = face(); fx.placa(c, f, COR.aco, 0.42, 0.62, 0.16); fx.poeira(b.raiz.position, 5, 1.8); }),
+      bate(P, dir, d, forte) { const c = face(), f = fora(dir); fx.placa(c, fora(dir).setY(0).normalize(), COR.energia, 0.2, forte ? 0.95 : 0.75, 0.24); fx.centelhas(c, forte ? 20 : 12, ['#fff3d2', COR.aco, '#d9e6f5', COR.forte], { f: 8, t: 0.12, dir: f, d: 0.35, g: 9, alonga: 1.3, raio: 0.15 }); },
+      apara(P, dir) { const c = face(); fx.centelhas(c, 20, ['#fff3d2', COR.aco, COR.gelo], { f: 10, t: 0.13, dir: fora(dir), d: 0.4, g: 6, alonga: 2 }); },
+      quebra(P, dir) { const c = face(); fx.centelhas(c, 28, ['#fff3d2', COR.aco, '#d9e6f5'], { f: 9, t: 0.16, dir, d: 0.6, g: 10, firme: 0.3 }); fx.anel(c, COR.aco, 0.3, 1.6, 0.4); },
+    }; },
+    /** Vanguarda Imperial: a haste da lança atravessada, segura com as duas mãos. */
+    haste: (b) => { const pontas = () => { const a = V(), c = V(); b.haste(a, c); return [a, c]; }, meio = (dir) => { b.osso('LeftHand', p); b.osso('RightHand', q); return p.lerp(q, 0.5).addScaledVector(dir, -0.12); }; return {
+      passo: arma(() => { const [a, c] = pontas(); fx.risco(a, c, COR.forte, 0.22); fx.poeira(b.raiz.position, 5, 1.8); b.carga = 0.6; }),
+      bate(P, dir, d, forte) { const [a, e] = pontas(), c = meio(dir), f = fora(dir); fx.risco(a, e, forte ? COR.claro : COR.forte, 0.18); fx.anel(c, COR.golpe, 0.16, forte ? 1 : 0.75, 0.26); fx.centelhas(c, forte ? 22 : 13, ['#fff3d2', COR.forte, COR.golpe, '#ffffff'], { f: 8.5, t: 0.12, dir: f, d: 0.38, g: 9, alonga: 1.5, raio: 0.15 }); },
+      apara(P, dir) { const [a, e] = pontas(); fx.risco(a, e, '#ffffff', 0.3); fx.centelhas(meio(dir), 22, ['#ffffff', COR.forte, COR.claro], { f: 10.5, t: 0.13, dir: fora(dir), d: 0.42, g: 6, alonga: 2.2 }); },
+      quebra(P, dir) { const c = meio(dir); fx.centelhas(c, 28, ['#fff3d2', COR.forte, COR.golpe], { f: 9, t: 0.16, dir, d: 0.6, g: 10, firme: 0.3 }); fx.anel(c, COR.forte, 0.3, 1.6, 0.4); },
+    }; },
+  };
+  return (b, tipo) => TIPOS[tipo](b);
+}
