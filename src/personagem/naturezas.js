@@ -8,7 +8,7 @@ const vis = (slots, cores) => (o = {}) => ({ ...Object.fromEntries(Object.entrie
 const QUENTE = ['#8a4660', '#ffb070', '#2a0f1c']; // luz de contorno do adversário
 
 const original = vis({ cabelo: null, elmo: null, peito: null, ombros: null, capa: null, bracos: null, cintura: null, pernas: null, pes: null }, { pele: '#98bdd6', rosto: '#bcd8e8', energia: COR.energia, metal: '#c9d0d8' });
-const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#5d5b5f', junta: '#a65f40' });
+const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#5c5a5b', junta: '#9a5f46' });
 
 export const NATUREZAS = {
   original: {
@@ -60,8 +60,8 @@ export const NATUREZAS = {
     rival: { ...bruto({ pele: '#5b4742', junta: '#cf6a30' }), contra: QUENTE },
     abas: { pele: 'Pedra', junta: 'Argila', cinturao: 'Cinturão', tanga: 'Tanga', placas: 'Quadril', cravos: 'Punhos' },
     paletas: {
-      pele: ['#5d5b5f', '#45464f', '#93826c', '#b9b6b0', '#5f6b72', '#7a5c50', '#5d6656', '#2f3038'], junta: ['#a65f40', '#c2542c', '#a04a2c', '#8a5a46', '#c98a3f', '#7d3b34', '#5f7f98'],
-      tanga: ['#5a504a', '#3d3a40', '#7a3f2e', '#8c6a3f', '#4a5a4c', '#2f4a5f'], '': ['#5d5b5f', '#45464f', '#8f8780', '#b98a4a', '#8a5a46', '#2f3038', '#b9b6b0'],
+      pele: ['#5c5a5b', '#45464f', '#93826c', '#b9b6b0', '#5f6b72', '#7a5c50', '#5d6656', '#2f3038'], junta: ['#9a5f46', '#c2542c', '#a04a2c', '#8a5a46', '#c98a3f', '#7d3b34', '#5f7f98'],
+      tanga: ['#5a504a', '#3d3a40', '#7a3f2e', '#8c6a3f', '#4a5a4c', '#2f4a5f'], '': ['#5c5a5b', '#45464f', '#8f8780', '#b98a4a', '#8a5a46', '#2f3038', '#b9b6b0'],
     },
   },
 };

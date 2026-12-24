@@ -130,7 +130,7 @@ export function fecharMaos(tris, { J, onde, MAO }) {
 export function facetar(tris, grau = 15) {
   const k = (p) => `${Math.round(p.x * 4e3)},${Math.round(p.y * 4e3)},${Math.round(p.z * 4e3)}`, lados = new Map(), lim = Math.cos(grau * Math.PI / 180);
   const nome = (t, i) => { const a = k(t[i].p), b = k(t[(i + 1) % 3].p); return t.vol + '|' + (a < b ? a + '|' + b : b + '|' + a); };
-  for (const t of tris) { t.area = t[1].p.clone().sub(t[0].p).cross(t[2].p.clone().sub(t[0].p)); t.n = t.area.clone().normalize(); for (let i = 0; i < 3; i++) { const c = nome(t, i); if (!lados.has(c)) lados.set(c, []); lados.get(c).push(t); } }
+  for (const t of tris) { const [a, b, c] = t.map((v) => v.f || v.p); t.area = b.clone().sub(a).cross(c.clone().sub(a)); t.n = t.area.clone().normalize(); for (let i = 0; i < 3; i++) { const c = nome(t, i); if (!lados.has(c)) lados.set(c, []); lados.get(c).push(t); } }
   const grupo = new Map();
   for (const t of [...tris].sort((a, b) => b.area.lengthSq() - a.area.lengthSq())) {
     if (grupo.has(t)) continue; const g = { s: t.area.clone(), n: t.n.clone() }, fila = [t]; grupo.set(t, g);
@@ -143,6 +143,74 @@ export function facetar(tris, grau = 15) {
     if (q === 1) { const i = viva.indexOf(true); uv[i] = [0, 0]; uv[(i + 1) % 3] = [1, 0]; } else if (q === 2) { const i = (viva.indexOf(false) + 2) % 3; uv[i] = [0, 0]; uv[(i + 1) % 3] = [1, 0]; uv[(i + 2) % 3] = [0, 1]; }
     for (let i = 0; i < 3; i++) t[i] = { ...t[i], uv: uv[i] }; t.nf = g.n;
   }
+}
+
+/** Punho fechado: a matriz que leva cada osso dos dedos da mão aberta (pose T) para o punho, nos dois lados. */
+export function matrizesPunho({ J, onde, MAO, CX, troca }) {
+  const M = new Map(), esp = new T.Matrix4().makeScale(-1, 1, 1).setPosition(2 * CX, 0, 0);
+  for (const [n, qs] of Object.entries(MAO.giros)) {
+    const q = [1, 2, 3, 4].map((i) => onde(`Hand${n}${i}`)); let c = q[0].clone();
+    qs.forEach((a, i) => { const j = J[`LeftHand${n}${i + 1}`], m = new T.Matrix4().makeRotationFromQuaternion(a); m.setPosition(c.clone().sub(q[i].clone().applyMatrix4(m))); M.set(j, m); M.set(troca[j], esp.clone().multiply(m).multiply(esp)); c = q[i + 1].clone().sub(q[i]).applyQuaternion(a).add(c); });
+  }
+  return M;
+}
+/** Leva pontos e direções entre a pose T e uma pose dada por uma matriz para cada osso (`M`: Map de índice para Matrix4). */
+export function criarPose(M) {
+  const I = new T.Matrix4(), mistura = (w) => { const e = new Array(16).fill(0); let s = 0; for (const x of w.values()) s += x; for (const [j, x] of w) (M.get(j) || I).elements.forEach((k, i) => { e[i] += k * x / s; }); return new T.Matrix4().fromArray(e); };
+  return {
+    /** Da pose para a pose T. */
+    abre: (p, w) => p.clone().applyMatrix4(mistura(w).invert()),
+    /** O mesmo para direções, para a normal sair certa depois da pele. */
+    abreDir: (d, w) => d.clone().applyMatrix3(new T.Matrix3().setFromMatrix4(mistura(w)).invert()).normalize(),
+    /** Guarda em `f` a posição de cada vértice nesta pose. */
+    marca: (tris, serve = () => true) => { for (const t of tris) if (serve(t)) t.forEach((v, i) => { t[i] = { ...v, f: v.p.clone().applyMatrix4(mistura(v.w)) }; }); },
+  };
+}
+
+/** Traço a tinta na linha em que dois blocos se encontram, como na folha de referência. Devolve um cordão de faces por encontro:
+ *  cada vértice fica sobre a linha e a normal aponta para onde o cordão cresce; a largura é dada no jogo, conforme a distância.
+ *  `junto(a, b)`: se os dois blocos podem levar traço entre si; `largura(a, b)`: 1 é o traço normal. */
+export function tracar(tris, { slot = () => null, junto = () => true, largura = () => 1, abreDir = (d) => d.clone() } = {}) {
+  const em = (v) => v.f || v.p, raio = new T.Ray(), hit = V(), D = V(0.577, 0.601, 0.553).normalize(), vols = new Map();
+  const L = tris.map((t) => { const ps = t.map(em), b = new T.Box3().setFromPoints(ps), n = ps[1].clone().sub(ps[0]).cross(ps[2].clone().sub(ps[0])).normalize(); if (!vols.has(t.vol)) vols.set(t.vol, { b: new T.Box3(), t: [] }); const q = vols.get(t.vol); q.b.union(b); q.t.push(ps); return { t, ps, b, n }; }).filter((q) => q.n.lengthSq() > 0.5).sort((a, b) => a.b.min.x - b.b.min.x);
+  const dentro = (p) => { for (const q of vols.values()) { if (!q.b.containsPoint(p)) continue; raio.set(p, D); let n = 0; for (const [a, b, c] of q.t) if (raio.intersectTriangle(a, b, c, false, hit)) n++; if (n % 2) return true; } return false; };
+  const fura = (a, b, [p, q, r], l) => { const d = b.clone().sub(a), n = d.length(); raio.set(a, d.divideScalar(n)); if (raio.intersectTriangle(p, q, r, false, hit) && hit.distanceTo(a) <= n) l.push(hit.clone()); };
+  const ordem = (t) => (t.zona === 'principal' ? 0 : 1e6) + Math.abs(t.vol) + (t.vol < 0 ? 0.5 : 0), segs = [], pontas = new Map();
+  for (let i = 0; i < L.length; i++) for (let k = i + 1; k < L.length && L[k].b.min.x <= L[i].b.max.x; k++) {
+    let A = L[i], B = L[k]; if (A.t.vol === B.t.vol || !A.b.intersectsBox(B.b) || A.n.dot(B.n) > 0.985 || !junto(A.t, B.t)) continue;
+    if (ordem(A.t) > ordem(B.t)) [A, B] = [B, A]; if (A.t.zona === 'junta' || A.t.zona === 'sombra') continue; // argila com argila não leva traço
+    const l = []; for (let e = 0; e < 3; e++) { fura(A.ps[e], A.ps[(e + 1) % 3], B.ps, l); fura(B.ps[e], B.ps[(e + 1) % 3], A.ps, l); }
+    if (l.length < 2) continue; let a = l[0], b = l[1], m = 0; for (const p of l) for (const q of l) { const d = p.distanceTo(q); if (d > m) { m = d; a = p; b = q; } } if (m < 0.0006) continue;
+    const u = b.clone().sub(a).normalize(), dA = u.clone().cross(A.n), dB = u.clone().cross(B.n); if (dA.dot(B.n) < 0) dA.negate(); if (dB.dot(A.n) < 0) dB.negate(); // cada lado foge do outro bloco
+    const alto = dA.clone().add(dB).normalize(); if (![0.2, 0.5, 0.8].some((x) => !dentro(a.clone().lerp(b, x).addScaledVector(alto, 0.004)))) continue;
+    // pontas em comum dividem a mesma direção: o traço sai contínuo nas quinas
+    const chave = (p) => `${A.t.vol}|${B.t.vol}|${Math.round(p.x * 1500)},${Math.round(p.y * 1500)},${Math.round(p.z * 1500)}`, ka = chave(a), kb = chave(b); if (ka === kb && m < 0.002) continue;
+    for (const [c, p] of [[ka, a], [kb, b]]) { if (!pontas.has(c)) pontas.set(c, { p, dA: V(), dB: V() }); const q = pontas.get(c); q.dA.add(dA); q.dB.add(dB); }
+    segs.push({ A, B, ka, kb, m });
+  }
+  // risco solto e curto não é divisão de bloco: sai
+  const pai = new Map(), raiz = (k) => { while (pai.has(k)) k = pai.get(k); return k; }, soma = new Map();
+  for (const { ka, kb } of segs) { const a = raiz(ka), b = raiz(kb); if (a !== b) pai.set(a, b); }
+  for (const { ka, m } of segs) { const r = raiz(ka); soma.set(r, (soma.get(r) || 0) + m); }
+  for (const q of pontas.values()) { q.dA.normalize(); q.dB.normalize(); }
+  const bari = V(), sai = [];
+  for (const { A, B, ka, kb } of segs) {
+    if (soma.get(raiz(ka)) < 0.035) continue; const lg = largura(A.t, B.t);
+    const vert = (p, d) => { T.Triangle.getBarycoord(p, ...A.ps, bari); const w = new Map(), q = V(); [bari.x, bari.y, bari.z].forEach((x, j) => { q.addScaledVector(A.t[j].p, x); for (const [o, y] of A.t[j].w) w.set(o, (w.get(o) || 0) + Math.max(0, x) * y); }); return { p: q, w, nt: abreDir(d, w).multiplyScalar(lg), uv: [0.5, 0.5], ao: 1 }; };
+    const a = pontas.get(ka), b = pontas.get(kb), q = [vert(a.p, a.dA), vert(b.p, b.dA), vert(b.p, b.dB), vert(a.p, a.dB)], s = slot(A.t) || slot(B.t);
+    for (const f of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { f.zona = 'tinta'; f.peca = s || 'tracos'; sai.push(f); }
+  }
+  return sai;
+}
+
+/** Coordenada das pinceladas (textura que se repete): cada faceta é projetada de frente, na pose da folha, e pega um trecho diferente. 1 = um metro. */
+export function pincelar(tris, pose) {
+  const trecho = new Map(); let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, copia = tris.map((t) => Object.assign([...t], { peca: t.peca })); pose.marca(copia);
+  tris.forEach((t, i) => {
+    const p = copia[i].map((v) => v.f), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])); if (!trecho.has(t.nf)) trecho.set(t.nf, { x: R(), y: R(), n: V(), e: null }); const g = trecho.get(t.nf);
+    if (!g.e) { const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)]; g.e = a[0] >= a[1] && a[0] >= a[2] ? ['z', 'y'] : a[1] >= a[2] ? ['x', 'z'] : ['x', 'y']; }
+    p.forEach((q, k) => { t[k] = { ...t[k], tinta: [q[g.e[0]] + g.x, q[g.e[1]] + g.y] }; });
+  });
 }
 
 /** Tira as faces totalmente dentro de outro bloco do mesmo osso: nunca aparecem. */

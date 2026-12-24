@@ -30,13 +30,13 @@ export async function criarGravador({ doc, skin, pai, blocos = ['corpo'] }) {
     const mesh = doc.createMesh(`${slot}_${opcao}`), linhas = blocos.includes(slot);
     let n = 0;
     for (const [zona, { tris, cor }] of Object.entries(zonas)) {
-      const mapa = new Map(), P = [], N = [], Q = [], W = [], I = [], TX = [], AO = [];
+      const mapa = new Map(), P = [], N = [], Q = [], W = [], I = [], TX = [], AO = [], PI = [];
       for (const t of tris) { const n = t.nf || face(t).normalize(); for (const u of t) {
-        const v = { ...u, n };
-        const k = chave(v.p) + '|' + v.n.toArray().map((x) => Math.round(x * 100)).join() + (linhas ? u.uv + '|' + u.ao : '');
+        const v = { ...u, n: u.nt || n };
+        const k = chave(v.p) + '|' + v.n.toArray().map((x) => Math.round(x * 100)).join() + (linhas ? u.uv + '|' + u.ao : '') + (u.tinta || '');
         if (!mapa.has(k)) {
           mapa.set(k, mapa.size);
-          if (linhas) { TX.push(...u.uv); AO.push(u.ao, u.ao, u.ao, 1); }
+          if (u.tinta) PI.push(...u.tinta); if (linhas) { TX.push(...u.uv); AO.push(u.ao, u.ao, u.ao, 1); }
           P.push(...v.p.toArray()); N.push(...v.n.toArray());
           const w = [...v.w].sort((a, b) => b[1] - a[1]).slice(0, 4);
           const s = w.reduce((a, b) => a + b[1], 0);
@@ -50,6 +50,7 @@ export async function criarGravador({ doc, skin, pai, blocos = ['corpo'] }) {
       const curto = (tipo, a, max) => ac(tipo, (max > 255 ? Uint16Array : Uint8Array).from(a, (x) => Math.round(x * max))).setNormalized(true);
       const mt = material(zona, cor || PADRAO[zona], zona === 'metal' ? 0.6 : 0), pr = doc.createPrimitive();
       if (linhas) { pr.setAttribute('TEXCOORD_0', curto('VEC2', TX, 255)); pr.setAttribute('COLOR_0', curto('VEC4', AO, 255)); mt.setBaseColorTexture(arestas); }
+      if (PI.length) pr.setAttribute('TEXCOORD_1', ac('VEC2', new Float32Array(PI)));
       mesh.addPrimitive(pr
         .setAttribute('POSITION', ac('VEC3', new Float32Array(P))).setAttribute('NORMAL', ac('VEC3', new Float32Array(N)))
         .setAttribute('JOINTS_0', ac('VEC4', new Uint8Array(Q))).setAttribute('WEIGHTS_0', curto('VEC4', W, 65535))

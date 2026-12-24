@@ -162,7 +162,7 @@ Para criar outra variante: gere um GLB com o mesmo esqueleto, acrescente uma ent
 Vale para tudo o que for criado neste jogo:
 
 - **Estilo:** low poly com cel-shading sutil e contorno escuro a tinta. Corpo musculoso em placas facetadas, superfícies foscas, sem textura realista.
-- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco.
+- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco. A pedra dele leva manchas de pincel angulosas, faces de baixo em ardósia escura, quinas claras e linha de tinta entre os blocos.
 - **Cenário:** ruínas geométricas em pedra e areia dessaturadas, céu de índigo a dourado, luz lateral quente e névoa baixa.
 - **Efeitos:** geometria chapada (arcos translúcidos, estilhaços triangulares, anéis hexagonais). Golpe e impacto em laranja/dourado; energia, defesa e esquiva em ciano.
 - **HUD:** hexágonos translúcidos com borda fina. Vida e energia no alto à esquerda, combo no alto à direita, analógico embaixo à esquerda e ações em arco embaixo à direita.
@@ -173,7 +173,7 @@ Vale para tudo o que for criado neste jogo:
 |---|---|
 | `scripts/corpo-blocos.mjs` | corpo modelado em placas sobre a referência de três vistas, incluindo as fendas de energia |
 | `scripts/separar-personagem.mjs` | junta corpo, roupas e esqueleto em `assets/personagem/personagem-blocos.glb` |
-| `scripts/corpo-bruto.mjs` | corpo do Bruto em blocos de pedra, traçado sobre a folha de quatro vistas |
+| `scripts/corpo-bruto.mjs` | corpo do Bruto em blocos de pedra, traçado sobre a folha de quatro vistas; as mãos são desenhadas já fechadas e abertas depois para a pose do esqueleto |
 | `scripts/montar-bruto.mjs` | junta o Bruto, o equipamento e o esqueleto em `assets/personagem/personagem-bruto.glb` |
 | `scripts/kit-blocos.mjs`, `scripts/glb-blocos.mjs` | ferramentas comuns aos corpos: blocos, placas, facetas, pesos dos ossos e gravação do GLB |
 | `src/personagem/naturezas.js` | variantes: passiva, ativa, velocidade, animações próprias, cores e abas do guarda-roupa |
@@ -201,7 +201,7 @@ Vale para tudo o que for criado neste jogo:
 | `capa` | longa |
 | `arma` | espada, machado (`extras.base` e `extras.ponta` marcam a lâmina, na pose T); não aparecem neste jogo, que é de mãos vazias |
 
-`personagem-bruto.glb` tem 54 ossos: os mesmos 52 e `PanoF` e `PanoT`, que balançam a tanga. O corpo tem as mesmas 15 peças, e o equipamento são os slots `cinturao` (pedra), `tanga` (dupla), `placas` (duplas) e `cravos` (piramide). As roupas do Original não servem nele. As zonas são `principal` (pedra), `junta` (argila), `pano` e `sombra`.
+`personagem-bruto.glb` tem 54 ossos: os mesmos 52 e `PanoF` e `PanoT`, que balançam a tanga. O corpo tem as mesmas 15 peças, e o equipamento são os slots `cinturao` (pedra), `tanga` (dupla), `placas` (duplas) e `cravos` (piramide). As roupas do Original não servem nele. As zonas são `principal` (pedra), `junta` (argila), `pano` e `sombra`. As linhas de tinta entre os blocos são geometria: as do corpo ficam no slot `tracos`, sempre visível, e as de cada equipamento na zona `tinta` dele, para sumirem junto com a peça.
 
 Os materiais têm nome de zona (`principal`, `metal`, `detalhe`, `brilho`), então dá para trocar a cor de cada zona. Para criar uma peça, acrescente um `grava('slot', 'opcao', 'Rótulo', …)` em `scripts/separar-personagem.mjs` e rode os dois comandos: ela aparece sozinha no guarda-roupa. `casca()` faz roupa a partir do próprio corpo; `peca()` prende um objeto rígido a um osso.
 

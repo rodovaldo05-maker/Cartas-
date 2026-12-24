@@ -19,11 +19,11 @@ for (const [n, y, z] of [['PanoF', 0.02, 0.31], ['PanoT', 0.06, -0.24]]) {
 }
 const joints = skin.listJoints(), J = Object.fromEntries(joints.map((j, i) => [j.getName().replace('mixamorig:', ''), i])), troca = gravarEsqueleto(skin);
 const onde = (n) => V(...no('mixamorig:Left' + n).getWorldTranslation());
-const { corpo, equipamento } = corpoBruto({ J, CX, onde, troca });
+const { corpo, equipamento, tracos } = corpoBruto({ J, CX, onde, troca });
 
 limparMalhas(root);
 const { grava, resumo } = await criarGravador({ doc, skin, pai: joints[0].getParentNode() || scene, blocos: ['corpo', 'cinturao', 'tanga', 'placas', 'cravos'] });
-const COR = { principal: '#5d5b5f', junta: '#a65f40', pano: '#5a504a', sombra: '#141218' };
+const COR = { principal: '#5c5a5b', junta: '#9a5f46', pano: '#5a504a', sombra: '#141218', tinta: '#0b0c13' };
 const zonas = (tris) => Object.fromEntries(Object.keys(COR).map((z) => [z, { tris: tris.filter((t) => t.zona === z), cor: COR[z] }]).filter(([, z]) => z.tris.length));
 const peca = (id, rotulo) => grava('corpo', id, rotulo, zonas(corpo.filter((t) => t.peca === id)));
 peca('cabeca', 'Cabeça'); peca('tronco', 'Tronco'); peca('quadril', 'Quadril');
@@ -31,11 +31,12 @@ for (const [s, o, a] of [['E', 'esquerdo', 'esquerda'], ['D', 'direito', 'direit
   peca('braco' + s, 'Braço ' + o); peca('antebraco' + s, 'Antebraço ' + o); peca('mao' + s, 'Mão ' + a);
   peca('coxa' + s, 'Coxa ' + a); peca('canela' + s, 'Canela ' + a); peca('pe' + s, 'Pé ' + o);
 }
-const equipa = (slot, opcao, rotulo) => grava(slot, opcao, rotulo, zonas(equipamento.filter((t) => t.peca === slot)), { pele: true });
+grava('tracos', 'corpo', 'Traço', zonas(tracos.filter((t) => t.peca === 'tracos'))); // linhas de tinta entre os blocos do corpo
+const equipa = (slot, opcao, rotulo) => grava(slot, opcao, rotulo, zonas([...equipamento, ...tracos].filter((t) => t.peca === slot)), { pele: true });
 equipa('cinturao', 'pedra', 'Cinturão de pedra'); equipa('tanga', 'dupla', 'Tanga dupla'); equipa('placas', 'duplas', 'Placas duplas'); equipa('cravos', 'piramide', 'Pirâmides');
 
 scene.setExtras({ pose: POSE }); // a pose da folha de referência: parado, no menu
 limparDados(root); root.listAnimations()[0].setName('Guarda');
 root.getAsset().copyright = 'Animated Character Base por J-Toastie; esqueleto e animação; corpo Bruto em blocos novo';
 await io.write(path.join(dir, 'personagem-bruto.glb'), doc);
-console.log(resumo.join('\n')); console.log('Bruto:', corpo.length + equipamento.length, 'faces');
+console.log(resumo.join('\n')); console.log('Bruto:', corpo.length + equipamento.length, 'faces e', tracos.length, 'de traço');

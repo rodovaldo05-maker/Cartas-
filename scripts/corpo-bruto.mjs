@@ -2,7 +2,7 @@
 // As peças são desenhadas na pose da folha (braços para baixo) e levadas para a pose T do esqueleto pelo inverso da pose.
 // Só o lado esquerdo é descrito. Coordenadas em pixels da folha com 2000 px de largura: [x na frente, y, x no perfil esquerdo].
 import * as T from 'three';
-import { V, quadro, ajustarMaos, criarKit, esconder, fecharMaos, facetar, sombrear } from './kit-blocos.mjs';
+import { V, quadro, ajustarMaos, criarKit, criarPose, esconder, facetar, matrizesPunho, pincelar, sombrear, tracar } from './kit-blocos.mjs';
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 
 const ESC = 287, MEIO = 291, PERFIL = 1318, CHAO = 968, CX = 0.01; // px por metro, eixo do corpo na frente, z = 0 no perfil, solas
@@ -25,7 +25,7 @@ const giroPerna = (d, giro) => { const y = d.clone().normalize().negate(), z = V
 const entre = (a, b) => S[b].clone().sub(S[a]);
 /** Rotação de cada osso do lado esquerdo na pose da folha, em relação à pose T. */
 const GIRO = {
-  Arm: giroBraco(entre('Arm', 'ForeArm'), 6), ForeArm: giroBraco(entre('ForeArm', 'Hand'), 14), Hand: giroBraco(V(0.06, -1, 0.1), 24),
+  Arm: giroBraco(entre('Arm', 'ForeArm'), 6), ForeArm: giroBraco(entre('ForeArm', 'Hand'), 14), Hand: giroBraco(V(-0.05, -1, 0.15), 24),
   UpLeg: giroPerna(entre('UpLeg', 'Leg'), 12), Leg: giroPerna(entre('Leg', 'Foot'), 16), Foot: giroPerna(V(0, -1, 0), 25),
 };
 const L = { braco: entre('Arm', 'ForeArm').length(), ante: entre('ForeArm', 'Hand').length(), coxa: entre('UpLeg', 'Leg').length(), canela: entre('Leg', 'Foot').length() };
@@ -43,13 +43,15 @@ export const POSE = (() => {
   return p;
 })();
 
-/** Punhos de marreta: a mesma mão do lutador original, com ossos 1,5 vez maiores. */
-const K = 1.44, k3 = (v) => v.map((x) => x * K);
+// ---------- punhos de marreta, desenhados já fechados ----------
+/** Ponto da folha [x na frente, y, x no perfil] nos eixos da mão: x do pulso para os nós dos dedos, y para as costas da mão, z para o polegar. */
+const naMao = (x, y, p) => px([x, y, p]).sub(S.Hand).applyQuaternion(GIRO.Hand.clone().invert());
+/** Eixo do dedo no punho fechado, em pixels [ao longo da mão, para as costas]: nó, primeira dobra, segunda dobra, ponta. */
+const DEDO = [[66, 14], [84, -12], [60, -20], [57, -2]], falange = [0, 1, 2].map((i) => [DEDO[i + 1][0] - DEDO[i][0], DEDO[i][1] - DEDO[i + 1][1]]), rumo = falange.map(([x, y]) => (Math.atan2(y, x) / GRAU + 360) % 360), dobras = rumo.map((a, i) => a - (rumo[i - 1] || 0));
 export const MAO = {
-  no: 0.158 * K, dorso: 0.06 * K, passo: 0.049 * K, falanges: k3([0.08, 0.084, 0.062]),
-  dedos: [['Index', 1.5, 1, [48, 48, 104], 0.05 * K], ['Middle', 0.5, 1.03, [48, 48, 104], 0.055 * K], ['Ring', -0.5, 1.02, [48, 48, 104], 0.054 * K], ['Pinky', -1.5, 0.97, [48, 48, 104], 0.047 * K]],
-  polegar: [k3([0.006, -0.034, 0.052]), k3([0.05, -0.088, 0.078]), k3([0.104, -0.118, 0.078]), k3([0.156, -0.116, 0.066])], aberto: [0.62, -0.28, 0.73],
-  giros: {}, vao: k3([0.14, -0.06, 0]),
+  no: DEDO[0][0] / ESC, passo: 24 / ESC, falanges: falange.map(([x, y]) => Math.hypot(x, y) / ESC),
+  dedos: [['Index', 1.36, 1.02], ['Middle', 0.36, 1.03], ['Ring', -0.64, 0.98], ['Pinky', -1.62, 0.88]].map(([n, k, t]) => [n, k, t, dobras, DEDO[0][1] / ESC]),
+  polegar: [[112, 605, 1296], [128, 616, 1268], [144, 634, 1262], [146, 656, 1266]].map((q) => naMao(...q).toArray()), aberto: [0.62, -0.28, 0.73], giros: {},
 };
 
 /** Põe as juntas do esqueleto Mixamo nas proporções do Bruto. As rotações da animação não mudam. */
@@ -99,7 +101,7 @@ export function corpoBruto({ J, CX, onde, troca }) {
     const cano = (y, l, d, f, t, w) => anel([[d, y, f + 14], [d - 10, y, f], [l + 20, y, f], [l, y, f + 16], [l, y, t - 20], [l + 16, y, t], [d - 14, y, t], [d, y, t - 18]], w);
     loft('braco', 'braco', [cano(372, 104, 174, 1318, 1388, 'Arm'), cano(410, 96, 176, 1320, 1396, 'Arm'), cano(445, 94, 172, 1318, 1396, 'Arm'), cano(468, 93, 166, 1310, 1394, 'Arm:.7 ForeArm:.3'), cano(488, 94, 160, 1308, 1386, 'Arm:.35 ForeArm:.65'), cano(515, 96, 148, 1308, 1372, 'ForeArm')]);
     // pulso
-    loft('antebraco', 'punho', [oct(98, 560, 1318, 28, 28, 'ForeArm'), oct(98, 584, 1314, 27, 29, 'ForeArm:.7 Hand:.3'), oct(98, 600, 1311, 25, 29, 'ForeArm:.3 Hand:.7'), oct(99, 616, 1306, 22, 26, 'Hand')]);
+    loft('antebraco', 'punho', [oct(98, 560, 1318, 28, 28, 'ForeArm'), oct(98, 584, 1314, 27, 29, 'ForeArm:.7 Hand:.3'), oct(98, 600, 1311, 25, 29, 'ForeArm:.3 Hand:.7'), oct(99, 614, 1306, 17, 20, 'Hand')]);
     // quadril e coxas por dentro
     loft('quadril', 'quadril', [oct(MEIO, 545, 1310, 82, 68, 'Hips'), oct(MEIO, 575, 1312, 82, 64, 'Hips'), oct(MEIO, 605, 1314, 58, 52, 'Hips'), oct(MEIO, 632, 1314, 26, 34, 'Hips')], unico);
     const groin = 'Hips:.5 UpLeg:.5';
@@ -254,38 +256,48 @@ export function corpoBruto({ J, CX, onde, troca }) {
   loft('pe', 'pe', [anelPe(14, 30, 28, 74, 'Foot', { q: 0.5, sobe: 4 }), anelPe(22, 36, 25, 78, 'Foot', { q: 0.5, sobe: 6 }), anelPe(52, 38, 24, 58, 'Foot', { q: 0.5, sobe: 4 }), anelPe(60, 34, 24, 48, 'Foot:.8 ToeBase:.2', { q: 0.5 })]); // peito do pé
   loft('pe', 'pe', [anelPe(46, 36, 3, 40, 'Foot:.4 ToeBase:.6'), anelPe(54, 43, 0, 47, 'Foot:.3 ToeBase:.7'), anelPe(86, 43, 0, 40, 'ToeBase'), anelPe(108, 39, 0, 29, 'ToeBase', { q: 0.8 }), anelPe(114, 33, 3, 21, 'ToeBase', { q: 0.8 })]); // biqueira
 
-  // ---------- mãos: desenhadas na pose T, com a mão aberta; o punho fecha pela animação ----------
-  const H = onde('Hand'); H.x -= CX; const m = (x, y, z) => V(H.x + x * K, H.y + y * K, H.z + z * K), Do = 0.06, no = MAO.no / K;
-  const palma = [[1, -0.9], [1, 0.45], [0.8, 1], [-0.8, 1], [-1, 0.45], [-1, -0.9], [-0.9, -1], [0.9, -1]];
+  // ---------- mãos: desenhadas com o punho fechado, como na folha; `abre` leva cada ponto para a mão aberta da pose T ----------
+  const fechada = matrizesPunho({ J, onde, MAO, CX, troca }), maos = criarPose(fechada), H = onde('Hand'); H.x -= CX; estado.folha = maos.abre;
+  const u = (a, b, c) => V(H.x + a / ESC, H.y + b / ESC, H.z + c / ESC), s = (x, y, p, w) => Object.assign(naMao(x, y, p).add(H), { w });
+  /** Anel em torno da mão: contorno [para o polegar, para as costas] na altura a (número ou função do lado). */
+  const aro = (a, l, w = 'Hand', k = 1) => [l.map(([c, b]) => u(typeof a === 'function' ? a(c) : a, b * k, c * k)), w];
   argila();
-  volume('mao', 'mao', [[m(-0.03, 0.002, 0), 0.064 * K, 0.048 * K, 'Hand:.7 ForeArm:.3'], [m(0.012, 0.002, 0), 0.066 * K, 0.046 * K, 'Hand']], Z, Y, { perfil: palma });
-  volume('mao', 'mao', [[m(0.004, 0.004, 0.062), 0.02 * K, 0.044 * K, 'Hand'], [m(0.03, 0.004, 0.07), 0.026 * K, 0.052 * K, 'Hand'], [m(0.1, 0.004, 0.07), 0.026 * K, 0.05 * K, 'Hand'], [m(no - 0.012, 0.008, 0.066), 0.024 * K, 0.042 * K, 'Hand']], Z, Y, { perfil: palma });
+  const punhoA = [[32, 10], [20, 18], [-24, 18], [-38, 8], [-36, -8], [-22, -16], [18, -16], [32, -8]];
+  loft('mao', 'mao', [aro(-14, punhoA, 'Hand:.6 ForeArm:.4', 0.9), aro(2, punhoA), aro(14, punhoA)]);
+  const frenteA = [[36, 13], [37.5, 2], [33, -11], [8, -13], [6, 13]];
+  loft('mao', 'mao', [aro(0, frenteA, 'Hand', 0.9), aro(8, frenteA), aro(48, frenteA), aro(62, frenteA, 'Hand', 0.9)]);
   pedra();
-  volume('mao', 'mao', [[m(0.004, 0.0, -0.01), 0.07 * K, 0.05 * K, 'Hand'], [m(0.02, 0.0, -0.01), 0.078 * K, 0.054 * K, 'Hand'], [m(0.09, 0.0, -0.01), 0.08 * K, 0.054 * K, 'Hand'], [m(no - 0.012, Do - 0.052, -0.004), 0.088 * K, 0.044 * K, 'Hand']], Z, Y, { perfil: palma });
-  // costas da mão: chapa grossa que dobra para o lado do mindinho
-  volume('mao', 'mao', [[m(0.004, 0.036, -0.018), 0.07 * K, 0.026 * K, 'Hand'], [m(0.016, 0.036, -0.018), 0.086 * K, 0.034 * K, 'Hand'], [m(0.09, 0.036, -0.014), 0.092 * K, 0.036 * K, 'Hand'], [m(no - 0.004, 0.034, -0.008), 0.092 * K, 0.034 * K, 'Hand']], Z, Y, { perfil: [[1, -0.7], [1, 0.2], [0.62, 1], [-0.62, 1], [-1, 0.3], [-1, -1], [0, -1]] });
-  volume('mao', 'mao', [[m(0.008, -0.01, -0.078), 0.026 * K, 0.042 * K, 'Hand'], [m(0.02, -0.01, -0.082), 0.03 * K, 0.052 * K, 'Hand'], [m(0.11, -0.012, -0.08), 0.028 * K, 0.052 * K, 'Hand'], [m(0.124, -0.01, -0.076), 0.022 * K, 0.042 * K, 'Hand']], Z, Y, { perfil: OITO(0.6) }); // lado do mindinho
-  volume('mao', 'mao', [[m(0.01, -0.05, -0.03), 0.05 * K, 0.016 * K, 'Hand'], [m(0.022, -0.056, -0.03), 0.06 * K, 0.024 * K, 'Hand'], [m(0.075, -0.056, -0.034), 0.054 * K, 0.022 * K, 'Hand'], [m(0.088, -0.05, -0.034), 0.044 * K, 0.014 * K, 'Hand']], Z, Y, { perfil: OITO(0.6) }); // base da palma
-  volume('mao', 'mao', [[m(0.036, -0.04, -0.01), 0.04 * K, 0.02 * K, 'Hand'], [m(0.038, -0.05, 0.04), 0.046 * K, 0.034 * K, 'Hand'], [m(0.04, -0.054, 0.082), 0.042 * K, 0.03 * K, 'Hand']], X, Y, { perfil: [[-1, 0.8], [0.95, 0.8], [0.8, -0.25], [0.25, -1], [-0.45, -0.8]] }); // base do polegar
-  for (const [n] of MAO.dedos) {
-    const t = [0.066, 0.066, 0.062, 0.054].map((x) => x * K), j = (i) => { const p = onde(`Hand${n}${i + 1}`); return V(p.x - CX, p.y - t[i] / 2, p.z); };
-    const aneis = t.map((e, i) => [j(i), (0.0222 - (i === 3 ? 0.002 : 0)) * K, e / 2, i ? (i < 3 ? `Hand${n}${i}:.5 Hand${n}${i + 1}:.5` : `Hand${n}3`) : `Hand:.5 Hand${n}1:.5`]);
-    aneis.unshift([aneis[0][0].clone().add(V(-0.04 * K, -0.006 * K, 0)), 0.017 * K, 0.022 * K, 'Hand']);
-    volume('mao', 'dedo', aneis, Z, Y, { perfil: QUATRO() });
+  const topo = (c) => 9 - c * 0.12, base = (c) => 59 - c * 0.2, palma = [[10, 14], [10, -13], [-14, -18], [-38, -15], [-46, -2], [-45, 14]];
+  loft('mao', 'mao', [aro((c) => topo(c) + 5, palma, 'Hand', 0.92), aro((c) => topo(c) + 10, palma), aro(54, palma), aro(64, palma, 'Hand', 0.88)]);
+  // costas da mão: uma chapa só, com a borda da frente virada para o polegar e a de trás para o mindinho
+  const costas = [[35, 11], [24, 24], [-6, 27.5], [-39, 25], [-47.5, 12], [-46, -6], [30, -2]];
+  loft('mao', 'mao', [aro((c) => topo(c) - 3, costas, 'Hand', 0.93), aro(topo, costas), aro((c) => topo(c) * 0.45 + base(c) * 0.55, costas.map(([c, b], i) => [c, b + [0, 0.5, 2, 1, 0, 0, 0][i]])), aro(base, costas), aro((c) => base(c) + 5, costas, 'Hand', 0.88)]);
+  // dedos: cada um é um bloco enrolado; `fora` é o contorno de fora e `dentro` o miolo da espiral
+  const fora = [[66, 14], [79, 17], [93, 0], [98, -9], [91, -24], [77, -30], [60, -31], [50, -25], [47, -13], [49, 0]], dentroD = [[58, 2], [61, 3], [68, -7], [71, -10], [71, -12], [68, -13], [64, -13], [62, -12], [60.5, -9], [59, 0]];
+  const PESO = ['Hand', 'Hand:.5 A1:.5', 'A1', 'A1:.75 A2:.25', 'A1:.25 A2:.75', 'A2', 'A2:.75 A3:.25', 'A2:.25 A3:.75', 'A3', 'A3'];
+  MAO.dedos.forEach(([n, k, t]) => {
+    const c = k * 24, e = 12.3, esc = ([a, b]) => [DEDO[0][0] + (a - DEDO[0][0]) * t, DEDO[0][1] + (b - DEDO[0][1]) * t];
+    loft('mao', 'dedo', fora.map((q, i) => { const O = esc(q), D = esc(dentroD[i]), at = (x, z) => u(O[0] + (D[0] - O[0]) * x, O[1] + (D[1] - O[1]) * x, c + z * e); return [[at(1, 0.42), at(0.24, 1), at(0, 0.68), at(0, -0.68), at(0.24, -1), at(1, -0.42)], PESO[i].replaceAll('A', `Hand${n}`)]; }));
+  });
+  // polegar: a base sai do pulso e vira para dentro; a ponta desce ao lado do indicador
+  const t1 = 'Hand:.3 HandThumb1:.7', t2 = 'HandThumb2', t3 = 'HandThumb2:.2 HandThumb3:.8';
+  rocha('mao', 'polegar', [[107, 602, 1262], [122, 590, 1284], [145, 606, 1284], [126, 615, 1254], [109, 612, 1261], [114, 625, 1264], [123, 621, 1256], [138, 613, 1260], [120, 628, 1290], [143, 624, 1292]].map((q) => s(...q, t1)).concat([[127, 598, 1312], [141, 612, 1308], [113, 609, 1322], [112, 627, 1322], [117, 633, 1314], [129, 633, 1308]].map((q) => s(...q, 'Hand'))));
+  rocha('mao', 'polegar', [[126, 617, 1261], [140, 609, 1262], [148, 612, 1262], [130, 627, 1246], [118, 621, 1263], [147, 612, 1286], [126, 625, 1286]].map((q) => s(...q, t2)).concat([[156, 634, 1256], [153, 654, 1262], [142, 660, 1262], [140, 640, 1246], [137, 655, 1256], [156, 634, 1286], [151, 653, 1284], [137, 650, 1284]].map((q) => s(...q, t3))));
+  // cravos: três gemas sobre os nós dos dedos
+  const antesC = tris.length, borda = [[-1.08, 0], [-0.5, 0.86], [0.55, 0.9], [1.05, 0.25], [1.05, -0.25], [0.55, -0.9], [-0.5, -0.86]];
+  for (const [a, c, r] of [[60, 28, 0.94], [64.5, -1.5, 0.96], [68, -29, 0.92]]) {
+    const anel = (h, k, d = 0) => [borda.map(([x, z]) => { const q = (x * k + d) * 13.5 * r; return u(a + 0.57 * h + 0.82 * q, 19.5 + 0.82 * h - 0.57 * q, c + z * k * 12.4 * r); }), 'Hand'];
+    loft('cravos', 'cravos', [anel(-10, 0.85), anel(1, 1), anel(5, 0.88), anel(15 * r, 0.1, 0.12)]);
   }
-  const dir = V(...MAO.aberto).normalize(), Mq = quadro(dir), U = V().setFromMatrixColumn(Mq, 2), W = V().setFromMatrixColumn(Mq, 1);
-  volume('mao', 'dedo', [[0.035, 0.043], [0.038, 0.043], [0.036, 0.04], [0.029, 0.031]].map(([a, b], i) => { const p = onde(`HandThumb${i + 1}`); p.x -= CX; return [p, a * K, b * K, ['Hand:.5 HandThumb1:.5', 'HandThumb1:.5 HandThumb2:.5', 'HandThumb2:.5 HandThumb3:.5', 'HandThumb3'][i]]; }), U, W, { perfil: OITO(0.7) });
-  // cravos: uma pirâmide sobre cada um dos três primeiros nós dos dedos
-  const antesC = tris.length;
-  for (const [i, r] of [[0, 1.1], [1, 1.05], [2, 0.95]]) {
-    const p = onde(`Hand${MAO.dedos[i][0]}1`); p.x -= CX; const c = p.clone().add(V(-0.004, 0, 0)), rr = 0.04 * r, base = [[-1.05, 0], [-0.35, 0.9], [0.8, 0.8], [1.15, 0], [0.8, -0.8], [-0.35, -0.9]];
-    const a = (k, y, ex = 0) => [base.map(([x, z]) => V(c.x + x * rr * k + ex, c.y + y, c.z + z * rr * k)), 'Hand:.6 Hand' + MAO.dedos[i][0] + '1:.4'];
-    loft('cravos', 'cravos', [a(0.9, -0.04), a(1, 0.004), a(0.12, 0.046, 0.004)]);
-  }
-  const cravos = tris.splice(antesC);
+  const cravos = tris.splice(antesC); estado.folha = null;
 
+  // o traço usa os blocos inteiros, antes de sumirem as faces escondidas, na pose em que foram desenhados
+  const inteiros = [...tris, ...equipamento, ...cravos].map((t) => Object.assign([...t], { vol: t.vol, zona: t.zona, peca: t.peca })), naFolha = criarPose(new Map(Object.entries(M).map(([j, m]) => [+j, fechada.has(+j) ? m.clone().multiply(fechada.get(+j)) : m])));
+  naFolha.marca(inteiros); const BRACO = /^(mao|antebraco|cravos)/;
+  const tracos = tracar(inteiros, { junto: (a, b) => BRACO.test(a.peca) === BRACO.test(b.peca) || /^braco/.test(a.peca + b.peca) || /^braco/.test(b.peca), slot: (t) => (/^(cinturao|tanga|placas|cravos)$/.test(t.peca) ? t.peca : null), largura: (a) => (a.peca === 'cabeca' ? 0.55 : 1), abreDir: naFolha.abreDir });
   esconder(tris);
-  fecharMaos(tris, { J, onde, MAO });
-  const corpo = tris.length; tris.push(...equipamento, ...cravos); facetar(tris); sombrear(tris);
-  return { corpo: tris.slice(0, corpo), equipamento: tris.slice(corpo) };
+  const corpo = tris.length; tris.push(...equipamento, ...cravos); maos.marca(tris, (t) => /^mao/.test(t.peca)); facetar(tris, 19); sombrear(tris);
+  pincelar(tris, naFolha);
+  for (const t of tris) if (t[0].f) t.forEach((v) => { v.nt = maos.abreDir(t.nf, v.w); });
+  return { corpo: tris.slice(0, corpo), equipamento: tris.slice(corpo), tracos };
 }
