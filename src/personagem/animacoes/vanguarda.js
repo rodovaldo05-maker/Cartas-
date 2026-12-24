@@ -1,6 +1,6 @@
 // VANGUARDA — legionário. Vive atrás do escudo: avança com ele, bate com a face dele e só mostra a mão direita e a bota quando abre uma fresta.
 // O escudo segue o antebraço esquerdo e a ponta dele passa do punho, então o antebraço aponta para baixo. No braço esquerdo, o giro é para onde a face do escudo aponta (0 = frente, + para fora).
-import { fases, cena } from './comum.js';
+import { fases, cena, tombo } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, ESC = { membro: 'Left', escudo: true, mira: false }, TAU = Math.PI * 2, base = { pE: [0.09, 0.24, 2, 0, 8], pD: [0.12, -0.27, 42, 4, 12] };
@@ -88,13 +88,10 @@ export default {
       [0, { q: [0, 0.76, -0.08], qr: [-2, -18, 0], t: [20, 6, 0], L: [-22, -34, 0.76, 144, 0], pE: { ar: [2, -60, 0.92], ponta: 20 }, pD: { ar: [170, -62, 0.86], ponta: 20 } }],
       [0.26, { q: [0, 0.7, -0.06], qr: [10, -24, 0], t: [18, 10, 0], pE: [0.1, 0.3, 2, 14, 12], pD: [0.13, -0.32, 42, 20, 16] }], [0.42, { q: [0, 0.8, -0.04] }]),
     // crava o escudo no chão e se ergue apoiado nele
-    tombo: cena(0.95, { bate: 0.22, solto: true, rapido: 24 },
+    tombo: tombo({ dur: 1.36, peso: 0.6, punho: 0.9, muda: { apoia: { L: [24, -30, 0.86, 100, 10] }, senta: { L: [6, -26, 0.9, 110, 0] }, firma: { L: [2, -26, 0.92, 112, 0] }, empurra: { L: [-2, -34, 0.94, 112, 0] }, agacha: { L: [-6, -42, 0.92, 114, 0] } } },
       [0, { q: [0, 0.76, -0.1], qr: [-24, 0, 0], t: [-14, 6, 0], c: [-18, 0, 0], olho: 0, L: [30, -30, 0.8, 90, 20], R: [50, -4, 0.8, 40, 10], mR: 0.3, pE: { ar: [6, -52, 0.86], ponta: 10 }, pD: { ar: [8, -64, 0.8], ponta: 10 } }],
       [0.12, { q: [0, 0.42, -0.24], qr: [-60, 0, 0], t: [-4, 4, 0], c: [2, 0, 0], olho: 0, L: [30, -50, 0.8, 90, 10], R: [70, -20, 0.85, 40, 20], fL: 1, fR: 1, mR: 0.3, pE: { ar: [8, 2, 0.86], ponta: 16 }, pD: { ar: [10, -14, 0.8], ponta: 16 } }],
-      [0.22, { q: [0, 0.02, -0.22], qr: [-86, 0, 0], t: [6, 2, 0], c: [18, 0, 0], olho: 0, L: [10, -56, 0.8, 90, 0], R: [84, -30, 0.9, 20, 60], fL: 1, fR: 1, pE: { ar: [10, 32, 0.82], ponta: 16 }, pD: { ar: [12, 22, 0.76], ponta: 16 } }, 1],
-      [0.4, { q: [0, 0.04, -0.18], qr: [-64, 20, 0], t: [30, 10, 0], c: [10, 0, 0], olho: 0.3, L: [30, -20, 0.86, 90, 40], R: [80, -50, 0.86, 20, 60], fR: 1, pE: { ar: [12, 0, 0.62], ponta: 0, j: 14 }, pD: { ar: [10, -6, 0.5], ponta: 0, j: 24 } }],
-      [0.6, { q: [0, 0.34, -0.04], qr: [6, -6, 0], t: [30, 0, 0], c: [-4, 0, 0], olho: 1, L: [0, -40, 0.96, 110, 0], R: [-26, -30, 0.7, 50, 50], sL: 14, pE: [0.1, 0.3, 4, 0, 14], pD: [0.08, -0.3, 16, 64, 4] }],
-      [0.78, { q: [0, 0.56, 0.02], qr: [16, -14, 0], t: [22, 6, 0], L: [-10, -46, 0.92, 116, 0], R: [0, -30, 0.6, 46, 40], pE: [0.1, 0.32, 4, 0, 14], pD: [0.1, -0.3, 30, 44, 8] }], [0.95, {}]),
+      [0.22, { q: [0, 0.02, -0.22], qr: [-86, 0, 0], t: [6, 2, 0], c: [18, 0, 0], olho: 0, L: [10, -56, 0.8, 90, 0], R: [84, -30, 0.9, 20, 60], fL: 1, fR: 1, pE: { ar: [10, 32, 0.82], ponta: 16 }, pD: { ar: [12, 22, 0.76], ponta: 16 } }, 1]),
     // prende contra o escudo e estoura com o ombro
     arremessar: cena(0.85, { membro: 'Left', maos: 'R' },
       [0, { q: [0, 0.78, 0.04], qr: [12, -20, 0], t: [16, 6, 0], L: [-10, -30, 0.84, 144, 0], R: [-6, 10, 0.94, 70, 60], mR: 0.5, pE: [0.09, 0.34, 2, 0, 10], pD: [0.12, -0.28, 40, 22, 10] }],

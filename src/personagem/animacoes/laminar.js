@@ -1,6 +1,6 @@
 // LAMINAR — duas lâminas presas nos antebraços. Fica de perfil, na ponta dos pés, e corta com o corpo todo: cada golpe já é o começo do próximo giro.
 // A lâmina segue o antebraço e passa do punho: o que corta é a varredura do braço, então os braços vão longos e o corpo gira junto.
-import { fases, cena } from './comum.js';
+import { fases, cena, tombo } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, LAM = { lamina: true }, TAU = Math.PI * 2;
@@ -99,13 +99,10 @@ export default {
     esquivaTras: cena(0.3, { solto: true, rapido: 55 }, [0, { q: [0, 0.78, -0.12], qr: [-8, -20, 0], t: [26, 6, 0], L: [-20, 4, 0.7, 40, 60], R: [40, 10, 0.7, 60, 70], pE: { ar: [2, -44, 0.92], ponta: 40 }, pD: { ar: [172, -66, 0.7], ponta: 40 } }],
       [0.2, { q: [0, 0.68, -0.08], qr: [8, -40, 0], t: [22, 12, 0], L: [0, -30, 0.86, 40, 60], R: [100, 0, 0.9, 60, 70], pE: [0.02, 0.36, -4, 10, 8], pD: [0.07, -0.28, 56, 30, 16] }], [0.3, { q: [0, 0.8, -0.05] }]),
     // recolhe as pernas, chuta para o alto e já cai em pé, girando
-    tombo: cena(0.95, { bate: 0.2, solto: true, rapido: 28, girando: [0.5, 0.86] },
+    tombo: tombo({ bate: 0.2, dur: 1.2, rapido: 28 },
       [0, { q: [0, 0.8, -0.08], qr: [-26, 0, 0], t: [-16, 6, 0], c: [-20, 0, 0], olho: 0, L: [60, 10, 0.9, 40, 30], R: [70, 0, 0.9, 40, 30], pE: { ar: [6, -46, 0.86], ponta: 34 }, pD: { ar: [8, -62, 0.8], ponta: 34 } }],
       [0.11, { q: [0, 0.44, -0.22], qr: [-64, 0, 0], t: [0, 4, 0], olho: 0, L: [80, -4, 0.92, 30, 60], R: [84, -10, 0.92, 30, 60], fL: 1, fR: 1, pE: { ar: [6, 6, 0.86], ponta: 34 }, pD: { ar: [8, -8, 0.8], ponta: 34 } }],
-      [0.2, { q: [0, 0.02, -0.2], qr: [-88, 0, 0], t: [8, 0, 0], c: [16, 0, 0], olho: 0, L: [86, -10, 0.95, 20, 80], R: [86, -16, 0.95, 20, 80], fL: 1, fR: 1, pE: { ar: [6, 40, 0.84], ponta: 30 }, pD: { ar: [8, 30, 0.8], ponta: 30 } }, 1],
-      [0.44, { q: [0, 0.12, -0.22], qr: [-128, 0, 0], t: [30, 0, 0], c: [26, 0, 0], olho: 0, L: [60, -30, 0.9, 40, 70], R: [60, -30, 0.9, 40, 70], fL: 1, fR: 1, pE: { ar: [4, 100, 0.5], ponta: 30, j: 6 }, pD: { ar: [4, 104, 0.52], ponta: 30, j: 6 } }],
-      [0.6, { q: [0, 0.6, 0.02], qr: [-54, 0, 0], t: [-10, 0, 0], c: [0, 0, 0], olho: 0, L: [90, 0, 0.92, 50, 70], R: [90, 0, 0.92, 50, 70], pE: { ar: [6, -14, 0.96], ponta: 40, j: 4 }, pD: { ar: [8, -24, 0.94], ponta: 40, j: 4 } }],
-      [0.78, { q: [0, 0.66, 0.02], qr: [16, -20, 0], t: [24, 6, 0], L: [80, -10, 0.94, 50, 70], R: [96, 0, 0.94, 60, 70], pE: [0.04, 0.26, 0, 10, 14], pD: [0.07, -0.26, 50, 30, 14] }], [0.95, {}]),
+      [0.2, { q: [0, 0.02, -0.2], qr: [-88, 0, 0], t: [8, 0, 0], c: [16, 0, 0], olho: 0, L: [86, -10, 0.95, 20, 80], R: [86, -16, 0.95, 20, 80], fL: 1, fR: 1, pE: { ar: [6, 40, 0.84], ponta: 30 }, pD: { ar: [8, 30, 0.8], ponta: 30 } }, 1]),
     // dá a volta no alvo cortando duas vezes e salta para trás
     arremessar: cena(0.9, { membro: 'Right', ...LAM, solto: true },
       [0, { q: [0, 0.78, 0], qr: [12, -30, 0], t: [16, 0, 0], L: [-20, 0, 0.7, 40, 60], R: [96, 20, 0.9, 80, 80], pE: { ar: [20, -70, 0.9], ponta: 30 }, pD: { ar: [150, -60, 0.86], ponta: 40 } }],

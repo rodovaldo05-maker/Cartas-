@@ -7,7 +7,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright'), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), saida = path.join(root, 'assets/personagem/retratos');
 const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await nav.newPage({ viewport: { width: 700, height: 600 } });
 await p.goto(pathToFileURL(path.join(root, 'ArenaPersonagem.html')).href); await p.waitForFunction('window.__arena', null, { timeout: 30000 }); mkdirSync(saida, { recursive: true });
-for (const [id, y, d, a] of [['original', 2.1, 3.4, 0.5], ['bruto', 2.06, 4.4, 0.5], ['septico', 2.06, 3.8, 0.45], ['vanguarda', 2.14, 4, 0.5], ['automato', 2.12, 3.8, 0.45], ['laminar', 2.16, 3.7, 0.5]]) {
+for (const [id, y, d, a] of [['original', 2.1, 3.4, 0.5], ['bruto', 2.06, 4.4, 0.5], ['septico', 2.06, 3.8, 0.45], ['vanguarda', 2.14, 4, 0.5], ['automato', 2.12, 3.8, 0.45], ['laminar', 2.16, 3.7, 0.5], ['lobisomem', 2.3, 4.2, 0.5]]) {
   const url = await p.evaluate(([id, y, d, a]) => {
     const A = window.__arena, h = A.heroi; A.congela = true; h.vira(id, Object.values(A.NATUREZAS[id].conjuntos)[0]); h.nasce(0, 0, 0); h.b.fazer('pose'); h.foco = false; for (let i = 0; i < 40; i++) A.passo(1 / 60);
     const W = 384, H = 440, foto = (fundo) => { const c = document.createElement('canvas'); c.width = W; c.height = H; A.fotografa(c, h.b.visual, { y, d, a, fov: 20, fundo }); return c.getContext('2d').getImageData(0, 0, W, H).data; };

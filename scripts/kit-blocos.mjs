@@ -1,5 +1,5 @@
 // Ferramentas para modelar corpos em blocos: volumes facetados fechados, com pesos por osso e cópia espelhada.
-// Usado por corpo-blocos.mjs (lutador original), corpo-bruto.mjs, corpo-septico.mjs, corpo-vanguarda.mjs, corpo-automato.mjs e corpo-laminar.mjs (variantes).
+// Usado por corpo-blocos.mjs (lutador original), corpo-bruto.mjs, corpo-septico.mjs, corpo-vanguarda.mjs, corpo-automato.mjs, corpo-laminar.mjs e corpo-lobisomem.mjs (variantes).
 import * as T from 'three';
 import { ConvexHull } from 'three/examples/jsm/math/ConvexHull.js';
 export const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -77,7 +77,7 @@ export function criarKit({ J, CX, troca, COLUNA }) {
   function guarda(peca, tag, novos, par) {
     volumes++; if (estado.mix) novos = novos.map((t) => t.map((v) => (v.mix ? v : { ...v, mix: estado.mix(v.p) }))); if (estado.corta) novos = estado.corta(novos, tag, peca); if (estado.folha) novos = novos.map((t) => t.map((v) => ({ ...v, s: v.p, p: estado.folha(v.p, v.w) })));
     for (const t of novos) { t.vol = volumes; t.osso = principal(t[0].w); t.peca = peca + (par ? 'E' : ''); t.tag = tag; t.zona = estado.zona; tris.push(t); }
-    if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos|frisos|joelheiras|engrenagens|canos|alcas|laminas|ombreiras|aletas)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
+    if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos|frisos|joelheiras|engrenagens|canos|alcas|laminas|ombreiras|aletas|cauda|cara|pelame|crista|mascara|elmo|mcranio|mlua|mrubra|coleira|algemas|cinto|tornozeleiras)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
   }
   /** Volume entre anéis de pontos livres (x a partir do eixo do corpo). `uv` marca as arestas para a textura de linhas; `u` é a coluna do anel, usada nos recortes. */
   function loft(peca, tag, aneis, { par = true } = {}) {
@@ -149,21 +149,22 @@ export function criarKit({ J, CX, troca, COLUNA }) {
   }
   /** Bloco traçado face a face, como na folha: `pontos` é { nome: [x, y, z] (com `w` próprio se precisar) } e cada face é um texto com os nomes em volta dela.
    *  Um número no fim da face ("A B C +.1") clareia ou escurece só aquela faceta, como nas pinceladas da folha, e mantém a quina em volta dela; `@.8` troca a primeira cor da mistura (ácido, bronze) só naquela faceta.
-   *  O sentido das faces se acerta sozinho pelas arestas em comum, e as bocas que ficarem abertas são fechadas: `funda` > 0 afunda o fecho para dentro do bloco (membro oco); < 0 leva o fecho para trás (casca encostada no corpo). */
-  function malha(peca, tag, pontos, faces, w, { par = true, funda = 0.03 } = {}) {
+   *  O sentido das faces se acerta sozinho pelas arestas em comum, e as bocas que ficarem abertas são fechadas: `funda` > 0 afunda o fecho para dentro do bloco (membro oco); < 0 leva o fecho para trás (casca encostada no corpo). `furo` vale para as bocas menores: um buraco no meio da casca. */
+  function malha(peca, tag, pontos, faces, w, { par = true, funda = 0.03, furo = funda, frente = null, raiz = false } = {}) { // `raiz`: ao virar uma face, mantém o primeiro ponto como raiz do leque, para os dois lados saírem iguais. `frente`: para chapas, o lado que fica à vista; os fechos recuam para o outro
     const P = Object.fromEntries(Object.entries(pontos).map(([n, q]) => { const p = V(q.x + CX, q.y, q.z); return [n, { p, w: peso(q.w || w, p) }]; })), tom = faces.map((f) => +(f.match(/ ([+-][\d.]+)/) || [0, 0])[1]), cor1 = faces.map((f) => (f.match(/ @([\d.]+)/) || [])[1]), L = faces.map((f) => f.replace(/ [+@-][\d.]+/g, '').split(' ')), arestas = new Map(), nome = (a, b) => (a < b ? a + ' ' + b : b + ' ' + a);
     L.forEach((f, i) => f.forEach((a, k) => { if (!P[a]) throw new Error(`${tag}: falta o ponto ${a}`); const c = nome(a, f[(k + 1) % f.length]); if (!arestas.has(c)) arestas.set(c, []); arestas.get(c).push(i); }));
     for (const [c, l] of arestas) if (l.length > 2) throw new Error(`${tag}: aresta ${c} em ${l.length} faces`);
     const tem = (f, a, b) => f.some((q, k) => q === a && f[(k + 1) % f.length] === b), visto = new Set([0]), fila = [0];
-    while (fila.length) { const i = fila.pop(), f = L[i]; f.forEach((a, k) => { const b = f[(k + 1) % f.length]; for (const o of arestas.get(nome(a, b))) if (!visto.has(o)) { if (tem(L[o], a, b)) L[o].reverse(); visto.add(o); fila.push(o); } }); }
+    while (fila.length) { const i = fila.pop(), f = L[i]; f.forEach((a, k) => { const b = f[(k + 1) % f.length]; for (const o of arestas.get(nome(a, b))) if (!visto.has(o)) { if (tem(L[o], a, b)) L[o] = raiz ? [L[o][0], ...L[o].slice(1).reverse()] : L[o].reverse(); visto.add(o); fila.push(o); } }); }
     if (visto.size !== L.length) throw new Error(`${tag}: ${L.length - visto.size} faces soltas`);
     const viz = new Map(); for (const [c, l] of arestas) if (l.length === 1) { const [a, b] = c.split(' '), f = L[l[0]]; tem(f, a, b) ? viz.set(b, a) : viz.set(a, b); }
     const meio = Object.values(P).reduce((o, q) => o.add(q.p), V()).divideScalar(Object.keys(P).length), fechos = [];
-    for (let n = 0; viz.size; n++) { const volta = []; let a = viz.keys().next().value; while (viz.has(a)) { volta.push(a); const b = viz.get(a); viz.delete(a); a = b; } const o = volta.reduce((s, q) => s.add(P[q].p), V()).divideScalar(volta.length), fora = V(); volta.forEach((q, i) => fora.add(P[q].p.clone().sub(o).cross(P[volta[(i + 1) % volta.length]].p.clone().sub(o)))); fechos.push([o, fora.normalize()]); P['_' + n] = { p: o, w: P[volta[0]].w }; volta.forEach((q, i) => L.push(['_' + n, q, volta[(i + 1) % volta.length]])); }
+    for (let n = 0; viz.size; n++) { const volta = []; let a = viz.keys().next().value; while (viz.has(a)) { volta.push(a); const b = viz.get(a); viz.delete(a); a = b; } const o = volta.reduce((s, q) => s.add(P[q].p), V()).divideScalar(volta.length), fora = V(); volta.forEach((q, i) => fora.add(P[q].p.clone().sub(o).cross(P[volta[(i + 1) % volta.length]].p.clone().sub(o)))); fechos.push([o, fora.normalize(), volta.length]); P['_' + n] = { p: o, w: P[volta[0]].w }; volta.forEach((q, i) => L.push(['_' + n, q, volta[(i + 1) % volta.length]])); }
     const pinta = (q, k) => { if (!(tom[k] || cor1[k]) || !estado.mix) return q; const m = q.mix || estado.mix(q.p); return { ...q, ton: tom[k] + 9 * (cor1[k] ?? 0), mix: [cor1[k] === undefined ? m[0] : +cor1[k], m[1], m[2] + tom[k], m[3]] }; };
     let novos = L.flatMap((f, k) => f.slice(2).map((c, i) => [{ ...P[f[0]], uv: [0, 0] }, { ...P[f[i + 1]], uv: [1, 0] }, { ...P[c], uv: [1, 1] }].map((q) => pinta(q, k)))), vol = 0;
     for (const [a, b, c] of novos) vol += a.p.clone().sub(meio).dot(b.p.clone().sub(meio).cross(c.p.clone().sub(meio)));
-    for (const [o, fora] of fechos) o.addScaledVector(fora, vol < 0 ? funda : -funda); // o ponto é o mesmo em todas as faces do fecho
+    const maior = Math.max(...fechos.map((f) => f[2])); let achou = false; if (!frente) for (const [o, fora, n] of fechos) { const k = n === maior && !achou ? (achou = true, funda) : furo; o.addScaledVector(fora, vol < 0 ? k : -k); } // o ponto é o mesmo em todas as faces do fecho
+    if (frente) { const F = V(...frente).normalize(), n = V(); for (const f of L.slice(0, faces.length)) for (let i = 2; i < f.length; i++) n.add(P[f[i - 1]].p.clone().sub(P[f[0]].p).cross(P[f[i]].p.clone().sub(P[f[0]].p))); vol = n.dot(F); for (const [o, , n] of fechos) o.addScaledVector(F, -Math.abs(n === maior ? funda : furo)); }
     if (vol < 0) novos = novos.map((t) => t.reverse()); guarda(peca, tag, novos.filter(([a, b, c]) => b.p.clone().sub(a.p).cross(c.p.clone().sub(a.p)).lengthSq() > 1e-14), par);
   }
   /** Encosta um ponto na superfície já desenhada: raio que vem de fora, na direção contrária a `n`. Pontos na pose da folha, com x a partir do eixo do corpo. */
@@ -287,7 +288,7 @@ export function tracar(tris, { slot = () => null, junto = () => true, largura = 
   for (const { A, B, ka, kb, some } of segs) {
     if (some || soma.get(raiz(ka)) < 0.035) continue; const lg = largura(A.t, B.t);
     const vert = ({ p, A: { t, ps } }, d) => { T.Triangle.getBarycoord(p, ...ps, bari); const w = new Map(), q = V(); [bari.x, bari.y, bari.z].forEach((x, j) => { q.addScaledVector(t[j].p, x); for (const [o, y] of t[j].w) w.set(o, (w.get(o) || 0) + Math.max(0, x) * y); }); return { p: q, w, nt: abreDir(d, w).multiplyScalar(lg), uv: [0.5, 0.5], ao: 1 }; };
-    const a = pontas.get(ka), b = pontas.get(kb), q = [vert(a, a.dA), vert(b, b.dA), vert(b, b.dB), vert(a, a.dB)], s = slot(A.t) || slot(B.t);
+    const a = pontas.get(ka), b = pontas.get(kb), q = [vert(a, a.dA), vert(b, b.dA), vert(b, b.dB), vert(a, a.dB)], s = slot(A.t, B.t) || slot(B.t, A.t);
     for (const f of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { f.zona = 'tinta'; f.peca = s || 'tracos'; sai.push(f); }
   }
   return sai;
@@ -310,21 +311,22 @@ export function pincelar(tris, pose, enrola = () => false) {
 }
 
 /** Tira as faces totalmente dentro de outro bloco do mesmo osso: nunca aparecem. */
-export function esconder(tris) {
+export function esconder(tris, cobre = () => true) { // `cobre(bloco, face)`: falso quando o bloco pode sair de cena e não deve furar o que está atrás
   const g = new Map(); for (const t of tris) { if (!g.has(t.vol)) g.set(t.vol, { t: [], b: new T.Box3() }); const q = g.get(t.vol); q.t.push(t); t.forEach((v) => q.b.expandByPoint(v.p)); }
   for (const q of g.values()) q.F = soltas(q.t.map((t) => t.map((v) => v.p))); const D = V(0.577, 0.601, 0.553).normalize();
   const dentro = (p, q) => { if (!q.b.containsPoint(p)) return false; let n = 0; for (let i = 0; i < q.t.length; i++) if (raioFace(q.F, i, p.x, p.y, p.z, D.x, D.y, D.z) >= 0) n++; return n % 2 === 1; };
-  const some = tris.filter((t) => { const ps = [...t.map((v) => v.p), t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3)]; for (const [k, q] of g) if (k !== t.vol && q.t[0].osso === t.osso && t.every((v) => (v.w.get(t.osso) || 0) > 0.6) && ps.every((p) => dentro(p, q))) return true; return false; });
+  const some = tris.filter((t) => { const ps = [...t.map((v) => v.p), t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3)]; for (const [k, q] of g) if (k !== t.vol && cobre(q.t[0], t) && q.t[0].osso === t.osso && t.every((v) => (v.w.get(t.osso) || 0) > 0.6) && ps.every((p) => dentro(p, q))) return true; return false; });
   const fora = new Set(some); tris.splice(0, tris.length, ...tris.filter((t) => !fora.has(t)));
 }
 
 /** Sombra de contato: escurece os vértices perto (ou dentro) de outros blocos. Vai para a cor de vértice do GLB. */
-export function sombrear(tris) {
+/** `alvos`: as faces que recebem a sombra; `tris`: tudo o que tapa a luz. */
+export function sombrear(tris, alvos = tris) {
   const cache = new Map(), em = (v) => v.f || v.p;
   const caixas = []; for (let i = 0; i < tris.length; i += 12) { const g = tris.slice(i, i + 12).map((t) => { const p = t.map(em); return { F: soltas([p]), b: new T.Box3().setFromPoints(p) }; }), b = new T.Box3(); g.forEach((q) => b.union(q.b)); caixas.push({ g, b }); }
   const dirs = [], RAIOS = +process.env.RAIOS || 40; for (let i = 0; i < RAIOS; i++) { const y = 1 - (i + 0.5) / RAIOS * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; dirs.push(V(Math.cos(a) * r, y, Math.sin(a) * r)); }
   const ALC = 0.11;
-  for (const t of tris) {
+  for (const t of alvos) {
     const normal = (p) => p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(), r0 = normal(t.map((v) => v.p)), ps = t.map(em), n = normal(ps), m = ps[0].clone().add(ps[1]).add(ps[2]).divideScalar(3);
     for (let i = 0; i < 3; i++) {
       const v = t[i], k = [Math.abs(v.p.x - 0.01), v.p.y, v.p.z, Math.abs(r0.x), r0.y, r0.z].map((q) => Math.round(q * 400)).join();

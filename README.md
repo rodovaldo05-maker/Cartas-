@@ -137,10 +137,10 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, seis lutadores, luta contra um rival, torre, treino e guarda-roupa.
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, sete lutadores, luta contra um rival, torre, treino e guarda-roupa.
 
 ```bash
-npm run personagem:modelo   # refaz os seis modelos a partir do esqueleto base
+npm run personagem:modelo   # refaz os sete modelos a partir do esqueleto base
 npm run personagem          # gera ArenaPersonagem.html
 NODE_PATH=$(npm root -g) node scripts/retratos.mjs   # refaz as fotos do menu (depois de gerar o jogo; precisa do Playwright)
 ```
@@ -157,14 +157,17 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | **Vanguarda**, a Muralha de Aço (defesa, metal) | **Baluarte:** o escudo barra 92% do dano e cada golpe absorvido vira energia; a cada 3 bloqueios, o próximo golpe de escudo rompe a guarda | **Investida de Escudo:** corre em linha reta, atropela e atordoa. 2ª vez, na batida: pulso hexagonal que atordoa de novo |
 | **Autômato**, o Coração de Caldeira (vapor, agilidade e alcance) | **Pressão Constante:** esquiva bem-sucedida ou golpe de vapor sobe um nível: ataques 10% mais rápidos por 4 s, até 3 níveis | **Jato Propulsor:** salto a vapor com pisão que joga para o alto. 2ª vez, no ar: queda vertical mais forte. 3ª vez, se acertar: vapor escaldante |
 | **Laminar**, o Fio Carmesim (corte, velocidade) | **Fio de Navalha:** a cada 4 golpes sem perder o combo, ataca 15% mais rápido (até 2 vezes) e os cortes fazem sangrar | **Dança Carmesim:** atravessa o alvo com um corte em X. 2ª vez: gira e corta na volta. 3ª vez: salta, crava as lâminas, e o corte explode |
+| **Lobisomem**, o Uivo do Abismo (fera, éter) | **Fúria Acorrentada:** cada garra que acerta enche o Frenesi, até 3 cargas; cheio, o próximo golpe fere 25% mais e devolve 8% da vida | **Corrente do Abismo:** salta em arco baixo e rasga o rival. 2ª vez, se tocar nele: chute duplo no ar. 3ª vez: crava as garras no chão, e um pulso suga vida e joga longe |
 
-Soco e chute formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início). A sequência espera 14 quadros depois de cada golpe pelo próximo comando. Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia.
+Soco e chute formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início). A sequência espera 14 quadros depois de cada golpe pelo próximo comando. Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
+
+Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e volta), esquiva 18, entrada na defesa 6. Cancelamentos principais: S2 → C e H1 → H2 → H3.
 
 ### Telas
 
-- **Início:** os seis lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira.
+- **Início:** os sete lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira.
 - **Lutar:** escolha do rival e do nível (Aprendiz, Guerreiro ou Mestre), melhor de três rounds.
-- **Torre:** seis andares de um round, cada um mais difícil: os outros cinco corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
+- **Torre:** sete andares de um round, cada um mais difícil: os outros seis corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
 - **Treino:** sequências para cumprir, botão **Ver**, rival parado, na defensiva ou lutando, e desafio de dano em 30 segundos.
 - **Visual:** nove a onze conjuntos prontos por corpo e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
 - **Opções:** volume, hora do dia (pôr do sol, noite de lua, amanhecer), imagem leve, tamanho dos botões, controles para canhoto, vibração, tremor da tela e câmera lenta.
@@ -184,8 +187,8 @@ Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chave
 Vale para tudo o que for criado neste jogo:
 
 - **Estilo:** low poly com cel-shading sutil e contorno escuro a tinta. Corpo musculoso em placas facetadas, superfícies foscas, sem textura realista.
-- **Herói:** o Cerne é talhado em madeira clara, com veios, anéis de crescimento na testa, casca nos ombros e seiva em ciano nas fendas; luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco. A pedra dele leva manchas de pincel angulosas, faces de baixo em ardósia escura, quinas claras e linha de tinta entre os blocos. **Séptico:** verde-oliva escuro com amarelo-ácido fosco, carne porosa exposta e armadura preta; os efeitos de ácido usam esse mesmo amarelo-esverdeado. **Vanguarda:** azul-aço escuro com molduras em bronze fosco e juntas em cinza-ferro; a guarda e a corrida são em ciano, a pancada em dourado. **Autômato:** latão e cobre oxidado com azinhavre, vapor em âmbar e branco-acinzentado. **Laminar:** aço claro, carmesim e grafite, com rastros de corte finos.
-- **Enfeites:** cada corpo só usa o que combina com a matéria dele. Cerne: galhos, folhas, casca, corda e bambu. Bruto: cristal, laje, runa, corrente e lava. Séptico: quitina, membrana, osso e fungo. Vanguarda: aço rebitado, bronze, crina e armas. Autômato: caldeira, mostrador, válvula e vidro aceso. Laminar: lâminas, placas atadas e pano ao vento.
+- **Herói:** o Cerne é talhado em madeira clara, com veios, anéis de crescimento na testa, casca nos ombros e seiva em ciano nas fendas; luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco. A pedra dele leva manchas de pincel angulosas, faces de baixo em ardósia escura, quinas claras e linha de tinta entre os blocos. **Séptico:** verde-oliva escuro com amarelo-ácido fosco, carne porosa exposta e armadura preta; os efeitos de ácido usam esse mesmo amarelo-esverdeado. **Vanguarda:** azul-aço escuro com molduras em bronze fosco e juntas em cinza-ferro; a guarda e a corrida são em ciano, a pancada em dourado. **Autômato:** latão e cobre oxidado com azinhavre, vapor em âmbar e branco-acinzentado. **Laminar:** aço claro, carmesim e grafite, com rastros de corte finos. **Lobisomem:** pelo roxo-escuro facetado com marcas em magenta-violeta, ouro velho, jade e núcleo ciano; os arcos dele são finos, serrilhados, em magenta com ponta branco-ciano.
+- **Enfeites:** cada corpo só usa o que combina com a matéria dele. Cerne: galhos, folhas, casca, corda e bambu. Bruto: cristal, laje, runa, corrente e lava. Séptico: quitina, membrana, osso e fungo. Vanguarda: aço rebitado, bronze, crina e armas. Autômato: caldeira, mostrador, válvula e vidro aceso. Laminar: lâminas, placas atadas e pano ao vento. Lobisomem: ouro rachado, osso, ferro partido, trapos e cristal do abismo; a máscara faz parte dele, e o rosto só fica à mostra quando alguém escolhe **Rosto descoberto**.
 - **Cenário:** ruínas geométricas em pedra e areia dessaturadas, céu de índigo a dourado, luz lateral quente e névoa baixa.
 - **Efeitos:** geometria chapada (arcos translúcidos, estilhaços triangulares, anéis hexagonais). Golpe e impacto em laranja/dourado; energia, defesa e esquiva em ciano.
 - **HUD:** hexágonos translúcidos com borda fina. Vida e energia no alto à esquerda, combo no alto à direita, analógico embaixo à esquerda e ações em arco embaixo à direita. As telas usam os mesmos hexágonos e cantos chanfrados, com dourado para a ação principal e ciano para o que está escolhido.
@@ -206,7 +209,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/animacoes/` | movimentos comuns (`comum.js`) e o estilo de cada corpo |
 | `src/personagem/boneco.js` | monta o boneco, veste as peças e aplica a pose |
 | `src/personagem/materiais.js` | cel-shading, contorno a tinta, matérias, pinturas e acabamentos |
-| `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
+| `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
 | `src/personagem/auras.js` | auras |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes e sombra de contato |
@@ -215,7 +218,7 @@ Vale para tudo o que for criado neste jogo:
 
 ### Modelo
 
-`personagem-blocos.glb`, o Cerne, tem os 52 ossos do esqueleto Mixamo (com pulso e 3 por dedo). O corpo (`corpo`, sempre visível) são 15 peças: cabeça, tronco, quadril e, de cada lado, braço, antebraço, mão, coxa, canela e pé; as fendas acesas ficam no slot `fendas`. Cada vértice leva os atributos `_VEIO` (por onde corre o veio da madeira naquele bloco) e `_MISTURA` (casca, junta e tom), que o material usa para desenhar veios, anéis e casca sem textura. Tudo o que ele veste vem de `enfeites/madeira.js`. Nos seis modelos, cada peça é um nó `slot_opcao` com `extras` `{ slot, opcao, rotulo }`.
+`personagem-blocos.glb`, o Cerne, tem os 52 ossos do esqueleto Mixamo (com pulso e 3 por dedo). O corpo (`corpo`, sempre visível) são 15 peças: cabeça, tronco, quadril e, de cada lado, braço, antebraço, mão, coxa, canela e pé; as fendas acesas ficam no slot `fendas`. Cada vértice leva os atributos `_VEIO` (por onde corre o veio da madeira naquele bloco) e `_MISTURA` (casca, junta e tom), que o material usa para desenhar veios, anéis e casca sem textura. Tudo o que ele veste vem de `enfeites/madeira.js`. Nos sete modelos, cada peça é um nó `slot_opcao` com `extras` `{ slot, opcao, rotulo }`.
 
 `personagem-bruto.glb` tem 54 ossos: os mesmos 52 e `PanoF` e `PanoT`, que balançam a tanga. O corpo tem as mesmas 15 peças, e o equipamento são os slots `cinturao` (pedra), `tanga` (dupla), `placas` (duplas) e `cravos` (piramide). As zonas são `principal` (pedra), `junta` (argila), `pano` e `sombra`. As linhas de tinta entre os blocos são geometria: as do corpo ficam no slot `tracos`, sempre visível, e as de cada equipamento na zona `tinta` dele, para sumirem junto com a peça.
 
@@ -227,8 +230,10 @@ Vale para tudo o que for criado neste jogo:
 
 `personagem-laminar.glb` tem 56 ossos: os 52 e um para cada lâmina de antebraço e cada tasseta. Os slots são `laminas` (gêmeas), `ombreiras` (pontas), `placas` (duplas) e `aletas` (grevas).
 
+`personagem-lobisomem.glb` tem 65 ossos: os 52 e um para a mandíbula, cada orelha, a juba, a coleira, três elos da corrente e cinco da cauda. A cabeça foi esculpida em tamanho maior e entra na proporção do corpo pela escala do osso `Head` (`TAMANHO`, em `montar-lobisomem.mjs`), que leva junto máscaras e enfeites. O rosto fica em slots próprios (`cara`, `pelame` e `crista`), que somem quando uma peça com `tapa` os cobre. O equipamento são os slots `mascara` (nucleo, elmo, cranio, lua e rubra), `coleira` (espinhos), `algemas` (jade), `cinto` (tanga) e `tornozeleiras` (bronze).
+
 Os materiais têm nome de zona (`principal`, `junta`, `brilho`…), então dá para trocar a cor de cada zona.
 
-O arquivo só traz a animação de guarda. Andar, correr, golpes, defesa, habilidade, arremesso, esquiva, dano, queda e vitória são calculados em `motor.js`, com as poses de `animacoes/`. `personagem-base.glb` é o arquivo original e fica porque fornece o esqueleto e essa animação.
+O arquivo só traz a animação de guarda. Andar, correr, golpes, defesa, habilidade, arremesso, esquiva, dano, queda, levantada e vitória são calculados em `motor.js`, com as poses de `animacoes/`. `personagem-base.glb` é o arquivo original e fica porque fornece o esqueleto e essa animação.
 
 Modelo base: *Animated Character Base*, por J-Toastie. Confira a licença na página de origem antes de publicar o jogo.

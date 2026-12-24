@@ -93,7 +93,7 @@ export class Esqueleto {
       const c = r[l + 'Leg'].clone().sub(r[l + 'UpLeg']).normalize(), t = r[l + 'Foot'].clone().sub(r[l + 'Leg']).normalize(), a2 = d(l + 'UpLeg', l + 'Leg'), b2 = d(l + 'Leg', l + 'Foot');
       this.perna[l] = { a: a2, b: b2, L: a2 + b2, ic: base(new T.Quaternion(), c, X).clone().invert(), it: base(new T.Quaternion(), t, X).clone().invert(), bola: r[l + 'ToeBase'].clone().sub(r[l + 'Foot']), x0: (r[l + 'UpLeg'].x - this.cx) * s };
     }
-    this.L = this.perna.Left.L; this.tornozelo = r.LeftFoot.y; this.bacia = r.Hips.y - r.LeftUpLeg.y; this.zq = r.LeftUpLeg.z; this.pes = { Left: V(), Right: V() }; this.maos = { Left: V(), Right: V() }; this.cot = { Left: V(), Right: V() }; this.alcanca = 0;
+    this.L = this.perna.Left.L; this.tornozelo = r.LeftFoot.y; this.bacia = r.Hips.y - r.LeftUpLeg.y; this.pata = this.tornozelo > 0.35; this.zq = r.LeftUpLeg.z - (this.pata ? 0.14 : 0); /* pata de lobo: o calcanhar fica no alto e atrás; quem pisa é a bola do pé */ this.pes = { Left: V(), Right: V() }; this.maos = { Left: V(), Right: V() }; this.cot = { Left: V(), Right: V() }; this.alcanca = 0;
     this.quadril = V();
   }
   /** Tornozelo plantado (pé inteiro no chão), nos eixos do personagem. */
@@ -102,11 +102,11 @@ export class Esqueleto {
   resolve(c, { olhar, plantado = {}, chao = 0 } = {}) {
     const { r, W, P, L } = this, q = qa, C = (n) => c[I[n]];
     // bacia
-    gira(W.Hips, C('qi'), C('qg'), C('qt')); P.Hips.set(this.cx + C('qx') * L, this.tornozelo + C('qy') * L + this.bacia, r.Hips.z + C('qz') * L);
+    gira(W.Hips, C('qi'), C('qg'), C('qt')); P.Hips.set(this.cx + C('qx') * L, this.tornozelo * (this.pata ? 0.2 + 0.8 * suave(C('qy') / 0.42) : 1) /* deitado, a altura da pata não conta */ + C('qy') * L + this.bacia, r.Hips.z + C('qz') * L);
     // pés: onde cada um quer estar
     for (const [l, k, s] of [['Left', 'E', 1], ['Right', 'D', -1]]) {
       const alvo = this.pes[l], w = C(k + 'w'), pl = plantado[l]; this.pisa(c, l, alvo); let ga = s * C(k + 'a'); if (pl) { alvo.x = pl.x; alvo.z = pl.z; alvo.y += pl.y || 0; ga = pl.a; }
-      const e = this.perna[l], pi = C(k + 'p'), pv = pi >= 0 ? vc.copy(e.bola) : vc.set(0, -this.tornozelo, -0.085); gira(qb, 0, ga, 0); gira(qf[l], pi, ga, 0); if (pi) { vd.copy(pv).applyQuaternion(qb); alvo.add(vd).sub(vd.copy(pv).applyQuaternion(qf[l])); } // calcanhar que sobe gira em volta da bola do pé
+      const e = this.perna[l], pi = C(k + 'p') - (this.pata ? limita((0.86 - C('qy')) * 110, 0, 34) : 0) /* na pata, agachar abaixa o calcanhar */, pv = pi >= 0 || this.pata ? vc.copy(e.bola) : vc.set(0, -this.tornozelo, -0.085); gira(qb, 0, ga, 0); gira(qf[l], pi, ga, 0); if (pi) { vd.copy(pv).applyQuaternion(qb); alvo.add(vd).sub(vd.copy(pv).applyQuaternion(qf[l])); } // calcanhar que sobe gira em volta da bola do pé
       e.w = w; e.giro = ga; e.pi = pi;
     }
     // a bacia desce até a perna plantada alcançar o chão
@@ -142,9 +142,16 @@ export class Esqueleto {
     base(W[l + 'Arm'], u, n).multiply(b.iu); P[l + 'ForeArm'].copy(E); base(W[l + 'ForeArm'], g, n).multiply(b.if); P[l + 'Hand'].copy(M);
     let giro = s * C('g') * RAD; if (this.escudo === l) { // braço do escudo: `g` é para onde a face dele aponta (0 = frente, + para fora)
       const dorso = ve.copy(n).multiplyScalar(-s), quer = vf.set(s * Math.sin(C('g') * RAD), 0.02, Math.cos(C('g') * RAD)); if (f > 0.001) quer.applyQuaternion(qa.copy(ID).slerp(W.Spine2, f)); quer.addScaledVector(g, -quer.dot(g)); dorso.addScaledVector(g, -dorso.dot(g)); if (quer.lengthSq() > 0.01) giro = Math.atan2(vg.crossVectors(dorso, quer).dot(g), dorso.dot(quer)); }
-    else if (w > 0.001) { const palma = ve.copy(n).multiplyScalar(s), quer = vf.set(0, -0.6, -0.8); quer.addScaledVector(g, -quer.dot(g)); if (quer.lengthSq() > 0.01) giro += w * ((v) => Math.atan2(Math.sin(v), Math.cos(v)))(Math.atan2(vg.crossVectors(palma, quer).dot(g), palma.dot(quer)) - giro); } // apoiado: a palma vira para o piso
+    else if (this.palma) giro = s * this.rola(g, n, s, C('g')) * RAD;
+    if (w > 0.001 && this.escudo !== l) { const palma = ve.copy(n).multiplyScalar(s), quer = vf.set(0, -0.6, -0.8); quer.addScaledVector(g, -quer.dot(g)); if (quer.lengthSq() > 0.01) giro += w * ((v) => Math.atan2(Math.sin(v), Math.cos(v)))(Math.atan2(vg.crossVectors(palma, quer).dot(g), palma.dot(quer)) - giro); } // apoiado: a palma vira para o piso
     W[l + 'Hand'].copy(W[l + 'ForeArm']).premultiply(qa.setFromAxisAngle(g, giro)).premultiply(qa.setFromAxisAngle(vj.copy(n).applyAxisAngle(g, giro), C('p') * RAD)); W[l + 'ForeArm'].premultiply(qa.setFromAxisAngle(g, giro * (this.fixo?.[l] ?? 0.55)));
     this.deita(l, chao, C('m'));
+  }
+  /** Giro do antebraço (graus, a partir do plano do cotovelo) que deixa a palma a `alvo` graus do punho em pé, contados do chão: 90 = palma para baixo, por mais que o cotovelo suba. Fica no que um punho de verdade alcança. */
+  rola(g, n, s, alvo) {
+    const k = g.y * Math.abs(g.y), polegar = ve.set(0, 1 - Math.abs(k), 0).addScaledVector(Z, -k); polegar.addScaledVector(g, -polegar.dot(g)).normalize();
+    const quer = vf.crossVectors(g, polegar).multiplyScalar(s).applyAxisAngle(g, s * alvo * RAD), palma = ve.copy(n).multiplyScalar(s), a = s * Math.atan2(vg.crossVectors(palma, quer).dot(g), palma.dot(quer)) / RAD;
+    return limita(a < -135 ? a + 360 : a, -72, 86);
   }
   /** Dedos, garra ou lâmina que passariam do piso: o punho dobra para trás e a mão deita no chão. */
   deita(l, chao, fecha) {
@@ -153,7 +160,7 @@ export class Esqueleto {
   }
   pe(c, l, k, s, chao) {
     const { W, P } = this, e = this.perna[l], C = (n) => c[I[k + n]], Q = this.junta(l + 'UpLeg'), M = this.pes[l], w = e.w;
-    const az = s * C('az') * RAD, el = C('el') * RAD, d = vd; if (w > 0.001) { d.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(limita(C('r'), 0.3, 0.995) * e.L).add(Q); if (e.mira) d.lerp(e.mira, e.km); M.lerp(d, w); if (M.y < chao + this.tornozelo * (1 - 0.45 * w)) M.y = chao + this.tornozelo * (1 - 0.45 * w); }
+    const az = s * C('az') * RAD, el = C('el') * RAD, d = vd; if (w > 0.001) { d.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(limita(C('r'), 0.3, 0.995) * e.L).add(Q); if (e.mira) d.lerp(e.mira, e.km); const alto = chao + this.tornozelo * (1 - (this.pata ? 0.45 + 0.33 * suave((C('el') + 50) / 30) : 0.45) * w); M.lerp(d, w); if (M.y < alto) M.y = alto; }
     let dist = M.distanceTo(Q); const min = Math.max(Math.abs(e.a - e.b) + 0.02, e.L * 0.3), max = e.L * 0.997; d.copy(M).sub(Q).divideScalar(dist || 1); if (dist > max || dist < min) { dist = limita(dist, min, max); M.copy(Q).addScaledVector(d, dist); }
     // o joelho aponta entre a frente da bacia e a ponta do pé, aberto por `j`
     // (a frente da coxa gira junto com ela: perna para cima, joelho para trás da cabeça; perna para trás, joelho para baixo)
@@ -161,7 +168,7 @@ export class Esqueleto {
     polo.addScaledVector(d, -polo.dot(d)); if (polo.lengthSq() < 1e-4) { polo.copy(Y).applyQuaternion(W.Hips); polo.addScaledVector(d, -polo.dot(d)); } polo.normalize();
     const co = limita((e.a * e.a + dist * dist - e.b * e.b) / (2 * e.a * dist), -1, 1), si = Math.sqrt(1 - co * co), J = P[l + 'Leg'].copy(Q).addScaledVector(d, co * e.a).addScaledVector(polo, si * e.a), u = vh.copy(J).sub(Q).normalize(), g = vi.copy(M).sub(J).normalize(), n = vj.crossVectors(polo, d).normalize();
     base(W[l + 'UpLeg'], u, n).multiply(e.ic); base(W[l + 'Leg'], g, n).multiply(e.it); P[l + 'Foot'].copy(M);
-    const F = W[l + 'Foot'].copy(qf[l]), D = W[l + 'ToeBase']; gira(D, e.pi > 0 ? e.pi * 0.2 : e.pi, e.giro, 0); if (w > 0.001) { qa.copy(W[l + 'Leg']).multiply(gira(qb, C('pt'), 0, 0)); F.slerp(qa, w); D.slerp(qa.multiply(gira(qb, 6, 0, 0)), w); }
+    const F = W[l + 'Foot'].copy(qf[l]), D = W[l + 'ToeBase']; gira(D, e.pi > 0 ? e.pi * 0.2 : this.pata ? 0 : e.pi, e.giro, 0); if (w > 0.001) { qa.copy(W[l + 'Leg']).multiply(gira(qb, C('pt') - (this.pata ? 22 : 0), 0, 0)); F.slerp(qa, w); D.slerp(qa.multiply(gira(qb, this.pata ? 24 : 6, 0, 0)), w); }
   }
   /** Dentro do peito, da barriga ou da cabeça? */
   dentro(p, folga) { for (const v of this.formas()) { va.copy(p).sub(v.c).applyQuaternion(qc.copy(v.q).invert()); if ((va.x / (v.r[0] + folga)) ** 2 + (va.y / (v.r[1] + folga)) ** 2 + (va.z / (v.r[2] + folga)) ** 2 < 1) return true; } return false; }

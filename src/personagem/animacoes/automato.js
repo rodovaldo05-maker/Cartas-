@@ -1,5 +1,5 @@
 // AUTÔMATO DE VAPOR — máquina. Trava, dispara e para de uma vez; o tronco gira como uma torre sobre as pernas e o metal fica vibrando depois de cada batida.
-import { fases, cena } from './comum.js';
+import { fases, cena, tombo } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2, base = { pE: [0.1, 0.24, 6, 0, 12], pD: [0.13, -0.24, 38, 0, 16] }, GARRA = { mL: 0.24, mR: 0.24 };
@@ -74,13 +74,10 @@ export default {
     esquivaTras: cena(0.36, { solto: true, rapido: 44 }, [0, { q: [0, 0.84, -0.08], qr: [-14, -10, 0], t: [18, 4, 0], L: [30, -20, 0.8, 60, 40], R: [30, -20, 0.8, 60, 40], pE: { ar: [4, -56, 0.96], ponta: 30 }, pD: { ar: [8, -72, 0.94], ponta: 30 } }],
       [0.24, { q: [0, 0.74, -0.06], qr: [6, -20, 0], t: [16, 8, 0], pE: [0.1, 0.28, 6, 0, 14], pD: [0.14, -0.28, 38, 6, 18] }], [0.36, { q: [0, 0.82, -0.03] }]),
     // o vapor das costas o levanta: primeiro a bacia sobe, depois as pernas se armam embaixo
-    tombo: cena(0.95, { bate: 0.22, solto: true, rapido: 26 },
+    tombo: tombo({ rapido: 26, peso: 0.2 },
       [0, { q: [0, 0.78, -0.1], qr: [-24, 0, 0], t: [-12, 0, 0], c: [-14, 0, 0], olho: 0, L: [50, 0, 0.86, 50, 30], R: [50, 0, 0.86, 50, 30], pE: { ar: [8, -54, 0.88], ponta: 10 }, pD: { ar: [8, -60, 0.88], ponta: 10 } }],
       [0.12, { q: [0, 0.44, -0.24], qr: [-60, 0, 0], t: [-4, 0, 0], olho: 0, L: [70, -10, 0.9, 40, 40], R: [70, -10, 0.9, 40, 40], fL: 1, fR: 1, pE: { ar: [8, -6, 0.9], ponta: 14 }, pD: { ar: [8, -12, 0.9], ponta: 14 } }],
-      [0.22, { q: [0, 0.02, -0.22], qr: [-87, 0, 0], t: [2, 0, 0], c: [10, 0, 0], olho: 0, L: [84, -20, 0.95, 20, 60], R: [84, -20, 0.95, 20, 60], fL: 1, fR: 1, pE: { ar: [10, 22, 0.86], ponta: 14 }, pD: { ar: [10, 16, 0.86], ponta: 14 } }, 1],
-      [0.46, { q: [0, 0.02, -0.18], qr: [-87, 0, 0], t: [2, 0, 0], c: [4, 0, 0], olho: 0, L: [80, -30, 0.92, 20, 60], R: [80, -30, 0.92, 20, 60], fL: 1, fR: 1, pE: { ar: [10, 0, 0.92], ponta: 10 }, pD: { ar: [10, 0, 0.92], ponta: 10 } }],
-      [0.68, { q: [0, 0.74, -0.04], qr: [-24, 0, 0], t: [16, 0, 0], c: [-6, 0, 0], olho: 0.6, L: [80, -50, 0.92, 40, 40], R: [80, -50, 0.92, 40, 40], pE: { ar: [8, -52, 0.8], ponta: 10, j: 14 }, pD: { ar: [8, -60, 0.8], ponta: 10, j: 14 } }],
-      [0.8, { q: [0, 0.74, 0], qr: [8, -12, 0], t: [20, 6, 0], L: [40, -30, 0.76, 60, 50], R: [44, -30, 0.72, 60, 50], pE: [0.11, 0.24, 8, 0, 18], pD: [0.14, -0.24, 36, 0, 22] }, 1], [0.95, {}]),
+      [0.22, { q: [0, 0.02, -0.22], qr: [-87, 0, 0], t: [2, 0, 0], c: [10, 0, 0], olho: 0, L: [84, -20, 0.95, 20, 60], R: [84, -20, 0.95, 20, 60], fL: 1, fR: 1, pE: { ar: [10, 22, 0.86], ponta: 14 }, pD: { ar: [10, 16, 0.86], ponta: 14 } }, 1]),
     // trava os ombros do alvo e descarrega a caldeira do peito
     arremessar: cena(0.9, { },
       [0, { q: [0, 0.8, 0.04], qr: [12, -6, 0], t: [16, 0, 0], L: [-6, 4, 0.92, 60, 70], R: [-6, 4, 0.92, 60, 70], mL: 0.5, mR: 0.5, pE: [0.11, 0.3, 6, 0, 16], pD: [0.14, -0.26, 36, 14, 16] }],

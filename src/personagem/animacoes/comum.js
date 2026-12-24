@@ -6,6 +6,31 @@ import { pose, vetor, curvas, I, CANAIS } from '../motor.js';
 export const fases = (op, ...quadros) => ({ ...op, fases: true, quadros });
 /** Uma ação em segundos. */
 export const cena = (dur, op, ...quadros) => ({ dur, ...op, quadros });
+/** A mesma pose vista no espelho: esquerda vira direita e os giros trocam de sinal. */
+export const espelha = (p) => {
+  const o = { ...p }, troca = (a, b) => { delete o[a]; delete o[b]; if (p[a] !== undefined) o[b] = p[a]; if (p[b] !== undefined) o[a] = p[b]; };
+  for (const [a, b] of [['L', 'R'], ['mL', 'mR'], ['fL', 'fR'], ['sL', 'sR'], ['pE', 'pD']]) troca(a, b);
+  if (p.q) o.q = [-p.q[0], ...p.q.slice(1)]; for (const n of ['qr', 't', 'c']) if (p[n]) o[n] = [p[n][0], -(p[n][1] || 0), -(p[n][2] || 0)];
+  return o;
+};
+/** Queda e levantada. `queda` são os quadros próprios de cada corpo, até as costas baterem no chão (`bate`). Daí em diante o corpo faz o que qualquer um faz para sair do chão:
+ *  gira para o lado do braço de apoio, planta a mão atrás do quadril, empurra o tronco até ficar sentado, puxa o pé do outro lado para perto, joga o peso nele e na mão, e só então fica de pé.
+ *  O lugar da mão não está escrito aqui: cada corpo calcula o dele na hora, pelo ombro e pelo comprimento do próprio braço (`apoia`, em ../boneco.js), e ela não sai de lá até o corpo subir.
+ *  mao: 'R' ou 'L' (braço de apoio) · punho: quanto a mão de apoio fecha · peso: 0 leve a 1 pesado (mais tempo sentado e mais tronco à frente) · muda: { deitado, apoia, senta, firma, empurra, agacha } troca o que cada corpo faz de diferente. */
+export const tombo = ({ bate = 0.22, dur = 1.3, rapido = 24, mao = 'R', punho = 0.12, peso = 0, muda = {}, ...op }, ...queda) => {
+  const d = dur - bate, t = (x) => bate + d * x, chao = { chao: [0.42, -0.4], c: 40 }, vira = mao === 'L' ? espelha : (p) => p, k = peso, Q = {
+    deitado: { q: [0, 0.02, -0.18], qr: [-87, 2, 0], t: [4, 2, 0], c: [8, 8, 0], olho: 0, L: [66, -34, 0.88, 20, 60], R: [72, -40, 0.86, 20, 60], fL: 1, fR: 1, pE: { ar: [10, 4, 0.88], ponta: 30, j: 12 }, pD: { ar: [8, 10, 0.78], ponta: 16, j: 14 } },
+    // rola para o lado do apoio: o ombro de trás desce, a mão procura o chão e o joelho do outro lado sobe
+    apoia: { q: [-0.02, 0.03, -0.16], qr: [-56, -10, 0], t: [34, -26, 0], c: [18, 14, 0], olho: 0.4, L: [6, 14, 0.7, 40, 50], R: chao, fL: 0.3, fR: 0, sR: 8, pE: [0.1, 0.36, 8, 0, 10], pD: { ar: [12, -9, 0.82], ponta: 14, j: 20 } },
+    // sentado: o braço de apoio quase reto segura o tronco, a outra mão descansa no joelho
+    senta: { q: [-0.02, 0.03, -0.12], qr: [-20, -10, 4], t: [22 + 6 * k, -20, 6], c: [-2, 10, 0], olho: 0.8, L: [2, -16, 0.66, 62, 60], R: chao, fL: 0, fR: 0, sR: 12, pE: [0.1, 0.3, 8, 0, 14], pD: { ar: [22, -13, 0.62], ponta: 10, j: 42 } },
+    firma: { q: [-0.03, 0.06, -0.12], qr: [-12, -16, 6], t: [26 + 8 * k, -20, 6], c: [-10, 8, 0], olho: 1, L: [2, -22, 0.64, 62, 60], R: chao, fL: 0, fR: 0, sR: 12, pE: [0.1, 0.28, 8, 0, 16], pD: { ar: [26, -20, 0.52], ponta: 6, j: 46 } },
+    // o quadril sai do chão entre a mão e o pé da frente; o outro pé entra por baixo do corpo
+    empurra: { q: [-0.07, 0.27, -0.12], qr: [6 + 8 * k, -24, 12], t: [26 + 6 * k, -20, 6], c: [-12, 8, -6], olho: 1, L: [8, -30, 0.7, 62, 60], R: chao, fL: 0, fR: 0, sR: 10, pE: [0.1, 0.27, 6, 0, 18], pD: [0.17, -0.24, 38, 40, 22] },
+    agacha: { q: [0, 0.54, 0.02], qr: [22 + 6 * k, -18, 0], t: [28 + 6 * k, 0, 0], c: [-8, 0, 0], olho: 1, L: [6, -28, 0.66, 60, 50], R: [34, -56, 0.82, 56, 50], fL: 0, fR: 0, sR: 0, pE: [0.1, 0.26, 4, 0, 16], pD: [0.14, -0.26, 36, 22, 16] } };
+  const quando = { deitado: 0.12, apoia: 0.3, senta: 0.5, firma: 0.6 + 0.04 * k, empurra: 0.79, agacha: 0.91 }, abre = punho === undefined ? {} : mao === 'L' ? { mL: punho } : { mR: punho };
+  return cena(dur, { bate, solto: true, rapido, ...op, apoio: { mao, de: t(quando.apoia), ate: t(quando.empurra) } }, ...queda, ...Object.keys(Q).map((n) => [t(quando[n]), { ...vira({ ...Q[n], ...muda[n] }), ...abre }]), [dur, {}]);
+};
 
 const TAU = Math.PI * 2, sen = (x) => Math.sin(x * TAU);
 /** Braços da corrida: cada mão vai à frente com o pé do outro lado; na volta, ela para no quadril e o cotovelo é que vai para trás. */
@@ -41,11 +66,7 @@ export const basicas = () => ({
     [0.18, { q: [0, 0.7, 0], qr: [-58, 8, 6], t: [-20, 4, 4], c: [-26, 0, 0], olho: 0, L: [46, 24, 0.85, 40, 10], R: [54, 6, 0.8, 40, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [10, -8, 0.84], ponta: 40 }, pD: { ar: [10, -34, 0.72], ponta: 40 } }],
     [0.58, { q: [0, 0.7, 0], qr: [-70, -8, -6], t: [-14, -4, -4], c: [-20, 0, 0], olho: 0, L: [58, 8, 0.8, 40, 10], R: [44, 28, 0.86, 40, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [10, -28, 0.7], ponta: 40 }, pD: { ar: [10, -4, 0.85], ponta: 40 } }],
     [0.98, { q: [0, 0.7, 0], qr: [-58, 8, 6], t: [-20, 4, 4], c: [-26, 0, 0], olho: 0, L: [46, 24, 0.85, 40, 10], R: [54, 6, 0.8, 40, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [10, -8, 0.84], ponta: 40 }, pD: { ar: [10, -34, 0.72], ponta: 40 } }]),
-  tombo: cena(0.95, { bate: 0.22, solto: true, rapido: 24 }, ...CAIDO, // cai de costas, rola sobre os ombros e se levanta pelo agachamento
-    [0.52, { q: [0, 0.16, -0.16], qr: [-112, 0, 0], t: [26, 0, 0], c: [22, 0, 0], olho: 0, L: [70, -50, 0.8, 30, 60], R: [70, -50, 0.8, 30, 60], fL: 1, fR: 1, pE: { ar: [8, 74, 0.42], ponta: 30, j: 12 }, pD: { ar: [8, 78, 0.44], ponta: 30, j: 12 } }],
-    [0.68, { q: [0, 0.3, -0.06], qr: [-38, 0, 0], t: [30, 0, 0], c: [10, 0, 0], olho: 0.6, L: [40, -44, 0.86, 30, 60], R: [40, -44, 0.86, 30, 60], pE: { ar: [6, -14, 0.52], ponta: 0, j: 14 }, pD: { ar: [8, -26, 0.5], ponta: 0, j: 14 } }],
-    [0.8, { q: [0, 0.52, 0.04], qr: [18, -14, 0], t: [26, 4, 0], L: [4, -34, 0.7, 40, 40], R: [0, -36, 0.66, 40, 40], pE: [0.1, 0.2, 6, 0, 16], pD: [0.12, -0.22, 34, 34, 16] }],
-    [0.95, {}]),
+  tombo: tombo({}, ...CAIDO.slice(0, 3)),
   queda: cena(Infinity, { solto: true, rapido: 20 }, ...CAIDO,
     [0.62, { q: [0, 0.02, -0.16], qr: [-88, 4, 0], t: [2, 2, 0], c: [-4, 22, 0], olho: 0, L: [62, -34, 0.9, 20, 10], R: [84, -10, 0.86, 20, 10], fL: 1, fR: 1, mL: 0.35, mR: 0.35, pE: { ar: [12, -5, 0.97], ponta: 38, j: 26 }, pD: { ar: [8, 12, 0.72], ponta: 14, j: 18 } }]),
   preso: cena(1.2, { solto: true }, // agarrado: o corpo cede e as mãos tentam soltar
@@ -120,12 +141,14 @@ const cadeia = (a) => { const k = Math.min(1, a.acerto[0] / 0.16), m = a.membro,
 /** Prepara todas as ações de um lutador. `e` é o arquivo dele nesta pasta; `kit`, as sequências em ../golpes.js. */
 export function criarAcoes(e, kit) {
   const G = { ...pose({ c: [0, 0, 0], olho: 1, fL: 0, fR: 0, sL: 0, sR: 0, mL: 1, mR: 1 }), ...pose(e.guarda) }, comuns = { ...basicas(), ...GESTOS_, vitoria: VITORIA, gesto_punho: { ...VITORIA, dur: 1.6 } }, lib = { ...comuns, ...e.acoes }, a = {};
+  // quem luta com o pé direito à frente cai, tropeça e salta espelhado; `dano` e `dano2` trocam de nome porque são o mesmo golpe vindo de cada lado
+  if (e.canhoto) { const m = Object.fromEntries(Object.entries(basicas()).map(([n, q]) => [n, { ...q, ...(q.apoio && { apoio: { ...q.apoio, mao: q.apoio.mao === 'L' ? 'R' : 'L' } }), quadros: q.quadros.map(([t, p, s]) => [t, espelha(p), s]) }])); [m.dano, m.dano2] = [m.dano2, m.dano]; for (const n in m) if (lib[n] === comuns[n]) lib[n] = m[n]; }
   // quem tem uma garra no braço direito gesticula com o esquerdo
   if (e.garra) for (const n in GESTOS_) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => { const { L, R, mL, mR, ...resto } = p; return [t, L ? { ...resto, L: R, R: n === 'gesto_reverencia' ? L : [20, -60, 0.8, 50, 20], ...(mR !== undefined && { mL: mR }), ...(mL !== undefined && { mR: mL }) } : p, s]; }) };
   // quem tem escudo no braço esquerdo nunca aponta o antebraço para cima: a ponta do escudo bateria no rosto
   if (e.escudo) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, Array.isArray(p.L) ? { ...p, L: [p.L[0], Math.min(p.L[1], -30), p.L[2], Math.max(p.L[3], 110), 10] } : p, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
-  if (e.guarda.mL !== undefined) for (const n in comuns) if (lib[n] === comuns[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
+  if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
   const pronta = (q) => {
     if (!q.quadros) return q; let ks = q.quadros; if (q.cronometrado && !ks.some((k) => k[2])) { const i = ks.findIndex((k) => k[0] >= q.acerto[0] - 1e-4); ks = ks.map((k, j) => (j === i ? [k[0], k[1], 1] : k)); }
     const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, pose(p), s]), G), atraso: q.cronometrado ? cadeia(q) : null };
@@ -137,7 +160,7 @@ export function criarAcoes(e, kit) {
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));
   const vet = (p) => vetor({ ...G, ...pose(p) }); a.guarda = vetor(G); a.parado = vet(e.parado); a.sobe = vet({ ...AR.sobe, ...e.sobe }); a.desce = vet({ ...AR.desce, ...e.desce });
   a.pose ??= { dur: Infinity, curva: curvas([[0, pose(e.pose || e.parado)]], G) };
-  a.estilo = { escudo: e.escudo, ponta: e.ponta, passada: { curta: 1.5, longa: 2.5, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1 };
+  a.estilo = { escudo: e.escudo, palma: e.palma, ponta: e.ponta, passada: { curta: 1.5, longa: 2.5, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1 };
   return a;
 }
 export { CANAIS };

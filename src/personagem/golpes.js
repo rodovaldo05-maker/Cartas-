@@ -37,6 +37,12 @@ export const KITS = {
     C: g('baixo', [7, 4, 14], 5, 2, 4, -2), CS: g('cruzado', [6, 4, 12], 6, 2, 5, -2), CSC: g('giro360', [9, 5, 18], 10, 4, 0, -5, { tonteia: 0.6 }), // Finta Letal
     H: [g('habilidade', [12, 14, 20], 13, 4, 0, -8), g('habilidade2', [8, 10, 16], 10, 4, 0, -8, { custo: 10 }), g('habilidade3', [10, 6, 24], 19, 7, 0, -10, { custo: 12 })], A: [8, 14, 18],
   },
+  lobisomem: { // `garra`: só golpe de garra enche o Frenesi. `boca`: quanto a mandíbula abre, em graus
+    S: g('rasgo', [5, 4, 12], 4, 2, 6, -1, { garra: true }), SS: g('rasgoCruzado', [6, 4, 13], 5, 2, 5, -2, { garra: true }), SSS: g('saltoX', [7, 5, 15], 7, 3, 4, -3, { garra: true, boca: 16 }), SSSS: g('mordida', [11, 6, 22], 12, 5, 0, -8, { garra: true, derruba: true, boca: 40 }), // Frenesi Lupino
+    SSC: g('caudada', [9, 5, 19], 9, 4, 0, -7, { lanca: 7.4 }), // Chicote de Cauda
+    C: g('patada', [7, 4, 15], 6, 2, 4, -2), CS: g('rasgoCurto', [6, 4, 12], 5, 2, 5, -2, { garra: true }), CSC: g('giro360', [10, 5, 20], 10, 4, 0, -6, { tonteia: 0.7 }), // Bote da Matilha
+    H: [g('habilidade', [10, 14, 16], 12, 4, 6, -4, { garra: true, boca: 34 }), g('habilidade2', [8, 6, 16], 10, 3, 0, -6, { custo: 10 }), g('habilidade3', [12, 8, 22], 14, 6, 0, -10, { custo: 12, boca: 40 })], A: [8, 12, 20], danoA: 14,
+  },
   automato: {
     S: g('pistao', [9, 5, 14], 6, 4, 5, -2), SS: g('soco2', [8, 5, 16], 7, 4, 4, -3, { bocal: 'Right' }), SSS: g('soco3', [12, 6, 22], 12, 6, 0, -7, { derruba: true, empurra: 11, vapor: true }), // Ciclo de Pistão
     SC: g('jatoPe', [10, 5, 16], 9, 4, 4, -3), SCS: g('soco3', [13, 6, 24], 12, 6, 0, -8, { lanca: 8.6, vapor: true }), // Válvula Dupla
@@ -51,6 +57,7 @@ export const SEQUENCIAS = {
   septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo']],
   vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HH', 'Investida de Escudo']],
   laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim']],
+  lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor']],
 };
 /** Dano somado de uma sequência inteira. */

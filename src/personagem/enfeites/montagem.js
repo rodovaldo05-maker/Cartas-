@@ -3,9 +3,9 @@ import * as T from 'three';
 import { V, PI, Y, eixos, mais } from './formas.js';
 
 /** Do que cada zona é feita. As que não estão aqui têm o próprio nome como matéria (metal, folha, corda, osso…). */
-const MATERIA = { casca: 'casca', cerne: 'cerne', madeira: 'madeira', segunda: 'corpo', junta: 'corpo', corpo: 'corpo' };
+const MATERIA = { casca: 'casca', cerne: 'cerne', madeira: 'madeira', segunda: 'corpo', junta: 'corpo', corpo: 'corpo', preto: 'couro' };
 /** Cor de cada zona: '@pele' segue o visual do lutador. A zona `principal` é a que troca de cor no guarda-roupa. */
-export const CORES = { casca: '@rosto', cerne: '@junta', madeira: '@pele', corpo: '@pele', segunda: '@rosto', junta: '@junta', energia: '@energia', cristal: '@energia', lava: '@pele', metal: '#9aa2ad', folha: '#6f9a45', musgo: '#66883c', limo: '#6b8f3e', corda: '#c2a06a', pano: '#7a5a48', couro: '#5a3f30', osso: '#cfc3a2', papel: '#f1ece0', membrana: '#a9b36a' };
+export const CORES = { casca: '@rosto', cerne: '@junta', madeira: '@pele', corpo: '@pele', segunda: '@rosto', junta: '@junta', energia: '@energia', cristal: '@energia', lava: '@pele', metal: '#9aa2ad', folha: '#6f9a45', musgo: '#66883c', limo: '#6b8f3e', corda: '#c2a06a', pano: '#7a5a48', couro: '#5a3f30', osso: '#cfc3a2', papel: '#f1ece0', membrana: '#a9b36a', preto: '#17131f' };
 const ZONAS = ['principal', ...Object.keys(CORES)];
 /** A cor de fábrica da zona principal acompanha a matéria dela. */
 const padraoDe = (de) => ({ casca: '@rosto', cerne: '@junta' })[de] || CORES[de] || '@pele';

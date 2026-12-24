@@ -65,6 +65,18 @@ const PATINA = {
 /** Aço polido (Laminar): dois degraus de brilho voltados para a câmera, sombra mais funda embaixo e quinas bem claras. A malha e o carmesim quase não brilham. O quarto canal da mistura vira prata. */
 const PRATA = '\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.41,.45)*(.7+.6*vMix.z),vMix.w);', POLIDO = `\nfloat esp=dot(normal,normalize(vec3(-.28,.4,.87))),liso=(1.-eJunta)*(1.-.55*vMix.x);outgoingLight*=mix(1.,mix(.7,1.1,smoothstep(-.1,.95,esp)),liso);outgoingLight+=diffuseColor.rgb*(.3*smoothstep(.8,.86,esp)+.5*smoothstep(.95,.965,esp))*liso;
     outgoingLight+=(diffuseColor.rgb*.9+.05)*quina*smoothstep(.35,.9,plano)*liso;`;
+/** Pelo do Lobisomem. A mistura do vértice é [marca, ventre, tom, matéria]. Marca: até 0,3 tinge de violeta fosco (garras, ponta da cauda); de 0,6 a 1 acende, do violeta ao magenta.
+ *  Matéria: 0 pelo, 0,25 pedra lisa (jade), 0,5 metal com brilho em degraus, 0,75 carne (pelo ventre: 0 forro da orelha, 0,33 língua, 0,66 nariz e gengiva, 1 dente), 1 aceso na própria cor (núcleo da máscara, olhos). */
+const PELO = {
+  base: `float eJunta=vMix.y*step(vMix.w,.1),mMar=smoothstep(.5,.6,vMix.x),mPed=step(.12,vMix.w)*step(vMix.w,.38),mMet=step(.38,vMix.w)*step(vMix.w,.62),mAce=step(.87,vMix.w);
+    diffuseColor.rgb=mix(diffuseColor.rgb,uJunta,vMix.y);diffuseColor.rgb=mix(diffuseColor.rgb,vMix.y<.17?vec3(.27,.17,.18):vMix.y<.5?vec3(.4,.1,.13):vMix.y<.84?vec3(.03,.028,.04):vec3(.84,.77,.64),step(.62,vMix.w)*(1.-mAce));
+    diffuseColor.rgb=mix(diffuseColor.rgb,uEnergia*vec3(.46,.5,.7)+vec3(.035),smoothstep(0.,.3,vMix.x)*(1.-mMar)*.86);
+    diffuseColor.rgb*=vMix.z<.5?mix(.1,1.,vMix.z*2.):vMix.z*2.;`,
+  luz: `\nfloat esp=dot(normal,normalize(vec3(-.28,.4,.87)));outgoingLight*=mix(1.,mix(.66,1.08,smoothstep(-.1,.95,esp)),mMet);outgoingLight+=diffuseColor.rgb*(.4*smoothstep(.76,.83,esp)+.7*smoothstep(.93,.955,esp))*mMet*vec3(1.1,1.02,.86)+(diffuseColor.rgb*.8+.04)*quina*smoothstep(.35,.9,plano)*mMet;
+    outgoingLight+=diffuseColor.rgb*(.2*smoothstep(.72,.8,esp)+.3*smoothstep(.93,.95,esp))*mPed;
+    outgoingLight=mix(outgoingLight,mix(uEnergia*vec3(.32,.3,.46),mix(uEnergia,vec3(1.,.16,.9),.36)*.94,smoothstep(.6,.98,vMix.x))*(.86+.2*topo),mMar);
+    outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.72+.36*smoothstep(-.2,.8,esp))+vec3(.3)*smoothstep(.9,.93,esp),mAce);`,
+};
 /** Pinturas do corpo: desenhos calculados na pose T, por cima da cor das placas. A última acende com a cor da energia. A ordem é a do shader. */
 export const PINTURAS = [['faixas', 'Faixas de corrida'], ['tigre', 'Tigrado'], ['metade', 'Meio a meio'], ['desgaste', 'Pontas gastas'], ['colmeia', 'Colmeia'], ['camuflagem', 'Camuflagem'], ['luvas', 'Luvas e botas'], ['veios', 'Veios de energia']];
 export const ACABAMENTOS = [['fosco', 'Fosco'], ['polido', 'Polido'], ['perolado', 'Perolado'], ['neon', 'Neon'], ['ouro', 'Ouro da Torre']];
@@ -148,15 +160,16 @@ const LUZ = {
   aco: { baixo: '.5,.495,.54', cima: '1.62,1.59,1.53', borda: '.26*topo*(1.-.7*vMix.y)' },
   latao: { baixo: '.31,.335,.4', cima: '1.5,1.45,1.36', borda: '.42*topo*(1.-.6*vMix.y)' },
   lamina: { baixo: '.31,.335,.4', cima: '1.46,1.46,1.44', borda: '.3*topo*(1.-.7*vMix.y)' },
+  pelo: { baixo: '.5,.44,.55', cima: '1.46,1.42,1.5', borda: '.26*topo*(1.-.55*vMix.y)*(1.-smoothstep(.4,.6,vMix.x))' },
 };
 /** Mistura fixa das peças soltas feitas da matéria do corpo. */
-const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.' };
+const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.' };
 /** Material de um lutador. `c.corpo`: matéria do corpo dele. `materia`: numa peça solta, do que ela é feita ('corpo' = igual ao corpo). */
 export function tinta(m, zona, c, materia = null) {
   const a = m.material, solta = !!materia, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map || solta && !/folha|pano|membrana|papel/.test(materia) ? T.FrontSide : T.DoubleSide });
   if (r.map) r.map.anisotropy = 8;
   const L = LUZ[c.corpo], de = materia === 'corpo' ? c.corpo : /^(casca|cerne)$/.test(materia) ? 'madeira' : solta ? (LUZ[materia] ? materia : null) : c.corpo, M = de ? null : MATERIAS[materia]; // `de`: matéria de corpo que esta peça repete
-  const lenhosa = de === 'madeira', rochosa = de && !lenhosa, patina = de === 'latao', polido = de === 'lamina', fosco = c.corpo === 'aco', mix = rochosa && (solta || !!m.geometry.attributes._mistura), rosto = !!m.geometry.attributes.rosto;
+  const lenhosa = de === 'madeira', rochosa = de && !lenhosa, patina = de === 'latao', polido = de === 'lamina', peludo = de === 'pelo', fosco = c.corpo === 'aco', mix = rochosa && (solta || !!m.geometry.attributes._mistura), rosto = !!m.geometry.attributes.rosto;
   const fixa = solta && `vMix=vec4(${SOLTA[materia === 'corpo' ? de : materia] || SOLTA.pedra});`, veio = lenhosa || solta;
   r.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uPadrao: solta ? ZERO : c.padrao, uTinta2: c.tinta2, uAcabado: c.acabado, uEnergia: c.energia, uFrio: c.frio, uQuente: c.quente, uRosto: c.rosto, uSombra: c.sombra, uJunta: c.junta, uAceso: c.aceso, uAcende: c.acende, uAcendeK: c.acendeK, uOnda: c.onda, uPintura: { value: pintura() }, uMadeira: { value: mapaMadeira() } });
@@ -164,8 +177,8 @@ export function tinta(m, zona, c, materia = null) {
     const at = `attribute float tom;varying float vTom,vAlt,vRosto;varying vec3 vP0,vRep;varying vec4 vMix;${rosto ? 'attribute float rosto;' : ''}${rochosa ? `varying vec2 vPin;${solta ? '' : 'attribute vec2 uv1;'}` : ''}${!solta && (mix || lenhosa) ? 'attribute vec4 _mistura;' : ''}${veio ? `attribute vec4 _veio;varying vec4 vVeio;` : ''}${solta ? 'attribute vec3 aresta;varying vec3 vAre;' : ''}`;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + at).replace('#include <begin_vertex>', `#include <begin_vertex>
       vTom=tom;vAlt=position.y;vP0=vRep=position;vRosto=${rosto ? 'rosto' : '0.'};${fixa || (mix || lenhosa ? 'vMix=_mistura;' : 'vMix=vec4(0.,0.,.5,0.);')}${rochosa ? (solta ? 'vPin=position.xy*1.1+position.z*vec2(.83,.41);' : 'vPin=uv1;') : ''}${veio ? 'vVeio=_veio;' : ''}${solta ? 'vAre=aresta;' : ''}`);
-    const base = lenhosa ? (solta ? 'vec3 corP=diffuseColor.rgb;' + MADEIRA.base.replace(/uRosto|uJunta/g, 'corP') : MADEIRA.base) : patina ? PATINA.base : mix ? MISTURA.base : solta ? 'float eJunta=0.;' : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);';
-    const cor = lenhosa ? MADEIRA.cor : rochosa ? PEDRA.cor + (polido ? PRATA : mix && !patina ? MISTURA.poros : '') : M.cor;
+    const base = lenhosa ? (solta ? 'vec3 corP=diffuseColor.rgb;' + MADEIRA.base.replace(/uRosto|uJunta/g, 'corP') : MADEIRA.base) : patina ? PATINA.base : peludo ? PELO.base : mix ? MISTURA.base : solta ? 'float eJunta=0.;' : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);';
+    const cor = lenhosa ? MADEIRA.cor : rochosa ? PEDRA.cor + (polido ? PRATA : mix && !patina && !peludo ? MISTURA.poros : '') : M.cor;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PADRAO}varying float vTom,vRosto,vAlt;varying vec3 vRep;varying vec4 vMix;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda;uniform sampler2D uMadeira;${rochosa ? 'varying vec2 vPin;' : ''}${veio ? 'varying vec4 vVeio;' : ''}${solta ? 'varying vec3 vAre;' : ''}${patina ? PATINA.frag : ''}`)
       .replace('#include <map_fragment>', `${solta ? 'float mq=min(vAre.x,min(vAre.y,vAre.z)),li=mix(.918,1.,1.-smoothstep(.0025,.006,mq));' : 'float li=texture2D(map,vMapUv).r;'}${base}${cor}
 diffuseColor.rgb*=${lenhosa ? '.93+.14*vTom' : rochosa ? '.86+.28*vTom' : '.9+.18*vTom'};
@@ -175,8 +188,8 @@ float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5)diffu
         #if NUM_DIR_LIGHTS > 0
         lado=smoothstep(-.15,.35,dot(normalize(normal.xz+1e-4),normalize(directionalLights[0].direction.xz+1e-4)));
         #endif
-        ${(c.corpo === 'madeira' ? VERNIZ : PEDRA.luz).replace('BAIXO', `vec3(${L.baixo})`).replace('CIMA', `vec3(${L.cima})`)}${patina ? PATINA.luz : polido ? POLIDO : ''}
-        outgoingLight+=diffuseColor.rgb*${fosco ? 'vec3(.14,.15,.22)' : c.corpo === 'madeira' ? 'mix(vec3(.1,.11,.2),uSombra,.3)' : 'uSombra'}*(1.-topo);
+        ${(c.corpo === 'madeira' ? VERNIZ : PEDRA.luz).replace('BAIXO', `vec3(${L.baixo})`).replace('CIMA', `vec3(${L.cima})`)}${patina ? PATINA.luz : polido ? POLIDO : peludo ? PELO.luz : ''}
+        outgoingLight+=diffuseColor.rgb*${fosco ? 'vec3(.14,.15,.22)' : peludo ? 'mix(vec3(.13,.08,.2),uSombra,.2)' : c.corpo === 'madeira' ? 'mix(vec3(.1,.11,.2),uSombra,.3)' : 'uSombra'}*(1.-topo);
         outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);
         ${solta ? '' : `if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${lenhosa ? 'anel*(1.-cob)' : 'smoothstep(.25,.7,vMix.x)'});}`}
         outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${L.borda};${M?.luz || ''}

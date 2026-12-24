@@ -10,6 +10,7 @@ import septico_ from './animacoes/septico.js';
 import vanguarda_ from './animacoes/vanguarda.js';
 import automato_ from './animacoes/automato.js';
 import laminar_ from './animacoes/laminar.js';
+import lobisomem_ from './animacoes/lobisomem.js';
 import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
 
@@ -28,6 +29,8 @@ const vanguarda = vis({ escudo: 'torre', frisos: 'bronze', cinturao: 'fivelas', 
 const automato = vis({ canos: 'escapamentos', engrenagens: 'dentadas', alcas: 'couro' }, { pele: '#7d6142', rosto: '#647c6c', junta: '#474541', energia: '#ff9d30' });
 
 const laminar = vis({ laminas: 'gemeas', ombreiras: 'pontas', placas: 'duplas', aletas: 'grevas' }, { pele: '#424148', rosto: '#5f2629', junta: '#2d2221', energia: '#ff4a4f' });
+
+const lobisomem = vis({ mascara: 'nucleo', coleira: 'espinhos', algemas: 'jade', cinto: 'tanga', tornozeleiras: 'bronze', orelhas: null, cauda: null }, { pele: '#48446a', rosto: '#998058', junta: '#8a8aa6', energia: '#b440ff', nucleo: '#3fe0e4' });
 
 /** Cores de energia de quem não tem uma lista própria. */
 export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', '#b48aff', '#ff8ad0', '#ffffff'];
@@ -200,6 +203,37 @@ export const NATUREZAS = {
     paletas: {
       pele: ['#424148', '#2b2c33', '#7f8590', '#474b5c', '#5b4138', '#4a5550', '#6a6470', '#a3a7ae'], rosto: ['#5f2629', '#8a2b30', '#39404e', '#37407a', '#7d6a3a', '#a4562b', '#2f5a56', '#5a3560'], junta: ['#2d2221', '#24262c', '#1f1d1c', '#33241f', '#3a3440', '#2a332f'],
       '': ['#424148', '#5f2629', '#8a2b30', '#7f8590', '#2b2c33', '#a3a7ae', '#7d6a3a'],
+    },
+  },
+  lobisomem: {
+    nome: 'Lobisomem', apelido: 'Uivo do Abismo', tipo: 'Fera · Éter', resumo: 'Lobo de pé, garras longas e sede de vida.',
+    passiva: ['Fúria Acorrentada', 'cada garra que acerta enche o Frenesi, até 3 cargas. Cheio, o próximo golpe fere 25% mais e devolve 8% da vida.'],
+    ativa: ['Corrente do Abismo', 'salta em arco baixo e rasga o rival. Se tocar nele, de novo: gira no ar e chuta com os dois pés. Mais uma vez: crava as garras no chão, e um pulso suga vida e o joga longe.'],
+    efeitos: ['bote', 'fenda', 'dreno'], abre: [1], icone: 'garras', carga: [COR.eter, COR.nucleo], velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
+    frenesi: { max: 3, forca: 0.25, cura: 8 }, // cargas; dano a mais do golpe faminto; vida que ele devolve
+    bote: { alcance: 4.4, alto: 0.7, gira: 0.95 }, dreno: { raio: 2.7, cura: 7 }, presa: { cura: 6 }, // `alto` e `gira`: altura do salto e do chute duplo, em metros
+    estilo: 'eter', guarda: { reduz: 0.8, aparo: 6, folga: 10 }, esquiva: { quadros: 18, dist: 4, livre: 14, cancela: true, efeito: 'espectro' }, agarra: 'presa',
+    acoes: criarAcoes(lobisomem_, KITS.lobisomem),
+    fixos: ['mascara'], sem: { mascara: 'Rosto descoberto' }, // faz parte dele: nos conjuntos e no sorteio vai sempre com uma; só fica sem se a pessoa escolher
+    conjuntos: {
+      Espectral: lobisomem(),
+      Prateado: lobisomem({ pele: '#7c7f92', rosto: '#8f96a6', junta: '#b9b6c4', energia: '#8ab8ff', nucleo: '#d6f0ff' }),
+      Ébano: lobisomem({ pele: '#2f2e38', rosto: '#a3834a', junta: '#6d6878', energia: '#ffb04a', nucleo: '#ffe08a', mascara: ['elmo'] }),
+      Glacial: lobisomem({ pele: '#4b6078', rosto: '#7f8d99', junta: '#a9b8c6', energia: '#6fe6ff', nucleo: '#c8fbff' }),
+      'Lua Cheia': lobisomem({ pele: '#555a78', rosto: '#8890a8', junta: '#aeb0c6', energia: '#9fb8ff', nucleo: '#bff4ff', mascara: ['lua'], dorso: ['lua'], coleira: ['orbita'], algemas: ['jade', '#8f9ab4'], cauda: ['chama'], aura: ['estilhacos'], acabamento: 'perolado' }),
+      'Capa Rubra': lobisomem({ pele: '#574a52', rosto: '#a3854e', junta: '#a8979a', energia: '#ff6a78', nucleo: '#ffd9a0', dorso: ['capa'], coleira: ['guizo'], algemas: ['faixas'], cinto: ['trapos', '#7a2230'], tornozeleiras: ['faixas'], cauda: ['laco'], provoca: 'reverencia' }),
+      Ossário: lobisomem({ pele: '#3f403f', rosto: '#8c8468', junta: '#83807a', energia: '#8dff9a', nucleo: '#a8ffb8', mascara: ['cranio'], flanco: ['caveiras'], coleira: ['presas'], algemas: ['presas'], cinto: ['ossos'], tornozeleiras: ['esporoes'], provoca: 'pescoco' }),
+      Abismo: lobisomem({ pele: '#352d55', rosto: '#6f5a86', junta: '#7a6d9c', energia: '#d24bff', nucleo: '#7affea', topo: ['chifres'], dorso: ['asas'], flanco: ['espinhos'], cauda: ['foice'], pintura: ['veios'], aura: ['brasas'], provoca: 'gargalhada' }),
+      'Rei Caído': lobisomem({ pele: '#4a3f58', rosto: '#ab8a4c', junta: '#97889a', energia: '#ffcf5a', nucleo: '#ff8a5a', topo: ['coroa'], flanco: ['manto'], orelhas: ['argolas'], cauda: ['aneis'], provoca: 'peito' }),
+      Prisioneiro: lobisomem({ pele: '#474c55', rosto: '#73707a', junta: '#918f98', energia: '#ff7a4a', nucleo: '#ffc06a', dorso: ['flechas'], algemas: ['grilhoes'], cinto: ['correntes'], tornozeleiras: ['grilhoes'], orelhas: ['penas'], pintura: ['desgaste', '#6a6470'] }),
+      Rubro: lobisomem({ pele: '#3b2f3c', rosto: '#a37a3f', junta: '#85707a', energia: '#ff4a5f', nucleo: '#ffd76a', mascara: ['rubra'], topo: ['crista'], dorso: ['cristais'], orelhas: ['pontas'], cinto: ['trapos', '#7a2230'], tornozeleiras: ['esporoes'], provoca: 'pescoco' }),
+    },
+    rival: { ...lobisomem({ pele: '#5e3d37', rosto: '#b07a3c', junta: '#a07a68', energia: '#ff8a3a', nucleo: '#ffd06a', dorso: ['cristais'], orelhas: ['pontas'], provoca: 'pescoco' }), contra: QUENTE },
+    abas: { pele: 'Pelo', rosto: 'Ouro', junta: 'Ventre', energia: 'Marcas', nucleo: 'Núcleo', mascara: 'Máscara', coleira: 'Coleira', algemas: 'Algemas', cinto: 'Cinto', tornozeleiras: 'Tornozelos', orelhas: 'Orelhas', cauda: 'Cauda' },
+    paletas: {
+      pele: ['#48446a', '#2f2e38', '#7c7f92', '#4b6078', '#5e3d37', '#574a52', '#3f4a42', '#a59a94'], rosto: ['#998058', '#8f96a6', '#a3834a', '#6f5a86', '#b07a3c', '#73707a', '#5a7a74', '#8a3a40'], junta: ['#8a8aa6', '#b9b6c4', '#6d6878', '#a9b8c6', '#a07a68', '#83807a'],
+      energia: ['#b440ff', '#ff4ad8', '#6fe6ff', '#ff4a5f', '#ff9a45', '#ffd76a', '#8dff9a', '#8ab8ff'], nucleo: ['#3fe0e4', '#c8fbff', '#a8ffb8', '#ffe08a', '#ff8a5a', '#ff8ad0', '#b48aff', '#ffffff'],
+      '': ['#998058', '#8f96a6', '#5b5a68', '#d6c9bb', '#8e2436', '#4f7f80', '#48446a', '#2f2e38'],
     },
   },
 };

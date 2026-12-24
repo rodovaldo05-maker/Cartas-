@@ -7,5 +7,6 @@ import septico from './enfeites/septico.js';
 import vanguarda from './enfeites/vanguarda.js';
 import automato from './enfeites/automato.js';
 import laminar from './enfeites/laminar.js';
+import lobisomem from './enfeites/lobisomem.js';
 
-export const ENFEITES = { original, bruto, septico, vanguarda, automato, laminar };
+export const ENFEITES = { original, bruto, septico, vanguarda, automato, laminar, lobisomem };
