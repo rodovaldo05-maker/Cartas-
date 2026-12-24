@@ -59,6 +59,8 @@ export function tubo(pts, raios, { n = 5, fecha = false, liso = 0, achata = 1 } 
   if (!fecha) for (const [l, vira, p] of [[A[0], true, pts[0]], [A.at(-1), false, pts[N - 1]]]) { const m = [p, [l[0][1][0], 0, 0, 0]]; for (let k = 0; k < n; k++) { const q = (k + 1) % n; if (vira) poe(m, l[q], l[k]); else poe(m, l[k], l[q]); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('_veio', new T.Float32BufferAttribute(C, 4)); return g;
 }
+/** Malha a partir de uma lista de pontos, três por face. */
+export const malhaDe = (P) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); return g; };
 /** Argola com furo ao longo de `d`. */
 export const argola = (p, d, r, e, n = 6, m = 4) => { const [u, w] = eixos(d); return tubo(Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * PI * 2; return mais(mais(p, u, Math.cos(a) * r), w, Math.sin(a) * r); }), e, { n: m, fecha: true }); };
 /** Cinta que segue o contorno `pts` (de `k.volta`): `perfil` = [altura, para fora] de baixo para cima, medidos na direção `d`. */
@@ -98,3 +100,29 @@ export function corrente(a, b, elos, r, e, cai = 0) {
 }
 /** Corda torcida que passa pelos pontos. */
 export const corda = (pts, r, o = {}) => tubo(pts, r, { n: 6, liso: 3, ...o });
+/** Corrente que passa por `pts`: um elo a cada `passo` metros, deitados e em pé alternados. `fora(p)`: para onde aponta a face do elo deitado. */
+export function elos(pts, passo, r, e, { fecha = false, fora = null } = {}) {
+  const c = new T.CatmullRomCurve3(pts, fecha), n = Math.max(2, Math.round(c.getLength() / passo)), l = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, p = c.getPointAt(t), q = c.getTangentAt(t).normalize(), f = fora ? fora(p) : eixos(q)[0], u = f.clone().addScaledVector(q, -f.dot(q)).normalize(), w = q.clone().cross(u), s = i % 2 ? u : w;
+    l.push(tubo([[-0.66, 0], [-0.42, 0.5], [0.42, 0.5], [0.66, 0], [0.42, -0.5], [-0.42, -0.5]].map(([x, y]) => mais(mais(p, q, x * passo * 1.12), s, y * r * 2)), e, { n: 4, fecha: true }));
+  }
+  return l;
+}
+/** Laje lascada: retângulo de `l` por `a` com os cantos quebrados, diferente para cada semente. */
+export function laje(o, u, v, l, a, esp = 0.05, s = 1, bisel = 0.014) {
+  const R = sorte(s), q = () => 0.1 + R() * 0.24, L = l / 2, A = a / 2, k = Math.min(l, a), pts = [];
+  for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const c = q() * k, d = q() * k, h = [x * L, y * (A - d)], w = [x * (L - c), y * A]; pts.push(...(x * y > 0 ? [w, h].reverse() : [w, h])); }
+  return chapa(o, u, v, pts.map(([x, y]) => [x, y]).sort((p, q2) => Math.atan2(p[1] / A, p[0] / L) - Math.atan2(q2[1] / A, q2[0] / L)), esp, bisel);
+}
+const RUNAS = [[[0, -1, 0, 1], [0, 1, 0.7, 0.4], [0, 0.35, 0.7, -0.25]], [[-0.45, -1, -0.45, 1], [0.45, -1, 0.45, 1], [-0.45, 0.35, 0.45, -0.35]], [[0, -1, 0, 1], [0, 0.1, 0.65, 0.95], [0, 0.1, -0.65, 0.95]], [[0, -1, 0, 0.1], [0, 0.1, 0.55, 0.55], [0.55, 0.55, 0, 1], [0, 1, -0.55, 0.55], [-0.55, 0.55, 0, 0.1]], [[-0.4, -1, -0.4, 1], [-0.4, 0, 0.5, 0.9], [-0.4, 0, 0.5, -0.9]]];
+/** Letra gravada, feita de riscos: devolve a lista de chapas. */
+export const runa = (o, u, v, tam, qual = 0, grosso = 0.12, esp = 0.012) => RUNAS[qual % RUNAS.length].map(([a, b, c, d]) => { const p = mais(mais(o, u, (a + c) / 2 * tam), v, (b + d) / 2 * tam), w = V().addScaledVector(u, c - a).addScaledVector(v, d - b), L = w.length() * tam / 2 + grosso * tam * 0.5; w.normalize(); return chapa(p, w.clone().cross(u.clone().cross(v)).normalize(), w, [[-grosso * tam, -L], [grosso * tam, -L], [grosso * tam, L], [-grosso * tam, L]], esp, 0); });
+
+// ---------- folhagem e movimentos que vários enfeites usam ----------
+/** Ramalhete de folhas em volta de `p`, abertas no sentido `d`. */
+export const ramo = (g, p, d, n, L, l, s, zona = 'folha') => { const R = sorte(s), [u, w] = eixos(d); for (let i = 0; i < n; i++) { const a = i / n * PI * 2 + R(), e = d.clone().multiplyScalar(0.55 + R() * 0.5).addScaledVector(u, Math.cos(a)).addScaledVector(w, Math.sin(a)).normalize(), k = 0.8 + R() * 0.4; g[zona](folha(p, e, d.clone().addScaledVector(e, -0.6), L * k, l * k)); } };
+/** Vento: balanço leve que aumenta com o passo. */
+export const vento = (f, k = 1, x0 = 0) => (o, t, b) => { const v = Math.min(1, b.vel / 5.5); o.rotation.set(x0 - v * 0.3 * k + Math.sin(t * (1.6 + v * 5) + f) * (0.045 + v * 0.05) * k, 0, Math.sin(t * 1.25 + f * 1.7) * 0.05 * k); };
+/** Peça pendurada na bacia: a coxa que sobe empurra, e o passo joga para trás. */
+export const pendura = (frente, f = 0) => (o, t, b) => { const v = Math.min(1, b.vel / 5.5), s = b.pano; o.rotation.x = (frente > 0.5 ? -s.f : frente < -0.5 ? s.t : 0) * PI / 180 + Math.sin(t * (2 + v * 6) + f) * (0.03 + v * 0.05); };

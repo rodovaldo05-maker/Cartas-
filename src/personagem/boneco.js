@@ -135,7 +135,7 @@ export class Boneco {
     const veste = (zona, g, presa) => {
       const faz = (mat, ordem = 0) => { const o = presa ? new T.SkinnedMesh(g, mat) : new T.Mesh(g, mat); o.renderOrder = ordem; if (presa) { o.frustumCulled = false; o.bind(this.esqueleto, corpo.bindMatrix); } return o; }, z = zonas[zona] ??= { mat: null }; let m;
       if (zona === 'energia') { m = faz(z.mat ??= new T.MeshBasicMaterial({ fog: false })); m.add(faz(halo(this.cor, '.022'), 2), faz(TRACO_FINO)); }
-      else { m = faz(z.mat ??= tinta({ material: new T.MeshBasicMaterial(), geometry: g }, zona, this.cor, materiaDe(def, zona))); m.castShadow = m.receiveShadow = true; if (zona !== 'limo') m.add(faz(TRACO_FINO), faz(TRACO_FORTE)); }
+      else { m = faz(z.mat ??= tinta({ material: new T.MeshBasicMaterial(), geometry: g }, zona, this.cor, materiaDe(def, zona))); m.castShadow = m.receiveShadow = true; if (materiaDe(def, zona) !== 'limo') m.add(faz(TRACO_FINO), faz(TRACO_FORTE)); }
       return m;
     };
     for (const { zona, g } of fixas) { const m = veste(zona, g, true); corpo.parent.add(m); nos.push(m); }

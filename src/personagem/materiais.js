@@ -136,7 +136,7 @@ const MATERIAS = {
   /** Cristal: facetas chapadas, clarão por dentro que cresce até a ponta e borda acesa. */
   cristal: { cor: '', luz: `\nfloat fc=dot(normal,normalize(vec3(-.35,.5,.79))),dn=clamp(vVeio.x*1.6+.45,0.,1.);outgoingLight=diffuseColor.rgb*mix(.34,1.12,smoothstep(-.35,.75,fc))*(.7+.6*dn)+vec3(1.)*.5*step(.9,fc)+diffuseColor.rgb*.75*pow(borda,2.)+(diffuseColor.rgb*.4+.35)*quina*.55;` },
   /** Rocha rachada com brilho por dentro. */
-  lava: { cor: LISA, luz: '\nvec2 lv=vRep.xy*1.35+vRep.z*vec2(.9,.6);float fe=texture2D(uMadeira,lv).r,fq=texture2D(uMadeira,lv*.6+.3).g;fe=1.-smoothstep(.05,.13,fe+.22*step(fq,.42));outgoingLight=mix(outgoingLight*(1.-.35*smoothstep(.3,.1,texture2D(uMadeira,lv).r)),uEnergia*1.2+.08,fe);' },
+  lava: { cor: LISA, luz: '\nvec2 lv=vRep.xy*1.35+vRep.z*vec2(.9,.6);float fe=texture2D(uMadeira,lv).r,fq=texture2D(uMadeira,lv*.6+.3).g;fe=1.-smoothstep(.05,.13,fe+.09*step(fq,.42));outgoingLight=mix(outgoingLight*(1.-.35*smoothstep(.3,.1,texture2D(uMadeira,lv).r)),uEnergia*1.2+.08,fe);' },
   /** Asa de inseto: película clara com nervuras. */
   membrana: { cor: 'float nv=texture2D(uMadeira,vec2(vVeio.x*1.3+vVeio.w,(vVeio.y+vVeio.z)*2.3)).r;diffuseColor.rgb*=nv<.14?.34:.85+.4*nv;', luz: '\noutgoingLight=mix(outgoingLight,diffuseColor.rgb*(.85+.4*topo),.55);' },
 };

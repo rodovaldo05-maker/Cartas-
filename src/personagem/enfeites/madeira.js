@@ -1,15 +1,8 @@
 // Enfeites do Cerne, o corpo de madeira: casca, galhos, folhas, cipós, cordas, cogumelos e madeira talhada.
-import { V, X, Y, Z, PI, dir, mais, arco, lados, sorte, eixos, torno, haste, cone, bola, rocha, chapa, casco, tubo, argola, cinta, tora, folha, galho, corda, caixa, FOLHA, HEXA } from './formas.js';
+import { V, X, Y, Z, PI, dir, mais, arco, lados, sorte, eixos, torno, haste, cone, bola, rocha, chapa, casco, tubo, argola, cinta, tora, folha, galho, corda, HEXA, ramo, vento, pendura } from './formas.js';
 
 const PALHA = '#d8b46a', CORDA = '#c9a76c', FERRO = '#6d737c', LACRE = '#b23a35', VERDE = '#6f9a45', BRANCO = '#ece4d2';
 const TRONCO = /^(Spine|Hips|Neck)/;
-/** Ramalhete de folhas em volta de `p`, abertas no sentido `d`. */
-const ramo = (g, p, d, n, L, l, s, zona = 'folha') => { const R = sorte(s), [u, w] = eixos(d); for (let i = 0; i < n; i++) { const a = i / n * PI * 2 + R(), e = d.clone().multiplyScalar(0.55 + R() * 0.5).addScaledVector(u, Math.cos(a)).addScaledVector(w, Math.sin(a)).normalize(), k = 0.8 + R() * 0.4; g[zona](folha(p, e, d.clone().addScaledVector(e, -0.6), L * k, l * k)); } };
-/** Vento: balanço leve que aumenta com o passo. */
-const vento = (f, k = 1, x0 = 0) => (o, t, b) => { const v = Math.min(1, b.vel / 5.5); o.rotation.set(x0 - v * 0.3 * k + Math.sin(t * (1.6 + v * 5) + f) * (0.045 + v * 0.05) * k, 0, Math.sin(t * 1.25 + f * 1.7) * 0.05 * k); };
-/** Peça pendurada na bacia: a coxa que sobe empurra, e o passo joga para trás. */
-const pendura = (frente, f = 0) => (o, t, b) => { const v = Math.min(1, b.vel / 5.5), s = b.pano; o.rotation.x = (frente > 0.5 ? -s.f : frente < -0.5 ? s.t : 0) * PI / 180 + Math.sin(t * (2 + v * 6) + f) * (0.03 + v * 0.05); };
-
 export default {
   topo: [
     { op: 'galhada', rotulo: 'Galhada', de: 'casca', faz(k) {

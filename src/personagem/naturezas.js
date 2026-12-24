@@ -13,8 +13,8 @@ import laminar_ from './animacoes/laminar.js';
 import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
 
-/** Monta um visual: cada slot vira { op, cor }; as cores soltas (pele, junta…) ficam na raiz. */
-const vis = (slots, cores) => (o = {}) => ({ acabamento: 'fosco', provoca: 'propria', vitoria: 'propria', ...Object.fromEntries(Object.entries({ ...slots, ...EXTRAS }).map(([s, op]) => [s, { op: null, cor: null, ...(o[s] ? { op: o[s][0], cor: o[s][1] || null } : op ? { op } : {}) }])), ...cores, ...Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string')) });
+/** Monta um visual: cada slot vira { op, cor }; as cores soltas (pele, junta…) ficam na raiz. `slot: null` tira a peça que viria de fábrica. */
+const vis = (slots, cores) => (o = {}) => ({ acabamento: 'fosco', provoca: 'propria', vitoria: 'propria', ...Object.fromEntries(Object.entries({ ...slots, ...EXTRAS }).map(([s, op]) => [s, { op: null, cor: null, ...(o[s] ? { op: o[s][0], cor: o[s][1] || null } : op && o[s] !== null ? { op } : {}) }])), ...cores, ...Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string')) });
 /** Slots que todo corpo tem: enfeites (enfeites.js), pintura do corpo e efeitos. */
 const EXTRAS = { topo: null, dorso: null, flanco: null, emblema: null, pintura: null, aura: null };
 const QUENTE = ['#8a4660', '#ffb070', '#2a0f1c']; // luz de contorno do adversário
@@ -72,10 +72,13 @@ export const NATUREZAS = {
       Basalto: bruto({ pele: '#45464f', junta: '#c2542c' }),
       Arenito: bruto({ pele: '#93826c', junta: '#a04a2c' }),
       Mármore: bruto({ pele: '#b9b6b0', junta: '#8a5a46' }),
-      'Rei da Montanha': bruto({ pele: '#45464f', junta: '#c2542c', energia: '#ffb040', topo: ['coroa'], dorso: ['obeliscos'], flanco: ['espigoes'], pintura: ['veios'], aura: ['brasas'] }),
-      Jardim: bruto({ pele: '#7b8074', junta: '#5d4a38', energia: '#a8ff7a', topo: ['broto'], dorso: ['geodo'], pintura: ['camuflagem', '#5f7a45'], aura: ['folhas', '#8fc25a'], provoca: 'pescoco' }),
+      'Rei da Montanha': bruto({ pele: '#565b66', junta: '#5a4a6a', energia: '#8ad0ff', topo: ['coroa'], dorso: ['geodo'], flanco: ['cristais'], cinturao: ['campeao'], placas: ['cristais'], cravos: ['cristais'] }),
+      Vulcão: bruto({ pele: '#3f3d42', rosto: '#4a4648', junta: '#c2542c', energia: '#ff8a3a', topo: ['cratera'], dorso: ['vulcao'], cinturao: ['magma'], tanga: ['lajes'], placas: ['degraus'], cravos: ['magma'], pintura: ['veios'], aura: ['brasas'] }),
+      Jardim: bruto({ pele: '#7b8074', junta: '#5d4a38', energia: '#a8ff7a', topo: ['broto'], dorso: ['jardim'], flanco: ['pilhas'], tanga: ['hera'], aura: ['folhas', '#8fc25a'], provoca: 'pescoco' }),
+      Ancestral: bruto({ pele: '#8a7f6e', rosto: '#a3967f', junta: '#6b4a34', energia: '#7ff0e0', topo: ['dolmen'], dorso: ['obeliscos'], flanco: ['espigoes'], tanga: ['lajes'], placas: ['degraus'], provoca: 'reverencia' }),
+      Acorrentado: bruto({ pele: '#5d5552', rosto: '#7a6d66', junta: '#7d3b34', energia: '#ff6a4a', topo: ['carneiro'], dorso: ['fossil'], flanco: ['grilhoes'], cinturao: ['corrente'], tanga: ['cortina'], cravos: ['ferro'], provoca: 'peito' }),
     },
-    rival: { ...bruto({ pele: '#5b4742', junta: '#cf6a30', topo: ['carneiro'], provoca: 'peito' }), contra: QUENTE },
+    rival: { ...bruto({ pele: '#5b4742', junta: '#cf6a30', topo: ['carneiro'], flanco: ['espigoes'], provoca: 'peito' }), contra: QUENTE },
     abas: { pele: 'Pedra', junta: 'Argila', energia: 'Brilho', cinturao: 'Cinturão', tanga: 'Tanga', placas: 'Quadril', cravos: 'Punhos' },
     paletas: {
       pele: ['#5c5a5b', '#45464f', '#93826c', '#b9b6b0', '#5f6b72', '#7a5c50', '#5d6656', '#2f3038'], junta: ['#9a5f46', '#c2542c', '#a04a2c', '#8a5a46', '#c98a3f', '#7d3b34', '#5f7f98'],
@@ -98,10 +101,13 @@ export const NATUREZAS = {
       Pântano: septico({ pele: '#2f3f39', rosto: '#617f33', junta: '#4a3a48', energia: '#b8ff4a' }),
       Enxofre: septico({ pele: '#5b5138', rosto: '#ab8f1f', junta: '#6a3f34', energia: '#ffcf3a' }),
       Peste: septico({ pele: '#45414e', rosto: '#8f8a3c', junta: '#6b2f4a', energia: '#ffe45c' }),
-      Escaravelho: septico({ pele: '#23343f', rosto: '#3f7f8a', junta: '#3a3048', energia: '#7ff0ff', topo: ['besouro'], dorso: ['asas'], flanco: ['esporoes'], acabamento: 'perolado' }),
-      Brejo: septico({ pele: '#4d5230', rosto: '#8a7a34', junta: '#5a3d44', energia: '#c8ff5a', topo: ['olhos'], dorso: ['cogumelos'], pintura: ['camuflagem', '#6b4a63'], aura: ['vapor', '#b8d060'], provoca: 'gargalhada' }),
+      Escaravelho: septico({ pele: '#23343f', rosto: '#3f7f8a', junta: '#3a3048', energia: '#7ff0ff', topo: ['besouro'], dorso: ['elitros'], flanco: ['carapaca'], placas: ['escamas'], acabamento: 'perolado' }),
+      Fungo: septico({ pele: '#4d5230', rosto: '#8a7a34', junta: '#6a4a5a', energia: '#c8ff5a', topo: ['fungo'], dorso: ['cogumelos'], cravos: ['fungos'], cinturao: ['tendoes'], tanga: ['tentaculos'], placas: null, aura: ['vapor', '#b8d060'], provoca: 'gargalhada' }),
+      Vespa: septico({ pele: '#2f2c2a', rosto: '#d0a020', junta: '#4a3428', energia: '#ffd23a', topo: ['antenas'], dorso: ['asas'], flanco: ['esporoes'], cinturao: ['centopeia'], placas: ['patas'], pintura: ['tigre', '#1f1c1a'] }),
+      Escorpião: septico({ pele: '#5e4630', rosto: '#b0763a', junta: '#5a2f2a', energia: '#ffb03a', dorso: ['cauda'], flanco: ['carapaca'], cinturao: ['mandibula'], tanga: ['membrana', '#a5713e'], cravos: ['ossos'], provoca: 'chamar' }),
+      Viúva: septico({ pele: '#33303c', rosto: '#5a4a6a', junta: '#7a2f45', energia: '#ff5a7a', topo: ['olhos'], dorso: ['patas'], flanco: ['bolsas', '#a34a66'], cinturao: ['mandibula'], tanga: ['membrana', '#6a4a6a'], cravos: ['pustulas'], provoca: 'pescoco' }),
     },
-    rival: { ...septico({ pele: '#5a4636', rosto: '#a8782a', junta: '#6e2f35', energia: '#ffb03a', dorso: ['cauda'], provoca: 'gargalhada' }), contra: QUENTE },
+    rival: { ...septico({ pele: '#5a4636', rosto: '#a8782a', junta: '#6e2f35', energia: '#ffb03a', dorso: ['cauda'], flanco: ['esporoes'], provoca: 'gargalhada' }), contra: QUENTE },
     abas: { pele: 'Couro', rosto: 'Ácido', junta: 'Carne', energia: 'Olhos', cinturao: 'Cinto', tanga: 'Tasseta', placas: 'Saiote', cravos: 'Cristais' },
     paletas: {
       pele: ['#3c473b', '#2f3f39', '#5b5138', '#45414e', '#3f4a52', '#5a4636', '#2c312b', '#6d7360'], rosto: ['#787e38', '#617f33', '#ab8f1f', '#8f8a3c', '#4f9a6a', '#a8782a', '#b0b48a'], junta: ['#56433f', '#4a3a48', '#6a3f34', '#6b2f4a', '#6e2f35', '#3d3a40'],
