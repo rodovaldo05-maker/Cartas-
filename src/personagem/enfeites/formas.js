@@ -80,6 +80,43 @@ export const ESTRELA = (r, n = 6, k = 0.5) => Array.from({ length: n * 2 }, (_, 
 export const HEXA = (r, n = 6) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * 2 * PI + PI / 6) * r, Math.sin(i / n * 2 * PI + PI / 6) * r]);
 export const engrenagem = (o, u, v, r, dentes = 8, esp = 0.03) => chapa(o, u, v, Array.from({ length: dentes * 4 }, (_, i) => { const a = (i + 0.5) / (dentes * 4) * PI * 2, q = i % 4 < 2 ? r : r * 0.78; return [Math.cos(a) * q, Math.sin(a) * q]; }), esp, 0.005);
 
+// ---------- escultura: cascas facetadas e pintura ----------
+/** Casca esculpida ponto a ponto, espelhada em x = `cx`. `pontos` = { nome: V }, `faces` = 'a b c' (três ou quatro nomes; a face olha para longe de `miolo(centro)`). Devolve { tris, casca(esp) }: `tris` serve de tela para `pinta`. */
+export function esculpe(cx, pontos, faces, miolo) {
+  const tris = []; for (const s of [1, -1]) for (const f of faces) { const q = f.split(' ').map((n) => { const p = pontos[n]; if (!p) throw new Error('ponto ' + n); return V(cx + s * p.x, p.y, p.z); }); for (const t of q.length > 3 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 2]]) { const [a, b, c] = t.map((i) => q[i].clone()), m = a.clone().add(b).add(c).divideScalar(3), n = b.clone().sub(a).cross(c.clone().sub(a)); tris.push(n.dot(m.clone().sub(miolo(m))) < 0 ? [a, c, b] : [a, b, c]); } }
+  return { tris, casca: (esp = 0.02) => fecha(tris, esp) };
+}
+const cha = (p) => [p.x, p.y, p.z].map((x) => Math.round(x * 2e3)).join();
+/** Dá espessura para dentro a uma superfície aberta de triângulos. */
+export function fecha(tris, esp) {
+  const N = new Map(), beira = new Map(), P = []; for (const [a, b, c] of tris) { const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(); for (const p of [a, b, c]) { const k = cha(p), v = N.get(k) || N.set(k, V()).get(k); v.add(n); } }
+  const d = (p) => mais(p, N.get(cha(p)).clone().normalize(), -esp), poe = (...l) => l.forEach((p) => P.push(p.x, p.y, p.z));
+  for (const [a, b, c] of tris) { poe(a, b, c, d(a), d(c), d(b)); for (const [p, q] of [[a, b], [b, c], [c, a]]) { const i = cha(p), j = cha(q); if (beira.has(j + '|' + i)) beira.delete(j + '|' + i); else beira.set(i + '|' + j, [p, q]); } }
+  for (const [p, q] of beira.values()) poe(q, p, d(p), q, d(p), d(q));
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); return g;
+}
+/** Malha a partir de triângulos já fechados. */
+export const solido = (tris) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(tris.flat().flatMap((p) => [p.x, p.y, p.z]), 3)); return g; };
+/** Pinta um desenho sobre uma superfície facetada: o contorno `pts` ([u, v], em metros a partir de `o`) é projetado contra `d` e recortado em cada face, então acompanha as quinas. Devolve chapas finas. */
+export function pinta(tris, o, d, u, pts, alto = 0.0035) {
+  const D = d.clone().normalize(), U = u.clone().addScaledVector(D, -u.dot(D)).normalize(), W = D.clone().cross(U), l = [], em = (p) => { const q = p.clone().sub(o); return [q.dot(U), q.dot(W)]; };
+  for (const [a, b, c] of tris) {
+    const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(); if (n.dot(D) < 0.12) continue; const t = [a, b, c].map(em); let q = pts;
+    for (let i = 0; i < 3 && q.length; i++) { const [x0, y0] = t[i], [x1, y1] = t[(i + 1) % 3], lado = ([x, y]) => (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0), r = []; q.forEach((p, j) => { const z = q[(j + 1) % q.length], e = lado(p), f = lado(z); if (e >= 0) r.push(p); if (e >= 0 !== f >= 0) { const k = e / (e - f); r.push([p[0] + (z[0] - p[0]) * k, p[1] + (z[1] - p[1]) * k]); } }); q = r; }
+    q = q.filter((p, i) => Math.hypot(p[0] - q[(i + 1) % q.length][0], p[1] - q[(i + 1) % q.length][1]) > 1e-4); if (q.length < 3) continue; let area = 0; q.forEach((p, i) => { const z = q[(i + 1) % q.length]; area += p[0] * z[1] - z[0] * p[1]; }); if (Math.abs(area) < 4e-6) continue; if (area < 0) q.reverse();
+    const pos = ([x, y], h) => { const e = o.clone().addScaledVector(U, x).addScaledVector(W, y), k = a.clone().sub(e).dot(n) / D.dot(n); return e.addScaledVector(D, k).addScaledVector(n, h); }, P = [], poe = (...z) => z.forEach((p) => P.push(p.x, p.y, p.z));
+    for (const [i, j, k] of T.ShapeUtils.triangulateShape(q.map(([x, y]) => new T.Vector2(x, y)), [])) poe(pos(q[i], alto), pos(q[j], alto), pos(q[k], alto), pos(q[i], -0.004), pos(q[k], -0.004), pos(q[j], -0.004));
+    q.forEach((p, i) => { const z = q[(i + 1) % q.length]; poe(pos(p, alto), pos(p, -0.004), pos(z, -0.004), pos(p, alto), pos(z, -0.004), pos(z, alto)); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); l.push(g);
+  }
+  return l;
+}
+/** Contorno de uma pincelada que passa por `pts` ([u, v]); `larg`: grossura no começo, no meio e na ponta. */
+export function pincel(pts, larg) {
+  const n = pts.length, L = (t) => (t < 0.5 ? larg[0] + (larg[1] - larg[0]) * t * 2 : larg[1] + (larg[2] - larg[1]) * (t * 2 - 1)), a = [], b = [];
+  pts.forEach((p, i) => { const q = pts[Math.max(0, i - 1)], r = pts[Math.min(n - 1, i + 1)], x = r[0] - q[0], y = r[1] - q[1], h = Math.hypot(x, y) || 1, w = L(i / (n - 1)) / 2; a.push([p[0] - y / h * w, p[1] + x / h * w]); b.unshift([p[0] + y / h * w, p[1] - x / h * w]); }); return [...a, ...b];
+}
+
 // ---------- conjuntos de formas ----------
 /** Folha solta: chapa fina com a ponta caída. */
 export const folha = (p, d, n, L, l, esp = 0.008) => { const w = d.clone().normalize(), u = w.clone().cross(n).normalize(); return chapa(p, u, w, FOLHA(L, l * 1.06), esp + 0.005, 0); };
@@ -125,4 +162,10 @@ export const ramo = (g, p, d, n, L, l, s, zona = 'folha') => { const R = sorte(s
 /** Vento: balanço leve que aumenta com o passo. */
 export const vento = (f, k = 1, x0 = 0) => (o, t, b) => { const v = Math.min(1, b.vel / 5.5); o.rotation.set(x0 - v * 0.3 * k + Math.sin(t * (1.6 + v * 5) + f) * (0.045 + v * 0.05) * k, 0, Math.sin(t * 1.25 + f * 1.7) * 0.05 * k); };
 /** Peça pendurada na bacia: a coxa que sobe empurra, e o passo joga para trás. */
-export const pendura = (frente, f = 0) => (o, t, b) => { const v = Math.min(1, b.vel / 5.5), s = b.pano; o.rotation.x = (frente > 0.5 ? -s.f : frente < -0.5 ? s.t : 0) * PI / 180 + Math.sin(t * (2 + v * 6) + f) * (0.03 + v * 0.05); };
+export function pendura(frente, f = 0, lado = 0) {
+  const n = V(lado, 0, frente || (lado ? 0 : 1)).normalize(), eixo = n.clone().cross(Y);
+  const anima = (o, t, b, dt, e) => { // `n`: lado de fora. A peça balança no vento e nunca entra na perna: sobe com a coxa e volta com o próprio peso
+    const v = Math.min(1, b.vel / 5.5), solto = Math.max(0, (n.z < 0 ? 0.3 : 0) * v) + Math.sin(t * (2 + v * 6) + f) * (0.03 + v * 0.05), a = b.desvia(o, e, n, eixo, solto); e.a = a > (e.a || 0) ? a : (e.a || 0) + (a - (e.a || 0)) * Math.min(1, dt * 14); o.quaternion.setFromAxisAngle(eixo, e.a);
+  };
+  anima.cai = n; return anima;
+}

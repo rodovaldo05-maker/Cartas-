@@ -4,7 +4,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as clonar } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { medir, construir, corDe, materiaDe } from './enfeites/montagem.js';
+import { medir, construir, corDe, materiaDe, naPerna } from './enfeites/montagem.js';
 import { tinta, halo, TINTA, TRACO_FINO, TRACO_FORTE, PINTURAS, ACABAMENTOS, COR_PINTURA } from './materiais.js';
 import { Esqueleto, Emenda, Molas, Pes, RESOLVIDOS, I, N, ehBaixo, le, passada } from './motor.js';
 
@@ -133,7 +133,7 @@ export class Boneco {
     const M = this.modelo, def = M.enfeites[slot].find((d) => d.op === op); if (!def || this.pecas[slot]?.[op]) return;
     const pronto = ((M.prontos ??= {})[slot + '|' + op] ??= construir(def, M.medidas)), corpo = this.corpoInteiro, B = this.esqueleto, zonas = {}, nos = [], vivos = [], grupos = [];
     for (const v of pronto.vivas) { // cada parte que se mexe é um osso a mais, preso ao osso do corpo que a carrega
-      const o = new T.Group(); if (v.onde) o.position.copy(v.onde); grupos.push(o); if (v.anima) vivos.push({ o, f: v.anima });
+      const o = new T.Group(); if (v.onde) o.position.copy(v.onde); grupos.push(o); if (v.anima) vivos.push({ o, f: v.anima, avesso: v.avesso });
       if (v.pai >= 0) grupos[v.pai].add(o); else { const i = B.bones.findIndex((q) => q.name.replace(/^mixamorig:?/, '') === v.osso), base = new T.Group(); base.matrixAutoUpdate = false; base.matrix.copy(B.boneInverses[i]); B.bones[i].add(base); base.add(o); }
     }
     const solto = corpo.bindMatrix.clone().invert(), E = grupos.length ? new T.Skeleton([...B.bones, ...grupos], [...B.boneInverses, ...grupos.map(() => solto)]) : B;
@@ -259,12 +259,12 @@ export class Boneco {
     if (s.rodas.length) { s.giroRodas += (0.7 + s.vel * 0.55 + s.pesoAcao * (s.nomeAcao === 'pose' ? 0 : 5) + s.pressao * 1.6 - s.giroRodas) * Math.min(1, dt * 7); for (const q of s.rodas) { q.a += dt * q.v * s.giroRodas; q.o.quaternion.copy(q.aberto).multiply(tmp.setFromAxisAngle(q.eixo, q.a)); } }
     if (s.agulha) { const c = s.cor.pressao; c.value += (s.pressao / 3 - c.value) * Math.min(1, dt * 8); s.agulha.o.quaternion.copy(s.agulha.aberto).multiply(tmp.setFromAxisAngle(EIXO_Z, -c.value * 2.6 - Math.sin(s.t * (9 + c.value * 30)) * (0.02 + c.value * 0.07))); } // o ponteiro sobe com a pressão e treme
 
-    for (const e of s.vivos) if (e.peca.mostra) e.f(e.o, s.t, s, dt); // enfeites que balançam, giram e flutuam
-
     // 9. a bacia vai para o lugar dela; na pose da folha, o pé mais baixo encosta no chão
     s.corpo.rotation.set(s.cambota, volta, 0, 'YXZ'); s.corpo.position.copy(sk.P.Hips).applyAxisAngle(EIXO_Y, volta).sub(v.copy(sk.r.Hips).applyEuler(s.corpo.rotation)); if (s.pesoFolha > 0.002) s.corpo.position.lerp(v.set(0, s.yFolha || 0, 0), suave(s.pesoFolha));
     s.raiz.updateMatrixWorld(true);
     if (s.pesoFolha > 0.99) { let baixo = Infinity; for (const p of s.solas) baixo = Math.min(baixo, v.setFromMatrixPosition(p.o.matrixWorld).y - s.raiz.position.y - p.y); s.yFolha = (s.yFolha || 0) - baixo; s.corpo.position.y -= baixo; s.raiz.updateMatrixWorld(true); }
+
+    this.quadroPernas = null; for (const e of s.vivos) if (e.peca.mostra) e.f(e.o, s.t, s, dt, e); // enfeites que balançam, giram e flutuam; por último, porque os da cintura precisam saber onde as coxas pararam
 
     // clarão ao levar dano; as fendas pulsam e acendem com a carga
     s.brilho = Math.max(0, s.brilho - dt * 9); s.carga = Math.max(0, s.carga - dt * 2.2);
@@ -290,6 +290,17 @@ export class Boneco {
     const f = Math.max(0, Math.max(a, b) * 0.92 - 6), t = Math.max(0, -Math.min(a, b) * 0.9 - 4 + p.x * 0.35), k = Math.min(1, dt * 22);
     p.f = (p.f || 0) + (f - (p.f || 0)) * k; p.t = (p.t || 0) + (t - (p.t || 0)) * k; if (!PanoF) return; // os enfeites pendurados na cintura também leem `f` (frente) e `t` (trás), em graus
     PanoF.alvo.copy(PanoF.pre).multiply(Q(-p.f - onda * 0.5, 0, p.z * 0.3)).multiply(PanoF.pos); PanoT.alvo.copy(PanoT.pre).multiply(Q(p.t + onda * 0.5, 0, p.z * 0.3)).multiply(PanoT.pos);
+  }
+
+  /** Ângulo (radianos) em que uma peça pendurada na bacia passa por fora das pernas. `n`: lado de fora; `solto`: ângulo que ela teria sem as pernas. */
+  desvia(o, e, n, eixo, solto) {
+    if (!e.avesso) return solto; const pernas = this.modelo.medidas.pernas, B = this.esqueleto, O = this.ossoDe ??= Object.fromEntries(B.bones.map((q, i) => [q.name.replace(/^mixamorig:?/, ''), i]));
+    if (!this.quadroPernas) { const h = O.Hips, base = (this.matsPernas ??= pernas.map(() => new T.Matrix4())), H = MH.multiplyMatrices(B.bones[h].matrixWorld, B.boneInverses[h]); pernas.forEach((c, i) => { const j = O[c.osso]; base[i].multiplyMatrices(B.bones[j].matrixWorld, B.boneInverses[j]).invert().multiply(H); }); this.quadroPernas = base; }
+    const M = this.quadroPernas; let a = solto, teto = 0.5;
+    pernas.forEach((c, i) => { if (!/UpLeg/.test(c.osso)) return; // a coxa que já subiu não pode ficar do lado de fora da peça
+      v.copy(c.d).transformDirection(MI.copy(M[i]).invert()); const x = Math.abs((c.a.x - o.position.x) * n.z - (c.a.z - o.position.z) * n.x), peso = 1 - Math.min(1, Math.max(0, x - 0.1) / 0.09); if (peso > 0) { const t = Math.atan2(v.dot(n), -v.y) * peso; a = Math.max(a, t - 0.12); teto = Math.max(teto, t + 0.22); } });
+    const toca = (g) => { tmp.setFromAxisAngle(eixo, g); for (const p of e.avesso) { v.copy(p).applyQuaternion(tmp).add(o.position); for (let i = 0; i < pernas.length; i++) if (naPerna(pernas[i], v2.copy(v).applyMatrix4(M[i])) > -0.006) return true; } return false; };
+    let g = a; for (let i = 0; i < 26 && g < teto && toca(g); i++) g += 0.09; if (g > a) { let b = g - 0.09; for (let i = 0; i < 3; i++) { const m = (g + b) / 2; if (toca(m)) b = m; else g = m; } } return g;
   }
 
   /** Trecho do punho ou do pé que bate, no mundo: de `a` (junta) até `b` (ponta). */
@@ -318,4 +329,4 @@ function alcances(malha, esqueleto, sk) {
   for (let i = 0; i < P.count; i++) { let k = 0, m = 0; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > m) { m = w; k = J.getComponent(i, j); } } const l = /^(Left|Right)Hand/.exec(nomes[k])?.[1]; if (l) r[l] = Math.max(r[l], p.fromBufferAttribute(P, i).sub(sk.r[l + 'Hand']).dot(sk.braco[l].eixo)); }
   return r;
 }
-const tmp = new T.Quaternion(), q2 = new T.Quaternion(), v = new T.Vector3(), pa = new T.Vector3(), pb = new T.Vector3(), pc = new T.Vector3(), pt = new T.Vector3(), BRANCO = new T.Color(1, 0.75, 0.6), CLARO = new T.Color(1, 1, 1);
+const MH = new T.Matrix4(), MI = new T.Matrix4(), v2 = new T.Vector3(), tmp = new T.Quaternion(), q2 = new T.Quaternion(), v = new T.Vector3(), pa = new T.Vector3(), pb = new T.Vector3(), pc = new T.Vector3(), pt = new T.Vector3(), BRANCO = new T.Color(1, 0.75, 0.6), CLARO = new T.Color(1, 1, 1);

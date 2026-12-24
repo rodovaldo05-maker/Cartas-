@@ -30,8 +30,22 @@ export function medir(malha, esqueleto, sk) {
     cx, r, nomes, malha, faces: T3, dono: D,
     cab: { x: cx, y: c[3], y0: r.Head.y, f: c[5], t: c[4], c: (c[4] + c[5]) / 2, w: Math.max(0.1, (c[1] - c[0]) / 2) }, costas: { x: cx, y: (r.Spine2.y + r.Neck.y) / 2, z: d[4] }, quadril: { x: cx, y: r.Hips.y, z: B.quadril?.[4] ?? -0.2 }, pescoco: r.Neck.z,
     ombro: { x: r.LeftArm.x - cx + 0.02, y: Math.min(o[3], r.LeftArm.y + 0.17) - 0.02, z: r.LeftArm.z }, pulso: { x: r.LeftHand.x - cx, y: (p[2] + p[3]) / 2, z: (p[4] + p[5]) / 2, r: Math.max(0.07, Math.min(Math.max(p[3] - p[2], p[5] - p[4]) / 2, 0.26)) },
-    escudo: sk.escudoFace ? face(sk.escudoFace) : null,
+    escudo: sk.escudoFace ? face(sk.escudoFace) : null, pernas: ['Left', 'Right'].flatMap((l) => [['UpLeg', 'Leg'], ['Leg', 'Foot']].map(([a, b]) => perna(l + a, r[l + a], r[l + b], P, dono, nomes))),
   };
+}
+const FAIXAS = 7, GOMOS = 12;
+/** Grossura de uma parte da perna em volta do osso, na pose T: `R[faixa * GOMOS + gomo]`. É o que faz saias e tangas passarem por fora dela. */
+function perna(osso, a, b, P, dono, nomes) {
+  const d = b.clone().sub(a), L = d.length(); d.divideScalar(L); const [u, w] = eixos(d, new T.Vector3(0, 0, 1)), R = new Float32Array(FAIXAS * GOMOS), q = V(), i0 = nomes.indexOf(osso);
+  for (let i = 0; i < P.count; i++) { if (dono[i] !== i0) continue; q.fromBufferAttribute(P, i).sub(a); const h = q.dot(d) / L, x = q.dot(u), y = q.dot(w), k = Math.min(FAIXAS - 1, Math.max(0, Math.floor((h + 0.1) / 1.2 * FAIXAS))) * GOMOS + (Math.floor((Math.atan2(y, x) / PI / 2 + 1) * GOMOS + 0.5) % GOMOS); R[k] = Math.max(R[k], Math.hypot(x, y)); }
+  const S = R.slice(); for (let f = 0; f < FAIXAS; f++) for (let g = 0; g < GOMOS; g++) { let m = R[f * GOMOS + g]; if (!m) m = Math.max(R[f * GOMOS + (g + 1) % GOMOS], R[f * GOMOS + (g + GOMOS - 1) % GOMOS], R[Math.max(0, f - 1) * GOMOS + g], R[Math.min(FAIXAS - 1, f + 1) * GOMOS + g]); S[f * GOMOS + g] = m; }
+  return { osso, a, d, u, w, L, R: S };
+}
+/** Quanto o ponto `p` (no espaço da pose T daquela parte da perna) está para dentro dela; negativo = fora. */
+export function naPerna(c, p) {
+  const x0 = p.x - c.a.x, y0 = p.y - c.a.y, z0 = p.z - c.a.z, h = (x0 * c.d.x + y0 * c.d.y + z0 * c.d.z) / c.L; if (h < -0.1 || h > 1.1) return -1;
+  const x = x0 * c.u.x + y0 * c.u.y + z0 * c.u.z, y = x0 * c.w.x + y0 * c.w.y + z0 * c.w.z, f = Math.min(FAIXAS - 1, Math.floor((h + 0.1) / 1.2 * FAIXAS)), g = (Math.atan2(y, x) / PI / 2 + 1) * GOMOS, i = Math.floor(g) % GOMOS, t = g - Math.floor(g);
+  return c.R[f * GOMOS + i] * (1 - t) + c.R[f * GOMOS + (i + 1) % GOMOS] * t - Math.hypot(x, y);
 }
 /** Eixos da face do escudo: `u` ao longo do braço, `v` de lado, `n` para fora. `p(a, b, c)`: ponto nesses eixos. */
 function face({ o, n }) { const u = V(1, 0, 0).addScaledVector(n, -n.x).normalize(), v = u.clone().cross(n), c = o.clone().addScaledVector(n, 0.05); return { o: c, n, u, v, p: (a, b, d) => c.clone().addScaledVector(u, a).addScaledVector(v, b).addScaledVector(n, d) }; }
@@ -49,6 +63,42 @@ function raio(m, o, d, serve) {
   if (q < 0) return null; const n = V(F[q + 3] - F[q], F[q + 4] - F[q + 1], F[q + 5] - F[q + 2]).cross(V(F[q + 6] - F[q], F[q + 7] - F[q + 1], F[q + 8] - F[q + 2])).normalize(); return { t, p: mais(o, d, t), n: n.dot(d) > 0 ? n.negate() : n };
 }
 
+const CELA = 0.06;
+/** Triângulos do corpo guardados por cubos de 6 cm, para achar depressa o ponto da pele mais perto de outro. */
+function grade(m) {
+  if (m.grade) return m.grade; const F = m.faces, G = new Map(), q = (x) => Math.floor(x / CELA);
+  for (let i = 0; i < F.length; i += 9) { const x = [0, 1, 2].map((e) => [Math.min(F[i + e], F[i + 3 + e], F[i + 6 + e]), Math.max(F[i + e], F[i + 3 + e], F[i + 6 + e])]); for (let a = q(x[0][0]); a <= q(x[0][1]); a++) for (let b = q(x[1][0]); b <= q(x[1][1]); b++) for (let c = q(x[2][0]); c <= q(x[2][1]); c++) { const k = a + ',' + b + ',' + c; (G.get(k) || G.set(k, []).get(k)).push(i); } }
+  return (m.grade = G);
+}
+const TRI = new T.Triangle(), ALVO = V(), MELHOR = V();
+/** Pele mais perto de `p`: { d, i, p }: distância, começo do triângulo e ponto. `serve(osso)` limita a certas partes. */
+function pele(m, p, serve, longe = 5) {
+  const G = grade(m), F = m.faces, D = m.dono, c = [p.x, p.y, p.z].map((x) => Math.floor(x / CELA)); let d = Infinity, i = -1; const visto = new Set();
+  for (let R = 0; R <= longe; R++) {
+    if (d < (R - 1) * CELA) break;
+    for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) for (let e = -R; e <= R; e++) {
+      if (Math.max(Math.abs(a), Math.abs(b), Math.abs(e)) !== R) continue; const l = G.get((c[0] + a) + ',' + (c[1] + b) + ',' + (c[2] + e)); if (!l) continue;
+      for (const j of l) { if (visto.has(j)) continue; visto.add(j); if (serve && !serve.test(m.nomes[D[j / 9]])) continue; TRI.a.fromArray(F, j); TRI.b.fromArray(F, j + 3); TRI.c.fromArray(F, j + 6); TRI.closestPointToPoint(p, ALVO); const q = ALVO.distanceTo(p); if (q < d) { d = q; i = j; MELHOR.copy(ALVO); } }
+    }
+  }
+  return i < 0 ? null : { d, i, p: MELHOR.clone() };
+}
+/** Prende uma forma à pele que está embaixo dela, com os mesmos pesos do corpo. `mole`: cada ponto segue a sua pele (corda, pano); senão a forma inteira segue um ponto só e não entorta. */
+function cola(m, q, mole, serve, ancora) {
+  const n = q.P.length / 3, at = m.malha.geometry.attributes, I = m.malha.geometry.index; q.J = new Uint8Array(n * 4); q.W = new Float32Array(n * 4);
+  const pesos = (p) => { const h = pele(m, p, serve); if (!h) return null; const s = new Map(), B = [0, 1, 2].map((e) => I.getX(h.i / 3 + e)), F = m.faces; TRI.a.fromArray(F, h.i); TRI.b.fromArray(F, h.i + 3); TRI.c.fromArray(F, h.i + 6); TRI.getBarycoord(h.p, ALVO); const k = [ALVO.x, ALVO.y, ALVO.z]; B.forEach((v, e) => { for (let j = 0; j < 4; j++) { const w = at.skinWeight.getComponent(v, j) * Math.max(0, k[e]); if (w > 1e-4) s.set(at.skinIndex.getComponent(v, j), (s.get(at.skinIndex.getComponent(v, j)) || 0) + w); } }); const l = [...s].sort((a, b) => b[1] - a[1]).slice(0, 4), t = l.reduce((x, y) => x + y[1], 0) || 1; return { d: h.d, l: l.map(([a, b]) => [a, b / t]) }; };
+  const poe = (i, l) => l.forEach(([a, b], j) => { q.J[i * 4 + j] = a; q.W[i * 4 + j] = b; });
+  if (mole) { const feito = new Map(); for (let i = 0; i < n; i++) { const c = chave(q.P, i * 3); let l = feito.get(c); if (!l) feito.set(c, l = pesos(V().fromArray(q.P, i * 3))); if (!l) return false; poe(i, l.l); } return true; }
+  let melhor = ancora ? pesos(ancora) : null; const passo = Math.max(1, Math.floor(n / 24)); if (!melhor) for (let i = 0; i < n; i += passo) { const l = pesos(V().fromArray(q.P, i * 3)); if (l && (!melhor || l.d < melhor.d)) melhor = l; } if (!melhor) return false; for (let i = 0; i < n; i++) poe(i, melhor.l); return true;
+}
+/** Pontos de dentro de uma peça pendurada, nos eixos dela: é com eles que ela sente a coxa. `n`: para onde fica o lado de fora. */
+function avesso(g) {
+  const n = g.anima.cai, u = V().crossVectors(Y, n).normalize(), l = Object.values(g.partes).flat(), p = V(), c = new Map(); let L = 0, m = 0; const todos = [];
+  for (const q of l) { const a = q.attributes.position; for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i); todos.push([-p.y, p.dot(u), p.dot(n)]); L = Math.max(L, -p.y); m = Math.max(m, Math.abs(p.dot(u))); } }
+  for (const [y, x, z] of todos) { if (y < L * 0.34) continue; const k = Math.min(4, Math.floor(y / L * 5)) + '|' + Math.round(x / (m || 1)); const o = c.get(k); if (!o || z < o[2]) c.set(k, [y, x, z]); }
+  return [...c.values()].map(([y, x, z]) => V(0, -y, 0).addScaledVector(u, x).addScaledVector(n, z));
+}
+
 /** Constrói um enfeite. Devolve { zonas: [{ zona, g }], vivas: [{ osso, onde, pai, anima }] }: uma malha por zona, presa pela pele aos ossos do corpo e, depois deles na lista, às partes que se mexem. */
 export function construir(def, m) {
   const grupos = [], cascas = {};
@@ -56,7 +106,11 @@ export function construir(def, m) {
   const k = {
     m, r: m.r, cx: m.cx,
     /** Grupo preso a um osso. Com `anima(objeto, t, boneco, dt)` ou `pai`, ele se mexe; `em`: onde fica o centro dele. */
-    em(osso, { em: onde = null, pai = null, anima = null } = {}) { const g = zonas({ preso: osso, onde, pai, anima, partes: {} }); grupos.push(g); return g; },
+    em(osso, { em: onde = null, pai = null, anima = null, cola = null, serve = null, ancora = null } = {}) { const g = zonas({ preso: osso, onde, pai, anima, cola, serve, ancora, partes: {} }); grupos.push(g); return g; },
+    /** Grupo preso à pele em vez de a um osso só: acompanha juntas que dobram (cintura, pé, pescoço). `mole`: cada ponto segue a pele embaixo dele. `ancora`: o grupo todo segue a pele perto desse ponto, sem se desmontar. */
+    naPele(serve = null, mole = false, ancora = null) { return this.em('Hips', { cola: mole ? 'mole' : 'dura', serve, ancora }); },
+    /** Ponto da pele mais perto de `p`. */
+    perto(p, serve) { return pele(m, p, serve)?.p || p.clone(); },
     /** Ponto da superfície do corpo visto de fora: a partir de `p`, olhando contra `d`. `de`: de que distância se olha. */
     sobre(p, d, serve, de = 0.9) { const w = d.clone().normalize(); return raio(m, mais(p, w, de), w.clone().negate(), serve) || { p: p.clone(), n: w }; },
     /** Contorno do corpo em volta de `c`, no plano perpendicular a `d`: `n` pontos, com `folga` para fora (número ou função da direção). `convexo` estica por cima dos vãos. */
@@ -68,14 +122,16 @@ export function construir(def, m) {
     },
     /** Capa colada ao corpo: cópia das faces que `serve(p, n, osso)` aceita, `esp` para fora. Dobra junto com ele. `esp` pode ser função do ponto. */
     casca(zona, serve, esp = 0.02) { (cascas[zona] ??= []).push(copiaPele(m, serve, esp)); },
+    /** Triângulos do corpo (de quem passa em `serve`), para `pinta` desenhar direto na pele. */
+    tela(serve) { const q = m.malha.geometry, I = q.index, A = q.attributes.position, l = []; for (let i = 0, j = 0; i < I.count; i += 3, j++) if (serve.test(m.nomes[m.dono[j]])) l.push([0, 1, 2].map((e) => V().fromBufferAttribute(A, I.getX(i + e)))); return l; },
     /** Meio de um osso (0 = junta de cima, 1 = de baixo). */
     entre(a, b, t) { return m.r[a].clone().lerp(m.r[b], t); },
   };
   def.faz(k);
   const zs = {}, vivas = grupos.filter((g) => g.anima || g.pai), prende = (q, i) => { const n = q.P.length / 3; q.J = new Uint8Array(n * 4); q.W = new Float32Array(n * 4); for (let j = 0; j < n; j++) { q.J[j * 4] = i; q.W[j * 4] = 1; } return q; }; // em `vivas`, a ordem garante que o pai vem antes
   for (const [z, l] of Object.entries(cascas)) (zs[z] ??= []).push(...l);
-  for (const g of grupos) { const w = vivas.indexOf(g), i = w < 0 ? m.nomes.indexOf(g.preso) : m.nomes.length + w; for (const [z, gs] of Object.entries(g.partes)) (zs[z] ??= []).push(...gs.map((x) => prende(solta(x, w < 0 ? g.onde : null), i))); }
-  return { zonas: Object.entries(zs).map(([zona, l]) => ({ zona, g: junta(l) })), vivas: vivas.map((g) => ({ osso: g.preso, onde: g.onde, pai: g.pai ? vivas.indexOf(g.pai) : -1, anima: g.anima })) };
+  for (const g of grupos) { const w = vivas.indexOf(g), i = w < 0 ? m.nomes.indexOf(g.preso) : m.nomes.length + w; for (const [z, gs] of Object.entries(g.partes)) (zs[z] ??= []).push(...gs.map((x) => { const q = solta(x, w < 0 ? g.onde : null); return g.cola && cola(m, q, g.cola === 'mole', g.serve, g.ancora) ? q : prende(q, i); })); }
+  return { zonas: Object.entries(zs).map(([zona, l]) => ({ zona, g: junta(l) })), vivas: vivas.map((g) => ({ osso: g.preso, onde: g.onde, pai: g.pai ? vivas.indexOf(g.pai) : -1, anima: g.anima, avesso: g.anima?.cai && !g.pai ? avesso(g) : null })) };
 }
 
 const a = V(), b = V(), c = V();
