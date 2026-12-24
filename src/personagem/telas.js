@@ -2,7 +2,7 @@
 // Aqui só se desenha e se recebe o toque; o estado do jogo fica em main.js, que entra como `J`.
 import { NATUREZAS, ENERGIAS } from './naturezas.js';
 import { KITS, SEQUENCIAS, danoDe } from './golpes.js';
-import { PINTURAS, ACABAMENTOS, COR_PINTURA } from './boneco.js';
+import { PINTURAS, ACABAMENTOS, COR_PINTURA } from './materiais.js';
 import { AURAS } from './auras.js';
 import { GESTOS } from './animacoes/comum.js';
 import { HORAS } from './arena.js';
@@ -23,9 +23,9 @@ const enche = (e, ...filhos) => e.replaceChildren(...filhos.flat().filter(Boolea
 const fichas = (via, feitos = 0, hab = 'habilidade') => [...via].map((c, i) => el('i', { class: 'ficha ' + c + (i < feitos ? ' feita' : ''), title: { S: 'Soco', C: 'Chute', H: 'Habilidade' }[c] }, icone({ S: 'soco', C: 'chute', H: hab }[c])));
 
 /** Onde a câmera olha para mostrar cada parte do corpo: `y` altura, `z` aproximação, `a` lado. */
-const FOCO = { topo: [2.2, 0.5, 0.45], elmo: [2.2, 0.5, 0.45], cabelo: [2.2, 0.5, 0.45], rosto: [2.2, 0.5, 0.35], dorso: [1.75, 0.78, 2.75], capa: [1.4, 0.95, 2.75], canos: [1.75, 0.7, 2.6], flanco: [1.95, 0.68, 0.6], ombros: [1.95, 0.6, 0.55], ombreiras: [1.95, 0.6, 0.55], frisos: [1.95, 0.6, 0.55], alcas: [1.8, 0.6, 0.3], peito: [1.75, 0.6, 0.35], bracos: [1.35, 0.7, -0.7], engrenagens: [1.45, 0.75, 0.7], cravos: [1.1, 0.75, -0.6], laminas: [1.2, 0.85, 0.75], escudo: [1.25, 0.85, 0.85], emblema: [1.25, 0.7, 0.95], cintura: [1.15, 0.6, 0.35], cinturao: [1.2, 0.6, 0.35], tanga: [1, 0.65, 0.3], placas: [1, 0.65, 0.6], pernas: [0.75, 0.7, 0.4], joelheiras: [0.7, 0.55, 0.45], aletas: [0.6, 0.6, 0.6], pes: [0.35, 0.5, 0.5] };
+const FOCO = { topo: [2.3, 0.55, 0.45], mascara: [2.25, 0.42, 0.4], rosto: [2.2, 0.5, 0.35], dorso: [1.75, 0.78, 2.75], canos: [1.75, 0.7, 2.6], flanco: [1.95, 0.68, 0.6], ombros: [1.95, 0.6, 0.55], ombreiras: [1.95, 0.6, 0.55], frisos: [1.95, 0.6, 0.55], alcas: [1.8, 0.6, 0.3], peito: [1.75, 0.6, 0.35], bracos: [1.35, 0.7, -0.7], engrenagens: [1.45, 0.75, 0.7], cravos: [1.1, 0.75, -0.6], laminas: [1.2, 0.85, 0.75], escudo: [1.25, 0.85, 0.85], emblema: [1.25, 0.7, 0.95], cintura: [1.15, 0.6, 0.35], cinturao: [1.2, 0.6, 0.35], tanga: [1, 0.65, 0.3], placas: [1, 0.65, 0.6], pernas: [0.75, 0.7, 0.4], joelheiras: [0.7, 0.55, 0.45], aletas: [0.6, 0.6, 0.6], pes: [0.35, 0.5, 0.5] };
 /** O osso em que fica o ponto de toque de cada peça. Peças do mesmo osso dividem um ponto. */
-const OSSO = { topo: 'Head', elmo: 'Head', cabelo: 'Head', dorso: 'RightArm', capa: 'RightArm', canos: 'RightArm', flanco: 'LeftArm', ombros: 'LeftArm', ombreiras: 'LeftArm', frisos: 'LeftArm', peito: 'Spine2', alcas: 'Spine2', bracos: 'RightForeArm', laminas: 'RightForeArm', engrenagens: 'RightForeArm', cravos: 'RightHand', escudo: 'LeftHand', emblema: 'LeftHand', cintura: 'Hips', cinturao: 'Hips', tanga: 'Hips', placas: 'LeftUpLeg', pernas: 'LeftUpLeg', joelheiras: 'RightLeg', aletas: 'RightLeg', pes: 'RightFoot' };
+const OSSO = { topo: 'Head', mascara: 'Head', dorso: 'RightArm', canos: 'RightArm', flanco: 'LeftArm', ombros: 'LeftArm', ombreiras: 'LeftArm', frisos: 'LeftArm', peito: 'Spine2', alcas: 'Spine2', bracos: 'RightForeArm', laminas: 'RightForeArm', engrenagens: 'RightForeArm', cravos: 'RightHand', escudo: 'LeftHand', emblema: 'LeftHand', cintura: 'Hips', cinturao: 'Hips', tanga: 'Hips', placas: 'LeftUpLeg', pernas: 'LeftUpLeg', joelheiras: 'RightLeg', aletas: 'RightLeg', pes: 'RightFoot' };
 const NOVOS = { topo: 'Cabeça', dorso: 'Costas', flanco: 'Ombros', emblema: 'Brasão' };
 
 /** Força, velocidade, defesa e alcance de cada corpo, tirados dos números do jogo e postos numa escala de 3 a 10. */
@@ -47,7 +47,7 @@ export function criarTelas(J) {
   function cartao(id, ligado, f, nome = NATUREZAS[id].nome) { return el('button', { class: 'retrato' + (venceuTorre(id) ? ' ouro' : ''), 'aria-pressed': ligado, 'aria-label': nome, onclick: f }, el('i', {}, el('img', { src: RETRATO[id], alt: '', draggable: false })), el('span', {}, nome)); }
   function inicio(txt) {
     if (txt) $('#sub').textContent = txt; const id = eu(), n = nat();
-    $('#nome').textContent = n.nome; $('#tipo').textContent = n.tipo;
+    $('#nome').textContent = n.nome; $('#apelido').textContent = n.apelido || ''; $('#tipo').textContent = n.tipo;
     $('#elenco').replaceChildren(...IDS.map((x) => cartao(x, x === id, toca(() => { if (x !== eu()) { J.troca('eu', x); inicio(); } J.cutuca(); }))));
     $('#guias').replaceChildren(...[['perfil', 'Perfil'], ['golpes', 'Golpes']].map(([g, t]) => el('button', { textContent: t, 'aria-pressed': g === guia, onclick: toca(() => { guia = g; inicio(); }) })));
     const f = $('#folha'); f.scrollTop = 0;
@@ -68,7 +68,7 @@ export function criarTelas(J) {
 
   // ---------- rival ----------
   function rivais() {
-    const r = J.escolha.rival; for (const [q, id] of [['eu', eu()], ['ou', r]]) { $('#vs-' + q).textContent = NATUREZAS[id].nome; $(`#vs-${q}-t`).textContent = NATUREZAS[id].tipo; }
+    const r = J.escolha.rival; for (const [q, id] of [['eu', eu()], ['ou', r]]) { $('#vs-' + q).textContent = NATUREZAS[id].nome; $(`#vs-${q}-t`).textContent = NATUREZAS[id].apelido || NATUREZAS[id].tipo; }
     const muda = (id) => { J.troca('rival', id); rivais(); J.rival.provocar(); };
     $('#rivais').replaceChildren(...IDS.map((id) => cartao(id, id === r, toca(() => muda(id)))), el('button', { class: 'retrato surpresa', 'aria-label': 'Sortear o rival', onclick: toca(() => muda(sorteia(IDS.filter((x) => x !== r)))) }, el('i', {}, icone('dado')), el('span', {}, 'Sortear')));
     $('#niveis').replaceChildren(...Object.entries(J.NIVEIS).map(([n, o]) => el('button', { textContent: o.nome, 'aria-pressed': n === opcoes.nivel, onclick: toca(() => { opcoes.nivel = n; J.salvaOpcoes(); rivais(); }) })));
@@ -118,7 +118,7 @@ export function criarTelas(J) {
 
   // ---------- guarda-roupa ----------
   let grupo = 'conjuntos', aba = 'topo', volta = 'menu', historia = [], fila = [], pontos = []; const fotos = new Map();
-  const CABIDES = 3, chaveCabide = () => 'arena-personagem-cabides-' + eu(), cabides = () => { const l = J.le(chaveCabide()); return Array.from({ length: CABIDES }, (_, i) => l[i] || null); };
+  const CABIDES = 3, chaveCabide = () => 'arena-personagem-cabides-' + eu(), cabides = () => { const l = J.le(chaveCabide()); return Array.from({ length: CABIDES }, (_, i) => (l[i] ? J.atualiza(eu(), l[i]) : null)); };
   const PECAS = () => { const n = nat(), v = visual(), s = Object.keys(n.abas).filter((k) => typeof v[k] !== 'string'), c = J.modelos[eu()].catalogo; return [...Object.keys(NOVOS).filter((k) => c[k]).map((k) => [k, NOVOS[k]]), ...s.map((k) => [k, n.abas[k]])]; };
   function abreRoupas(de) { volta = de; historia = []; J.palco.roda = J.palco.vroda = 0; J.palco.gira = false; J.modo('visual'); grupo = 'conjuntos'; if (!PECAS().some(([k]) => k === aba)) aba = 'topo'; desenha(true); }
   /** Muda o visual, guardando o anterior para desfazer. */

@@ -46,7 +46,7 @@ export const KITS = {
 };
 /** Sequências com nome, na ordem em que aparecem na lista de golpes e nas provas de combo. H = habilidade. */
 export const SEQUENCIAS = {
-  original: [['SSS', 'Trinca de Aço'], ['CC', 'Dupla Rasante'], ['CS', 'Elevador'], ['SCC', 'Contraluz'], ['SSCC', 'Quatro Ventos'], ['H', 'Onda de Energia']],
+  original: [['SSS', 'Três Machadadas'], ['CC', 'Corta-Raiz'], ['CS', 'Broto Alto'], ['SCC', 'Galho Partido'], ['SSCC', 'Quatro Estações'], ['H', 'Raízes Vivas']],
   bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HH', 'Impacto Terrestre']],
   septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo']],
   vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HH', 'Investida de Escudo']],

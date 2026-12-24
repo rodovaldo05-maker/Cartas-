@@ -19,7 +19,7 @@ const vis = (slots, cores) => (o = {}) => ({ acabamento: 'fosco', provoca: 'prop
 const EXTRAS = { topo: null, dorso: null, flanco: null, emblema: null, pintura: null, aura: null };
 const QUENTE = ['#8a4660', '#ffb070', '#2a0f1c']; // luz de contorno do adversário
 
-const original = vis({ cabelo: null, elmo: null, peito: null, ombros: null, capa: null, bracos: null, cintura: null, pernas: null, pes: null }, { pele: '#7f9fb2', rosto: '#94b2c1', energia: COR.energia, metal: '#aab4be' });
+const original = vis({ mascara: null, peito: null, ombros: null, bracos: null, cintura: null, pernas: null, pes: null }, { pele: '#dcb98a', rosto: '#735845', junta: '#80553a', energia: COR.energia });
 const septico = vis({ cinturao: 'aco', tanga: 'tasseta', placas: 'saiote', cravos: 'cristais' }, { pele: '#444c3a', rosto: '#7f8436', junta: '#54413c', energia: '#f6e01c' });
 const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#50555c', rosto: '#5f6266', junta: '#85533f', energia: '#ff9a45' });
 
@@ -34,25 +34,29 @@ export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', 
 
 export const NATUREZAS = {
   original: {
-    nome: 'Original', tipo: 'Equilíbrio', resumo: 'Corpo ágil, sem ponto fraco.',
-    passiva: null, ativa: ['Onda de Energia', 'soca o chão e dispara uma linha de espigões de energia.'],
-    efeitos: ['onda'], icone: 'habilidade', carga: [COR.energia, COR.gelo], velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
+    nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio', resumo: 'Talhado num tronco só. Ágil, sem ponto fraco.',
+    passiva: null, ativa: ['Raízes Vivas', 'soca o chão e faz uma fileira de raízes brotar até o rival.'],
+    efeitos: ['onda'], icone: 'raiz', carga: [COR.energia, COR.gelo], velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
     estilo: 'fogo', guarda: { reduz: 0.88, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'erguer',
     acoes: criarAcoes(original_, KITS.original),
     conjuntos: {
-      'Azul-aço': original(),
-      Cerâmica: original({ pele: '#d3d5d2', rosto: '#e6e6e0', energia: '#58d9ff' }),
-      Grafite: original({ pele: '#5d6b7c', rosto: '#77879a', energia: '#7ff0ff' }),
-      Guardião: original({ ombros: ['redondas', '#5f7f98'], bracos: ['bracadeiras', '#5f7f98'], pes: ['grevas', '#5f7f98'] }),
-      Cavaleiro: original({ elmo: ['chifres'], peito: ['couraca', '#4a6076'], ombros: ['redondas', '#4a6076'], bracos: ['bracadeiras', '#4a6076'], cintura: ['saiote', '#33465a'], pernas: ['calca', '#2d3946'], pes: ['grevas', '#4a6076'], capa: ['longa', '#2f6d88'] }),
-      Arauto: original({ pele: '#d3d5d2', rosto: '#e6e6e0', energia: '#ffd76a', topo: ['halo'], dorso: ['asas'], pintura: ['faixas', '#d8b46a'], acabamento: 'perolado' }),
-      Ronin: original({ pele: '#4b5563', rosto: '#77879a', energia: '#ff6a5a', topo: ['faixa'], dorso: ['montante'], cintura: ['saiote', '#2d3946'], pintura: ['tigre', '#2a303b'], aura: ['folhas', '#e07a5a'], provoca: 'reverencia' }),
+      Carvalho: original(),
+      Bétula: original({ pele: '#e2d3b8', rosto: '#d9d3c6', junta: '#8a6a4c' }),
+      Nogueira: original({ pele: '#8f6242', rosto: '#33261f', junta: '#4a2f22' }),
+      Ébano: original({ pele: '#4b3b36', rosto: '#241d1c', junta: '#8a5a38', energia: '#ffcf5a' }),
+      Primavera: original({ pele: '#e2cba0', rosto: '#7d6350', energia: '#ff9ac4', topo: ['copa', '#e58ab0'], peito: ['cipos'], cintura: ['folhas'], pernas: ['musgo'], aura: ['folhas', '#ffb3d0'], provoca: 'reverencia' }),
+      Outono: original({ pele: '#c08a56', rosto: '#54382c', junta: '#8a4f2e', energia: '#ffb84a', topo: ['galhada'], ombros: ['orelhas'], cintura: ['folhas', '#c9702c'], pes: ['raizes'], dorso: ['asas', '#d08a35'], aura: ['folhas', '#e07a3a'] }),
+      Totem: original({ mascara: ['totem'], peito: ['contas'], ombros: ['cascas'], cintura: ['ripas'], bracos: ['cordas'], pes: ['cepos'], provoca: 'peito' }),
+      Andarilho: original({ pele: '#d8b98c', rosto: '#5b4a3e', topo: ['chapeu'], mascara: ['olhos'], bracos: ['cordas'], cintura: ['corda'], pernas: ['bambu'], pes: ['sandalias'], dorso: ['lenha'], provoca: 'reverencia' }),
+      Tanoeiro: original({ pele: '#b5794a', rosto: '#4a3428', junta: '#5a3a28', energia: '#ffc45a', peito: ['tabuas'], bracos: ['aduelas'], cintura: ['ripas'], dorso: ['rodela'], ombros: ['toras'] }),
+      Raposa: original({ pele: '#e2d3b8', rosto: '#8a5a40', junta: '#a34a35', energia: '#ff8a5a', mascara: ['raposa'], peito: ['contas'], bracos: ['cordas', '#b23a35'], cintura: ['corda'], pes: ['sandalias'], aura: ['folhas', '#ffb070'], provoca: 'chamar' }),
+      Ancião: original({ pele: '#a8a08c', rosto: '#4d5a3c', junta: '#5d6b4a', energia: '#a8ff7a', topo: ['coroa'], mascara: ['barba'], ombros: ['galhos'], pernas: ['musgo'], pes: ['raizes'], dorso: ['arvore'], provoca: 'pescoco' }),
     },
-    rival: { ...original({ pele: '#7b3a31', rosto: '#c0663f', energia: '#ffa13d', metal: '#a8703c', topo: ['crista'], provoca: 'chamar' }), contra: QUENTE },
-    abas: { pele: 'Placas', rosto: 'Rosto', energia: 'Energia', elmo: 'Elmo', cabelo: 'Cabelo', peito: 'Peito', ombros: 'Ombros', bracos: 'Braços', cintura: 'Cintura', pernas: 'Pernas', pes: 'Pés', capa: 'Capa', metal: 'Metais' },
+    rival: { ...original({ pele: '#8c4a2f', rosto: '#33201b', junta: '#c0703c', energia: '#ffa13d', topo: ['coroa'], ombros: ['cascas'], provoca: 'chamar' }), contra: QUENTE },
+    abas: { pele: 'Madeira', rosto: 'Casca', junta: 'Juntas', energia: 'Seiva', mascara: 'Máscara', peito: 'Peito', ombros: 'Ombros', bracos: 'Braços', cintura: 'Cintura', pernas: 'Pernas', pes: 'Pés' },
     paletas: {
-      pele: ['#98bdd6', '#d3d5d2', '#8fa9bd', '#7d93a3', '#5d6b7c', '#9fb8b4', '#b9b4c6', '#3f4b5a'], rosto: ['#bcd8e8', '#e6e6e0', '#98bdd6', '#77879a', '#d9c7a0', '#5d6b7c'],
-      energia: ['#46e4ff', '#58d9ff', '#7ff0ff', '#5cffd0', '#8aa8ff', '#ffc53d', '#ffffff'], metal: ['#c9d0d8', '#8b98a6', '#d8b46a', '#b0703c', '#3a3f4a'], '': ['#5f7f98', '#4a6076', '#2f6d88', '#8ea3b0', '#2d3946', '#d3d5d2', '#7a5f8c', '#8c5a48'],
+      pele: ['#dcb98a', '#e2d3b8', '#b98452', '#8f6242', '#9c4f34', '#4b3b36', '#a8a08c', '#c98a5a'], rosto: ['#735845', '#d9d3c6', '#33261f', '#6b5a44', '#4d5a3c', '#7a3f2c', '#8a8478'], junta: ['#80553a', '#4a2f22', '#8a6a4c', '#33241f', '#a8623a', '#5d6b4a'],
+      energia: ['#46e4ff', '#5cffd0', '#a8ff7a', '#ffc53d', '#ff8a3a', '#d58aff', '#ffffff'], '': ['#dcb98a', '#735845', '#80553a', '#e2d3b8', '#6f9a45', '#a33f35', '#c9a04e', '#3f6f7a'],
     },
   },
   bruto: {

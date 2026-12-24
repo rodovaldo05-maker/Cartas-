@@ -1,6 +1,7 @@
 // Efeitos de combate em linguagem geométrica: arcos translúcidos, estilhaços triangulares, anéis poligonais.
-// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico; âmbar para o vapor do Autômato; prata e carmesim para as lâminas do Laminar.
+// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico; âmbar para o vapor do Autômato; prata e carmesim para as lâminas do Laminar; raízes de verdade para o Cerne.
 import * as T from 'three';
+import { tubo } from './enfeites/formas.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
 export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753', acido: '#b9cc34', bile: '#e6f27c', lodo: '#66771d', vapor: '#f3e2c2', ambar: '#ffb648', brasa: '#ff8a2a', prata: '#e9edf4', carmesim: '#e0303c', sangue: '#8f1822', aco: '#7fb2ea' };
@@ -116,24 +117,43 @@ export function criarEfeitos(cena, camera) {
     }
   }
 
-  // ---------- onda da habilidade: espigões facetados que correm pelo chão ----------
-  const ESPIGAO = new T.ConeGeometry(0.3, 1.5, 4, 1).translate(0, 0.75, 0), ondas = [];
-  function onda(de, dir, aoPassar) { ondas.push({ p: de.clone().setY(0), dir: dir.clone(), t: 0, i: 0, lado: 1, aoPassar, feito: false }); }
-  function passoOndas(dt, limite) {
-    for (let i = ondas.length - 1; i >= 0; i--) {
-      const o = ondas[i]; o.t += dt; const frente = o.t * 19; if (!o.feito) o.feito = o.aoPassar(o.p, o.dir, frente);
-      while (o.i * 0.62 < frente && o.i < 17) {
-        o.i++; o.lado *= -1; const s = 0.65 + Math.min(1, o.i / 6) * 0.5 + Math.random() * 0.2, p = o.p.clone().addScaledVector(o.dir, o.i * 0.62).add(V(-o.dir.z, 0, o.dir.x).multiplyScalar(o.lado * (0.1 + Math.random() * 0.22))); if (Math.hypot(p.x, p.z) > limite) { o.i = 99; break; }
-        const e = new T.Mesh(ESPIGAO, luz({ color: o.i % 3 ? COR.golpe : COR.forte })), n = new T.Mesh(ESPIGAO, luz({ color: COR.claro })); n.scale.set(0.45, 0.86, 0.45); e.add(n); e.position.copy(p); e.rotation.set((Math.random() - 0.5) * 0.5 + o.dir.z * 0.35, Math.random() * 3, (Math.random() - 0.5) * 0.5 - o.dir.x * 0.35);
-        nasce(e, 0.42, (k) => { const y = k < 0.25 ? k / 0.25 : 1; e.scale.set(s, s * y, s); e.material.opacity = n.material.opacity = k < 0.4 ? 0.9 : 0.9 * (1 - (k - 0.4) / 0.6); });
-        estilhaca(p.setY(0.2), 3, [COR.golpe, COR.forte, COR.claro], { f: 4.5, cima: 2, t: 0.13, d: 0.45 });
-      }
-      if (o.t > 0.75 || o.i > 90) ondas.splice(i, 1);
-    }
+  // ---------- Raízes Vivas: uma fileira de raízes que rompem o chão, arqueiam para a frente e voltam para a terra ----------
+  const RAIZ = (() => {
+    const partes = [ // [caminho, grossuras, tom]
+      [[V(0, -0.5, -0.3), V(0, 0.2, -0.2), V(0.05, 0.85, 0.02), V(-0.02, 1.28, 0.42), V(0.03, 1.2, 0.86)], [0.21, 0.19, 0.14, 0.085, 0.008], '#5d4637'],
+      [[V(0.1, -0.4, 0), V(0.3, 0.18, 0.06), V(0.42, 0.52, 0.28), V(0.36, 0.62, 0.62)], [0.13, 0.11, 0.07, 0.006], '#4c392e'],
+      [[V(-0.1, -0.4, -0.05), V(-0.3, 0.24, -0.1), V(-0.44, 0.66, 0.06), V(-0.5, 0.86, 0.38)], [0.12, 0.1, 0.065, 0.006], '#513c30'],
+      [[V(0.03, 0.8, 0.02), V(0.17, 1.02, 0), V(0.22, 1.3, 0.1)], [0.06, 0.045, 0.005], '#6a5140'],
+    ], P = [], N = [], C = [], F = []; let a = V(), b = V(), d = V();
+    for (const [pts, r, cor] of partes) { const g = tubo(pts, r, { liso: 2 }), p = g.attributes.position; for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); d.fromBufferAttribute(p, i + 2).sub(a); b.cross(d).normalize(); c.set(cor).multiplyScalar((b.y > 0.3 ? 1.35 : b.y > -0.4 ? 1 : 0.7) * (0.9 + (i * 7 % 5) * 0.05)); for (let k = 0; k < 3; k++) { P.push(p.getX(i + k), p.getY(i + k), p.getZ(i + k)); N.push(b.x, b.y, b.z); C.push(c.r, c.g, c.b); } } }
+    for (const [x, y, z, l] of [[0.22, 1.3, 0.1, 1], [0.2, 1.2, 0.06, -1], [-0.02, 1.28, 0.42, 1]]) for (const [k, cor] of [[0, '#8fbf4f'], [1, '#6f9a45']]) { P.push(x, y, z, x + l * 0.09, y + 0.12, z + (k ? 0.07 : -0.05), x + l * 0.2, y + 0.16, z + 0.03); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0); c.set(cor); for (let i = 0; i < 3; i++) C.push(c.r, c.g, c.b); } // folhinhas
+    const pele = new T.BufferGeometry(); for (const [n, v] of [['position', P], ['normal', N], ['color', C]]) pele.setAttribute(n, new T.Float32BufferAttribute(v, 3));
+    for (const [pts, r] of partes.slice(0, 3)) { const lado = (k) => pts.map((p, i) => p.clone().add(V(k * r[i] * 0.62, r[i] * (i > 1 ? 0.62 : 0.1), i > 1 ? -r[i] * 0.3 : r[i] * 0.85))), p = tubo(lado(0.4), r.map((x) => x * 0.24), { liso: 2, n: 4 }).attributes.position; for (let i = 0; i < p.count; i++) F.push(p.getX(i), p.getY(i), p.getZ(i)); } // a seiva acesa numa fenda da casca
+    const seiva = new T.BufferGeometry(); seiva.setAttribute('position', new T.Float32BufferAttribute(F, 3)); return { pele, seiva };
+  })();
+  let borda = 16; // até onde vai o chão da arena
+  const TINTA = new T.MeshBasicMaterial({ color: '#0c0e18', side: T.BackSide, fog: false });
+  /** `cor`: a da seiva. `aoPassar(origem, sentido, frente)` recebe a distância já percorrida e devolve true quando não há mais nada a atingir. */
+  function raizes(de, dir, cor, aoPassar) {
+    const VEL = 19, PASSO = 0.7, o = new T.Group(), base = Math.atan2(dir.x, dir.z), l = [], trilha = [], ind = []; o.position.copy(de).setY(0); o.rotation.y = base;
+    for (let i = 1; i < 16; i++) { const z = i * PASSO, x = (i % 2 ? 1 : -1) * (0.08 + Math.random() * 0.24), wx = de.x + Math.sin(base) * z, wz = de.z + Math.cos(base) * z; if (i > 1 && Math.hypot(wx, wz) > borda) break; l.push({ x, z, s: 0.62 + Math.min(1, i / 5) * 0.42 + Math.random() * 0.2, g: (Math.random() - 0.5) * 1.3 + (i % 2 ? 0.35 : -0.35), t: z / VEL, i: 0.34 + Math.random() * 0.12, e: i % 2 ? 1 : -1 }); const w = 0.12 + Math.random() * 0.16, n = trilha.length / 3; trilha.push(x - w, 0, z, x + w, 0, z); if (n) ind.push(n - 2, n, n - 1, n - 1, n, n + 1); }
+    const fim = l.at(-1), alcance = fim.z + 0.4, dur = fim.t + 0.95, junta = (g, m) => { const k = new T.InstancedMesh(g, m, l.length); k.frustumCulled = false; return k; };
+    const pele = junta(RAIZ.pele, new T.MeshToonMaterial({ vertexColors: true, emissive: '#2a1608', emissiveIntensity: 0.5, side: T.DoubleSide })), traco = junta(RAIZ.pele, TINTA.clone()), seiva = junta(RAIZ.seiva, new T.MeshBasicMaterial({ color: cor, fog: false, transparent: true })); pele.castShadow = true;
+    const gt = new T.BufferGeometry(); gt.setAttribute('position', new T.Float32BufferAttribute(trilha, 3)); gt.setIndex(ind); const sulco = new T.Mesh(gt, veu({ color: '#2a1c16' })), veia = new T.Mesh(gt, luz({ color: cor })); sulco.position.y = 0.03; veia.position.y = 0.045; veia.scale.x = 0.5; sulco.renderOrder = 2; veia.renderOrder = 3; o.add(pele, traco, seiva, sulco, veia);
+    let feito = false, solta = 0; nasce(o, dur, (k) => {
+      const t = k * dur, frente = t * VEL;
+      l.forEach((r, i) => {
+        const x = t - r.t, sobe = x <= 0 ? 0 : Math.min(1, x / 0.1), mola = x > 0.1 && x < 0.34 ? Math.sin((x - 0.1) / 0.24 * Math.PI) * 0.1 : 0, desce = limitaK((x - r.i) / 0.36) ** 2, h = r.s * (sobe + mola) * (1 - desce), v = x <= 0 || desce >= 1 ? 0 : r.s;
+        q.setFromAxisAngle(Y, r.g + (1 - sobe) * r.e * 1.2 + desce * r.e * 0.8); const p = V(r.x, -0.55 * r.s * desce, r.z); pele.setMatrixAt(i, m4.compose(p, q, esc.set(v, h, v))); seiva.setMatrixAt(i, m4); traco.setMatrixAt(i, m4.compose(p.setY(p.y - 0.02), q, esc.set(v * 1.07, h * 1.03, v * 1.07)));
+        if (x > 0 && !r.saiu) { r.saiu = true; const w = V(de.x + Math.sin(base) * r.z, 0.2, de.z + Math.cos(base) * r.z); estilhaca(w, 4, [COR.golpe, COR.forte, COR.claro], { f: 4.5, cima: 2, t: 0.13, d: 0.45 }); pedras.solta(w, 1, ['#6a5140', '#8a6a4c'], { f: 3.4, cima: 2.6, t: 0.09, d: 0.7 }); if (i % 3 === 0) estilhaca(w.setY(0.9), 2, ['#8fbf4f', '#6f9a45'], { f: 2, cima: 1.6, t: 0.1, d: 1.1, g: 2.2 }); }
+      }); pele.instanceMatrix.needsUpdate = traco.instanceMatrix.needsUpdate = seiva.instanceMatrix.needsUpdate = true;
+      const n = Math.max(0, Math.min(l.length - 1, Math.floor(Math.min(frente, alcance) / PASSO) - 1)) * 6; sulco.geometry.setDrawRange(0, n); const some = 1 - limitaK((t - fim.t - 0.35) / 0.6); sulco.material.opacity = 0.75 * some; veia.material.opacity = 0.75 * some; seiva.material.opacity = 0.5 + 0.5 * some;
+      if (!feito && k > 0) feito = aoPassar(de, dir, frente);
+    });
   }
 
   // ---------- Impacto Terrestre: onda de choque em cone, com rachaduras em brasa e espinhos de pedra que se erguem do chão ----------
-  const LAJE = new T.CylinderGeometry(0.1, 0.6, 1, 5, 1).toNonIndexed(), TINTA = new T.MeshBasicMaterial({ color: '#0c0e18', side: T.BackSide, fog: false }); LAJE.computeVertexNormals();
+  const LAJE = new T.CylinderGeometry(0.1, 0.6, 1, 5, 1).toNonIndexed(); LAJE.computeVertexNormals();
   const RADIAL = V(), LADO = V(), q2 = new T.Quaternion();
   /** `cone` = { alcance, abertura } (meia abertura em radianos). `aoPassar(frente)` recebe a distância já percorrida e devolve true quando não há mais nada a atingir. */
   function terremoto(de, dir, cone, aoPassar) {
@@ -223,7 +243,7 @@ export function criarEfeitos(cena, camera) {
   }
 
   return {
-    estilhaca, pedras: pedras.solta, centelhas: centelhas.solta, vapor, anel, clarao, arco, Rastro, onda, terremoto, poca, pocas, escudo, sombra,
+    estilhaca, pedras: pedras.solta, centelhas: centelhas.solta, vapor, anel, clarao, arco, Rastro, raizes, terremoto, poca, pocas, escudo, sombra,
     /** Impacto completo de golpe: laranja e dourado, mais o material de quem bateu. */
     impacto(p, dir, forte, estilo = 'fogo') {
       clarao(p, forte ? COR.forte : COR.golpe, forte ? 0.95 : 0.7); anel(p, forte ? COR.forte : COR.golpe, 0.15, forte ? 1.35 : 0.85, forte ? 0.4 : 0.28); if (forte) anel(p, COR.claro, 0.1, 1.15, 0.3, { lados: 8, fino: true });
@@ -357,9 +377,9 @@ export function criarEfeitos(cena, camera) {
     bloqueio(p, dir) { anel(p, COR.energia, 0.2, 1.15, 0.32); anel(p, COR.gelo, 0.1, 0.7, 0.24, { fino: true }); estilhaca(p, 12, [COR.energia, COR.gelo, '#8fd8ff'], { f: 5, t: 0.12, dir, alonga: 1, d: 0.35 }); },
     esquiva(p, dir) { anel(p, COR.energia, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [COR.energia, COR.gelo], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },
-    limpa() { ondas.length = pocas.length = 0; for (const r of [cacos, pedras, centelhas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) cena.remove(v.o); for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); },
+    limpa() { pocas.length = 0; for (const r of [cacos, pedras, centelhas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) cena.remove(v.o); for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); },
     passo(dt, limite) {
-      for (const r of [cacos, pedras, centelhas]) r.passo(dt); passoVapor(dt); passoOndas(dt, limite); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
+      borda = limite;      for (const r of [cacos, pedras, centelhas]) r.passo(dt); passoVapor(dt); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
       for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); cena.remove(v.o); v.o.traverse((o) => { o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
     },
   };

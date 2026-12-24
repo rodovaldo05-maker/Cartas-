@@ -365,10 +365,10 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
   };
   /** O que cada habilidade faz no instante do impacto. */
   const ATIVAS = {
-    /** Onda de Energia: linha reta de espigões. */
+    /** Raízes Vivas: uma fileira reta de raízes que brotam do chão até o rival. */
     onda(eu) {
-      const f = dirDe(eu.dir), p = eu.p.clone().addScaledVector(f, 1); som('forte'); treme(0.24); fx.anel(p, COR.forte, 0.3, 2.6, 0.5, { chao: true }); fx.anel(p, COR.claro, 0.2, 1.6, 0.4, { chao: true, lados: 8 }); fx.poeira(p, 14, 4);
-      fx.onda(p, f, (o, dir, frente) => { const r = eu.rival; if (!r || r.fora || r.morto) return true; const d = r.p.clone().sub(o).setY(0), ao = d.dot(dir), fora = Math.abs(d.x * dir.z - d.z * dir.x); if (ao > frente || ao < -1.2) return false; if (fora < 1.15 && r.p.y < 0.7 && ao < 10.5 && r.ferir(eu.kit.H[0].dano, dir, true, r.p.clone().add(V(0, 1.1, 0)), false, { hs: 8 }) === 'acertou') eu.conectou(); return true; });
+      const f = dirDe(eu.dir), p = eu.p.clone().addScaledVector(f, 1); som('forte'); som('pedra'); treme(0.24); fx.anel(p, COR.forte, 0.3, 2.6, 0.5, { chao: true }); fx.anel(p, COR.claro, 0.2, 1.6, 0.4, { chao: true, lados: 8 }); fx.poeira(p, 14, 4);
+      fx.raizes(p, f, eu.b.cor.energia.value, (o, dir, frente) => { const r = eu.rival; if (!r || r.fora || r.morto) return true; const d = r.p.clone().sub(o).setY(0), ao = d.dot(dir), fora = Math.abs(d.x * dir.z - d.z * dir.x); if (ao > frente || ao < -1.2) return false; if (fora < 1.15 && r.p.y < 0.7 && ao < 10.5 && r.ferir(eu.kit.H[0].dano, dir, true, r.p.clone().add(V(0, 1.1, 0)), false, { hs: 8 }) === 'acertou') eu.conectou(); return true; });
     },
     /** Impacto Terrestre: cone de espinhos de pedra. Joga para o alto, para longe do soco, quem estiver no chão à frente. */
     impacto(eu) {

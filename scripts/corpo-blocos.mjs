@@ -2,6 +2,7 @@
 // Medidas em metros na pose T; x é contado a partir do eixo do corpo. Só o lado esquerdo é descrito.
 import * as T from 'three';
 import { V, quadro, ajustarMaos, criarKit, esconder, fecharMaos, sombrear } from './kit-blocos.mjs';
+import { face } from './glb-blocos.mjs';
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 
 /** Altura no corpo original → altura neste corpo (pernas mais longas, tronco e cabeça mais curtos). */
@@ -148,7 +149,14 @@ export function corpoBlocos({ J, CX, onde, troca }) {
   }
   const D = V(...MAO.aberto).normalize(), M = quadro(D), U = V().setFromMatrixColumn(M, 2), W = V().setFromMatrixColumn(M, 1);
   volume('mao', 'dedo', [[0.036, 0.042], [0.037, 0.041], [0.035, 0.038], [0.029, 0.03]].map(([a, b], i) => { const p = onde(`HandThumb${i + 1}`); p.x -= CX; return [p, a, b, ['Hand:.5 HandThumb1:.5', 'HandThumb1:.5 HandThumb2:.5', 'HandThumb2:.5 HandThumb3:.5', 'HandThumb3'][i]]; }), U, W, { perfil: OITO(0.74) });
+  // ---------- cavilhas: pinos de madeira escura que prendem as juntas, com os anéis à mostra ----------
+  const pino = (peca, p, d, r, w, o) => { const U = Math.abs(d.y) > 0.9 ? X : Y, W = d.clone().cross(U).normalize(), at = (t) => p.clone().addScaledVector(d, t); volume(peca, 'cavilha', [[at(-0.05), r, r, w], [at(0.004), r, r, w], [at(0.011), r * 0.8, r * 0.8, w]], U, W, { perfil: OITO(0.7), ...o }); };
+  pino('braco', V(O.x - 0.004, O.y + 0.137, O.z), Y, 0.034, 'Arm:.8 Shoulder:.2');
+  for (const l of [1, -1]) pino('braco', V(C.x, C.y + 0.004 + l * 0.088, C.z), V(0, l, 0), 0.03, 'Arm:.5 ForeArm:.5');
+  for (const l of [1, -1]) pino('canela', kn(fy(746), l * 0.106, -0.006), V(l, 0, 0), 0.034, joe);
+  pino('coxa', V(Q.x + 0.112, Q.y - 0.07, Q.z + 0.012), X, 0.036, 'UpLeg:.7 Hips:.3');
   esconder(tris);
+  lenhar(tris, { J, CX, onde });
   fecharMaos(tris, { J, onde, MAO });
   sombrear(tris);
 
@@ -165,4 +173,44 @@ export function corpoBlocos({ J, CX, onde, troca }) {
   filete([[V(0, fy(262), 0.13), 0.002], [V(0, fy(290), 0.176), 0.006], [V(0, fy(318), 0.192), 0.002]], 'Spine2', V(0, 0, 1), { par: false, alt: 0.02 }); // entre os peitorais
   tris.fendas = tris.splice(n0);
   return tris;
+}
+
+/** Faz do corpo um boneco de madeira. Cada bloco é uma tora própria: `veio` = [ao longo do veio, dois eixos a partir do miolo, sorteio], em metros; `mix` = [casca, cerne, tom, 0].
+ *  A cabeça é uma tora deitada: o rosto é o topo cortado, com os anéis à mostra, e a casca ficou em volta. */
+function lenhar(tris, { J, CX, onde }) {
+  const nomes = Object.fromEntries(Object.entries(J).map(([n, i]) => [i, n])), blocos = new Map(), sm = T.MathUtils.smoothstep; let s = 97; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const O = onde('Arm'), C = onde('ForeArm'), H = onde('Hand'), Q = onde('UpLeg'), Jo = onde('Leg'), To = onde('Foot'); for (const p of [O, C, H, Q, Jo, To]) p.x -= CX;
+  for (const t of tris) { if (!blocos.has(t.vol)) blocos.set(t.vol, { t: [], b: new T.Box3() }); const q = blocos.get(t.vol); q.t.push(t); for (const v of t) q.b.expandByPoint(v.p); }
+  for (const { t: L, b } of blocos.values()) {
+    const osso = nomes[L[0].osso].replace(/^(Left|Right)/, ''), tag = L[0].tag, meio = b.getCenter(V()), l = meio.x < CX - 1e-4 ? -1 : 1, lado = (p) => V(p.x * l + CX, p.y, p.z), limpo = (p) => V((p.x - CX) * l, p.y, p.z), semente = R(), torto = (R() - 0.5) * 0.24, torto2 = (R() - 0.5) * 0.24;
+    let d, o; // direção e miolo da tora
+    if (tag === 'cavilha') { d = /braco/.test(L[0].peca) ? Y.clone() : X.clone(); o = meio.clone(); }
+    else if (osso === 'Head') { d = Z.clone(); o = V(CX + 0.008, fy(124), 0); }
+    else if (/Shoulder|Arm|Hand/.test(osso) && Math.abs(meio.x - CX) > 0.3) { const [a, e] = osso === 'ForeArm' ? [C, H] : osso === 'Arm' || osso === 'Shoulder' ? [O, C] : [H, H.clone().add(X)]; d = lado(e).sub(lado(a)); o = lado(a).add(V(0, 0.03 + R() * 0.05, -0.02)); }
+    else if (/^(UpLeg|Leg)$/.test(osso)) { const [a, e] = osso === 'Leg' ? [Jo, To] : [Q, Jo]; d = lado(e).sub(lado(a)); o = lado(a).add(V((R() - 0.5) * 0.08, 0, -0.03 - R() * 0.04)); }
+    else if (/Foot|Toe/.test(osso)) { d = Z.clone(); o = V(meio.x, 0.02, meio.z); }
+    else { d = Y.clone(); o = V(CX + (R() - 0.5) * 0.12, meio.y, meio.z > 0 ? -0.02 - R() * 0.05 : 0.06 + R() * 0.05); }
+    d.normalize(); const u0 = (Math.abs(d.y) > 0.9 ? Z : Y).clone().addScaledVector(d, -(Math.abs(d.y) > 0.9 ? d.z : d.y)).normalize(), w0 = d.clone().cross(u0); if (tag !== 'cavilha' && osso !== 'Head') d.addScaledVector(u0, torto).addScaledVector(w0, torto2).normalize(); const u = u0.addScaledVector(d, -u0.dot(d)).normalize(), w = d.clone().cross(u);
+    for (const t of L) {
+      const n = face(t).normalize(), nx = n.x * l;
+      for (let i = 0; i < 3; i++) { const v = t[i], q = v.p.clone().sub(o), [c, j, z] = tinge(tag, limpo(v.p), nx, n); t[i] = { ...v, veio: [q.dot(d), q.dot(u), q.dot(w), semente], mix: [c, j, z, 0].map((x) => T.MathUtils.clamp(x, 0, 1)) }; }
+    }
+  }
+  /** Quanto de casca sobrou, quanto é cerne escuro e o tom, em cada ponto. `p`: ponto no lado esquerdo; `nx`: a face olha para fora (1) ou para dentro (−1). */
+  function tinge(tag, p, nx, n) {
+    const costa = sm(-p.z, 0.02, 0.16);
+    if (tag === 'cavilha') return [0, 1, 0.42]; if (tag === 'orelha') return [0, 0.75, 0.46];
+    if (tag === 'cabeca') { const topo = sm(p.y, fy(90), fy(72)); return [n.z > 0.55 && topo < 0.9 ? 0 : 0.96 - 0.5 * sm(p.z, 0.08, 0.16), 0, n.z > 0.55 ? 0.54 : 0.5]; }
+    if (tag === 'pescoco') return [0.1, 0.55, 0.44];
+    if (tag === 'ombro') return [0.3 + 0.62 * sm(p.y, O.y - 0.02, O.y + 0.1) + 0.2 * costa - 0.25 * sm(n.z, 0.3, 0.8), 0, 0.5];
+    if (tag === 'braco') return [0.2 * costa, 0, 0.5];
+    if (tag === 'antebraco') return [0.12 + 0.62 * sm(n.y, -0.1, 0.6) + 0.25 * costa * 3 - 0.2 * sm(n.z, 0.4, 0.9), 0, 0.5];
+    if (tag === 'punho') return [0, 0.7, 0.47]; if (tag === 'mao' || tag === 'dedo') return [0, 0, 0.51];
+    if (tag === 'faixa') return [0, 0.8, 0.48]; if (tag === 'joelho') return [0, 0.62, 0.48];
+    if (tag === 'coxa') return [0.08 + 0.72 * sm(nx, 0.2, 0.8) + 0.2 * costa, 0, 0.5];
+    if (tag === 'canela') return [0.06 + 0.6 * sm(nx, 0.1, 0.7) + 0.35 * sm(-n.z, 0.2, 0.8), 0, 0.5];
+    if (tag === 'pe') return [0.72 - 0.5 * sm(n.y, 0.4, 0.9), 0.15, 0.47];
+    if (tag === 'tronco') return [n.z < 0 || costa > 0.5 ? 0.16 + 0.62 * sm(Math.abs(p.x), 0.1, 0.24) * costa : 0.05, 0, 0.5];
+    return [0.1 + 0.3 * costa, 0, 0.5];
+  }
 }

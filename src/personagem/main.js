@@ -347,7 +347,14 @@ addEventListener('visibilitychange', () => { if (document.hidden && estado === '
 /** Os modelos vêm compactados (gzip). Navegador sem DecompressionStream abre pela biblioteca. */
 const abre = async (z) => carregarModelo(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
 const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, automato: glbAutomato, laminar: glbLaminar }).map(async ([id, g]) => [id, await abre(g)])));
-for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id]; for (const s in e) modelos[id].catalogo[s] = e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo })); }
+for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
+/** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
+function atualiza(id, v) {
+  const base = Object.values(NATUREZAS[id].conjuntos)[0], c = modelos[id].catalogo, antigo = id === 'original' && ('elmo' in v || 'metal' in v);
+  for (const k of Object.keys(v)) { if (!(k in base)) { delete v[k]; continue; } const p = v[k]; if (!p || typeof p !== 'object') continue; if (antigo && k !== 'aura' && k !== 'pintura') p.cor = null; if (c[k] && p.op && !c[k].some((o) => o.opcao === p.op)) Object.assign(p, copia(base[k])); }
+  if (antigo) for (const k of ['pele', 'rosto', 'junta']) v[k] = base[k]; return Object.assign(v, { ...copia(base), ...v });
+}
+for (const id in visuais) atualiza(id, visuais[id]);
 const Lutador = criarLutador({ cena, fx, som, jogo, modelos }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
 heroi.rival = rival; rival.rival = heroi; jogo.heroi = heroi;
 heroi.aoAcertar = (g) => {
@@ -357,7 +364,7 @@ heroi.aoAcertar = (g) => {
 heroi.aoAparar = () => { conta.aparos = (conta.aparos || 0) + 1; };
 heroi.semEnergia = () => { const e = $('.vida'); e.classList.remove('falta'); void e.offsetWidth; e.classList.add('falta'); };
 telas = criarTelas({
-  get heroi() { return heroi; }, get rival() { return rival; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, fotografa, naTela, vetor: () => V(),
+  get heroi() { return heroi; }, get rival() { return rival; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, atualiza, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, fotografa, naTela, vetor: () => V(),
   treino: treinoOp, ensaiando: () => !!ensaio, relogio: relogioDeDano, toque: () => corpo.classList.contains('toque'), salvaOpcoes: () => { grava('arena-personagem-opcoes', opcoes); aplicaOpcoes(); }, salvaRecordes: () => grava('arena-personagem-recordes', recordes),
   duelo: () => { modo('vs'); noDuelo(); }, gesto: (k) => { heroi.b.fazer('gesto_' + k); som('provoca'); }, mostraAndar: (a) => { rival.vira(a.id, a.visual); noPalco(rival); rival.b.fazer('gesto_propria'); },
 });
