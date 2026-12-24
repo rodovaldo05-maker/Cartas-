@@ -79,6 +79,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     bater(tipo) {
       if (this.travado) return false; const L = tipo === 'soco' ? 'S' : 'C'; if (this.jato) return tipo === 'chute' ? this.avanca(1) : false;
       if (GOLPE.test(this.acao || '') && this.kit[this.via + L]) return this.brecha ? this.golpear(this.via + L) : false;
+      if (tipo === 'chute' && this.corta('chute')) return this.golpear('C');
       return this.solto ? this.golpear(this.tVia > 0 && !this.acao && this.kit[this.via + L] ? this.via + L : L) : false; // logo depois do golpe, a sequência ainda continua
     }
     comeca(nome, ritmo = 1) { this.acertou = this.ligou = this.arcou = this.bateu = this.defende = false; this.pedido = null; this.invuln = 0; this.b.fazer(nome, ritmo); }
@@ -321,7 +322,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
         this.b.segura = t < 0.12 ? { y: -0.35, k: 0.8 } : null; if (t > 0.07 && G.fase < 1) { G.fase = 1; o.b.fazer('carregado'); } o.dir = Math.atan2(-f.x, -f.z); o.b.raiz.rotation.y = o.dir;
         const q = this.b.sk.maos, h = o.b.sk.P.Hips, m = ta.copy(q.Left).add(q.Right).multiplyScalar(0.5).applyAxisAngle(CIMA, this.b.raiz.rotation.y).add(this.p).addScaledVector(f, -0.12), c = tb.copy(h).applyAxisAngle(CIMA, o.dir), fora = 1.75 + this.folga * 0.4, vai = limita((t - (s - 0.13)) / 0.13, 0, 1);
         m.y += 0.2 * o.b.nLargo; m.sub(c); const k = suave((t - 0.05) / 0.17), chao = tc.copy(this.p).addScaledVector(f, fora); o.p.lerpVectors(td.copy(this.p).addScaledVector(f, perto), m, k); if (vai > 0) { G.de ??= o.p.clone(); o.p.lerpVectors(G.de, chao, vai); o.p.y = G.de.y * (1 - vai * vai); }
-        if (t >= s) { solta(); o.p.copy(chao).setY(0); o.prende(); o.ferir(A, f, true, o.p.clone().add(V(0, 0.45, 0)), false, { hs: modo === 'giro' ? 8 : 6 }); if (o.acao === 'tombo') o.b.deita(); o.emp.multiplyScalar(0.7); if (modo === 'giro') { fx.pancada(o.p, 2.1, 'pedra'); treme(0.24); } else { fx.poeira(o.p, 12, 3.4); fx.anel(o.p, COR.golpe, 0.3, 1.9, 0.4, { chao: true }); } }
+        if (t >= s) { solta(); o.p.copy(chao).setY(0); o.prende(); o.ferir(A, f, true, o.p.clone().add(V(0, 0.45, 0)), false, { hs: modo === 'giro' ? 8 : 6 }); if (o.acao === 'tombo') o.b.deita(); o.emp.multiplyScalar(0.7); if (modo === 'giro') { fx.pancada(o.p, 2.1, 'pedra'); fx.cratera(o.p, 1.6); treme(0.24); } else { fx.poeira(o.p, 12, 3.4); fx.anel(o.p, COR.golpe, 0.3, 1.9, 0.4, { chao: true }); } }
         return;
       }
       o.p.copy(modo === 'volta' ? G.centro : this.p).addScaledVector(f, modo === 'volta' ? 0 : perto); o.p.y = 0; this.b.segura = modo === 'volta' ? null : { y: -0.1, k: 0.75 * suave(t / 0.08) }; const meio = o.p.clone().add(V(0, 1.35, 0)).addScaledVector(f, -0.3);
@@ -392,7 +393,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       const [t0, t1] = g.acerto, hab = a.startsWith('habilidade');
       if (g.arco && !this.arcou && t >= t0 - 0.05) { this.arcou = true; fx.arco(this, g.arco, g.forte, this.nat.estilo); }
       if (t >= t0 && !this.bateu && a !== 'agarrar') {
-        this.bateu = true; if (g.chao) { fx.pancada(this.p.clone().addScaledVector(f, 1.2), g.chao, this.nat.estilo); som('pedra'); treme(g.tremor || 0.14); }
+        this.bateu = true; if (g.chao) { fx.pancada(this.p.clone().addScaledVector(f, 1.2), g.chao, this.nat.estilo); if (this.nat.estilo === 'pedra') fx.cratera(this.p.clone().addScaledVector(f, 1.2), g.chao * 0.85); som('pedra'); treme(0.14); }
         if (g.bocal) { const pe = g.bocal === 'RightFoot'; this.b.osso(pe ? 'RightFoot' : g.bocal + 'ForeArm', ta); this.b.osso(pe ? 'RightToeBase' : g.bocal + 'Hand', tb); fx.sopro(ta, ta.clone().sub(tb).normalize(), 5); } if (g.vapor) { this.b.osso('RightHand', ta); fx.sopro(ta, V(0, 1, 0), 9); this.b.gesto('alivio'); som('vapor'); }
       }
       if (g.recua && !this.recuou && t > t1) { this.recuou = true; this.emp.addScaledVector(f, -g.recua); } else if (t < t1) this.recuou = false;
@@ -458,7 +459,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     },
     /** Impacto Terrestre: cone de espinhos de pedra. Joga para o alto, para longe do soco, quem estiver no chão à frente. */
     impacto(eu) {
-      const f = dirDe(eu.dir), c = eu.nat.cone, de = eu.p.clone(), p = de.clone().addScaledVector(f, 1.05); som('terremoto'); treme(0.24); para(3); fx.clarao(p.clone().setY(0.35), COR.forte, 1.5); fx.anel(p, COR.forte, 0.3, 2.2, 0.45, { chao: true }); fx.poeira(p, 22, 5);
+      const f = dirDe(eu.dir), c = eu.nat.cone, de = eu.p.clone(), p = de.clone().addScaledVector(f, 1.05); fx.cratera(p, 1.7); som('terremoto'); treme(0.24); para(3); fx.clarao(p.clone().setY(0.35), COR.forte, 1.5); fx.anel(p, COR.forte, 0.3, 2.2, 0.45, { chao: true }); fx.poeira(p, 22, 5);
       fx.terremoto(p, f, c, (frente) => {
         const r = eu.rival; if (!r || r.fora || r.morto) return true; const d = r.p.clone().sub(de).setY(0), L = d.length(); if (frente + 1.05 < L - r.nat.raio) return frente >= c.alcance; d.normalize();
         const dentro = Math.acos(limita(d.dot(f), -1, 1)) < c.abertura + Math.atan2(r.nat.raio * 0.6, Math.max(L, 0.5));
@@ -467,7 +468,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     },
     /** Erupção de Falha: arranca uma laje e a explode para a frente. Alcança quem ainda está no ar. */
     laje(eu, g) {
-      const f = dirDe(eu.dir), p = eu.p.clone().addScaledVector(f, 0.9).setY(0); som('terremoto'); treme(0.24);
+      const f = dirDe(eu.dir), p = eu.p.clone().addScaledVector(f, 0.9).setY(0); fx.cratera(p, 1.3); som('terremoto'); treme(0.24);
       fx.laje(p, f, 6.2, (frente) => { const r = eu.rival; if (!r || r.fora || r.morto) return true; const d = r.p.clone().sub(p).setY(0), ao = d.dot(f), fora = Math.abs(d.x * f.z - d.z * f.x); if (ao > frente + 0.7 || ao < -0.9) return false; if (fora > 1.1 + r.nat.raio || r.p.y > 3.2) return true; const q = r.ferir(g.dano, f, true, r.p.clone().add(V(0, 1, 0)), false, { hs: 8, lanca: 6.6, malabares: 3, empurra: 11 }); if (q === 'acertou') eu.conectou(); return q ? 'bateu' : true; });
     },
     /** Disparo de Lodo: a garra varre rente ao chão e deixa uma poça à frente. Pular escapa da varredura e da poça. */
@@ -492,6 +493,17 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     coluna(eu, g) { const r = eu.rival, p = (r && !r.morto && eu.distancia() < 9 ? r.p.clone() : eu.p.clone().addScaledVector(dirDe(eu.dir), 3)).setY(0); som('lodo'); fx.coluna(p, 6 * Q, () => { som('coluna'); treme(0.3); if (!r || r.morto || r.fora || Math.hypot(r.p.x - p.x, r.p.z - p.z) > 1.25 + r.nat.raio * 0.5 || r.p.y > 2.4) return; if (r.ferir(g.dano, r.p.clone().sub(eu.p).setY(0).normalize(), true, p.clone().setY(1), false, { hs: 7, lanca: 9.4, malabares: 4, empurra: 1.5 }) === 'acertou') eu.conectou(); }); },
     /** Investida de Escudo: a corrida em si está em `passoInvestida`. */
     investida(eu) { const f = dirDe(eu.dir); eu.investe = { t: 0, dir: f, alvo: null }; som('investida'); fx.anel(eu.p, eu.nat.brilho?.[0] || COR.energia, 0.4, 2, 0.4, { chao: true }); fx.poeira(eu.p, 16, 4.5); fx.proa(eu, eu.nat.brilho); },
+    /** Desabamento: os dois punhos descem e a pedra se levanta em volta dele, de todos os lados. */
+    desaba(eu, g) {
+      const f = dirDe(eu.dir), p = eu.p.clone().addScaledVector(f, 0.7).setY(0), A = eu.nat.desaba; som('terremoto'); som('forte'); treme(0.3); para(4); fx.cratera(p, 2.2); fx.clarao(p.clone().setY(0.4), COR.forte, 1.9); fx.anel(p, COR.forte, 0.4, A.alcance, 0.45, { chao: true }); fx.poeira(p, 30, 7);
+      fx.terremoto(p, f, { alcance: A.alcance, abertura: Math.PI }, (frente) => { const r = eu.rival; if (!r || r.fora || r.morto) return true; const d = r.p.clone().sub(p).setY(0), L = d.length(); if (L > frente + r.nat.raio) return false; if (L < 0.2) d.copy(f); else d.divideScalar(L); if (r.p.y < 2.6 && r.ferir(g.dano, d, true, r.p.clone().add(V(0, 0.9, 0)), false, { hs: 9, final: true, derruba: true, empurra: 10, parede: true }) === 'acertou') eu.conectou(); return true; });
+    },
+    /** Veredito de Aço: o escudo inteiro vira uma muralha de luz que varre a frente e joga o rival contra a borda. */
+    veredito(eu, g) {
+      const f = dirDe(eu.dir), p = eu.p.clone().add(V(0, 1.35, 0)).addScaledVector(f, 0.9), r = eu.rival, A = eu.nat.veredito; som('pulso'); som('trombada'); treme(0.3); para(3); fx.muralha(p, f, A.alcance);
+      if (!r || r.fora || r.morto || r.p.y > 2.4) return; const d = r.p.clone().sub(eu.p).setY(0), L = d.length(); d.normalize(); if (L > A.alcance + eu.folga || d.dot(f) < 0.2) return;
+      if (r.ferir(g.dano, d, true, r.p.clone().add(V(0, 1.3, 0)).addScaledVector(d, -0.4), false, { hs: 9, final: true, derruba: true, empurra: 17, parede: true, quebra: eu.carregado }) === 'acertou') eu.conectou(); if (eu.carregado) eu.descarrega();
+    },
     cacada(eu) { eu.encara(6); eu.caca = { t: 0, n: 0, de: null, fincou: false }; },
     /** Estandarte: finca o cabo da lança no chão, e a onda dourada corre em volta. */
     finca(eu, g) { const f = dirDe(eu.dir), A = eu.nat.pulso, r = eu.rival; eu.b.haste(ta, tb); const p = ta.clone().setY(0); som('pedra'); som('pulso'); treme(0.26); fx.finca(p, A.alcance, eu.b); if (!r || r.fora || r.morto || r.p.y > 1.6) return; const d = r.p.clone().sub(eu.p).setY(0), L = d.length(); if (L > A.alcance + eu.folga) return; if (L < 0.2) d.copy(f); else d.divideScalar(L); if (r.ferir(g.dano, d, true, r.p.clone().add(V(0, 1, 0)).addScaledVector(d, -0.4), false, { hs: 6, tonteia: (g.saq[2] + A.atordoa) * Q, renova: true, empurra: 3, quebra: eu.carregado }) === 'acertou') eu.conectou(); if (eu.carregado) eu.descarrega(); },

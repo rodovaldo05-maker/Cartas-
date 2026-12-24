@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-export const RAIO = 12; // até onde dá para andar
+export const RAIO = 13.7; // até onde dá para andar: área 30% maior que a antiga, de raio 12
 const SOL = new T.Vector3(-0.86, 0.62, 0.3).normalize();
 let semente = 11; const rnd = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
 const entre = (a, b) => a + rnd() * (b - a), PI = Math.PI;
@@ -14,7 +14,7 @@ const mistura = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), rampa = (a, b,
 function ruido(nx, ny) { const g = Array.from({ length: nx * ny }, rnd), s = (x) => x * x * (3 - 2 * x); return (u, v) => { const x = u * nx, y = T.MathUtils.clamp(v, 0, 0.999) * (ny - 1), i = Math.floor(x), j = Math.floor(y), a = s(x - i), b = s(y - j), at = (p, q) => g[(p % nx) + Math.min(q, ny - 1) * nx]; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; }; }
 /** Horas do dia. `faixas`: do horizonte ao alto; `nuvens`: escura e clara, embaixo e no alto. O pôr do sol é o da direção de arte. */
 export const HORAS = {
-  poente: { nome: 'Pôr do sol', faixas: [[252, 190, 112], [226, 128, 88], [122, 78, 102], [60, 52, 96], [28, 30, 72]], astro: [255, 206, 132], nuvens: [[146, 86, 96], [80, 62, 102], [244, 156, 100], [126, 84, 110]], nevoa: '#8a6e74', luz: ['#ffcf98', 3.1], ceu: ['#a4aee0', '#7c6a56', 1.3], bruma: ['#c9a3a2', '#a08ea6'] },
+  poente: { nome: 'Pôr do sol', faixas: [[252, 190, 112], [226, 128, 88], [122, 78, 102], [60, 52, 96], [28, 30, 72]], astro: [255, 206, 132], nuvens: [[146, 86, 96], [80, 62, 102], [244, 156, 100], [126, 84, 110]], nevoa: '#8c7a86', luz: ['#ffcf98', 3.1], ceu: ['#a4aee0', '#7c6a56', 1.3], bruma: ['#c9a3a2', '#a08ea6'] },
   noite: { nome: 'Noite de lua', faixas: [[74, 104, 150], [50, 72, 122], [36, 48, 94], [22, 30, 70], [9, 12, 38]], astro: [150, 184, 236], nuvens: [[46, 58, 98], [28, 36, 72], [92, 120, 168], [48, 62, 106]], nevoa: '#3b4668', luz: ['#cddaff', 2.7], ceu: ['#a9b3e6', '#6a6472', 1.45], bruma: ['#7f93bd', '#6d78a8'], estrelas: true },
   aurora: { nome: 'Amanhecer', faixas: [[255, 220, 190], [246, 176, 170], [186, 152, 196], [118, 142, 206], [72, 104, 180]], astro: [255, 232, 190], nuvens: [[206, 150, 170], [140, 140, 196], [255, 206, 176], [196, 176, 214]], nevoa: '#b3a0b2', luz: ['#ffe2c4', 2.9], ceu: ['#c8d4ff', '#94887f', 1.5], bruma: ['#f0d2cc', '#c9bbd6'] },
 };
@@ -37,27 +37,24 @@ function ceu({ faixas: F, astro, nuvens, estrelas }) {
 }
 
 // ---------- chão ----------
+/** Lajes de 2 m por 2 m, com meia laje de avanço a cada fiada: as juntas servem de régua para medir a distância até o rival. A imagem cobre `VAO` metros. */
+const VAO = 8;
 function lajes() {
-  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
-  const linhas = [170, 150, 190, 160, 184, 170]; let y = 0;
-  for (const h of linhas) {
-    const larg = []; let soma = 0; while (soma < N - 150) { const w = entre(170, 330); larg.push(w); soma += w; } const f = N / soma; let x = entre(0, 200);
-    for (const l of larg) {
-      const w = l * f, b = entre(-9, 9), cor = (k) => `rgb(${115 + b + k},${109 + b + k},${101 + b * 0.9 + k})`;
-      for (const o of [0, -N]) { // desenha duas vezes para emendar na horizontal
-        const X = x + o, m = 3; g.fillStyle = '#39322f'; g.fillRect(X, y, w + 0.5, h);
-        g.fillStyle = cor(0); g.beginPath(); g.moveTo(X + m + 5, y + m); g.lineTo(X + w - m - 3, y + m); g.lineTo(X + w - m, y + m + 6); g.lineTo(X + w - m, y + h - m - 4); g.lineTo(X + w - m - 7, y + h - m); g.lineTo(X + m, y + h - m); g.lineTo(X + m, y + m + 4); g.closePath(); g.fill();
-        g.save(); g.clip(); g.strokeStyle = cor(26); g.lineWidth = 5; g.beginPath(); g.moveTo(X + m, y + h); g.lineTo(X + m, y + m); g.lineTo(X + w, y + m); g.stroke(); g.strokeStyle = cor(-22); g.beginPath(); g.moveTo(X, y + h - m); g.lineTo(X + w - m, y + h - m); g.lineTo(X + w - m, y); g.stroke(); g.restore();
-      }
-      // facetas e rachaduras
-      const cx = (x + w / 2) % N; if (rnd() < 0.6) { g.fillStyle = cor(rnd() < 0.5 ? 9 : -9); g.globalAlpha = 0.6; g.beginPath(); g.moveTo(cx - w * 0.38, y + h * entre(0.2, 0.8)); g.lineTo(cx + w * entre(-0.2, 0.3), y + 10); g.lineTo(cx + w * 0.36, y + h * entre(0.4, 0.9)); g.closePath(); g.fill(); g.globalAlpha = 1; }
-      if (rnd() < 0.35) { g.strokeStyle = '#453b36'; g.lineWidth = 2.5; g.beginPath(); let a = cx - w * 0.3, q = y + 6; g.moveTo(a, q); for (let i = 0; i < 4; i++) { a += entre(4, w * 0.16); q += h * 0.17; g.lineTo(a, q); } g.stroke(); }
-      x = (x + w) % N;
+  const N = 1024, L = N / (VAO / 2), c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  for (let f = 0; f < N / L; f++) for (let i = 0; i < N / L; i++) {
+    const y = f * L, x = i * L + (f % 2 ? L / 2 : 0), b = entre(-7, 7), m = 3.5, cor = (k) => `rgb(${116 + b + k},${115 + b + k},${114 + b + k})`, racha = rnd() < 0.3, faceta = rnd() < 0.55, z = Array.from({ length: 8 }, rnd);
+    for (const o of [0, -N]) { // desenha duas vezes para emendar na horizontal
+      const X = x + o; g.fillStyle = '#3b3b40'; g.fillRect(X, y, L + 0.5, L); g.fillStyle = cor(0); g.beginPath(); g.moveTo(X + m + 5, y + m); g.lineTo(X + L - m - 3, y + m); g.lineTo(X + L - m, y + m + 6); g.lineTo(X + L - m, y + L - m - 4); g.lineTo(X + L - m - 7, y + L - m); g.lineTo(X + m, y + L - m); g.lineTo(X + m, y + m + 4); g.closePath(); g.fill();
+      g.save(); g.clip(); g.strokeStyle = cor(24); g.lineWidth = 5; g.beginPath(); g.moveTo(X + m, y + L); g.lineTo(X + m, y + m); g.lineTo(X + L, y + m); g.stroke(); g.strokeStyle = cor(-20); g.beginPath(); g.moveTo(X, y + L - m); g.lineTo(X + L - m, y + L - m); g.lineTo(X + L - m, y); g.stroke();
+      if (faceta) { g.fillStyle = cor(z[0] < 0.5 ? 7 : -7); g.globalAlpha = 0.6; g.beginPath(); g.moveTo(X + L * 0.12, y + L * (0.2 + 0.6 * z[1])); g.lineTo(X + L * (0.4 + 0.3 * z[2]), y + 12); g.lineTo(X + L * 0.86, y + L * (0.4 + 0.5 * z[3])); g.closePath(); g.fill(); g.globalAlpha = 1; }
+      if (racha) { g.strokeStyle = '#4a494c'; g.lineWidth = 2.5; g.beginPath(); let a = X + L * (0.2 + 0.3 * z[4]), q = y + 6; g.moveTo(a, q); for (let k = 0; k < 4; k++) { a += L * (0.02 + 0.13 * z[k + 3]); q += L * 0.16; g.lineTo(a, q); } g.stroke(); }
+      g.restore();
     }
-    y += h;
   }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t;
 }
+/** Tira cor só do cenário, para os efeitos saltarem: a luz do pôr do sol continua, mais fria e cinza que nos lutadores. */
+const neutro = (m, quanto = 0.55) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float cz=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(outgoingLight,cz*vec3(.985,1.,1.045),${quanto.toFixed(2)});\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'neutro' + quanto; return m; };
 
 // ---------- pedra ----------
 const partes = [], M = new T.Matrix4(), E = new T.Euler(), Qt = new T.Quaternion();
@@ -70,7 +67,7 @@ function poe(geo, cor, x, y, z, ry = 0, rx = 0, rz = 0, tinta = true) {
   for (let i = 0; i < P.count; i += 3) { const b = entre(0.9, 1.08) + N.getY(i) * 0.08; for (let j = 0; j < 3; j++) { const pe = tinta ? 0.68 + 0.32 * rampa(-0.1, 1.4, P.getY(i + j)) : 1; c.set([base.r * b * pe, base.g * b * pe, base.b * b * pe], (i + j) * 3); v.copy(soma.get(k(i + j))).normalize().toArray(s, (i + j) * 3); } }
   g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('suave', new T.BufferAttribute(s, 3)); (tinta ? partes : longe).push(g);
 }
-const longe = [], CINZA = ['#8b867f', '#76736f', '#979088', '#817c78'], pedra = () => CINZA[Math.floor(rnd() * 4)];
+const longe = [], CINZA = ['#8a8a8a', '#74767c', '#98948c', '#80807f'], pedra = () => CINZA[Math.floor(rnd() * 4)];
 /** Prisma facetado por anéis [altura, raio]; `solto` desloca os vértices e `corte` inclina o topo. */
 function prisma(n, aneis, solto = 0, corte = 0) {
   const P = [], I = [], a0 = rnd() * 6; aneis.forEach(([y, r], i) => { for (let k = 0; k < n; k++) { const a = a0 + k / n * 2 * PI, q = r * (1 + entre(-solto, solto)), X = Math.cos(a) * q, Z = Math.sin(a) * q; P.push(X, y + (i >= aneis.length - 2 ? X * corte : 0) + entre(-solto, solto) * r * 0.4 * (i ? 1 : 0), Z); } });
@@ -103,14 +100,17 @@ function arco(x, z, ry) {
 
 // ---------- montagem ----------
 export function criarArena(cena) {
-  cena.fog = new T.Fog('#8a6e74', 18, 135); cena.background = new T.Color('#8a6e74');
+  cena.fog = new T.Fog(HORAS.poente.nevoa, 20, 128); cena.background = new T.Color(HORAS.poente.nevoa);
   const abobada = new T.Mesh(new T.SphereGeometry(190, 48, 16, 0, 2 * PI, 0, PI * 0.56), new T.MeshBasicMaterial({ map: ceu(HORAS.poente), side: T.BackSide, fog: false, depthWrite: false })); abobada.renderOrder = -2; cena.add(abobada);
 
   // chão de lajes; o tom varia aos poucos para não parecer repetido
   const LADO = 150, gc = new T.PlaneGeometry(LADO, LADO, 50, 50).rotateX(-PI / 2), P = gc.attributes.position, U = gc.attributes.uv, cor = new Float32Array(P.count * 3), var1 = ruido(9, 9);
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), k = 0.86 + 0.26 * var1(((x / LADO) + 0.5) % 1, (z / LADO) + 0.5) - 0.16 * rampa(9, 24, r); cor.set([k * 1.02, k * 0.98, k * 0.96], i * 3); U.setXY(i, (x * 0.94 - z * 0.34) / 7.6, (x * 0.34 + z * 0.94) / 7.6); }
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), k = 0.86 + 0.26 * var1(((x / LADO) + 0.5) % 1, (z / LADO) + 0.5) - 0.2 * rampa(RAIO - 0.5, RAIO + 8, r); cor.set([k, k, k], i * 3); U.setXY(i, x / VAO, z / VAO); }
   gc.setAttribute('color', new T.BufferAttribute(cor, 3));
-  const chao = new T.Mesh(gc, new T.MeshLambertMaterial({ map: lajes(), vertexColors: true })); chao.receiveShadow = true; cena.add(chao);
+  const chao = new T.Mesh(gc, neutro(new T.MeshLambertMaterial({ map: lajes(), vertexColors: true }))); chao.receiveShadow = true; cena.add(chao);
+
+  // friso no limite da luta
+  for (const [a, b, c, y] of [[0.42, 0.62, '#4a4b52', 0.012], [0.47, 0.57, '#a9a8a6', 0.014]]) { const f = new T.Mesh(new T.RingGeometry(RAIO + a, RAIO + b, 72).rotateX(-PI / 2), neutro(new T.MeshLambertMaterial({ color: c }))); f.position.y = y; f.receiveShadow = true; cena.add(f); }
 
   // ruínas em volta do ringue
   const R = RAIO + 2.6, em = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
@@ -121,10 +121,10 @@ export function criarArena(cena) {
   // capim ralo
   for (let i = 0; i < 26; i++) { const [x, z] = em(rnd() * 7, entre(RAIO + 1.2, RAIO + 8)); for (let k = 0; k < 6; k++) poe(new T.ConeGeometry(0.035, entre(0.25, 0.55), 3).translate(0, 0.2, 0), rnd() < 0.5 ? '#6f7048' : '#5d6546', x + entre(-0.15, 0.15), 0, z + entre(-0.15, 0.15), rnd() * 6, entre(-0.5, 0.5), entre(-0.5, 0.5)); }
   // mesas ao longe
-  for (let i = 0; i < 15; i++) { const a = i / 15 * 2 * PI + entre(-0.12, 0.12), [x, z] = em(a, entre(58, 96)), h = entre(18, 50), r = entre(9, 17); poe(prisma(9, [[-1, r * 1.5], [h * 0.22, r * 1.18], [h * 0.26, r * 1.02], [h * 0.62, r * 0.92], [h * 0.66, r * 0.78], [h, r * 0.64]], 0.13), ['#54465a', '#5f4c56', '#4a4056'][i % 3], x, 0, z, 0, 0, 0, false); }
+  for (let i = 0; i < 15; i++) { const a = i / 15 * 2 * PI + entre(-0.12, 0.12), [x, z] = em(a, entre(58, 96)), h = entre(18, 50), r = entre(9, 17); poe(prisma(9, [[-1, r * 1.5], [h * 0.22, r * 1.18], [h * 0.26, r * 1.02], [h * 0.62, r * 0.92], [h * 0.66, r * 0.78], [h, r * 0.64]], 0.13), ['#545664', '#5e5c66', '#4b4e5e'][i % 3], x, 0, z, 0, 0, 0, false); }
 
   const gr = mergeGeometries(partes), tons = new T.DataTexture(new Uint8Array([88, 128, 200, 255]), 4, 1, T.RedFormat); tons.minFilter = tons.magFilter = T.NearestFilter; tons.needsUpdate = true;
-  const mr = new T.MeshToonMaterial({ vertexColors: true, gradientMap: tons }), ruinas = new T.Mesh(gr, mr); ruinas.receiveShadow = true; cena.add(ruinas, new T.Mesh(mergeGeometries(longe), mr));
+  const mr = neutro(new T.MeshToonMaterial({ vertexColors: true, gradientMap: tons })), ruinas = new T.Mesh(gr, mr); ruinas.receiveShadow = true; cena.add(ruinas, new T.Mesh(mergeGeometries(longe), mr));
   const mt = new T.MeshBasicMaterial({ color: '#1d1820', side: T.BackSide }); mt.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suave;').replace('#include <begin_vertex>', 'vec3 transformed=position+suave*clamp(-(viewMatrix*vec4(position,1.)).z*.0016,.008,.05);'); };
   cena.add(new T.Mesh(gr, mt));
 

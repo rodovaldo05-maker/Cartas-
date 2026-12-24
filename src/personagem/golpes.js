@@ -7,17 +7,17 @@ const g = (anim, saq, dano, hs, mais, menos, op = {}) => ({ anim, saq, dano, hs,
 /** Sequências: S = soco, C = chute. Cada chave é o caminho até o golpe. H = habilidade em cadeia, A = agarrão. */
 export const KITS = {
   original: {
-    S: g('jab', [5, 5, 12], 180, 3, 4, -2), SS: g('cruzado', [6, 6, 16], 250, 4, 3, -3), SSS: g('uper', [10, 8, 23], 430, 6, 0, -8, { derruba: true }),
-    SC: g('circular', [10, 7, 20], 360, 4, 3, -4), SSC: g('circular', [10, 7, 20], 360, 4, 3, -4), SCC: g('frontal', [10, 7, 22], 470, 6, 0, -8, { derruba: true }), SSCC: g('frontal', [10, 7, 22], 470, 6, 0, -8, { derruba: true }),
-    C: g('circular', [10, 7, 20], 360, 4, 3, -4), CC: g('frontal', [10, 7, 22], 470, 6, 0, -8, { derruba: true }), CS: g('uper', [10, 8, 23], 430, 6, 0, -8, { derruba: true }),
-    H: [g('habilidade', [30, 4, 26], 865, 8, 0, -10)], A: [7, 7, 16], danoA: 760,
+    S: g('jab', [5, 5, 12], 205, 3, 4, -2), SS: g('cruzado', [6, 6, 16], 285, 4, 3, -3), SSS: g('uper', [10, 8, 23], 490, 6, 0, -8, { derruba: true }),
+    SC: g('circular', [10, 7, 20], 410, 4, 3, -4), SSC: g('circular', [10, 7, 20], 410, 4, 3, -4), SCC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }), SSCC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }),
+    C: g('circular', [10, 7, 20], 410, 4, 3, -4), CC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }), CS: g('uper', [10, 8, 23], 490, 6, 0, -8, { derruba: true }),
+    H: [g('habilidade', [30, 4, 26], 985, 8, 0, -10)], A: [7, 7, 16], danoA: 760,
   },
   bruto: {
-    S: g('cruzado', [9, 5, 18], 310, 6, 4, -6), SS: g('gancho', [12, 6, 26], 345, 6, 2, -8), SSS: g('marreta', [18, 8, 36], 585, 8, 0, -12, { derruba: true, tremor: 0.3 }), // Avalanche de Pedra
+    S: g('cruzado', [9, 5, 18], 310, 6, 4, -6), SS: g('gancho', [12, 6, 26], 345, 6, 2, -8), SSS: g('marreta', [18, 8, 36], 585, 8, 0, -12, { derruba: true }), // Avalanche de Pedra
     SSC: g('coice', [16, 7, 32], 515, 8, 0, -10, { parede: true, empurra: 13 }), // Quebra-Costelas
-    C: g('arrasto', [15, 6, 26], 345, 5, 3, -7, { alc: 0.1 }), CC: g('pisao', [18, 8, 34], 550, 8, 0, -12, { derruba: true, tremor: 0.32 }), // Fissura Baixa
+    C: g('arrasto', [15, 6, 26], 345, 5, 3, -7, { alc: 0.1 }), CC: g('pisao', [18, 8, 34], 550, 8, 0, -12, { derruba: true }), // Fissura Baixa
     SC: g('joelhada', [13, 5, 24], 345, 5, 5, -5), SCS: g('ariete', [19, 8, 38], 620, 9, 0, -8, { quebra: true, derruba: true }), // Britadeira
-    H: [g('habilidade', [24, 6, 34], 620, 8, 0, -10), g('habilidade2', [16, 8, 36], 480, 8, 0, -12, { custo: 14 })], A: [12, 6, 34], danoA: 940,
+    H: [g('habilidade', [24, 6, 34], 620, 8, 0, -10), g('habilidade2', [16, 8, 36], 480, 8, 0, -12, { custo: 14 }), g('habilidade3', [20, 8, 40], 690, 9, 0, -14, { custo: 16 })], A: [12, 6, 34], danoA: 940,
   },
   septico: {
     S: g('rasgo', [7, 5, 15], 190, 3, 5, -2), SS: g('garraE', [8, 5, 18], 190, 3, 4, -3), SSS: g('foice', [10, 6, 20], 260, 4, 2, -5), SSSS: g('estocada', [14, 7, 28], 450, 6, 0, -9, { marcas: 2, derruba: true }), // Fúria Pestilenta
@@ -29,7 +29,7 @@ export const KITS = {
     S: g('manopla', [8, 4, 15], 230, 4, 4, -2), SS: g('face', [10, 6, 18], 305, 5, 3, -3), SSS: g('empurrao', [13, 7, 24], 455, 6, 0, -6, { tonteia: 0.7, empurra: 5 }), // Falange de Aço
     SSC: g('bota', [12, 6, 24], 455, 6, 0, -6, { derruba: true, empurra: 12 }), // Quebra-Linha
     C: g('baixo', [10, 5, 18], 305, 3, 3, -4), CS: g('ombrada', [9, 5, 16], 305, 4, 4, -2), CSC: g('lateral', [14, 6, 26], 495, 6, 0, -8, { derruba: true }), // Avanço Marcial
-    H: [g('habilidade', [14, 18, 18], 610, 6, 0, -8), g('habilidade2', [10, 6, 22], 230, 6, 0, -8, { custo: 10 })], A: [10, 8, 28], danoA: 700,
+    H: [g('habilidade', [14, 18, 18], 610, 6, 0, -8), g('habilidade2', [10, 6, 22], 230, 6, 0, -8, { custo: 10 }), g('habilidade3', [14, 6, 28], 560, 9, 0, -12, { custo: 14 })], A: [10, 8, 28], danoA: 700,
   },
   imperial: { // Vanguarda com a lança. `reta`: estocada, o golpe que explode as runas. `armadura`: quadro a partir do qual golpes leves não o interrompem. `fura`: parte do dano que passa pela guarda. `afasta`: empurra o alvo até esta distância
     S: g('manopla', [9, 5, 14], 480, 4, 4, -3, { armadura: 6 }), SS: g('face', [11, 6, 16], 520, 4, 3, -4), SSS: g('estocadaAlta', [13, 6, 20], 680, 6, 0, -7, { derruba: true, armadura: 8, fura: 0.4 }), // Falange Imperial
@@ -59,9 +59,9 @@ export const KITS = {
 /** Sequências com nome, na ordem em que aparecem na lista de golpes e nas provas de combo. H = habilidade. */
 export const SEQUENCIAS = {
   original: [['SSS', 'Três Machadadas'], ['CC', 'Corta-Raiz'], ['CS', 'Broto Alto'], ['SCC', 'Galho Partido'], ['SSCC', 'Quatro Estações'], ['H', 'Raízes Vivas']],
-  bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HH', 'Impacto Terrestre']],
+  bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HHH', 'Impacto Terrestre']],
   septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo']],
-  vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HH', 'Investida de Escudo']],
+  vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HHH', 'Investida de Escudo']],
   imperial: [['SSS', 'Falange Imperial'], ['SSC', 'Quebra-Linha'], ['CSC', 'Ceifa do Leão'], ['H', 'Lança Caçadora de Demônios']],
   laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim']],
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo']],

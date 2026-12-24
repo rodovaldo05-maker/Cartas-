@@ -68,9 +68,9 @@ export const NATUREZAS = {
   bruto: {
     nome: 'Bruto', apelido: 'Punho da Montanha', tipo: 'Impacto · Rocha', resumo: 'Pesado, com punhos de marreta.',
     passiva: ['Massa Inercial', 'golpes leves não o interrompem enquanto ele ataca, e ferem só 60%. Anda 15% mais devagar.'],
-    ativa: ['Impacto Terrestre', 'um soco em martelo ergue um cone de espinhos de pedra, que lança e derruba. De novo: arranca uma laje e a explode para a frente.'],
-    efeitos: ['impacto', 'laje'], abre: [0], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], vida: 12400, mitiga: 0.18, cancela: { SS: 'agarrar' }, velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
-    cone: { alcance: 6.4, abertura: 0.62, empurra: 6, lanca: 9 },
+    ativa: ['Impacto Terrestre', 'um soco em martelo ergue um cone de espinhos de pedra, que lança e derruba. De novo: arranca uma laje e a explode para a frente. Mais uma vez: os dois punhos descem e a pedra se levanta em toda a volta.'],
+    efeitos: ['impacto', 'laje', 'desaba'], abre: [0, 1], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], vida: 12400, mitiga: 0.18, cancela: { SS: 'agarrar' }, velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
+    cone: { alcance: 6.4, abertura: 0.62, empurra: 6, lanca: 9 }, desaba: { alcance: 3.6 },
     estilo: 'pedra', guarda: { com: 'pedra', reduz: 0.94, sobe: 8, aparo: 6, folga: 12, cor: COR.argila }, esquiva: { quadros: 22, dist: 2.7, livre: 6, encara: true, efeito: 'arrasta' }, agarra: 'giro',
     acoes: criarAcoes(bruto_, KITS.bruto),
     conjuntos: {
@@ -93,13 +93,13 @@ export const NATUREZAS = {
   },
   septico: {
     nome: 'Séptico', apelido: 'Garra do Pântano', tipo: 'Bio · Ácido', resumo: 'Curvado, com uma garra comprida.',
-    passiva: ['Toque Corrosivo', 'golpes marcam o alvo com ácido: ele perde vida aos poucos e a defesa cai 10%. Na terceira marca, o ácido estoura.'],
+    passiva: ['Toque Corrosivo', 'golpes marcam o alvo com ácido por 3 segundos: ele perde 1,8% da vida por segundo, e a defesa cai 10%. Na terceira marca, o ácido estoura.'],
     ativa: ['Disparo de Lodo', 'a garra varre a frente e deixa uma poça que fere e atrasa. De novo: três agulhas dorsais. Se acertarem, mais uma vez: uma coluna de veneno sob o alvo.'],
     efeitos: ['lodo', 'agulhas', 'coluna'], abre: [0], icone: 'lodo', carga: [COR.acido, COR.bile, COR.lodo], vida: 8900, mitiga: 0.1, cancela: { SS: 'habilidade' }, velocidade: 1, armadura: false, raio: 0.7, alcance: 0.04,
     garra: 0.4, // alcance a mais dos golpes do braço direito
-    acido: { max: 3, dura: 3, ritmo: 0.5, dano: 0.018, defesa: 0.1, ruptura: 120 }, // cada golpe soma uma marca (até `max`) e renova a duração; com marca, o alvo perde `dano` da vida máxima por segundo, de `ritmo` em `ritmo`; a última estoura
+    acido: { max: 3, dura: 3, ritmo: 0.5, dano: 0.018, defesa: 0.1, ruptura: 90 }, // cada golpe soma uma marca (até `max`) e renova a duração; com marca, o alvo perde `dano` da vida máxima por segundo, de `ritmo` em `ritmo`; a última estoura
     varredura: { alcance: 3, abertura: 1.25 },
-    poca: { dist: 2.2, raio: 1.6, dura: 4, dano: 40, ritmo: 0.5, lento: 0.75 },
+    poca: { dist: 2.2, raio: 1.6, dura: 4, dano: 30, ritmo: 0.5, lento: 0.75 },
     estilo: 'acido', guarda: { com: 'membrana', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, reflete: 0.05, cor: COR.bile }, esquiva: { quadros: 19, dist: 3.5, livre: 16, efeito: 'desliza' }, agarra: 'injeta',
     acoes: criarAcoes(septico_, KITS.septico),
     conjuntos: {
@@ -121,14 +121,15 @@ export const NATUREZAS = {
     },
   },
   vanguarda: {
+    traje: 'Escudo',
     nome: 'Vanguarda', apelido: 'Muralha de Aço', tipo: 'Defesa · Metal', resumo: 'Blindado, com um escudo no braço.',
-    passiva: ['Baluarte', 'o escudo barra 92% do dano, e cada golpe absorvido vira energia. A cada 3 bloqueios ele carrega, e o próximo golpe de escudo rompe a guarda.'],
-    ativa: ['Investida de Escudo', 'corre em linha reta com o escudo à frente, atropela e atordoa o primeiro inimigo que atingir. Na batida, de novo: um pulso hexagonal que atordoa outra vez.'],
-    efeitos: ['investida', 'pulso'], icone: 'investida', carga: [COR.energia, COR.gelo], vida: 11800, mitiga: 0.22, cancela: { SS: 'defesa' }, velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
-    baluarte: { energia: 0.03 }, // cada ponto de dano do golpe bloqueado vira `energia`
+    passiva: ['Baluarte', 'o escudo barra 95% do dano, e cada golpe absorvido vira energia. A cada 3 bloqueios ele carrega, e o próximo golpe de escudo rompe a guarda.'],
+    ativa: ['Investida de Escudo', 'corre em linha reta com o escudo à frente, atropela e atordoa o primeiro inimigo que atingir. Na batida, de novo: um pulso hexagonal que atordoa outra vez. Para fechar: uma muralha de luz que varre a frente e joga o rival contra a borda.'],
+    efeitos: ['investida', 'pulso', 'veredito'], abre: [1], icone: 'investida', carga: [COR.energia, COR.gelo], vida: 11800, mitiga: 0.22, cancela: { SS: 'defesa' }, velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
+    veredito: { alcance: 4.2 }, baluarte: { energia: 0.03 }, // cada ponto de dano do golpe bloqueado vira `energia`
     investida: { veloc: 21, dura: 0.3, contato: 1.55, largura: 0.35, empurra: 9, atropela: 0.1, atordoa: 1.5 },
     pulso: { alcance: 3.4, atordoa: 30 }, // `atordoa`: quadros livres depois que ele mesmo se recupera
-    estilo: 'aco', guarda: { com: 'escudo', reduz: 0.92, aparo: 8, folga: 12, cor: COR.aco }, esquiva: { quadros: 20, dist: 2.6, livre: 12, encara: true }, agarra: 'prensa',
+    estilo: 'aco', guarda: { com: 'escudo', reduz: 0.95, sobe: 5, aparo: 8, folga: 12, cor: COR.aco }, esquiva: { quadros: 20, dist: 2.6, livre: 12, encara: true }, agarra: 'prensa',
     fixos: ['escudo'], // faz parte do braço: dá para mudar a cor, não para tirar
     acoes: criarAcoes(vanguarda_, KITS.vanguarda),
     conjuntos: {
@@ -150,7 +151,7 @@ export const NATUREZAS = {
     },
   },
   imperial: { // o mesmo Vanguarda com outra armadura: troca o escudo por uma lança
-    skinDe: 'vanguarda', traje: 'Imperial', nome: 'Vanguarda Imperial', apelido: 'Deus da Guerra', tipo: 'Controle de Espaço · Lança', resumo: 'Trocou o escudo por uma lança: bate de longe e empala quem chega perto.',
+    skinDe: 'vanguarda', traje: 'Lança', nome: 'Vanguarda Imperial', apelido: 'Deus da Guerra', tipo: 'Alcance · Lança', resumo: 'Trocou o escudo por uma lança: bate de longe e empala quem chega perto.',
     passiva: ['Imposição Imperial', 'acertar com a ponta da lança, a 2,6 m ou mais, crava uma Fenda Rúnica e devolve 15 de energia. Com três fendas, a próxima estocada explode as runas: 4% da vida do alvo e um empurrão.'],
     ativa: ['Lança Caçadora de Demônios', 'três empalamentos em avanço, um salto e a lança cravada no chão, com uma onda carmesim e dourada em volta. Golpes leves não o interrompem. Custa 60 de energia.'],
     efeitos: ['cacada'], icone: 'lanca', carga: [COR.golpe, COR.forte, COR.carmesim], brilho: [COR.golpe, COR.forte, COR.claro], vida: 12200, mitiga: 0.1, custoH: 60, escala: [1, 0.85, 0.72, 0.6, 0.5, 0.35], velocidade: 0.92, armadura: false, raio: 0.74, alcance: 0.06,
@@ -181,7 +182,7 @@ export const NATUREZAS = {
     nome: 'Autômato', apelido: 'Coração de Caldeira', tipo: 'Vapor · Agilidade e Alcance', resumo: 'Latão ligeiro, com dedos em garra.',
     passiva: ['Pressão Constante', 'cada esquiva bem-sucedida ou golpe de vapor sobe um nível no manômetro: ataques 10% mais rápidos por 4 segundos, até 3 níveis.'],
     ativa: ['Jato Propulsor', 'uma explosão de vapor nas costas o lança pelo ar, e o pisão na queda joga os inimigos para o alto. No ar, de novo: queda vertical, bem mais forte. Se acertar, mais uma vez: vapor escaldante em volta.'],
-    efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], vida: 9500, mitiga: 0.12, velocidade: 1.08, armadura: false, raio: 0.7, alcance: 0.2, // garras compridas: todo golpe chega um pouco mais longe
+    efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], vida: 9500, mitiga: 0.12, cancela: { SSS: 'chute' }, velocidade: 1.08, armadura: false, raio: 0.7, alcance: 0.2, // garras compridas: todo golpe chega um pouco mais longe
     vapor: { ritmo: 0.1, dura: 4, max: 3 }, // cada esquiva que escapa de um golpe, e cada golpe de vapor que acerta, soma `ritmo` à velocidade dos socos e chutes (até `max`) e renova a duração
     jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 615, lanca: 9.4 }, // `dano`: queda simples; `lanca`: impulso para cima de quem é atingido
     alivio: { raio: 3.1 },
@@ -238,7 +239,7 @@ export const NATUREZAS = {
   },
   lobisomem: {
     nome: 'Lobisomem', apelido: 'Uivo do Abismo', tipo: 'Fera · Éter', resumo: 'Lobo de pé, garras longas e sede de vida.',
-    passiva: ['Fúria Acorrentada', 'cada garra que acerta enche o Frenesi, até 3 cargas. Cheio, o próximo golpe fere 25% mais e devolve 8% da vida.'],
+    passiva: ['Fúria Acorrentada', 'cada garra que acerta enche o Frenesi, até 3 cargas. Cheio, o próximo golpe fere 25% mais e devolve 6% da vida.'],
     ativa: ['Corrente do Abismo', 'salta em arco baixo e rasga o rival. Se tocar nele, de novo: gira no ar e chuta com os dois pés. Mais uma vez: crava as garras no chão, e um pulso suga vida e o joga longe.'],
     efeitos: ['bote', 'fenda', 'dreno'], abre: [1], icone: 'garras', carga: [COR.eter, COR.nucleo], vida: 9100, mitiga: 0.1, velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
     frenesi: { max: 3, forca: 0.25, cura: 0.06 }, // cargas; dano a mais do golpe faminto; vida que ele devolve
@@ -268,3 +269,7 @@ export const NATUREZAS = {
     },
   },
 };
+/** Corpos do elenco. Uma skin (`skinDe`) é o mesmo lutador com outra armadura e outra arma: tem golpes próprios e aparece como traje do corpo dela. */
+export const CORPOS = Object.keys(NATUREZAS).filter((id) => !NATUREZAS[id].skinDe);
+export const corpoDe = (id) => NATUREZAS[id].skinDe || id;
+export const trajesDe = (id) => Object.keys(NATUREZAS).filter((x) => corpoDe(x) === corpoDe(id));

@@ -37,6 +37,7 @@
   <symbol id="i-cadeado" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="6" d="M20 30V20Q20 8 32 8T44 20V30"/><path fill="currentColor" d="M12 29H52V56H12Z"/></symbol>
   <symbol id="i-guarda" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round" d="M32 8V38M20 28 32 41 44 28M10 42V56H54V42"/></symbol>
   <symbol id="i-fala" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4.500" stroke-linejoin="round" d="M12 9H52L58 16V38L52 45H33L20 57V45H12L6 38V16Z"/><path fill="currentColor" d="M29 16H35V30H29ZM29 34H35V39H29Z"/></symbol>
+  <symbol id="i-lanca" viewBox="0 0 64 64"><path fill="currentColor" d="M58 6 53 25 45 31 33 19 39 11Z"/><path fill="none" stroke="#1a1626" stroke-width="2.4" d="M54 10 42 22"/><path fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" d="M37 27 9 55"/><path fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" d="M27 17 34 20M47 37 44 30M31 13 26 9M51 33 55 38"/></symbol>
   <symbol id="i-nada" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" d="M32 7 54 19.500V44.500L32 57 10 44.500V19.500ZM17 47 47 17"/></symbol>
 </defs></svg>
 <canvas id="jogo" aria-label="Arena 3D"></canvas>
@@ -77,7 +78,7 @@
     <button id="visual"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-roupa"/></svg>Visual</button>
   </nav>
   <div class="palco"><span id="dica">Toque no lutador ou arraste para girar</span></div>
-  <section id="ficha" class="painel"><h2 id="nome"></h2><p id="apelido"></p><p id="tipo"></p><div class="guias" id="guias"></div><div id="folha" class="rola"></div></section>
+  <section id="ficha" class="painel"><h2 id="nome"></h2><p id="apelido"></p><p id="tipo"></p><div class="seg" id="trajes" role="group" aria-label="Traje" hidden></div><div class="guias" id="guias"></div><div id="folha" class="rola"></div></section>
   <div id="elenco" class="elenco" role="group" aria-label="Escolha o seu lutador"></div>
 </main>
 <section id="vs" class="tela" aria-labelledby="vs-t">
@@ -85,7 +86,7 @@
   <div class="palco"></div>
   <div class="duelo"><div><b id="vs-eu"></b><span id="vs-eu-t"></span></div><i>VS</i><div><b id="vs-ou"></b><span id="vs-ou-t"></span></div></div>
   <div class="elenco" id="rivais" role="group" aria-label="Rival"></div>
-  <div class="base"><div class="seg" id="niveis" role="group" aria-label="Dificuldade"></div><button id="comecar" class="corte forte">Começar</button></div>
+  <div class="base"><div class="seg" id="vs-trajes" role="group" aria-label="Traje do rival" hidden></div><div class="seg" id="niveis" role="group" aria-label="Dificuldade"></div><button id="comecar" class="corte forte">Começar</button></div>
 </section>
 <section id="torre" class="tela" aria-labelledby="torre-t">
   <header class="topo"><button class="volta" aria-label="Voltar"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-volta"/></svg></button><h2 id="torre-t">Torre</h2></header>
