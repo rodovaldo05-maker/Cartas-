@@ -140,11 +140,13 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 `ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: arena de chão plano, luta melhor de três contra um adversário, treino livre e guarda-roupa.
 
 ```bash
-npm run personagem:partes   # refaz personagem-partes.glb e personagem-low.glb a partir do modelo base
+npm run personagem:partes   # refaz os três modelos (partes, low e blocos) a partir do modelo base
 npm run personagem          # gera ArenaPersonagem.html
 ```
 
-**`personagem-low.glb`** é a versão low poly: corpo de 1.191 faces (a versão em peças do original tem 2.965), facetado e simétrico, com os cinco dedos separados e articulados. Usa os mesmos ossos, slots e nomes, então as duas versões são intercambiáveis; no jogo, a troca fica em **Mudar visual**.
+**`personagem-blocos.glb`** é o corpo musculoso em blocos, modelado do zero em `scripts/corpo-blocos.mjs`: cada músculo é um volume separado, com linhas claras nas arestas (textura) e sombra de contato (cor de vértice). As proporções mudam (pernas mais longas, ombros mais largos) ajustando só o comprimento dos ossos, então as mesmas animações servem. Tem 4.778 faces no corpo.
+
+**`personagem-low.glb`** é a versão low poly: corpo de 1.191 faces (a versão em peças do original tem 2.965), facetado e simétrico, com os cinco dedos separados e articulados. Usa os mesmos ossos, slots e nomes, então as versões são intercambiáveis; no jogo, a troca fica em **Mudar visual**.
 
 **`personagem-partes.glb`** tem o mesmo esqueleto Mixamo e a mesma animação do original, com a malha dividida em peças. Cada peça é um nó `slot_opcao` com `extras` `{ slot, opcao, rotulo }`:
 
@@ -162,7 +164,7 @@ npm run personagem          # gera ArenaPersonagem.html
 | `capa` | longa |
 | `arma` | espada, machado (`extras.base` e `extras.ponta` marcam a lâmina, na pose T) |
 
-As duas versões têm 57 ossos: os 52 do original (incluindo pulso e 3 por dedo) e 5 novos para o que balança, `Capa1`–`Capa3` e `Rabo1`–`Rabo2`.
+As três versões têm 57 ossos: os 52 do original (incluindo pulso e 3 por dedo) e 5 novos para o que balança, `Capa1`–`Capa3` e `Rabo1`–`Rabo2`.
 
 Os materiais têm nome de zona (`principal`, `metal`, `detalhe`, `brilho`), então dá para trocar a cor de cada zona. Para criar uma peça, acrescente um `grava('slot', 'opcao', 'Rótulo', …)` em `scripts/separar-personagem.mjs` e rode os dois comandos: ela aparece sozinha no guarda-roupa. `casca()` faz roupa a partir do próprio corpo; `peca()` prende um objeto rígido a um osso.
 

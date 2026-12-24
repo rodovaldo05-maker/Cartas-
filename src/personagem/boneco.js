@@ -37,7 +37,7 @@ function monta({ tronco = [0, 0, 0], cabeca, R, L, pD, pE, quadril = [0, 0, 0] }
     if (!a) return;
     p[lado + 'UpLeg'] = Q(-a[0], 0, l * (a[2] || 4));
     p[lado + 'Leg'] = Q(a[1], 0, 0);
-    p[lado + 'Foot'] = Q((a[0] - a[1]) * 0.9, 0, 0);
+    p[lado + 'Foot'] = Q((a[0] - a[1]) * 0.9, 0, -l * ((a[2] || 4) - 4));
   };
   perna(pE, 'Left', 1); perna(pD, 'Right', -1);
   return p;
@@ -75,6 +75,8 @@ export const ACOES = {
   queda: { dur: Infinity, quadros: [
     [0.0, monta({ tronco: [-20, 10, 0], R: [30, -10, 0, 40], L: [30, -5, 0, 50], pE: [20, 40], pD: [10, 50] })],
     [0.55, monta({ tronco: [4, 6, 0], R: [10, -25, 0, 20], L: [15, -10, 0, 30], pE: [12, 20, 10], pD: [30, 60, 8] })]] },
+  pose: { dur: Infinity, quadros: [ // parado no menu: peito aberto, punhos fechados, pernas afastadas
+    [0.0, monta({ tronco: [-3, 0, 0], cabeca: [2, 12, 0], R: [8, -62, 0, 14], L: [8, -62, 0, 14], pE: [5, 6, 11], pD: [-3, 4, 11] })]] },
   vitoria: { dur: Infinity, quadros: [
     [0.0, monta({ tronco: [6, 0, 0], R: [60, -30, -90, 70], L: [40, -60, 0, 60], pE: [6, 12, 8], pD: [6, 12, 8] })],
     [0.45, monta({ tronco: [-8, -8, 0], R: [50, 92, -90, 10, 30], L: [20, -65, 0, 85], pE: [8, 8, 9], pD: [-6, 6, 9] })]] },
@@ -90,6 +92,14 @@ const degrade = new T.DataTexture(new Uint8Array([95, 170, 225, 255]), 4, 1, T.R
 degrade.minFilter = degrade.magFilter = T.NearestFilter; degrade.needsUpdate = true;
 const contorno = new T.MeshBasicMaterial({ color: 0x1d1520, side: T.BackSide });
 contorno.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + suave * 0.011;').replace('#include <common>', '#include <common>\nattribute vec3 suave;'); };
+
+/** Material do corpo em blocos: fosco, com as linhas claras e a sombra de contato do GLB e um contraluz laranja nas bordas. */
+function argila(m, zona) {
+  const a = m.material, r = new T.MeshStandardMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, roughness: zona === 'metal' ? 0.42 : 0.78, metalness: zona === 'metal' ? 0.25 : 0, side: T.DoubleSide, emissive: zona === 'brilho' ? 0xff2200 : 0 });
+  if (r.map) r.map.anisotropy = 8;
+  r.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * 1.3 + vec3(1., .5, .2) * pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6) * .8;\n#include <opaque_fragment>'); };
+  return r;
+}
 
 /** Normal média por posição: mantém o contorno fechado também nas malhas facetadas. */
 function suavizar(g) {
@@ -110,14 +120,14 @@ export class Boneco {
     this.pecas = {}; this.brilho = 0;
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
+    const barro = this.barro = malhas.some((m) => m.material.map); // corpo em blocos: argila com contraluz, sem contorno
     for (const m of malhas) {
       let no = m; while (!no.userData.slot) no = no.parent;
       const { slot, opcao } = no.userData, zona = m.material.name;
-      m.material = new T.MeshToonMaterial({ color: m.material.color, gradientMap: degrade, side: T.DoubleSide, emissive: zona === 'brilho' ? 0xff2200 : 0 });
+      m.material = barro ? argila(m, zona) : new T.MeshToonMaterial({ color: m.material.color, gradientMap: degrade, side: T.DoubleSide, emissive: zona === 'brilho' ? 0xff2200 : 0 });
       suavizar(m.geometry);
       m.castShadow = true; m.frustumCulled = false;
-      const c = new T.SkinnedMesh(m.geometry, contorno);
-      c.frustumCulled = false; c.bind(m.skeleton, m.bindMatrix); m.add(c);
+      if (!barro) { const c = new T.SkinnedMesh(m.geometry, contorno); c.frustumCulled = false; c.bind(m.skeleton, m.bindMatrix); m.add(c); }
       const peca = ((this.pecas[slot] ??= {})[opcao] ??= { nos: [], zonas: {}, info: no.userData });
       peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao: m.material.color.clone() };
     }
@@ -134,8 +144,15 @@ export class Boneco {
     // pontos da arma, medidos em relação à mão
     this.arma = {};
     for (const [k, p] of Object.entries(this.pecas.arma || {})) this.arma[k] = ['base', 'ponta'].map((x) => this.ossos.RightHand.o.worldToLocal(new T.Vector3(...p.info[x])));
-    const punho = (l, s) => { for (const d of ['Index', 'Middle', 'Ring', 'Pinky']) for (const i of [1, 2, 3]) this.dedos.push([this.ossos[`${l}Hand${d}${i}`], Q(0, 0, s * (i === 1 ? 62 : 72)), l]);
-      for (const i of [2, 3]) this.dedos.push([this.ossos[`${l}HandThumb${i}`], Q(28, 0, s * 24), l]); };
+    const lugar = (n) => this.ossos[n].o.getWorldPosition(new T.Vector3()), dobra = this.barro ? [58, 78, 62] : [62, 72, 72];
+    const punho = (l, s) => {
+      for (const d of ['Index', 'Middle', 'Ring', 'Pinky']) {
+        const v = lugar(`${l}Hand${d}3`).sub(lugar(`${l}Hand${d}1`)), abertura = Math.atan2(v.z, Math.abs(v.x)) / RAD; // fecha com os dedos paralelos
+        for (const i of [1, 2, 3]) this.dedos.push([this.ossos[`${l}Hand${d}${i}`], Q(0, i === 1 ? -s * abertura : 0, s * dobra[i - 1], 'ZYX'), l]);
+      }
+      const polegar = this.barro ? [Q(0, s * 6, s * 35), Q(0, -s * 45, 0), Q(0, -s * 45, 0)] : [null, Q(28, 0, s * 24), Q(28, 0, s * 24)];
+      polegar.forEach((q, i) => q && this.dedos.push([this.ossos[`${l}HandThumb${i + 1}`], q, l]));
+    };
     this.dedos = []; punho('Left', -1); punho('Right', 1);
     this.mao = { Left: 0.8, Right: 1 }; this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
     this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0;

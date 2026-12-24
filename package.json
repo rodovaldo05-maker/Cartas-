@@ -14,7 +14,7 @@
     "start": "node server/index.js",
     "test": "node --test tests/*.test.mjs",
     "personagem": "node scripts/personagem.mjs",
-    "personagem:partes": "node scripts/separar-personagem.mjs && node scripts/separar-personagem.mjs --low"
+    "personagem:partes": "node scripts/separar-personagem.mjs && node scripts/separar-personagem.mjs --low && node scripts/separar-personagem.mjs --blocos"
   },
   "dependencies": {
     "three": "^0.187.0",

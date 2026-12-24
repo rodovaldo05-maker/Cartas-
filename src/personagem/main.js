@@ -4,6 +4,7 @@ import { Boneco, carregarModelo, ACOES } from './boneco.js';
 import { criarArena, RAIO } from './arena.js';
 import glb from '../../assets/personagem/personagem-partes.glb';
 import glbLow from '../../assets/personagem/personagem-low.glb';
+import glbBlocos from '../../assets/personagem/personagem-blocos.glb';
 
 const $ = (s) => document.querySelector(s), corpo = document.body;
 const limita = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -77,15 +78,15 @@ const CONJUNTOS = {
   'Herói do Sol': vis({ cabelo: ['curto', '#3a281c'], peito: ['couraca', '#3f5796'], ombros: ['redondas', '#3f5796'], bracos: ['bracadeiras', '#3f5796'], cintura: ['saiote', '#53618f'], pernas: ['calca', '#4a3a2e'], pes: ['grevas', '#3f5796'], arma: ['espada'] }),
   Aventureiro: vis({ cabelo: ['rabo', '#7a4a24'], peito: ['tunica', '#4f7a4a'], bracos: ['luvas'], cintura: ['cinto'], pernas: ['calca', '#6a573f'], pes: ['botas'], capa: ['longa', '#5a3b2a'], arma: ['machado'], pele: '#e0b08a' }),
   'Cavaleiro sombrio': vis({ elmo: ['chifres'], peito: ['couraca', '#2c2a33'], ombros: ['espinhos'], capa: ['longa', '#7a2028'], bracos: ['bracadeiras', '#2c2a33'], cintura: ['saiote', '#7a2028'], pernas: ['calca', '#26222b'], pes: ['grevas', '#2c2a33'], arma: ['machado'], pele: '#3b3540', metal: '#a63232' }),
-  'Só o corpo': vis({ pele: '#cccccc' }),
+  'Só o corpo': vis({ pele: '#c9a78f' }),
 };
 const copia = (o) => JSON.parse(JSON.stringify(o));
 const CHAVE = 'arena-personagem-visual';
-let visual = copia(CONJUNTOS['Herói do Sol']);
+let visual = { ...copia(CONJUNTOS['Só o corpo']), arma: { op: 'espada', cor: null } };
 try { visual = { ...visual, ...JSON.parse(localStorage.getItem(CHAVE) || '{}') }; } catch { /* sem armazenamento */ }
 
-const modelos = {}; let tipoCorpo = 'low';
-try { if (localStorage.getItem(CHAVE + '-corpo') === 'original') tipoCorpo = 'original'; } catch { /* sem armazenamento */ }
+const modelos = {}; let tipoCorpo = 'blocos';
+try { const c = localStorage.getItem(CHAVE + '-corpo'); if (c === 'original' || c === 'low') tipoCorpo = c; } catch { /* sem armazenamento */ }
 /** Troca o modelo dos dois lutadores sem mexer na partida. */
 function trocarCorpo(tipo) {
   tipoCorpo = tipo; catalogo = modelos[tipo].catalogo; try { localStorage.setItem(CHAVE + '-corpo', tipo); } catch { /* ok */ }
@@ -280,7 +281,7 @@ function iniciar(t) {
   if (corpo.classList.contains('toque')) { try { document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch { /* sem tela cheia */ } }
   treino = t; round = 1; heroi.pts = rival.pts = 0; rival.b.raiz.visible = true; comecarRound();
 }
-function abrirMenu(txt) { modo('menu'); $('#sub').textContent = txt; $('#lutar').textContent = 'Lutar'; rodaMenu = 0; heroi.nasce(0, 0, 0); rival.nasce(-3, 9, 0); }
+function abrirMenu(txt) { modo('menu'); $('#sub').textContent = txt; $('#lutar').textContent = 'Lutar'; rodaMenu = 0; heroi.nasce(0, 0, 0); heroi.b.fazer('pose'); rival.nasce(-3, 9, 0); }
 function pausar() { modo('pausa'); $('#sub').textContent = 'Jogo pausado.'; $('#lutar').textContent = 'Continuar'; }
 function continuar() { modo('luta'); }
 $('#lutar').onclick = () => (estado === 'pausa' ? continuar() : iniciar(false));
@@ -292,7 +293,7 @@ $('#pronto').onclick = () => { modo(volta); };
 
 // ---------- guarda-roupa ----------
 const SLOTS = { cabelo: 'Cabelo', elmo: 'Elmo', peito: 'Peito', ombros: 'Ombros', capa: 'Capa', bracos: 'Braços', cintura: 'Cintura', pernas: 'Pernas', pes: 'Pés', arma: 'Arma', pele: 'Pele', metal: 'Metais' };
-const CORPOS = { low: 'Low poly', original: 'Original' };
+const CORPOS = { blocos: 'Blocos', low: 'Low poly', original: 'Original' };
 const PALETA = ['#3f5796', '#7a2028', '#4f7a4a', '#d8a94a', '#6b4226', '#2c2a33', '#d9d4c8', '#7b4fa3', '#2f8f8c', '#d8743a'];
 const PELES = ['#f0cba8', '#e0b08a', '#c98f68', '#9a6543', '#6b4229', '#3f2a20', '#cccccc', '#7fa37a'];
 const METAIS = ['#d8a94a', '#c9d0d8', '#b0703c', '#a63232', '#3a3a44'];
@@ -359,7 +360,7 @@ function quadro(agora) {
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); });
 
 const abre = (b) => carregarModelo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
-[modelos.original, modelos.low] = await Promise.all([abre(glb), abre(glbLow)]);
+[modelos.blocos, modelos.low, modelos.original] = await Promise.all([abre(glbBlocos), abre(glbLow), abre(glb)]);
 const modelo = modelos[tipoCorpo]; catalogo = modelo.catalogo;
 heroi = new Lutador(modelo, visual, '#dbe9ff'); rival = new Lutador(modelo, copia(CONJUNTOS['Cavaleiro sombrio']), '#ff7a6a');
 heroi.rival = rival; rival.rival = heroi;
