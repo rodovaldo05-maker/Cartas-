@@ -146,6 +146,14 @@ export function criarEfeitos(cena, camera) {
     return reg;
   }
 
+  /** Meia proa da investida: lâmina em ponta de lança, com o bico na altura do escudo, que abre para trás e fica transparente na cauda. */
+  const PROA = (() => {
+    const P = [], C = [], n = 7, k = new T.Color(COR.gelo), e = new T.Color(COR.energia), q = (t, h) => { const a = 0.85 * t ** 0.7; return [0.02 + Math.sin(t * 1.35) * 1.05, 1.15 + (h ? a : -a), 1.75 - t * t * 1.9 - t * 0.15]; }, cor = (t) => { c.copy(k).lerp(e, Math.min(1, t * 1.6)); return [c.r, c.g, c.b, 0.6 * (1 - t) ** 1.2]; };
+    for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; for (const [t, h] of [[a, 0], [b, 0], [b, 1], [a, 0], [b, 1], [a, 1]]) { P.push(...q(t, h)); C.push(...cor(t)); } }
+    const l = new T.BufferGeometry(); l.setAttribute('position', new T.Float32BufferAttribute(P, 3)); l.setAttribute('color', new T.Float32BufferAttribute(C, 4)); return l;
+  })();
+  const LASCA = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0, 1.2, 0, -0.7, -0.6, 0, 0.7, -0.6, 0], 3));
+
   const limitaK = (x) => Math.min(1, Math.max(0, x));
 
   // ---------- presos ao lutador ----------
@@ -182,6 +190,33 @@ export function criarEfeitos(cena, camera) {
     corrosao(p, n = 1) { const o = V(p.x, p.y + 1 + Math.random() * 0.8, p.z); estilhaca(o, 2 + n * 2, [COR.acido, COR.lodo, COR.bile], { f: 1.5, t: 0.1, d: 0.55, g: 8, raio: 0.32, cima: 0.2 }); estilhaca(o, n, [COR.bile, COR.acido], { f: 0.8, t: 0.09, d: 0.6, g: -2.5, raio: 0.3 }); },
     /** Leque de lodo que sai da garra na varredura. */
     lodacal(de, dir) { const base = Math.atan2(dir.x, dir.z); for (let i = 0; i < 9; i++) { const a = base + (i / 8 * 2 - 1) * 1.15, d = V(Math.sin(a), 0.25, Math.cos(a)); estilhaca(V(de.x + d.x * 1.3, 0.75, de.z + d.z * 1.3), 5, [COR.acido, COR.lodo, COR.bile], { f: 6.5, cima: 1, dir: d.normalize(), t: 0.17, d: 0.5, g: 13, alonga: 1.3 }); } },
+    /** Baluarte: o escudo engole a pancada. O hexágono fecha e os cacos correm para dentro dele. */
+    absorve(p, dir, d) {
+      const n = 10 + Math.round(d); anel(p, COR.energia, 1.5, 0.3, 0.34); anel(p, COR.gelo, 1.1, 0.2, 0.42, { fino: true });
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * 0.4, r = 0.75 + Math.random() * 0.55, o = V(dir.z * Math.cos(a), Math.sin(a), -dir.x * Math.cos(a)); estilhaca(p.clone().addScaledVector(o, r).addScaledVector(dir, -0.25), 1, [COR.energia, COR.gelo, '#8fd8ff'], { f: 0.1, g: 0, t: 0.13, d: 0.3, raio: 0.02, alonga: 1.6 }); lista[prox].v.copy(o).multiplyScalar(-r * 4.2).addScaledVector(dir, 0.8); }
+    },
+    /** Proa da investida: cunha de luz à frente do escudo, riscos que ficam para trás e poeira dos pés. Some quando a corrida acaba. */
+    proa(lut) {
+      const o = new T.Group(), abas = [1, -1].map((l) => { const m = new T.Mesh(PROA, luz({ vertexColors: true })); m.scale.x = l; m.renderOrder = 4; o.add(m); return m; }), i = lut.investe; let solta = 0, some = 1;
+      nasce(o, 1.2, (k, dt) => {
+        if (lut.investe !== i || i.alvo) some = Math.max(0, some - dt * 7); o.visible = some > 0; const t = k * 1.2, abre = Math.min(1, t / 0.1); o.position.set(lut.p.x, lut.p.y, lut.p.z); o.rotation.y = Math.atan2(i.dir.x, i.dir.z); o.scale.set(abre, abre, 0.7 + 0.3 * abre);
+        for (const m of abas) m.material.opacity = some * (0.75 + 0.25 * Math.sin(t * 60)); solta -= dt;
+        if (dt && some === 1 && solta <= 0) { solta = 0.02; const l = V(-i.dir.z, 0, i.dir.x).multiplyScalar((Math.random() - 0.5) * 1.5), tras = i.dir.clone().negate(); estilhaca(lut.p.clone().add(l).setY(0.5 + Math.random() * 1.5), 2, [COR.energia, COR.gelo], { f: 3, g: 0, t: 0.13, dir: tras, alonga: 3.5, d: 0.3, raio: 0.12, cima: 0 }); estilhaca(lut.p.clone().addScaledVector(l, 0.5).setY(0.1), 2, [COR.poeira, '#c2ad93'], { f: 2.6, g: 2, t: 0.15, d: 0.5, cima: 1.2, dir: tras }); }
+      });
+    },
+    /** O escudo batendo: leque dourado na direção da corrida. */
+    trombada(lut, dir, cheio) {
+      const p = lut.p.clone().addScaledVector(dir, 1.05).setY(1.35); clarao(p, COR.forte, cheio ? 1.7 : 1.1); anel(p, COR.golpe, 0.3, cheio ? 1.7 : 1.2, 0.4); anel(p, COR.claro, 0.2, cheio ? 1.35 : 0.9, 0.3, { fino: true }); anel(lut.p.clone().addScaledVector(dir, 1), COR.forte, 0.4, 2.4, 0.45, { chao: true });
+      for (const l of [-0.8, 0, 0.8]) estilhaca(p, cheio ? 12 : 6, [COR.golpe, COR.forte, COR.claro], { f: 9, t: 0.2, dir: V(dir.x - dir.z * l, 0.25, dir.z + dir.x * l).normalize(), alonga: 2.2, d: 0.45, g: 5 });
+    },
+    /** Atordoado: hexágonos e lascas douradas girando em volta da cabeça enquanto durar. */
+    atordoa(lut) {
+      const o = new T.Group(), topo = V(), total = lut.tonto, itens = Array.from({ length: 6 }, (_, i) => { const m = new T.Mesh(i % 2 ? LASCA : HEX, veu({ color: i % 2 ? COR.claro : COR.forte })); m.renderOrder = 5; m.scale.setScalar(i % 2 ? 0.1 : 0.12); o.add(m); return m; }), aro = new T.Mesh(HEXF, veu({ color: COR.golpe })); aro.rotation.x = -Math.PI / 2; aro.scale.setScalar(0.46); o.add(aro);
+      nasce(o, total, (k) => {
+        const t = k * total, op = lut.tonto > 0 ? Math.min(1, t / 0.12, (total - t) / 0.2) : 0; lut.b.osso('Head', topo); o.position.copy(topo).setY(topo.y + 0.28); o.rotation.z = Math.sin(t * 5) * 0.12; aro.material.opacity = op * 0.55; aro.rotation.z = -t * 3;
+        itens.forEach((m, i) => { const a = i / 6 * 6.283 + t * 5.5; m.position.set(Math.cos(a) * 0.46, Math.sin(a * 2 + t * 4) * 0.05, Math.sin(a) * 0.46); m.quaternion.copy(o.quaternion).invert().multiply(camera.quaternion); m.rotateZ(t * 4 + i); m.material.opacity = op; }); o.visible = op > 0;
+      });
+    },
     bloqueio(p, dir) { anel(p, COR.energia, 0.2, 1.15, 0.32); anel(p, COR.gelo, 0.1, 0.7, 0.24, { fino: true }); estilhaca(p, 12, [COR.energia, COR.gelo, '#8fd8ff'], { f: 5, t: 0.12, dir, alonga: 1, d: 0.35 }); },
     esquiva(p, dir) { anel(p, COR.energia, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [COR.energia, COR.gelo], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },

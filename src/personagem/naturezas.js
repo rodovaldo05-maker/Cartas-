@@ -11,6 +11,8 @@ const original = vis({ cabelo: null, elmo: null, peito: null, ombros: null, capa
 const septico = vis({ cinturao: 'aco', tanga: 'tasseta', placas: 'saiote', cravos: 'cristais' }, { pele: '#3c473b', rosto: '#787e38', junta: '#56433f', energia: '#f6e01c' });
 const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#5c5a5b', junta: '#9a5f46' });
 
+const vanguarda = vis({ escudo: 'torre', frisos: 'bronze', cinturao: 'fivelas', placas: 'tassetas', joelheiras: 'facetadas' }, { pele: '#3a557b', rosto: '#756a5e', junta: '#46433f' });
+
 export const NATUREZAS = {
   original: {
     nome: 'Original', tipo: 'Equilíbrio', resumo: 'Corpo ágil, sem ponto fraco.',
@@ -112,6 +114,49 @@ export const NATUREZAS = {
     paletas: {
       pele: ['#3c473b', '#2f3f39', '#5b5138', '#45414e', '#3f4a52', '#5a4636', '#2c312b', '#6d7360'], rosto: ['#787e38', '#617f33', '#ab8f1f', '#8f8a3c', '#4f9a6a', '#a8782a', '#b0b48a'], junta: ['#56433f', '#4a3a48', '#6a3f34', '#6b2f4a', '#6e2f35', '#3d3a40'],
       energia: ['#f6e01c', '#b8ff4a', '#ffcf3a', '#7ff0ff', '#ff8a3a', '#ffffff'], cravos: ['#787e38', '#617f33', '#ab8f1f', '#4f9a6a', '#a8782a', '#7d6aa0'], '': ['#2b2c2e', '#4a4f57', '#5c4630', '#6b5a3a', '#3b3044', '#8b8f96'],
+    },
+  },
+  vanguarda: {
+    nome: 'Vanguarda', tipo: 'Defesa · Metal', resumo: 'Blindado, com um escudo no braço.',
+    passiva: ['Baluarte', 'bloquear corta 50% a mais do dano, e cada golpe absorvido vira energia.'],
+    ativa: ['Investida de Escudo', 'corre em linha reta com o escudo à frente, atropela e atordoa o primeiro inimigo que atingir.'],
+    efeito: 'investida', icone: 'investida', carga: [COR.energia, COR.gelo], velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
+    baluarte: { reduz: 0.5, energia: 1.2 }, // corta metade do dano que ainda passaria pela guarda; cada ponto de dano do golpe vira `energia`
+    investida: { veloc: 15, dura: 0.5, contato: 1.55, largura: 0.35, dano: 16, empurra: 15, atropela: 0.16, atordoa: 1.6 },
+    fixos: ['escudo'], // faz parte do braço: dá para mudar a cor, não para tirar
+    acoes: criarAcoes({
+      // escudo à frente do corpo, punho direito armado atrás dele. O último número do braço vira o antebraço para o escudo encarar o rival
+      jeito: { G_D: [52, -48, -70, 112], G_E: [62, -26, 70, 56, 0, -58], BASE: { pE: [26, 38, 13], pD: [-18, 32, 15] }, tronco: [10, -24, 0], cabeca: [-5, 21, 0] },
+      proprias: (monta, { G_D, G_E, BASE }) => ({
+        soco1: { dur: 0.4, acerto: [0.09, 0.19], encadeia: 0.23, membro: 'Left', quadros: [ // empurrão com a face do escudo
+          [0.0, monta({ tronco: [10, 4, 0], cabeca: [-4, -2, 0], R: G_D, L: [60, -40, 50, 74, 0, -52], ...BASE })],
+          [0.11, monta({ tronco: [17, -46, 0], cabeca: [-7, 40, 0], R: [56, -46, -74, 116], L: [52, -32, 32, 14, 0, -51], pE: [44, 46, 12], pD: [-32, 16, 14] })],
+          [0.2, monta({ tronco: [17, -48, 0], cabeca: [-7, 42, 0], R: [56, -46, -74, 116], L: [52, -30, 32, 14, 0, -51], pE: [44, 46, 12], pD: [-32, 16, 14] })],
+          [0.36, monta({ tronco: [10, -22, 0], R: G_D, L: G_E, ...BASE })]] },
+        defesa: { dur: Infinity, quadros: [ // agachado, com o escudo inteiro entre ele e o rival
+          [0.0, monta({ tronco: [14, -38, 0], cabeca: [2, 34, 0], R: [66, -46, -78, 116], L: [67, -21, 45, 32, 0, -75], pE: [42, 62, 13], pD: [-16, 52, 16] })]] },
+        habilidade: { dur: 1.1, acerto: [0.34, 0.86], encadeia: 1.05, membro: 'Left', forte: true, quadros: [ // recolhe atrás do escudo e dispara, com ele como aríete
+          [0.0, monta({ tronco: [16, -20, 0], cabeca: [-8, 18, 0], R: G_D, L: [74, -36, 10, 20, 0, -20], pE: [32, 52, 13], pD: [-6, 48, 16] })],
+          [0.2, monta({ tronco: [27, -8, 0], cabeca: [-15, 8, 0], R: [-24, -40, -40, 70], L: [85, -40, -20, 8, 0, 0], quadril: [4, 0, 0], pE: [40, 76, 13], pD: [2, 76, 16] })],
+          [0.33, monta({ tronco: [34, -34, 0], cabeca: [-22, 30, 0], R: [-30, -50, -40, 76], L: [62, -2, 47, 34, 0, -73], quadril: [8, 0, 0], pE: [72, 62, 9], pD: [-48, 34, 10] })],
+          ...[0.46, 0.59, 0.72, 0.85].map((t, i) => [t, monta({ tronco: [35, -34 + (i % 2 ? -3 : 3), 0], cabeca: [-23, 30, 0], R: [i % 2 ? -34 : 6, -50, -40, 76], L: [62, -2, 47, 34, 0, -73], quadril: [8, 0, 0], ...(i % 2 ? { pE: [72, 62, 9], pD: [-48, 34, 10] } : { pE: [-46, 36, 9], pD: [72, 64, 10] }) })])] },
+        trombada: { dur: 0.52, quadros: [ // o tranco do escudo e a freada
+          [0.0, monta({ tronco: [34, -46, 0], cabeca: [-22, 42, 0], R: [-34, -46, -40, 66], L: [40, 11, 52, 47, 0, -78], quadril: [6, 0, 0], pE: [66, 58, 12], pD: [-44, 26, 14] })],
+          [0.18, monta({ tronco: [25, -42, 0], cabeca: [-14, 38, 0], R: [-14, -48, -40, 70], L: [44, 4, 50, 44, 0, -76], pE: [54, 64, 13], pD: [-34, 38, 16] })],
+          [0.48, monta({ tronco: [10, -24, 0], R: G_D, L: G_E, ...BASE })]] },
+      }),
+    }),
+    conjuntos: {
+      Sentinela: vanguarda(),
+      Legião: vanguarda({ pele: '#363e4c', rosto: '#a37f45', junta: '#33312f' }),
+      Ferrugem: vanguarda({ pele: '#6b7077', rosto: '#8a583e', junta: '#3a3735' }),
+      Pátina: vanguarda({ pele: '#35565b', rosto: '#8f8455', junta: '#3f403c' }),
+    },
+    rival: { ...vanguarda({ pele: '#713d36', rosto: '#a87a42', junta: '#3d322e' }), contra: QUENTE },
+    abas: { pele: 'Aço', rosto: 'Bronze', junta: 'Ferro', escudo: 'Escudo', frisos: 'Ombreiras', joelheiras: 'Joelhos', cinturao: 'Cinturão', placas: 'Tassetas' },
+    paletas: {
+      pele: ['#3a557b', '#363e4c', '#6b7077', '#35565b', '#8595a6', '#4b4f6b', '#6d4a42', '#2c3036'], junta: ['#46433f', '#33312f', '#3a3735', '#5a5148', '#2b2f36', '#5c4438'],
+      ...Object.fromEntries(['rosto', 'frisos', 'joelheiras', 'cinturao'].map((s) => [s, ['#756a5e', '#a37f45', '#8a583e', '#8f8455', '#7b7f86', '#5e4a3a', '#a9a294']])), '': ['#3a557b', '#363e4c', '#6b7077', '#35565b', '#8595a6', '#6d4a42', '#d3d5d2'],
     },
   },
 };

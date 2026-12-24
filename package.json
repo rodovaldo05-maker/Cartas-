@@ -14,7 +14,7 @@
     "start": "node server/index.js",
     "test": "node --test tests/*.test.mjs",
     "personagem": "node scripts/personagem.mjs",
-    "personagem:modelo": "node scripts/separar-personagem.mjs && node scripts/montar-bruto.mjs && node scripts/montar-septico.mjs"
+    "personagem:modelo": "node scripts/separar-personagem.mjs && node scripts/montar-bruto.mjs && node scripts/montar-septico.mjs && node scripts/montar-vanguarda.mjs"
   },
   "dependencies": {
     "three": "^0.187.0",

@@ -1,5 +1,5 @@
 // Ferramentas para modelar corpos em blocos: volumes facetados fechados, com pesos por osso e cópia espelhada.
-// Usado por corpo-blocos.mjs (lutador original), corpo-bruto.mjs e corpo-septico.mjs (variantes).
+// Usado por corpo-blocos.mjs (lutador original), corpo-bruto.mjs, corpo-septico.mjs e corpo-vanguarda.mjs (variantes).
 import * as T from 'three';
 import { ConvexHull } from 'three/examples/jsm/math/ConvexHull.js';
 export const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -77,7 +77,7 @@ export function criarKit({ J, CX, troca, COLUNA }) {
   function guarda(peca, tag, novos, par) {
     volumes++; if (estado.mix) novos = novos.map((t) => t.map((v) => (v.mix ? v : { ...v, mix: estado.mix(v.p) }))); if (estado.corta) novos = estado.corta(novos); if (estado.folha) novos = novos.map((t) => t.map((v) => ({ ...v, p: estado.folha(v.p, v.w) })));
     for (const t of novos) { t.vol = volumes; t.osso = principal(t[0].w); t.peca = peca + (par ? 'E' : ''); t.tag = tag; t.zona = estado.zona; tris.push(t); }
-    if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
+    if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos|frisos|joelheiras)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
   }
   /** Volume entre anéis de pontos livres (x a partir do eixo do corpo). `uv` marca as arestas para a textura de linhas; `u` é a coluna do anel, usada nos recortes. */
   function loft(peca, tag, aneis, { par = true } = {}) {
@@ -102,8 +102,9 @@ export function criarKit({ J, CX, troca, COLUNA }) {
 
   /** Placa moldada: grade de pontos [x, y, z] (linhas de cima para baixo), com borda chanfrada que afunda `esp` no corpo.
    *  `meio`: as linhas começam no eixo do corpo e a outra metade é espelhada na mesma peça. `borda`: mistura de cores do chanfro (friso).
-   *  `centro` e `eixo`: x e z do miolo do membro que a placa cobre; dizem para que lado fica o lado de fora. */
-  function placa(peca, tag, linhas, { w = coluna, esp = 0.06, bisel = 0.009, meio = false, eixo = 0, centro = 0, par = !meio, borda = null } = {}) {
+   *  `centro` e `eixo`: x e z do miolo do membro que a placa cobre; dizem para que lado fica o lado de fora.
+   *  `oca`: por dentro acompanha a curva, com `esp` de espessura (gola, aba); sem isso o fundo é um leque até o miolo. `forro`: mistura de cores do lado de dentro. */
+  function placa(peca, tag, linhas, { w = coluna, esp = 0.06, bisel = 0.009, meio = false, eixo = 0, centro = 0, par = !meio, borda = null, oca = false, forro = null } = {}) {
     const L = linhas.map((l) => { const d = l.map((q) => V(...q)); return meio ? [...d.slice(1).reverse().map((q) => V(-q.x, q.y, q.z)), ...d] : d; }), R = L.length, C = L[0].length;
     const quads = []; for (let i = 1; i < R; i++) for (let k = 1; k < C; k++) quads.push([[i - 1, k - 1], [i - 1, k], [i, k], [i, k - 1]]);
     const at = ([i, k]) => L[i][k], nq = (q) => at(q[2]).clone().sub(at(q[0])).cross(at(q[3]).clone().sub(at(q[1])));
@@ -119,7 +120,19 @@ export function criarKit({ J, CX, troca, COLUNA }) {
     for (const q of quads) { const v = q.map(g); sinal > 0 ? quad(...v) : quad(v[1], v[0], v[3], v[2]); }
     const b1 = volta.map(([i, k], j) => vt(at([i, k]).clone().addScaledVector(N[i][k], -bisel).addScaledVector(fora[j], sf * bisel))), b2 = volta.map(([i, k], j) => vt(at([i, k]).clone().addScaledVector(N[i][k], -esp).addScaledVector(fora[j], sf * bisel * 0.4)));
     const o = V(); b2.forEach((v) => o.addScaledVector(v.p, 1 / n)); const fundo = { p: o, w: b2[0].w };
-    for (let j = 0; j < n; j++) { const e = (j + 1) % n, a = g(volta[j]), b = g(volta[e]), friso = (v) => (borda ? { ...v, mix: borda } : v), faixas = [[b, a, b1[j], b1[e]].map(friso), [b1[e], b1[j], b2[j], b2[e]]]; for (const f of faixas) (sinal > 0 ? quad(...f) : quad(f[1], f[0], f[3], f[2])); sinal > 0 ? poe(b2[e], b2[j], fundo, [[0, 0], [1, 0], [0.5, 0.5]]) : poe(b2[j], b2[e], fundo, [[0, 0], [1, 0], [0.5, 0.5]]); }
+    for (let j = 0; j < n; j++) { const e = (j + 1) % n, a = g(volta[j]), b = g(volta[e]), friso = (v) => (borda ? { ...v, mix: borda } : v), faixas = [[b, a, b1[j], b1[e]].map(friso), [b1[e], b1[j], b2[j], b2[e]]]; for (const f of faixas) (sinal > 0 ? quad(...f) : quad(f[1], f[0], f[3], f[2])); if (oca) continue; sinal > 0 ? poe(b2[e], b2[j], fundo, [[0, 0], [1, 0], [0.5, 0.5]]) : poe(b2[j], b2[e], fundo, [[0, 0], [1, 0], [0.5, 0.5]]); }
+    if (oca) {
+      const na = new Map(volta.map((q, j) => [q.join(), j])), D = L.map((l, i) => l.map((p, k) => { const j = na.get(i + ',' + k), v = j === undefined ? vt(p.clone().addScaledVector(N[i][k], -esp)) : b2[j]; return forro ? { ...v, mix: forro } : v; }));
+      for (const q of quads) { const v = q.map(([i, k]) => D[i][k]); sinal > 0 ? quad(v[1], v[0], v[3], v[2]) : quad(...v); }
+    }
+    guarda(peca, tag, novos, par);
+  }
+
+  /** Tubo que se fecha em volta de um contorno (moldura, argola): uma seção de pontos [x, y, z] por vértice do contorno, todas com o mesmo número de pontos. */
+  function moldura(peca, tag, secoes, w, { par = true } = {}) {
+    const g = secoes.map((s) => { const v = s.map((q) => { const p = V(q.x + CX, q.y, q.z); return { p, w: peso(q.w || w, p), ...(q.mix ? { mix: q.mix } : {}) }; }), o = V(); v.forEach((q) => o.addScaledVector(q.p, 1 / v.length)); return { o, v }; }), novos = [];
+    const poe = (vs, uvs, dentro) => { let t = vs.map((v, i) => ({ ...v, uv: uvs[i] })); const f = t[1].p.clone().sub(t[0].p).cross(t[2].p.clone().sub(t[0].p)); if (f.lengthSq() < 1e-14) return; if (f.dot(t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3).sub(dentro)) < 0) t = t.reverse(); novos.push(t); };
+    g.forEach((A, i) => { const B = g[(i + 1) % g.length], m = A.o.clone().lerp(B.o, 0.5), n = A.v.length; for (let k = 0; k < n; k++) { const q = (k + 1) % n; poe([A.v[k], A.v[q], B.v[q]], [[0, 0], [1, 0], [1, 1]], m); poe([A.v[k], B.v[q], B.v[k]], [[0, 0], [1, 1], [0, 1]], m); } });
     guarda(peca, tag, novos, par);
   }
 
@@ -135,7 +148,7 @@ export function criarKit({ J, CX, troca, COLUNA }) {
     guarda(peca, tag, novos, par);
   }
   const osso = (a, b) => { const d = b.clone().sub(a), n = d.length(); d.normalize(); return (t, x, z) => a.clone().addScaledVector(d, t * n).add(V(x, 0, z)); };
-  return { tris, estado, pesos, coluna, OITO, DEZ, QUATRO, unico, guarda, loft, volume, vert, frente, bloco, placa, filete, rocha, osso };
+  return { tris, estado, pesos, coluna, OITO, DEZ, QUATRO, unico, guarda, loft, volume, vert, frente, bloco, placa, moldura, filete, rocha, osso };
 }
 
 /** Guarda em cada vértice da mão a posição com o punho fechado, usada no cálculo da sombra: é como a mão aparece quase sempre. */

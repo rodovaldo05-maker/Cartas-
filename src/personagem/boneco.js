@@ -33,7 +33,7 @@ function prepara(g) {
 }
 
 // ---------- poses ----------
-// Ângulos em graus. Braço: [azimute (0 lado, 90 frente), elevação (+ cima), giro, cotovelo].
+// Ângulos em graus. Braço: [azimute (0 lado, 90 frente), elevação (+ cima), giro, cotovelo, mão, giro do antebraço].
 // Perna: [coxa à frente, joelho, abertura]. Tronco e cabeça: [inclina à frente, gira p/ esquerda, tomba].
 function monta({ tronco = [0, 0, 0], cabeca, R, L, pD, pE, quadril = [0, 0, 0] }) {
   const p = {};
@@ -45,7 +45,7 @@ function monta({ tronco = [0, 0, 0], cabeca, R, L, pD, pE, quadril = [0, 0, 0] }
     if (!a) return;
     p[lado + 'Shoulder'] = Q(0, l * -a[0] * 0.08, l * a[1] * 0.12);
     p[lado + 'Arm'] = Q(a[2], -l * a[0], l * a[1], 'YZX');
-    p[lado + 'ForeArm'] = Q(0, -l * a[3], 0);
+    p[lado + 'ForeArm'] = Q(0, -l * a[3], 0); if (a[5]) p[lado + 'ForeArm'].multiply(Q(a[5]));
     p[lado + 'Hand'] = Q(0, -l * (a[4] || 0), 0);
   };
   braco(L, 'Left', 1); braco(R, 'Right', -1);
@@ -119,6 +119,11 @@ const tabela = ({ G_D, G_E, BASE }) => ({
     [0.0, monta({ tronco: [-22, 24, 8], cabeca: [-12, 20, 8], R: [40, -34, -40, 80], L: [40, -20, -40, 80], pE: [16, 26, 8], pD: [-18, 30, 10] })]] },
   dano2: { dur: 0.36, quadros: [
     [0.0, monta({ tronco: [-16, -28, -8], cabeca: [-10, -24, -8], R: [44, -24, -40, 80], L: [36, -34, -40, 80], pE: [10, 24, 8], pD: [-14, 28, 10] })]] },
+  atordoado: { dur: Infinity, laco: [0.22, 1.02], quadros: [ // cambaleia de cabeça baixa até passar
+    [0.0, monta({ tronco: [-26, 14, 6], cabeca: [18, 10, 0], R: [30, 10, -30, 40], L: [30, 14, -30, 40], pE: [26, 30, 10], pD: [-20, 40, 12] })],
+    [0.22, monta({ tronco: [24, 12, 10], cabeca: [16, -8, 12], R: [14, -64, -10, 26], L: [20, -58, -10, 30], pE: [30, 52, 13], pD: [4, 46, 14] })],
+    [0.62, monta({ tronco: [29, -12, -10], cabeca: [18, 10, -12], R: [20, -58, -10, 30], L: [14, -64, -10, 26], pE: [14, 46, 13], pD: [20, 56, 14] })],
+    [1.02, monta({ tronco: [24, 12, 10], cabeca: [16, -8, 12], R: [14, -64, -10, 26], L: [20, -58, -10, 30], pE: [30, 52, 13], pD: [4, 46, 14] })]] },
   tombo: { dur: 0.95, quadros: [
     [0.0, monta({ tronco: [-20, 10, 0], cabeca: [14, 0, 0], R: [30, -10, 0, 40], L: [30, -5, 0, 50], pE: [40, 50, 8], pD: [24, 60, 10] })],
     [0.6, monta({ tronco: [8, 6, 0], cabeca: [16, 0, 0], R: [10, -25, 0, 30], L: [15, -10, 0, 40], pE: [30, 60, 10], pD: [40, 80, 10] })]] },
@@ -134,7 +139,7 @@ const tabela = ({ G_D, G_E, BASE }) => ({
 const JEITO = { G_D: [52, -42, -72, 116], G_E: [74, -26, -74, 102], BASE: { pE: [20, 30, 9], pD: [-16, 24, 11] }, tronco: [9, -16, 0], cabeca: [-4, 14, 0] }; // punhos na frente do rosto
 /** Ações e postura de luta (joelhos dobrados, corpo de lado e punhos altos) de cada natureza. `proprias` troca ou acrescenta ações. */
 export function criarAcoes({ jeito = {}, proprias } = {}) { const j = { ...JEITO, ...jeito }, a = { ...tabela(j), ...proprias?.(monta, j) }; a.postura = monta({ tronco: j.tronco, cabeca: j.cabeca, R: j.G_D, L: j.G_E, ...j.BASE }); return a; }
-const INTEIRA = /chute|esquiva|habilidade|agarrar|arremessar|preso|tombo|queda/; // nestas ações as pernas não seguem os passos
+const INTEIRA = /chute|esquiva|habilidade|trombada|agarrar|arremessar|preso|atordoado|tombo|queda/; // nestas ações as pernas não seguem os passos
 const AR_SOBE = monta({ tronco: [6, 0, 0], R: [10, -30, -30, 45], L: [20, 0, -30, 50], pE: [70, 85, 8], pD: [-6, 40, 8] });
 const AR_DESCE = monta({ tronco: [14, 0, 0], R: [5, 10, -20, 30], L: [5, 12, -20, 30], pE: [32, 38, 10], pD: [6, 34, 10] });
 const PERNAS = new Set(['LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'Hips']);
@@ -296,7 +301,7 @@ export class Boneco {
   soltar() { this.saindo = true; }
 
   poseAcao() {
-    const k = this.acao.quadros, t = this.tAcao;
+    const { quadros: k, laco } = this.acao, t = laco && this.tAcao > laco[1] ? laco[0] + (this.tAcao - laco[0]) % (laco[1] - laco[0]) : this.tAcao; // `laco`: trecho que se repete
     let i = 0; while (i < k.length - 1 && t >= k[i + 1][0]) i++;
     const a = k[i], b = k[Math.min(i + 1, k.length - 1)], x = b === a ? 0 : golpe(limita((t - a[0]) / (b[0] - a[0]), 0, 1));
     const r = {};
