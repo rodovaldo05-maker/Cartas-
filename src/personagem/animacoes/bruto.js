@@ -1,5 +1,5 @@
 // BRUTO — massa de pedra. Base larga e baixa, braços pendurados, nada é rápido: o peso sai do chão, demora a girar e, quando chega, não para.
-import { fases, cena, tombo } from './comum.js';
+import { fases, cena, tombo, bracosDeCorrida } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2, base = { pE: [0.17, 0.22, 14, 0, 16], pD: [0.19, -0.24, 34, 0, 18] };
@@ -11,8 +11,9 @@ export default {
   parado: { q: [0, 0.9, 0], qr: [4, -4, 0], t: [10, 2, 0], c: [-4, 0, 0], L: [34, -62, 0.86, 54, 30], R: [34, -62, 0.86, 54, 30], pE: [0.13, 0.04, 16, 0, 12], pD: [0.13, -0.04, 22, 0, 12] },
   // ombros que sobem devagar e despencam
   respira(c, t, k) { const u = (t / 1.9) % 1, o = u < 0.55 ? Math.sin(u / 0.55 * Math.PI / 2) : Math.max(0, 1 - ((u - 0.55) / 0.3)) ** 2; c[I.Ls] += 7 * o * k; c[I.Rs] += 7 * o * k; c[I.ti] -= 4 * o * k; c[I.hi] += 2.6 * o * k; c[I.qy] += 0.014 * o * k; c[I.Lel] += 3 * o * k; c[I.Rel] += 3 * o * k; c[I.qx] += 0.02 * Math.sin(t * 0.9) * k; },
-  passada: { curta: 1.35, longa: 2.35, apoio: 0.46, alto: 0.24, quica: 0.05, rebola: 0.07, quadril: 6, gira: 10, tronco: 24, agacha: 0.84, base: 0.1, joelho: 12, calcanhar: 6,
-    bracos(c, gd, { solta, corre }) { for (const [l, s] of [['L', -1], ['R', 1]]) { const k = s * Math.cos(gd.ph * TAU), p = { az: 34 - 26 * Math.max(0, k) + 70 * Math.max(0, -k), el: -58 + 26 * Math.max(0, k), r: 0.82, c: 62, g: 40, s: 6 * k + 3 }; for (const n in p) c[I[l + n]] += (p[n] - c[I[l + n]]) * Math.max(solta * corre, 0.35 * (1 - corre)); } } },
+  // marcha de quem pesa: os ombros rolam, os punhos abrem espaço e o chão sente cada pisada; correndo, é uma pedra ladeira abaixo
+  passada: { curta: 1.3, longa: 2.6, apoio: 0.38, alto: 0.27, quica: 0.085, voo: 0.025, rebola: 0.045, quadril: 6, gira: 12, tronco: 26, agacha: 0.84, base: 0.09, joelho: 12, calcanhar: 6, anda: { base: 0.09, joelho: 12, agacha: 0.9, rebola: 0.06, quadril: 6, gira: 10, inclina: 4 }, ronda: { base: 0.12, joelho: 14, agacha: 0.81, rebola: 0.05, quadril: 4 },
+    bracos: bracosDeCorrida({ anda: [{ a: -16, f: 26, o: 25, i: 24, g: 30, m: 0.9 }, { a: 24, f: 38, o: 22, i: 36, g: 34, m: 0.9 }], corre: [{ a: -44, f: 58, o: 32, i: 20, g: 30, s: 2 }, { a: 38, f: 74, o: 26, i: 44, g: 40, s: 10 }], guarda: 3 }) },
   desce: { L: [70, 30, 0.8, 60, 30], R: [70, 30, 0.8, 60, 30] },
   acoes: {
     // gancho aberto: o braço fica para trás, a bacia puxa e ele vem inteiro, pesado, passando do alvo

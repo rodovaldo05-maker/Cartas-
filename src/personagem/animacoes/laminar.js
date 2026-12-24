@@ -1,9 +1,11 @@
 // LAMINAR — duas lâminas presas nos antebraços. Fica de perfil, na ponta dos pés, e corta com o corpo todo: cada golpe já é o começo do próximo giro.
 // A lâmina segue o antebraço e passa do punho: o que corta é a varredura do braço, então os braços vão longos e o corpo gira junto.
-import { fases, cena, tombo } from './comum.js';
+import { fases, cena, tombo, braco, bracosDeCorrida } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, LAM = { lamina: true }, TAU = Math.PI * 2;
+/** Andando, as lâminas balançam baixas. */
+const balanco = bracosDeCorrida({ anda: [{ a: -17, f: 12, o: 16, i: 8, g: 20 }, { a: 18, f: 26, o: 14, i: 12, g: 24 }], corre: [{}, {}] });
 export default {
   ponta: { Right: 0.3, Left: 0.3 }, // a lâmina corta antes de o punho chegar
   massa: 0.75, sobra: 0.6, mola: [4.4, 0.3], passoT: 0.12, passoAlto: 0.1,
@@ -12,8 +14,10 @@ export default {
   // o peso passa de um pé para o outro e as lâminas desenham pequenos círculos
   respira(c, t, k) { const f = t * 0.95 * TAU, o = Math.sin(f), q = Math.cos(f); c[I.qx] += 0.018 * o * k; c[I.qz] += 0.022 * q * k; c[I.qy] += 0.012 * Math.sin(f * 2) * k; c[I.Ep] += 5 * o * k; c[I.Dp] -= 5 * o * k; c[I.Lel] += 4 * o * k; c[I.Laz] += 3 * q * k; c[I.Rel] -= 3 * o * k; c[I.Raz] += 4 * q * k; c[I.Lp] += 8 * q * k; c[I.tg] += 2 * o * k; },
   // corre como um ninja: peito rente ao chão e as lâminas para trás
-  passada: { curta: 1.5, longa: 2.75, apoio: 0.34, alto: 0.32, quica: 0.05, rebola: 0.01, tronco: 44, agacha: 0.86, base: 0, calcanhar: 0, joelho: 2,
-    bracos(c, gd, { solta, corre }) { const w = solta * corre, k = Math.cos(gd.ph * TAU); for (const [l, s] of [['L', 1], ['R', -1]]) { const p = { az: 152 + 6 * s * k, el: -26 + 5 * s * k, r: 0.93, c: 40, g: 70, f: 0, s: 6 }; for (const n in p) c[I[l + n]] += (p[n] - c[I[l + n]]) * w; } } },
+  passada: { curta: 1.46, longa: 3.3, apoio: 0.29, alto: 0.34, quica: 0.045, voo: 0.045, rebola: 0.008, tronco: 42, agacha: 0.87, base: 0, calcanhar: 0, joelho: 2, anda: { base: -0.02, joelho: 3, agacha: 0.95, rebola: 0.03, quadril: 5, gira: 9 }, ronda: { base: 0.02, agacha: 0.86, joelho: 4 },
+    bracos(c, gd, op) {
+      balanco(c, gd, op); const w = op.solta * op.corre; for (const [l, s] of [['L', 1], ['R', -1]]) { const k = s * Math.cos(gd.ph * TAU); braco(c, l, { a: -40 + 7 * k, o: 27 - 3 * gd.onda, f: 14 + 5 * k, i: 60, g: 34, s: 6, t: 0.55 }, w); }
+    } },
   sobe: { q: [0, 0.94, 0], qr: [8, -20, 0], L: [120, -10, 0.9, 50, 70], R: [130, -10, 0.9, 50, 70], pE: { ar: [4, -20, 0.5], ponta: 34 }, pD: { ar: [172, -70, 0.8], ponta: 44 } }, desce: { L: [90, 34, 0.92, 60, 70], R: [100, 34, 0.92, 60, 70], pE: { ar: [4, -56, 0.8], ponta: 34 }, pD: { ar: [176, -80, 0.76], ponta: 34 } },
   acoes: {
     // de fora para dentro, na altura do pescoço

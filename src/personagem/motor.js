@@ -179,11 +179,11 @@ export class Esqueleto {
     if (H.antes) { const v = hc.copy(u).sub(H.antes).divideScalar(dt); v.addScaledVector(u, -v.dot(u)); const r = v.length(); H.rumo.lerp(r > 1e-4 ? v.divideScalar(r) : corte, Math.min(1, dt * 40)); H.pressa += (suave((r - 5) / 7) - H.pressa) * Math.min(1, dt * 30); if (H.pressa > 0.01 && H.rumo.lengthSq() > 0.05) corte.lerp(ha.copy(H.rumo).normalize(), H.pressa); corte.addScaledVector(u, -corte.dot(u)); if (corte.lengthSq() < 1e-4) corte.copy(H.rumo).addScaledVector(u, -H.rumo.dot(u)); corte.normalize(); }
     (H.antes ??= V()).copy(u); ha.copy(corte).multiplyScalar(H.mao === 'Left' ? 1 : -1); W.Lanca.setFromRotationMatrix(mb.makeBasis(ha, hc.crossVectors(u, ha), u));
   }
-  /** Vira a mão para a haste passar por dentro do punho, com o polegar para o lado da ponta. O punho cede até 42°; o que falta, a haste atravessa a palma inclinada. O antebraço acompanha metade do giro. */
+  /** Vira a mão para a haste passar por dentro do punho, com o polegar para o lado da ponta. Primeiro o cabo atravessa a palma na diagonal, até 35°, como numa mão de verdade; só depois o punho dobra, até 30°. O antebraço acompanha metade do giro. */
   agarra(l, s, u) {
     const { W, P } = this, b = this.braco[l], f = ha.copy(P[l + 'Hand']).sub(P[l + 'ForeArm']).normalize(), p = hd.copy(f).addScaledVector(he.set(-s * 0.5, 0.5, 0.2), 0.22); p.addScaledVector(u, -p.dot(u)); if (p.lengthSq() < 1e-4) p.set(-s, 0, 0).addScaledVector(u, s * u.x); p.normalize();
-    const t = Math.atan2(f.dot(u), Math.max(1e-3, f.dot(p))), fi = limita(t - limita(t, -0.73, 0.73), -0.8, 0.8), x = he.copy(p).multiplyScalar(Math.cos(fi)).addScaledVector(u, Math.sin(fi)).multiplyScalar(s), z = hf.copy(p).multiplyScalar(-Math.sin(fi)).addScaledVector(u, Math.cos(fi)), Q = W[l + 'Hand'].setFromRotationMatrix(mb.makeBasis(x, hg.crossVectors(z, x), z));
-    qa.copy(b.reto).invert().multiply(Q); let g = 2 * Math.atan2(qa.x * b.eixo.x + qa.y * b.eixo.y + qa.z * b.eixo.z, qa.w); g = Math.atan2(Math.sin(g), Math.cos(g)); b.torce = g / RAD; W[l + 'ForeArm'].copy(b.reto).multiply(qa.setFromAxisAngle(b.eixo, g * 0.55));
+    const t = Math.atan2(f.dot(u), Math.max(1e-3, f.dot(p))), palma = limita(t, -0.61, 0.61), punho = limita(t - palma, -0.52, 0.52), fi = limita(t - punho, -1.05, 1.05), x = he.copy(p).multiplyScalar(Math.cos(fi)).addScaledVector(u, Math.sin(fi)).multiplyScalar(s), z = hf.copy(p).multiplyScalar(-Math.sin(fi)).addScaledVector(u, Math.cos(fi)), Q = W[l + 'Hand'].setFromRotationMatrix(mb.makeBasis(x, hg.crossVectors(z, x), z));
+    qa.copy(b.reto).invert().multiply(Q); let g = 2 * Math.atan2(qa.x * b.eixo.x + qa.y * b.eixo.y + qa.z * b.eixo.z, qa.w); g = Math.atan2(Math.sin(g), Math.cos(g)); b.torce = g / RAD; W[l + 'ForeArm'].copy(b.reto).multiply(qa.setFromAxisAngle(b.eixo, g * 0.6));
   }
   /** Prepara o esqueleto para lutar com arma comprida. `m`: medidas gravadas no modelo, em metros a partir da mão. A lança escorrega na mão; a katana (na direita) não. */
   arma(m) { const mao = m.mao || 'Left', corre = mao === 'Left'; this.lanca = { mao, corte: !corre, rumo: V(), pressa: 0, foge: 0, ponta: m.ponta, guarda: m.guarda, fim: -m.fim, pega: [Math.abs(m.pega[0]), m.pega[1], m.pega[2]], u: V(0, 1), G: V(), p: 0, km: 0, sobe: corre ? 0.6 : 0, desce: corre ? 1 : 0 }; this.W.Lanca = new T.Quaternion(); for (const l of ['Left', 'Right']) this.braco[l].reto = new T.Quaternion(); }
@@ -224,27 +224,43 @@ export const RESOLVIDOS = ['Hips', ...Object.keys(PAI)];
 const qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), qf = { Left: new T.Quaternion(), Right: new T.Quaternion() }, vc = V(), vd = V(), ve = V(), vf = V(), vg = V(), vh = V(), vi = V(), vj = V(), qh = new T.Quaternion(), ha = V(), hb = V(), hc = V(), hd = V(), he = V(), hf = V(), hg = V();
 
 // ---------- passada ----------
+/** Passa pelos pontos [x, valor] em ordem, sem quina. */
+const trilha = (x, ...p) => { let i = 0; while (i < p.length - 2 && x > p[i + 1][0]) i++; return mistura(p[i][1], p[i + 1][1], suave((x - p[i][0]) / (p[i + 1][0] - p[i][0]))); };
 /** Escreve em `c` a corrida ou a caminhada na direção `ang` (em relação à frente). O pé apoiado anda para trás exatamente na velocidade do corpo: não escorrega.
- *  e = { curta, longa (passada, em pernas), apoio (parte do ciclo no chão), alto (altura do pé), joelho, base (largura), agacha, tronco (inclinação), quica, rebola, gira }
- *  e.ronda = { base, agacha, joelho, inclina }: como esses mesmos valores ficam andando devagar, em guarda; sem ela, valem os da corrida. */
-export function passada(c, sk, e, { passo, ang, fase, corre, guarda }) {
-  const ro = e.ronda || {}, noPasso = (n, v) => mistura(ro[n] ?? v, v, corre), larga = noPasso('base', e.base ?? 0.02), dobra = noPasso('joelho', e.joelho ?? 4);
-  const fr = Math.cos(ang), la = Math.sin(ang), lado = Math.abs(la), giroB = limita(Math.atan2(la, Math.abs(fr) + 0.55) / RAD * 0.62 * (2 * suave((fr + 0.6) / 0.7) - 1), -46, 46) * (0.35 + 0.65 * corre);
-  const apoio = mistura(0.62, e.apoio ?? 0.4, corre) * (1 - 0.12 * lado), anda = passo * apoio; // quanto o pé apoiado percorre
-  const dx = la, dz = fr, tras = 2 * Math.PI, ph = fase / tras, sobe = (e.quica ?? 0.05) * mistura(0.45, 1, corre);
-  for (const [k, s, d] of [['E', 1, 0], ['D', -1, 0.5]]) {
-    const u = (ph + d + (lado > 0.6 ? (s * la > 0 ? 0.06 : -0.06) : 0) + 1) % 1; let p, y = 0, i;
-    if (u < apoio) { const x = u / apoio; p = 0.5 - x; i = x < 0.16 ? -(e.calcanhar ?? 14) * (1 - x / 0.16) * Math.max(0, fr) : x > 0.62 ? 46 * ((x - 0.62) / 0.38) ** 1.4 * mistura(0.7, 1, corre) : 0; }
-    else { const x = (u - apoio) / (1 - apoio), q = suave(x); p = -0.5 + q * 1.06 - 0.06 * suave((x - 0.8) / 0.2); y = (e.alto ?? 0.3) * mistura(0.36, 1, corre) * Math.sin(Math.PI * x ** 0.8) * (fr < -0.2 ? 0.6 : 1); i = mistura(46 * mistura(0.7, 1, corre), -(e.calcanhar ?? 14) * Math.max(0, fr), suave(x * 1.25)) + 18 * corre * Math.sin(Math.PI * x) * Math.max(0, fr); }
-    const lx = p * anda * dx, lz = p * anda * dz; c[I[k + 'w']] = 0; c[I[k + 'x']] = larga * (1 + (ro.base ? 0 : 0.6) * lado) + s * lx; c[I[k + 'z']] = lz - 0.02; c[I[k + 'y']] = y; c[I[k + 'p']] = i; c[I[k + 'a']] = s * giroB + 8 * (1 - corre); c[I[k + 'j']] = dobra;
+ *  Andando, o calcanhar chega primeiro com a perna quase esticada, o corpo passa por cima dela e sobe, e o dedão é o último a sair. Correndo, a perna de trás empurra, os dois pés saem do chão, o joelho sobe à frente e o corpo afunda no apoio.
+ *  De lado, um pé abre e o outro fecha, sem cruzar; de costas, quem toca primeiro é a ponta.
+ *  e = { curta, longa (passada, em pernas), apoio (parte do ciclo no chão, correndo), alto (altura do pé no ar), joelho (aberto, em graus), base (largura), agacha, tronco (inclinação), quica (quanto o corpo afunda), voo (quanto os pés saem do chão), rebola, quadril, gira, calcanhar }
+ *  e.anda e e.ronda = { base, agacha, joelho, inclina, passo… }: o que muda andando à vontade e andando em guarda. `luta`: 0 à vontade, 1 em guarda. */
+export function passada(c, sk, e, { passo, ang, fase, corre, guarda, luta = 1 }) {
+  const pata = sk.pata, le = (n, dAnda, dRonda) => mistura(e.anda?.[n] ?? dAnda, e.ronda?.[n] ?? dRonda, luta), noPasso = (n, v, dAnda, dRonda) => mistura(le(n, dAnda, dRonda), v, corre);
+  const fr = Math.cos(ang), la = Math.sin(ang), lado = Math.abs(la), frente = Math.max(0, fr), costas = Math.max(0, -fr), TAU = Math.PI * 2, ph = fase / TAU;
+  const giroB = limita(Math.atan2(la, Math.abs(fr) + 0.55) / RAD * 0.62 * (2 * suave((fr + 0.6) / 0.7) - 1), -46, 46) * (0.35 + 0.65 * corre);
+  const larga = noPasso('base', e.base ?? 0.02, 0.02, 0.05) + 0.07 * lado * lado, dobra = noPasso('joelho', e.joelho ?? 4, 5, 8), calc = noPasso('calcanhar', (e.calcanhar ?? 14) * 0.5, e.calcanhar ?? 20, (e.calcanhar ?? 16) * 0.6);
+  const anda = mistura((e.curta ?? 1.4) * 0.61, (e.longa ?? 3) * (e.apoio ?? 0.32), corre) * passo / mistura(e.curta ?? 1.4, e.longa ?? 3, corre) * (1 - 0.3 * lado * lado * corre), apoio = Math.min(0.64, anda / passo); // quanto o pé apoiado percorre, e que parte do ciclo isso dura
+  const us = {}; for (const [k, s, d] of [['E', 1, 0], ['D', -1, 0.5]]) us[k] = (ph + d + (s * la < 0 ? 0.13 * lado * lado * mistura(0.5, 1, corre) : 0) + 1) % 1; // o pé de trás do passo lateral fecha logo depois do outro
+  // no ar: os dois pés entre a saída de um e a chegada do outro
+  let voo = 0; if (us.E > apoio && us.D > apoio) { const saiu = Math.min(us.E, us.D) - apoio, chega = 1 - Math.max(us.E, us.D), v = saiu / Math.max(1e-4, saiu + chega); voo = 4 * v * (1 - v) * (e.voo ?? 0.05) * corre; }
+  const recuo = -0.1 * corre * frente, solta = pata ? 0.66 : 1, alto = mistura(le('alto', 0.05, 0.06), e.alto ?? 0.34, corre) * (1 - 0.35 * costas) * (1 - 0.3 * lado);
+  for (const [k, s] of [['E', 1], ['D', -1]]) {
+    const u = us[k]; let p, y = 0, i;
+    if (u < apoio) {
+      const x = u / apoio, sai = mistura(0.52, 0.36, corre); p = 0.5 - x;
+      i = frente * (x < 0.16 ? -calc * (1 - x / 0.16) : x > sai ? mistura(48, 62, corre) * solta * ((x - sai) / (1 - sai)) ** 1.6 : 0) + costas * (x < 0.3 ? 26 * solta * (1 - x / 0.3) : 0) + lado * lado * (x > 0.6 ? 26 * solta * ((x - 0.6) / 0.4) : 0);
+    } else {
+      const x = (u - apoio) / (1 - apoio), m = -Math.min(1.1, (1 - apoio) / apoio) * mistura(0.8, 0.7, corre), x2 = x * x, x3 = x2 * x; // sai e chega já na velocidade do chão
+      p = -0.5 * (2 * x3 - 3 * x2 + 1) + m * (x3 - 2 * x2 + x) + 0.5 * (-2 * x3 + 3 * x2) + m * (x3 - x2);
+      y = alto * Math.sin(Math.PI * x ** mistura(0.95, 0.86, corre)) ** mistura(1, 1.15, corre) + voo;
+      i = frente * (corre < 1 ? mistura(trilha(x, [0, 48 * solta], [0.14, 54 * solta], [0.62, 2], [0.9, -calc], [1, -calc]), trilha(x, [0, 62 * solta], [0.24, 84 * solta], [0.68, 16 * solta], [0.94, -calc], [1, -calc]), corre) : trilha(x, [0, 62 * solta], [0.24, 84 * solta], [0.68, 16 * solta], [0.94, -calc], [1, -calc])) + costas * trilha(x, [0, 0], [0.5, 20 * solta], [1, 26 * solta]) + lado * lado * trilha(x, [0, 26 * solta], [0.5, 22 * solta], [1, 0]);
+    }
+    p += recuo; c[I[k + 'w']] = 0; c[I[k + 'x']] = larga + s * p * anda * la; c[I[k + 'z']] = p * anda * fr - 0.02; c[I[k + 'y']] = y; c[I[k + 'p']] = i; c[I[k + 'a']] = s * giroB + 7 * (1 - corre); c[I[k + 'j']] = dobra;
   }
-  // bacia: baixa no apoio, sobe no impulso; balança para o pé que pisa e gira com a perna que avança
-  const onda = Math.cos(ph * 2 * tras - apoio * tras), sw = Math.sin(ph * tras + apoio * Math.PI * 0.5);
-  c[I.qy] = noPasso('agacha', e.agacha ?? 0.9) - 0.03 * corre - sobe * onda * 0.5; c[I.qx] = sw * (e.rebola ?? 0.02); c[I.qz] = 0.03 * corre * fr;
-  const g = Math.cos(ph * tras) * mistura(6, e.gira ?? 13, corre) * fr;
-  c[I.qi] = mistura(ro.inclina ?? 2 * fr, (e.tronco ?? 16) * 0.35 * fr, corre); c[I.qg] = giroB - g; c[I.qt] = -la * 5 * corre + sw * (e.quadril ?? 3);
-  const ti = mistura(3, (e.tronco ?? 16) * 0.65, corre) * fr; c[I.ti] = mistura(ti, guarda[I.ti] + ti * 0.6, 1 - corre); c[I.tg] = -giroB * (1 - corre * 0.35 * Math.max(0, fr)) + g * 1.9; c[I.tt] = -la * 5 * corre - sw * (e.quadril ?? 3) * 0.8;
-  return { g, sw, ph };
+  // bacia. Andando, passa alta por cima do pé apoiado e desce quando os dois tocam o chão; correndo, é o contrário. Pende para o pé que pisa e gira com a perna que avança
+  const onda = Math.cos((ph * 2 - apoio) * TAU), sw = Math.cos(ph * TAU - apoio * Math.PI), quica = e.quica ?? 0.06;
+  c[I.qy] = noPasso('agacha', e.agacha ?? 0.9, 0.955, 0.87) + onda * mistura(le('sobe', 0.02, 0.008), -quica * 0.5, corre) + voo; c[I.qx] = sw * noPasso('rebola', e.rebola ?? 0.014, 0.028, 0.022); c[I.qz] = 0.03 * corre * fr;
+  const g = Math.cos(ph * TAU) * noPasso('gira', e.gira ?? 13, 7, 4) * (frente - costas * 0.4), quad = noPasso('quadril', e.quadril ?? 3, 4, 2.4), tronco = e.tronco ?? 16;
+  c[I.qi] = mistura(le('inclina', 2 * fr, 3 * fr + (guarda[I.qi] - 3 * fr) * 0.6), tronco * 0.35 * frente + (guarda[I.qi] * 0.8 - 2 * costas) * (1 - frente), corre); c[I.qg] = giroB - g; c[I.qt] = -la * 5 * corre + sw * quad;
+  const ti = tronco * 0.65 * frente + guarda[I.ti] * (1 - frente); c[I.ti] = mistura(guarda[I.ti] + 1.5 * fr, ti, corre) - Math.cos((ph * 2 - apoio - 0.12) * TAU) * mistura(0.7, 2.6, corre); c[I.tg] = -giroB * (1 - corre * 0.35 * frente) + g * 2; c[I.tt] = -la * 5 * corre - sw * quad * 0.9; if (c[I.olho] < 0.9) c[I.hg] -= g * 0.8;
+  return { g, sw, ph, onda, voo, luta };
 }
 
 // ---------- molas ----------

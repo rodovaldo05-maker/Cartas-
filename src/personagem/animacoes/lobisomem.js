@@ -1,29 +1,27 @@
 // LOBISOMEM — o alfa. Peito aberto, ombros largos e cabeça erguida, sobre a ponta das patas, com o calcanhar sempre no alto; as garras vão armadas, nunca penduradas.
 // O golpe nasce nas pernas: ele comprime, estica o corpo inteiro atrás da garra e já volta para a guarda alta. A cauda é o contrapeso de cada giro (ela é uma corda, em boneco.js).
-import { fases, cena } from './comum.js';
+import { fases, cena, bracosDeCorrida } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2;
-/** Mão aberta em garra: o tanto que os dedos dobram. */
-const GARRA = { mL: 0.06, mR: 0.06 };
+/** Garra armada: dedos abertos em leque, pontas dobradas. Abaixo de zero ela se arma; acima, relaxa e fecha. */
+const GARRA = { mL: -0.8, mR: -0.8 };
 export default {
   ponta: { Right: 0.16, Left: 0.16 }, // as unhas chegam antes do punho
   massa: 0.8, sobra: 0.7, mola: [4, 0.32], passoT: 0.13, passoAlto: 0.12,
   // pose de luta: a guarda de todo lutador. De lado, pé esquerdo à frente, joelhos soltos; a garra da frente mede a distância e a de trás protege o queixo
-  guarda: { mL: 0.24, mR: 0.16, q: [0, 0.8, -0.02], qr: [8, -34, 0], t: [12, 12, 0], c: [2, 0, 0], L: [2, -2, 0.74, 18, 40, -14], R: [-6, 4, 0.54, 16, 44, -16], sL: 4, sR: 4, pE: [0.07, 0.28, 2, 0, 6], pD: [0.11, -0.3, 42, 12, 10] },
+  guarda: { mL: -0.8, mR: -0.9, q: [0, 0.8, -0.02], qr: [8, -34, 0], t: [12, 12, 0], c: [2, 0, 0], L: [6, 0, 0.7, 32, 74, -6], R: [16, 1, 0.54, 36, 74, -6], sL: 4, sR: 4, pE: [0.07, 0.28, 2, 0, 6], pD: [0.11, -0.3, 42, 12, 10] },
   palma: true, // o giro da mão é contado do chão: 90 = palma para baixo, com o cotovelo em qualquer altura
-  parado: { mL: 0.28, mR: 0.28, q: [0, 0.93, 0], qr: [5, -8, 0], t: [11, 4, 0], c: [2, 0, 0], L: [22, -70, 0.86, 48, 34], R: [22, -70, 0.86, 48, 34], sL: 3, sR: 3, pE: [0.06, 0.06, 8, 0, 6], pD: [0.08, -0.06, 16, 0, 6] },
+  armada: { dobra: [-20, 26, 2], polegar: [-18, 10, 12] }, // os dedos dele já nascem dobrados
+  parado: { mL: -0.3, mR: -0.3, q: [0, 0.93, 0], qr: [5, -8, 0], t: [11, 4, 0], c: [2, 0, 0], L: [24, -68, 0.88, 44, 22], R: [24, -68, 0.88, 44, 22], sL: 3, sR: 3, pE: [0.06, 0.06, 8, 0, 6], pD: [0.08, -0.06, 16, 0, 6] },
   // ofega em ciclos de 56 quadros: o peito sobe e desce, e as garras abrem e fecham devagar no meio do ciclo (quadros 20 a 40)
   respira(c, t, k) {
     const f = (t / (56 / 60)) % 1, o = Math.sin(f * TAU) * k, q = f > 20 / 56 && f < 40 / 56 ? Math.sin((f - 20 / 56) / (20 / 56) * Math.PI) * k : 0, s = Math.sin(t * 1.7) * k;
     c[I.ti] -= 3 * o; c[I.hi] += 2.2 * o; c[I.qy] += 0.013 * o; c[I.Ls] += 3.4 * o; c[I.Rs] += 3.4 * o; c[I.Lel] += 2.4 * o; c[I.Rel] += 2.4 * o; c[I.Lm] += 0.34 * q; c[I.Rm] += 0.34 * q; c[I.Lp] += 9 * q; c[I.Rp] += 9 * q; c[I.qx] += 0.026 * s; c[I.qt] += 1.6 * s; c[I.hg] += 3 * Math.sin(t * 0.8) * k;
   },
-  // corrida de caça: um ciclo a cada 26 quadros, 28° à frente, cada mão rasga o ar de cima para baixo
-  passada: { curta: 1.5, longa: 3.1, apoio: 0.33, alto: 0.34, quica: 0.075, rebola: 0.025, quadril: 5, gira: 17, tronco: 28, agacha: 0.8, base: 0.03, calcanhar: 0, joelho: 5, ronda: { base: 0.1, agacha: 0.79, joelho: 8, inclina: 8 },
-    bracos(c, gd, { solta, corre }) {
-      const w = solta * corre; if (w < 0.01) { const b = gd.sw * 2.4; c[I.Lel] += b; c[I.Rel] -= b; return; }
-      for (const [l, s] of [['L', -1], ['R', 1]]) { const a = gd.ph * TAU, k = 0.5 + 0.5 * s * Math.cos(a), sobe = s * -Math.sin(a), p = { az: 46 - 54 * k + 22 * Math.max(0, sobe), el: -70 + 88 * k + 16 * sobe, r: 0.66 + 0.2 * k - 0.08 * sobe, c: 48, g: 70, p: -14 * k, f: 0.6, m: 0.12 + 0.3 * Math.max(0, sobe), s: 9 * k }; for (const n in p) c[I[l + n]] += (p[n] - c[I[l + n]]) * w; }
-    } },
+  // corrida de caça: passadas enormes, o corpo se encolhe e se estica, e cada garra puxa o chão para trás; andando, ronda a presa com os ombros rolando
+  passada: { curta: 1.4, longa: 3.5, apoio: 0.29, alto: 0.36, quica: 0.1, voo: 0.09, rebola: 0.02, quadril: 5, gira: 18, tronco: 30, agacha: 0.8, base: 0.03, calcanhar: 0, joelho: 5, anda: { base: 0.04, agacha: 0.9, joelho: 6, rebola: 0.035, quadril: 6, gira: 11, calcanhar: 0, inclina: 5 }, ronda: { base: 0.08, agacha: 0.79, joelho: 8, calcanhar: 0 },
+    bracos: bracosDeCorrida({ anda: [{ a: -18, f: 24, o: 17, i: 16, g: 14, m: -0.15 }, { a: 22, f: 36, o: 15, i: 20, g: 18, m: -0.45, s: 5 }], corre: [{ a: -58, f: 46, o: 24, i: 10, g: 10, m: 0.1 }, { a: 62, f: 54, o: 20, i: 16, g: 46, m: -0.95, s: 9 }], guarda: 2.4 }) },
   sobe: { ...GARRA, q: [0, 0.92, 0], qr: [14, 12, 0], t: [14, 0, 0], L: [50, 24, 0.8, 60, 60], R: [40, 30, 0.8, 60, 60], pE: { ar: [4, -24, 0.52], ponta: 40 }, pD: { ar: [172, -66, 0.84], ponta: 50 } }, desce: { ...GARRA, qr: [18, 8, 0], t: [20, 0, 0], L: [44, 40, 0.86, 60, 70], R: [36, 44, 0.86, 60, 70], pE: { ar: [6, -52, 0.72], ponta: 30 }, pD: { ar: [170, -78, 0.72], ponta: 34 } },
   acoes: {
     // S1: a garra direita desce em diagonal, do ombro dele ao quadril

@@ -104,6 +104,10 @@ export class Boneco {
     for (const { osso, f } of trilhas) osso.fechado = new T.Quaternion().fromArray(f.evaluate(0)); // da animação do arquivo só interessam os dedos: o punho fechado
     this.solas = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) || modelo.pose ? 0 : 0.02) }; });
     this.dedos = this.lista.filter(([n]) => /Hand(Index|Middle|Ring|Pinky|Thumb)[123]$/.test(n)).map(([n, o]) => [o, n.startsWith('Left') ? 'Left' : 'Right']); for (const [o] of this.dedos) o.fechado ??= o.aberto;
+    { // mão armada em garra: dedos abertos em leque, a primeira junta para trás e só as pontas dobradas. `m` negativo leva a ela
+      const { leque = { Index: 13, Middle: 3, Ring: -8, Pinky: -19, Thumb: 24 }, dobra = [-8, 40, 36], polegar = [-14, 6, 14] } = this.estilo.armada || {}, r = new T.Quaternion(), e = new T.Euler();
+      for (const [n, o] of this.lista) { const q = /^(Left|Right)Hand(Index|Middle|Ring|Pinky|Thumb)([123])$/.exec(n); if (!q) continue; const s = q[1] === 'Left' ? 1 : -1, k = q[3] - 1, d = q[2] === 'Thumb' ? polegar[k] : dobra[k]; o.armado = o.pre.clone().multiply(r.setFromEuler(e.set(0, k ? 0 : -s * leque[q[2]] * RAD, -s * d * RAD, 'YXZ'))).multiply(o.pos); }
+    }
     this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
     this.tique = null; this.incha = 0; this.erica = 0; this.giroCorpo = 0; this.recuo = 0;
     const solto = (n) => { const o = this.corpo.getObjectByName(n); return o && { o, aberto: o.quaternion.clone(), eixo: new T.Vector3(1, 0, 0).applyQuaternion(o.getWorldQuaternion(new T.Quaternion()).invert()) }; }; // osso que balança em volta do eixo lateral do personagem
@@ -113,7 +117,7 @@ export class Boneco {
     this.canos = ['Left', 'Right'].map((l) => this.corpo.getObjectByName(l + 'Cano')).filter(Boolean).map((o, i) => ({ l: i ? -1 : 1, ...solto(o.name) })); this.tombo = 0; // escapamentos: inclinam para trás no impulso
     this.bocas = modelo.bocas && modelo.bocas.canos.map(([x, y, z, a, b, c], i) => { const o = this.canos[i].o, m = o.matrixWorld.clone().invert(); return { o, p: new T.Vector3(x, y, z).applyMatrix4(m), d: new T.Vector3(a, b, c).transformDirection(m) }; }); // por onde sai o vapor
     this.abreBoca = 0; this.ourica = 0; this.furia = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa();
-    this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0; this.andaP = 0; this.trocou = 0; this.volta = 0; this.cambota = 0;
+    this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0; this.andaP = 0; this.curva = 0; this.arranca = 0; this.trocou = 0; this.volta = 0; this.cambota = 0;
     this.acao = null; this.tAcao = 0; this.ritmo = 1; this.luta = 0; this.pesoLuta = 0;
     this.vestir(visual);
   }
@@ -167,7 +171,7 @@ export class Boneco {
   /** Acende a zona de destaque (bronze, ácido, carmesim) por um instante. `onda`: o brilho sobe da lombar à nuca. */
   acender(cor, k = 1, onda = false) { this.cor.acende.value.set(cor); this.cor.acendeK.value = k; this.ondaT = onda ? 0 : null; this.cor.onda.value = onda ? 1.2 : -1; }
   /** Volta ao zero sem emenda: usado quando o lutador aparece em outro lugar. */
-  zera() { Object.assign(this, { acao: null, nomeAcao: null, pesoAcao: 0, saindo: false, brilho: 0, carga: 0, tique: null, incha: 0, erica: 0, tombo: 0, acendeFixo: false, lado: 0, segura: null, vel: 0, pesoAr: 0, noAr: false, freou: false, andaP: 0, trocou: 0, volta: 0, cambota: 0 }); this.emenda.zera(); this.molas.zera(); this.pes.zera(); this.cor.acendeK.value = 0; if (this.lobo) { this.abreBoca = this.ourica = 0; this.lobo.cauda.solta = this.lobo.corrente.solta = true; } if (this.capa) for (const q of this.capa.cordas) q.solta = true; }
+  zera() { Object.assign(this, { acao: null, nomeAcao: null, pesoAcao: 0, saindo: false, brilho: 0, carga: 0, tique: null, incha: 0, erica: 0, tombo: 0, acendeFixo: false, lado: 0, segura: null, vel: 0, pesoAr: 0, noAr: false, freou: false, andaP: 0, curva: 0, arranca: 0, ryAntes: undefined, trocou: 0, volta: 0, cambota: 0 }); this.emenda.zera(); this.molas.zera(); this.pes.zera(); this.cor.acendeK.value = 0; if (this.lobo) { this.abreBoca = this.ourica = 0; this.lobo.cauda.solta = this.lobo.corrente.solta = true; } if (this.capa) for (const q of this.capa.cordas) q.solta = true; }
   /** Já caiu: o tombo recomeça do instante em que as costas batem no chão. */
   deita() { this.tAcao = Math.max(this.tAcao, this.acao?.bate || 0); this.molas.chuta('qy', -1.1); this.molas.chuta('hi', 90); }
 
@@ -219,8 +223,8 @@ export class Boneco {
     E.respira?.(c, s.t, (1 - anda * 0.85) * (inteira ? 0.25 : 1), s);
     const P = E.passada, passo = sk.L * mistura(P.curta, P.longa, corre) * (1 - 0.3 * Math.abs(Math.sin(s.angulo)) - (Math.cos(s.angulo) < -0.2 ? 0.14 : 0)); if (anda) { s.fase = (s.fase + dt * Math.max(s.vel, 0.5) / passo * Math.PI * 2) % (Math.PI * 2); } else s.fase = s.lider || 0;
     let gd = null; if (anda) {
-      const g = s.gait; g.set(c); gd = passada(g, sk, P, { passo: passo / sk.L, ang: s.angulo, fase: s.fase, corre, guarda: c }); const fr = Math.max(0, Math.cos(s.angulo)), solta = corre * fr * (ativa?.anda ? 0 : 1);
-      P.bracos(g, gd, { corre, fr, solta, guarda: c, t: s.t }); for (let i = 0; i < N; i++) if (!ativa || ehBaixo(i) || ativa.corre) c[i] = mistura(c[i], g[i], anda);
+      const g = s.gait; g.set(c); gd = passada(g, sk, P, { passo: passo / sk.L, ang: s.angulo, fase: s.fase, corre, guarda: c, luta: s.pesoLuta }); const fr = Math.max(0, Math.cos(s.angulo)), solta = corre * fr * (ativa?.anda ? 0 : 1);
+      P.bracos(g, gd, { corre, fr, solta, vontade: (1 - s.pesoLuta) * (1 - corre) * (ativa?.anda ? 0 : 1), guarda: c, t: s.t }); for (let i = 0; i < N; i++) if (!ativa || ehBaixo(i) || ativa.corre) c[i] = mistura(c[i], g[i], anda);
     }
     // 3. ar
     if (s.pesoAr > 0 && !inteira) { const cai = limita(0.5 - e.vy / 8, 0, 1); for (let i = 0; i < N; i++) if (!ativa || ehBaixo(i)) c[i] = mistura(c[i], mistura(A.sobe[i], A.desce[i], cai), s.pesoAr); }
@@ -237,6 +241,8 @@ export class Boneco {
       }
     }
     // 5. emenda com a pose anterior e molas
+    if (!inteira) { const w = dt > 1e-5 ? Math.atan2(Math.sin(s.raiz.rotation.y - (s.ryAntes ?? s.raiz.rotation.y)), Math.cos(s.raiz.rotation.y - (s.ryAntes ?? s.raiz.rotation.y))) / dt : 0; s.curva += (limita(w * s.vel * 0.34, -13, 13) * anda - s.curva) * Math.min(1, dt * 9); s.arranca += (limita((e.vel - s.vel) * 7 * Math.cos(s.angulo), -15, 13) - s.arranca) * Math.min(1, dt * 12); } else { s.curva *= Math.exp(-12 * dt); s.arranca *= Math.exp(-12 * dt); } s.ryAntes = s.raiz.rotation.y; // deita para dentro da curva, mergulha na arrancada e senta na freada
+    c[I.qt] -= s.curva * 0.6; c[I.tt] -= s.curva * 0.4; c[I.ti] += s.arranca * 0.6; c[I.qi] += s.arranca * 0.4;
     if (s.trocou) { s.emenda.troca(c, s.trocou); s.trocou = 0; } s.emenda.passo(dt, c); s.molas.passo(dt, c, E.mola?.[0], E.mola?.[1]); c[I.qt] += (s.lado || 0) * 40; c[I.tt] += (s.lado || 0) * 26;
 
     // 6. pés: cada um fica onde pisou
@@ -271,7 +277,7 @@ export class Boneco {
     // 8. por cima: pose da folha de referência (no menu), dedos, gestos e o que balança
     const folha = ativa?.folha; s.pesoFolha = folha ? (s.pesoFolha ?? 1) + (1 - (s.pesoFolha ?? 1)) * Math.min(1, dt * 9) : Math.max(0, (s.pesoFolha || 0) - dt * 7); if (folha) s.folha = folha;
     if (s.pesoFolha > 0.002) { const w = suave(s.pesoFolha); for (const n in s.folha) { const o = s.ossos[n]; if (o && !/Hand.+\d$/.test(n)) o.alvo.slerp(q2.copy(o.pre).multiply(s.folha[n]).multiply(o.pos), w); } const o = Math.sin(s.t * 1.7); s.soma('Spine1', Q(-0.9 * o * w)); s.soma('Head', Q(0.7 * o * w)); s.soma('LeftShoulder', Q(0, 0, 1.1 * o * w)); s.soma('RightShoulder', Q(0, 0, -1.1 * o * w)); }
-    for (const [o, l] of s.dedos) o.alvo.copy(o.fechado).slerp(o.aberto, limita(1 - c[I[(l === 'Left' ? 'L' : 'R') + 'm']] + (l === 'Right' ? s.garra || 0 : 0) * 0.5, 0, 1)); s.garra = 0;
+    for (const [o, l] of s.dedos) { const m = c[I[(l === 'Left' ? 'L' : 'R') + 'm']] - (l === 'Right' ? s.garra || 0 : 0) * 0.5; if (m < 0) o.alvo.copy(o.aberto).slerp(o.armado, Math.min(1, -m)); else o.alvo.copy(o.fechado).slerp(o.aberto, limita(1 - m, 0, 1)); } s.garra = 0;
     s.incha = Math.max(0, s.incha - dt * 0.4); if (s.tique) { s.tique.t += dt; const k = s.tique.t / s.tique.dur; if (k >= 1) s.tique = null; else s.tique.f(k, (n, x, y, z) => s.soma(n, Q(x, y, z)), s); }
     s.balancar(dt, e);
     for (const [, o] of s.lista) o.o.quaternion.copy(o.alvo);

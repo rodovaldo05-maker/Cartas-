@@ -33,10 +33,22 @@ export const tombo = ({ bate = 0.22, dur = 1.3, rapido = 24, mao = 'R', punho = 
 };
 
 const TAU = Math.PI * 2, sen = (x) => Math.sin(x * TAU);
-/** Braços da corrida: cada mão vai à frente com o pé do outro lado; na volta, ela para no quadril e o cotovelo é que vai para trás. */
-export const bracosDeCorrida = ({ frente = [-12, 6, 0.58, 14], tras = [44, -80, 0.6, 26] } = {}) => (c, gd, { solta, corre }) => {
-  if (solta < 0.01) { const b = gd.sw * 1.8; c[I.Lel] += b; c[I.Rel] -= b; return; }
-  for (const [l, s] of [['L', -1], ['R', 1]]) { const k = 0.5 + 0.5 * s * Math.cos(gd.ph * TAU), p = { g: 14, p: 0, f: 0.6, m: 1, s: 5 * k }; ['az', 'el', 'r', 'c'].forEach((n, i) => { p[n] = tras[i] + (frente[i] - tras[i]) * k; }); for (const n in p) c[I[l + n]] += (p[n] - c[I[l + n]]) * solta * corre; }
+/** Escreve um braço pelas juntas dele, em graus, em vez de dizer onde fica a mão: `a` balanço do braço (+ à frente), `o` abertura para fora, `f` dobra do cotovelo, `i` antebraço para dentro,
+ *  `g` giro do antebraço, `p` dobra do punho, `m` mão fechada, `s` ombro erguido, `t` quanto acompanha o tronco. `w`: quanto isso vale sobre o que já está em `c`. */
+export const braco = (c, l, { a = 0, o = 8, f = 20, i = 10, g = 10, p = 0, m, s = 0, t = 0.8 }, w = 1) => {
+  if (w < 0.004) return; const R = Math.PI / 180, sa = Math.sin(a * R), ca = Math.cos(a * R), so = Math.sin(o * R), co = Math.cos(o * R), sf = Math.sin(f * R), cf = Math.cos(f * R), si = Math.sin(i * R), ci = Math.cos(i * R);
+  const u = [so, -ca * co, sa * co], fr = [-co * si, sa * ci - ca * so * si, ca * ci + sa * so * si], h = u.map((x, k) => x + x * cf + fr[k] * sf), L = Math.hypot(...h) || 1, d = h.map((x) => x / L), e = Math.asin(Math.max(-1, Math.min(1, d[1]))), z = Math.atan2(d[0], d[2]);
+  const ao = u[0] * d[0] + u[1] * d[1] + u[2] * d[2], P = u.map((x, k) => x - d[k] * ao), se = Math.sin(e), ce = Math.cos(e), sz = Math.sin(z), cz = Math.cos(z), baixo = P[0] * sz * se - P[1] * ce + P[2] * cz * se, fora = P[0] * cz - P[2] * sz;
+  const v = { az: z / R, el: e / R, r: L / 2, c: Math.atan2(fora, baixo) / R, g, p, s, f: t }; if (m !== undefined) v.m = m; for (const n in v) c[I[l + n]] += (v[n] - c[I[l + n]]) * w;
+};
+/** Entre dois braços: `k` de 0 (atrás) a 1 (à frente). */
+export const entre = (tras, frente, k) => { const o = {}; for (const n in { ...tras, ...frente }) { const x = tras[n] ?? frente[n], y = frente[n] ?? x; o[n] = x + (y - x) * k; } return o; };
+/** Balanço dos braços: cada um vai à frente com o pé do outro lado, um nada atrasado. `anda` e `corre`: [atrás, à frente], no formato de `braco`. Em guarda, os punhos só acompanham o passo. `lados`: que braços balançam. */
+export const bracosDeCorrida = ({ anda = [{ a: -21, f: 10, o: 9, i: 6, m: 0.5 }, { a: 22, f: 27, o: 7, i: 14, m: 0.5 }], corre: rapido = [{ a: -56, f: 80, o: 15, i: 4, g: 8 }, { a: 32, f: 98, o: 11, i: 20, g: 14, s: 5 }], lados = 'LR', guarda = 1.8 } = {}) => (c, gd, { solta, corre, vontade }) => {
+  for (const [l, s] of [['L', -1], ['R', 1]]) if (lados.includes(l)) {
+    const k = 0.5 + 0.5 * s * Math.cos((gd.ph - 0.03) * TAU), w = solta * corre; c[I[l + 'el']] += -s * gd.sw * guarda * (1 - vontade) * (1 - w);
+    braco(c, l, entre(anda[0], anda[1], k), vontade); braco(c, l, entre(rapido[0], rapido[1], k), w);
+  }
 };
 /** Respiração calma. `amp` em graus. */
 export const respiro = (ciclo, amp = 1) => (c, t, k) => { const o = sen(t / ciclo) * amp * k; c[I.ti] -= 1.4 * o; c[I.hi] += 0.8 * o; c[I.Ls] += 1.7 * o; c[I.Rs] += 1.7 * o; c[I.qy] += 0.004 * o; c[I.Lel] += 0.9 * o; c[I.Rel] += 0.9 * o; };
@@ -152,7 +164,7 @@ export function criarAcoes(e, kit) {
   // a katana também não sai da mão direita: nos gestos ela pende ao lado do corpo, e a esquerda é que se mexe
   if (e.katana) for (const n in comuns) if (!e.acoes[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { R: e.parado.R, lan: e.parado.lan, mR: 1, sR: 0, L: p.L || p.R } : {}) } : { ...p, lan: null, mR: 1, ...(p.L ? {} : { L: e.parado.L }) }, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
-  if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
+  if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, Math.max(0.12, e.guarda.mL)), mR: Math.min(p.mR ?? 1, Math.max(0.12, e.guarda.mR)) }, s]) };
   const pronta = (q) => {
     if (!q.quadros) return q; let ks = q.quadros; if (q.cronometrado && !ks.some((k) => k[2])) { const i = ks.findIndex((k) => k[0] >= q.acerto[0] - 1e-4); ks = ks.map((k, j) => (j === i ? [k[0], k[1], 1] : k)); }
     const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, pose(p), s]), G), atraso: q.cronometrado ? cadeia(q) : null };
@@ -164,7 +176,7 @@ export function criarAcoes(e, kit) {
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));
   const vet = (p) => vetor({ ...G, ...pose(p) }); a.guarda = vetor(G); a.parado = vet(e.parado); a.sobe = vet({ ...AR.sobe, ...e.sobe }); a.desce = vet({ ...AR.desce, ...e.desce });
   a.pose ??= { dur: Infinity, curva: curvas([[0, pose(e.pose || e.parado)]], G) };
-  a.estilo = { escudo: e.escudo, palma: e.palma, ponta: e.ponta, passada: { curta: 1.5, longa: 2.5, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1 };
+  a.estilo = { escudo: e.escudo, armada: e.armada, palma: e.palma, ponta: e.ponta, passada: { curta: 1.4, longa: 3, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1 };
   return a;
 }
 export { CANAIS };

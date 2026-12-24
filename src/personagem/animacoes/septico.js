@@ -1,8 +1,10 @@
 // SÉPTICO — bicho. Curvado, torto, com a garra comprida arrastando: ataca de fora para dentro, em varridas largas, e volta para o chão.
-import { fases, cena, tombo } from './comum.js';
+import { fases, cena, tombo, braco, bracosDeCorrida } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2;
+/** O braço livre marca o passo. */
+const balanco = bracosDeCorrida({ lados: 'L', anda: [{ a: -20, f: 24, o: 14, i: 16, m: 0.45 }, { a: 24, f: 44, o: 12, i: 28, m: 0.45 }], corre: [{ a: -40, f: 74, o: 20, i: 10, g: 14, m: 0.7 }, { a: 40, f: 92, o: 14, i: 34, g: 30, s: 5, m: 0.7 }] });
 export default {
   ponta: { Right: 0.34, Left: 0.08 }, // quanto a garra passa do punho
   massa: 0.95, sobra: 1.2, mola: [3.6, 0.28], passoT: 0.15,
@@ -11,8 +13,11 @@ export default {
   parado: { q: [0, 0.88, 0], qr: [10, -10, -3], t: [22, 6, -4], c: [0, 0, 4], L: [16, -66, 0.84, 34, 20], R: [18, -72, 0.93, 34, 10], mL: 0.6, mR: 0.7, pE: [0.07, 0.08, 12, 0, 8], pD: [0.08, -0.1, 28, 10, 10] },
   // respira curto e irregular, com tiques da cabeça
   respira(c, t, k) { const u = t / 0.95, o = Math.sin(u * TAU) + 0.4 * Math.sin(u * TAU * 2.3 + 1), q = Math.sin(t * 0.83) > 0.93 || Math.sin(t * 1.37 + 2) > 0.96 ? 1 : 0; c.tique = (c.tique || 0) + (q - (c.tique || 0)) * 0.35; c[I.ti] -= 2 * o * k; c[I.hi] += 1.6 * o * k; c[I.ht] += (4 * Math.sin(t * 1.1) + 14 * c.tique) * k; c[I.hg] += 10 * c.tique * k; c[I.Ls] += 3 * o * k; c[I.Rs] += 2 * o * k; c[I.Rm] -= (0.16 + 0.16 * Math.sin(t * 2.6)) * k; c[I.Rel] += 2.6 * Math.sin(t * 1.7) * k; c[I.qx] += 0.02 * Math.sin(t * 1.3) * k; },
-  passada: { curta: 1.4, longa: 2.5, apoio: 0.4, alto: 0.3, quica: 0.06, rebola: 0.03, quadril: 5, gira: 16, tronco: 40, agacha: 0.8, base: 0.04, joelho: 10,
-    bracos(c, gd, { solta, corre }) { const k = Math.cos(gd.ph * TAU), w = solta * corre, p = { Laz: 20 - 40 * k, Lel: -44 + 18 * Math.max(0, -k), Lr: 0.74, Lc: 40, Raz: 40 + 26 * k, Rel: -62 + 8 * Math.abs(k), Rr: 0.95, Rc: 30, Lf: 0.4, Rf: 0.3 }; for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w; } },
+  // manca para o lado da garra: ela vem arrastada atrás, quase no chão, e o braço bom puxa o corpo
+  passada: { curta: 1.36, longa: 2.8, apoio: 0.35, alto: 0.3, quica: 0.08, voo: 0.045, rebola: 0.03, quadril: 5, gira: 17, tronco: 38, agacha: 0.82, base: 0.04, joelho: 10, anda: { agacha: 0.88, joelho: 9, rebola: 0.04, quadril: 6, gira: 9, inclina: 9 }, ronda: { base: 0.06, agacha: 0.79, joelho: 11 },
+    bracos(c, gd, op) {
+      balanco(c, gd, op); const k = Math.cos((gd.ph - 0.05) * TAU), w = op.solta * op.corre, r = { a: -34 + 13 * k, o: 24 + 4 * gd.sw, f: 14 + 8 * k, i: 10, g: 10, t: 0.4, m: 0.6 }; braco(c, 'R', r, w); braco(c, 'R', { a: 4 + 9 * k, o: 16, f: 16, i: 10, g: 10, t: 0.4, m: 0.68 }, op.vontade);
+    } },
   sobe: { t: [30, 6, 0], R: [70, -20, 0.9, 40, 20] }, desce: { t: [24, 4, 0], L: [60, 20, 0.8, 50, 30], R: [70, 40, 0.92, 50, 30] },
   acoes: {
     // rasgo na diagonal: a garra sobe atrás do ombro e desce até o quadril oposto

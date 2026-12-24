@@ -1,5 +1,5 @@
 // AUTÔMATO DE VAPOR — máquina. Trava, dispara e para de uma vez; o tronco gira como uma torre sobre as pernas e o metal fica vibrando depois de cada batida.
-import { fases, cena, tombo } from './comum.js';
+import { fases, cena, tombo, braco } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2, base = { pE: [0.1, 0.24, 6, 0, 12], pD: [0.13, -0.24, 38, 0, 16] }, GARRA = { mL: 0.24, mR: 0.24 };
@@ -10,9 +10,14 @@ export default {
   parado: { q: [0, 0.93, 0], qr: [2, -6, 0], t: [6, 4, 0], c: [0, 0, 0], L: [26, -66, 0.9, 50, 40], R: [26, -66, 0.9, 50, 40], ...GARRA, pE: [0.1, 0.05, 12, 0, 8], pD: [0.1, -0.05, 24, 0, 8] },
   // o motor treme em marcha lenta; a cabeça e a torre procuram o alvo aos trancos
   respira(c, t, k) { const m = Math.sin(t * 38), p = Math.max(0, Math.sin(t / 0.72 * TAU)) ** 3; c[I.qy] += (0.0025 * m + 0.01 * p) * k; c[I.ti] += (0.25 * m - 1.6 * p) * k; c[I.Ls] += 3 * p * k; c[I.Rs] += 3 * p * k; const q = Math.sin(degrau(t * 0.55, 2) * TAU * 0.31); c[I.tg] += 5 * q * k; c[I.hg] += 9 * Math.sin(degrau(t * 0.8, 1) * 2.4) * k; c[I.Lm] += 0.12 * Math.sin(degrau(t * 1.2, 2) * 5) * k; c[I.Rm] += 0.12 * Math.sin(degrau(t * 1.1, 2) * 4 + 1) * k; },
-  // pernas de pistão, braços abertos quase parados
-  passada: { curta: 1.35, longa: 2.35, apoio: 0.4, alto: 0.34, quica: 0.055, rebola: 0.012, gira: 6, tronco: 22, agacha: 0.86, base: 0.05, joelho: 10, calcanhar: 4,
-    bracos(c, gd, { solta, corre }) { const w = solta * corre; for (const [l, s] of [['L', -1], ['R', 1]]) { const d = 0.5 + 0.5 * Math.sign(s * Math.cos(gd.ph * TAU)) * Math.abs(Math.cos(gd.ph * TAU)) ** 0.45, p = { az: 40 - 34 * d, el: -60 + 40 * d, r: 0.7, c: 60, g: 50, s: 4 }; for (const n in p) c[I[l + n]] += (p[n] - c[I[l + n]]) * w; } } },
+  // locomotiva: os braços giram como bielas, travados em ângulo reto, e as pernas batem como pistões; andando, marcha em trancos
+  passada: { curta: 1.26, longa: 2.6, apoio: 0.33, alto: 0.36, quica: 0.05, voo: 0.035, rebola: 0.012, gira: 7, tronco: 20, agacha: 0.87, base: 0.05, joelho: 10, calcanhar: 4, anda: { base: 0.05, joelho: 9, agacha: 0.915, gira: 4, sobe: 0.012, alto: 0.12, calcanhar: 12 }, ronda: { base: 0.09, agacha: 0.83, joelho: 10 },
+    bracos(c, gd, { solta, corre, vontade }) {
+      for (const [l, s] of [['L', -1], ['R', 1]]) {
+        const k = s * Math.cos(gd.ph * TAU), h = s * Math.sin(gd.ph * TAU), q = Math.sign(k) * Math.abs(k) ** 0.5; // o tranco: passa depressa pelo meio e segura nas pontas
+        braco(c, l, { a: -3 + 18 * q, f: 38 + 8 * q, o: 17, i: 14, g: 20, m: 0.55 }, vontade); braco(c, l, { a: -20 + 30 * k, f: 84 - 26 * h, o: 20, i: 12, g: 20, s: 4 + 3 * k, m: 0.8 }, solta * corre); if (!vontade) c[I[l + 'el']] -= s * gd.sw * 1.6 * (1 - solta * corre);
+      }
+    } },
   sobe: { q: [0, 0.9, 0], qr: [10, -10, 0], L: [60, -40, 0.84, 60, 40], R: [60, -40, 0.84, 60, 40], pE: { ar: [6, -70, 0.9], ponta: 40 }, pD: { ar: [172, -74, 0.92], ponta: 40 } }, desce: { L: [70, 6, 0.84, 70, 40], R: [70, 6, 0.84, 70, 40], pE: { ar: [6, -56, 0.8], ponta: 0 }, pD: { ar: [170, -84, 0.8], ponta: 0 } },
   acoes: {
     // recua, trava e dispara reto, como um pistão

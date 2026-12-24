@@ -9,7 +9,8 @@ export default {
   pose: { q: [0, 0.975, 0], qr: [-2, 0, 0], t: [-3, 0, 0], c: [2, 0, 0], olho: 0.4, L: [22, -72, 0.93, 34, 14], R: [22, -72, 0.93, 34, 14], pE: [0.07, 0.03, 12, 0, 6], pD: [0.07, 0, 12, 0, 6] },
   // saltita na ponta dos pés: o corpo nunca está parado
   respira(c, t, k) { const f = t * 1.55, o = Math.abs(Math.sin(f * Math.PI)), l = Math.sin(f * Math.PI); c[I.qy] += (0.022 * o - 0.01) * k; c[I.Ep] += 10 * o * k; c[I.Dp] += 8 * o * k; c[I.qx] += 0.012 * l * k; c[I.Lel] += (3 * o - 1) * k; c[I.Rel] += (2.4 * o - 1) * k; c[I.tg] += 2 * l * k; c[I.Ls] += 2 * o * k; c[I.Rs] += 2 * o * k; },
-  passada: { curta: 1.5, longa: 2.5, apoio: 0.38, alto: 0.34, quica: 0.07, rebola: 0.018, tronco: 17, agacha: 0.92, bracos: bracosDeCorrida() },
+  // corredor: punhos do queixo ao quadril, tronco solto; andando, vai de cabeça erguida e mãos abertas
+  passada: { curta: 1.42, longa: 3.15, apoio: 0.31, alto: 0.36, quica: 0.075, voo: 0.06, rebola: 0.012, tronco: 17, agacha: 0.92, bracos: bracosDeCorrida() },
   acoes: {
     // sustenta o escudo de raízes: a palma da frente empurra, a outra mão puxa a terra para cima
     defesa: cena(Infinity, { anda: true, rapido: 45 }, [0, { q: [0, 0.84, -0.08], qr: [6, -20, 0], t: [12, 6, 0], c: [4, 0, 0], L: [-24, 2, 0.74, 34, 88, -62], R: [14, -36, 0.72, 40, -84, -14], mL: 0.02, mR: 0.12, sL: 6, pE: [0.08, 0.24, 2, 0, 8], pD: [0.12, -0.28, 34, 6, 12] }]),

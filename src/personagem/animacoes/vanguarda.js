@@ -1,18 +1,23 @@
 // VANGUARDA — legionário. Vive atrás do escudo: avança com ele, bate com a face dele e só mostra a mão direita e a bota quando abre uma fresta.
 // O escudo segue o antebraço esquerdo e a ponta dele passa do punho, então o antebraço aponta para baixo. No braço esquerdo, o giro é para onde a face do escudo aponta (0 = frente, + para fora).
-import { fases, cena, tombo } from './comum.js';
+import { fases, cena, tombo, bracosDeCorrida } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, ESC = { membro: 'Left', escudo: true, mira: false }, TAU = Math.PI * 2, base = { pE: [0.09, 0.24, 2, 0, 8], pD: [0.12, -0.27, 42, 4, 12] };
 const muro = [-26, -40, 0.72, 140, 0]; // escudo em pé, à frente do corpo
+/** O braço livre marca o passo. */
+const balanco = bracosDeCorrida({ lados: 'R', anda: [{ a: -22, f: 12, o: 10, i: 6, m: 0.8 }, { a: 24, f: 30, o: 8, i: 14, m: 0.8 }], corre: [{ a: -54, f: 78, o: 17, i: 4 }, { a: 30, f: 96, o: 11, i: 28, g: 16, s: 5 }] });
 export default {
   massa: 1.35, sobra: 1.1, mola: [4, 0.5], escudo: 'Left', fixo: { Left: 1, Right: 0.55 }, passoT: 0.18, passoAlto: 0.08,
   guarda: { q: [0, 0.83, -0.04], qr: [6, -26, 0], t: [13, 12, 0], c: [2, 0, 0], L: muro, R: [18, -26, 0.5, 40, 30], sL: 8, ...base },
   parado: { q: [0, 0.94, 0], qr: [1, -8, 0], t: [3, 4, 0], c: [0, 0, 0], L: [30, -66, 0.9, 60, 60], R: [22, -74, 0.92, 36, 14], pE: [0.09, 0.05, 12, 0, 6], pD: [0.1, -0.05, 24, 0, 6] },
   // firme: quase não balança, só o peito enche e o escudo acomoda
   respira(c, t, k) { const o = Math.sin(t / 1.7 * TAU) * k; c[I.ti] -= 1.6 * o; c[I.hi] += 1.2 * o; c[I.Ls] += 1.6 * o; c[I.Rs] += 2.4 * o; c[I.Lel] += 1.4 * o; c[I.qy] += 0.006 * o; c[I.Lg] += 3 * Math.sin(t * 0.9) * k; },
-  passada: { curta: 1.4, longa: 2.4, apoio: 0.43, alto: 0.24, quica: 0.045, rebola: 0.025, tronco: 20, agacha: 0.86, base: 0.05, joelho: 8,
-    bracos(c, gd, { solta, corre }) { const k = Math.cos(gd.ph * TAU), w = solta * corre, d = 0.5 + 0.5 * k, p = { Laz: -10 + 6 * k, Lel: -42 - 4 * k, Lr: 0.76, Lc: 136, Lg: 8 + 8 * k, Raz: 40 - 50 * d, Rel: -78 + 74 * d, Rr: 0.6, Rc: 22 - 8 * d, Rf: 0.6, Ls: 6 }; for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w; } },
+  // marcha de infantaria: peito alto e passo firme; correndo, o escudo vai colado ao peito e o outro punho dá o ritmo
+  passada: { curta: 1.4, longa: 2.8, apoio: 0.35, alto: 0.28, quica: 0.06, voo: 0.035, rebola: 0.022, tronco: 20, agacha: 0.88, base: 0.05, joelho: 8, anda: { base: 0.05, joelho: 7, agacha: 0.945 }, ronda: { base: 0.09, agacha: 0.82, joelho: 9 },
+    bracos(c, gd, op) {
+      balanco(c, gd, op); const k = Math.cos(gd.ph * TAU), w = op.solta * op.corre, p = { Laz: -12 + 5 * k, Lel: -36 - 4 * gd.onda, Lr: 0.76, Lc: 132, Lg: 8 + 8 * k, Ls: 6, Lf: 0.5 }; for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w;
+      c[I.Lel] += 3 * k * op.vontade; c[I.Laz] -= 5 * k * op.vontade; } },
   sobe: { L: [0, -30, 0.8, 130, 10], R: [50, -20, 0.7, 50, 30] }, desce: { L: [10, -20, 0.8, 120, 0], R: [66, 14, 0.75, 60, 30] },
   acoes: {
     // o escudo abre um palmo e o direto passa por cima dele

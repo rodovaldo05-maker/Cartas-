@@ -1,20 +1,24 @@
 // VANGUARDA IMPERIAL — lanceiro. De perfil, com o ombro esquerdo à frente e a haste deitada ao longo do peito: a mão esquerda guia a ponta, a direita empurra lá de trás.
 // A lança passa sempre pelas duas mãos (../motor.js, `empunha`); aqui só se diz para onde ela aponta. `lan`: [azimute, elevação, giro da lâmina, deslize na mão]. Elevação acima de 90: a ponta passou por cima e o cabo vem para a frente.
-import { fases, cena, tombo } from './comum.js';
+import { fases, cena, tombo, braco, bracosDeCorrida } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, LAN = { membro: 'Haste', escudo: true, haste: true }, TAU = Math.PI * 2, base = { pE: [0.04, 0.3, -6, 0, 8], pD: [0.1, -0.3, 58, 6, 12] };
 const G = { L: [-52, -34, 0.76, 50, 0], R: { haste: 0.62, c: 62 }, lan: [9, 12] }, PLANTADA = { L: [34, -2, 0.8, 40, 0], lan: [6, 87] };
 const TRAS = { q: [0, 0.8, -0.12], qr: [4, -66, 0], t: [8, -10, 0], L: [-62, -34, 0.6, 50, 0], R: { haste: 0.7, c: 66 } };
+/** O braço livre marca o passo. */
+const balanco = bracosDeCorrida({ lados: 'R', anda: [{ a: -20, f: 12, o: 11, i: 6, m: 0.6 }, { a: 22, f: 28, o: 9, i: 14, m: 0.6 }], corre: [{ a: -52, f: 78, o: 18, i: 4, m: 1 }, { a: 30, f: 96, o: 12, i: 28, g: 16, s: 5, m: 1 }] });
 export default {
   massa: 1.25, sobra: 1, mola: [4.2, 0.45], lanca: true, passoT: 0.16, passoAlto: 0.09,
   guarda: { q: [0, 0.84, -0.03], qr: [6, -50, 0], t: [10, -4, 0], c: [2, 0, 0], ...G, ...base },
   parado: { q: [0, 0.97, 0], qr: [0, -6, 0], t: [0, 2, 0], c: [0, 0, 0], ...PLANTADA, R: [22, -74, 0.93, 30, 14], mR: 0.35, pE: [0.1, 0.03, 14, 0, 6], pD: [0.1, -0.04, 22, 0, 6] },
   // a ponta desenha uma vírgula no ar enquanto o peso passa de um pé para o outro
   respira(c, t, k) { const f = t / 1.5 * TAU, o = Math.sin(f), q = Math.cos(f); c[I.ti] -= 1.4 * o * k; c[I.hi] += o * k; c[I.Ls] += 1.6 * o * k; c[I.Rs] += 1.6 * o * k; c[I.qy] += 0.008 * o * k; c[I.qz] += 0.012 * q * k; if (c[I.lR] > 0.5) { c[I.le] += 1.6 * o * k; c[I.la] += 1.2 * q * k; c[I.Lel] += 1.2 * o * k; } },
-  // corre com a lança baixa na mão esquerda, a ponta para a frente; o outro braço dá o ritmo
-  passada: { curta: 1.4, longa: 2.5, apoio: 0.41, alto: 0.27, quica: 0.045, rebola: 0.02, tronco: 24, agacha: 0.88, base: 0.03, joelho: 6,
-    bracos(c, gd, { solta, corre }) { const k = Math.cos(gd.ph * TAU), w = solta * corre, d = 0.5 + 0.5 * k, p = { Laz: 40 - 10 * k, Lel: -64, Lr: 0.8, Lc: 40, Lg: 40, Raz: 44 - 56 * d, Rel: -80 + 84 * d, Rr: 0.6, Rc: 26 - 10 * d, Rg: 14, Rf: 0.6, la: 5, le: 8 + 3 * Math.sin(gd.ph * TAU * 2), lg: 0, lw: 1, lR: 0 }; for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w; } },
+  // andando, leva a lança em pé ao lado do corpo, como em parada; correndo, ela deita na linha do quadril, com a ponta para a frente, e o outro braço dá o ritmo
+  passada: { curta: 1.38, longa: 2.85, apoio: 0.34, alto: 0.29, quica: 0.055, voo: 0.035, rebola: 0.02, tronco: 22, agacha: 0.89, base: 0.03, joelho: 6, anda: { base: 0.04, joelho: 6, agacha: 0.95 }, ronda: { base: 0.07, agacha: 0.83, joelho: 9 },
+    bracos(c, gd, op) {
+      balanco(c, gd, op); const k = Math.cos((gd.ph - 0.03) * TAU), w = op.solta * op.corre, v = op.vontade; braco(c, 'L', { a: -14 - 7 * k, o: 22, f: 30 + 4 * k, i: 4, g: 0, t: 0.4 }, w);
+      const p = { la: -2 + 3 * k, le: 7 + 3 * gd.onda, lg: 0, lp: 0, lw: 1, lR: 0 }; for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w; c[I.Lel] += 1.6 * gd.onda * v; c[I.le] += 3 * k * v; } },
   sobe: { L: [-10, -14, 0.7, 60, 0], R: { haste: 0.6, c: 60 }, lan: [10, 40] }, desce: { L: [-6, 6, 0.72, 60, 0], R: { haste: 0.6, c: 60 }, lan: [8, 4] },
   acoes: {
     // estocada: recua a haste rente ao peito e o corpo inteiro vai atrás da ponta; a mão da frente só guia, e a haste corre dentro dela

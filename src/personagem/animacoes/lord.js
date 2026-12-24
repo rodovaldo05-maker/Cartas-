@@ -1,22 +1,26 @@
 // LAMINAR LORD, DEMÔNIO DAS FLORES — espadachim de uma lâmina só. De frente, pé direito adiante, as duas mãos no cabo e a ponta na garganta do rival; quando corta, uma mão basta.
 // Cada corte termina onde o próximo começa: sobe da bainha para a direita, varre ida e volta, gira e entra reto.
 // A katana fica sempre na mão direita (../motor.js, `empunha`); aqui se diz para onde ela aponta. `lan`: [azimute (+ esquerda), elevação]. O fio vira sozinho para o lado do corte.
-import { fases, cena } from './comum.js';
+import { fases, cena, braco, bracosDeCorrida } from './comum.js';
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, KAT = { membro: 'Haste', haste: true }, TAU = Math.PI * 2;
 const BASE = { pD: [0.03, 0.3, 2, 2, 4], pE: [0.06, -0.28, 24, 24, 4] }, DUAS = { haste: 0.2, c: 46 };
 /** Mão no quadril esquerdo, lâmina deitada para trás: a katana "na bainha". */
 const BAINHA = { q: [0, 0.76, -0.04], qr: [14, 30, 0], t: [18, 22, 0], c: [-6, -10, 0], R: [-74, -40, 0.62, 40, 0], L: [34, -62, 0.6, 66, 20], lan: [152, -12], mL: 0.7 };
+/** O braço livre marca o passo. */
+const balanco = bracosDeCorrida({ lados: 'L', anda: [{ a: -19, f: 10, o: 10, i: 6, m: 0.4 }, { a: 21, f: 26, o: 8, i: 14, m: 0.4 }], corre: [{ a: -46, f: 62, o: 20, i: 4, m: 0.6 }, { a: 28, f: 84, o: 13, i: 32, g: 20, s: 4, m: 0.6 }] });
 export default {
   katana: true, canhoto: true, massa: 0.8, sobra: 0.65, mola: [4.4, 0.32], passoT: 0.12, passoAlto: 0.1,
   guarda: { q: [0, 0.88, 0], qr: [5, 24, 0], t: [7, -8, 0], c: [3, 0, 0], R: [-20, -34, 0.62, 44, 0], L: DUAS, lan: [-2, 30], ...BASE },
-  parado: { q: [0, 0.97, 0], qr: [0, 10, 0], t: [0, -2, 0], c: [4, 0, 0], R: [24, -70, 0.93, 26, 10], L: [20, -74, 0.93, 26, 14], mL: 0.35, lan: [-24, -46], pD: [0.05, 0.05, 14, 0, 4], pE: [0.06, -0.05, 26, 0, 4] },
+  parado: { q: [0, 0.97, 0], qr: [0, 10, 0], t: [0, -2, 0], c: [4, 0, 0], R: [22, -72, 0.9, 24, 10], L: [20, -74, 0.93, 26, 14], mL: 0.35, lan: [-26, -27], pD: [0.05, 0.05, 14, 0, 4], pE: [0.06, -0.05, 26, 0, 4] },
   // a ponta sobe e desce com o fôlego, sem sair da linha do rival
   respira(c, t, k) { const f = t / 1.7 * TAU, o = Math.sin(f), q = Math.cos(f); c[I.ti] -= 1.4 * o * k; c[I.hi] += o * k; c[I.Ls] += 1.4 * o * k; c[I.Rs] += 1.4 * o * k; c[I.qy] += 0.008 * o * k; c[I.qz] += 0.012 * q * k; c[I.Ep] += 3 * q * k; if (c[I.lR] > 0.5) { c[I.le] += 2.2 * o * k; c[I.la] += 1.4 * q * k; c[I.Rel] += 1.2 * o * k; } },
-  // corre deitado para a frente, com a lâmina rente ao chão atrás dele
-  passada: { curta: 1.5, longa: 2.8, apoio: 0.34, alto: 0.32, quica: 0.045, rebola: 0.012, tronco: 40, agacha: 0.87, base: 0, calcanhar: 0, joelho: 2,
-    bracos(c, gd, { solta, corre }) { const w = solta * corre, k = Math.cos(gd.ph * TAU), poe = (p) => { for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w; }; poe({ Raz: 128 - 5 * k, Rel: -30 - 4 * k, Rr: 0.93, Rc: 40, Rg: 60, Rf: 0, la: -158 - 4 * k, le: -10 + 3 * k, lg: 0, lR: 0, Laz: 60 + 60 * k, Lel: -46 + 4 * k, Lr: 0.8, Lc: 30, Lg: 50 }); c[I.lw] = Math.max(c[I.lw], w); } },
+  // corre deslizando, quase sem subir nem descer, com o braço da espada aberto e a lâmina deitada no vento atrás dele; andando, a katana pende baixa ao lado do corpo
+  passada: { curta: 1.42, longa: 3.25, apoio: 0.3, alto: 0.32, quica: 0.035, voo: 0.035, rebola: 0.01, tronco: 32, agacha: 0.88, base: 0, calcanhar: 2, joelho: 2, anda: { base: 0, joelho: 3, agacha: 0.955, rebola: 0.022 }, ronda: { base: 0.02, agacha: 0.86, joelho: 4 },
+    bracos(c, gd, op) {
+      balanco(c, gd, op); const k = Math.cos((gd.ph - 0.03) * TAU), w = op.solta * op.corre, v = op.vontade; braco(c, 'R', { a: -26 + 6 * k, o: 34, f: 34 - 4 * k, i: 78, g: 0, s: 3, t: 0.35 }, w);
+      const p = { la: -166 - 3 * k, le: -2 + 3 * gd.onda, lg: 0, lp: 0, lR: 0 }; for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w; c[I.lw] = Math.max(c[I.lw], w); c[I.Raz] += 6 * k * v; c[I.le] += 4 * k * v; } },
   sobe: { q: [0, 0.94, 0], qr: [8, 14, 0], R: [104, -6, 0.9, 50, 40], L: [80, -10, 0.86, 50, 60], lan: [-140, 10], pD: { ar: [4, -20, 0.5], ponta: 34 }, pE: { ar: [172, -70, 0.8], ponta: 44 } }, desce: { R: [70, 44, 0.9, 60, 40], L: [90, 30, 0.9, 60, 60], lan: [-120, 50], pD: { ar: [4, -56, 0.8], ponta: 34 }, pE: { ar: [176, -80, 0.76], ponta: 34 } },
   acoes: {
     // saque: sai do quadril esquerdo e rasga na diagonal, para cima
