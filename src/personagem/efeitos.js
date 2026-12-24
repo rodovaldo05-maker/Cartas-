@@ -1,9 +1,9 @@
 // Efeitos de combate em linguagem geométrica: arcos translúcidos, estilhaços triangulares, anéis poligonais.
-// Laranja e dourado para golpes; ciano para energia, defesa e esquiva.
+// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico.
 import * as T from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
-export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753' };
+export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753', acido: '#b9cc34', bile: '#e6f27c', lodo: '#66771d' };
 const luz = (op) => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, ...op });
 
 const veu = (op) => luz({ blending: T.NormalBlending, ...op }); // translúcido chapado: mantém o laranja também sobre fundo claro
@@ -53,11 +53,11 @@ export function criarEfeitos(cena, camera) {
   }
 
   // lua crescente para os arcos de corte: cauda laranja transparente → frente clara
-  const lua = (ang, larg) => { const n = 26, P = [], C = [], I = [], cauda = new T.Color('#ff7420'), frente = new T.Color('#ffe48c'); for (let i = 0; i <= n; i++) { const t = i / n, a = t * ang, w = larg * Math.sin(Math.PI * Math.min(1, t * 0.93 + 0.04)) ** 0.8; c.copy(cauda).lerp(frente, t ** 1.8); for (const [r, al] of [[1, 0.95], [1 - w * 0.35, 0.55], [1 - w, 0.03]]) { P.push(Math.cos(a) * r, 0, -Math.sin(a) * r); C.push(c.r, c.g, c.b, Math.min(1, al * 1.15) * t ** 0.75); } if (i) for (const j of [0, 1]) { const o = i * 3 + j; I.push(o - 3, o, o - 2, o, o + 1, o - 2); } } const l = new T.BufferGeometry(); l.setAttribute('position', new T.Float32BufferAttribute(P, 3)); l.setAttribute('color', new T.Float32BufferAttribute(C, 4)); l.setIndex(I); return l; };
-  const LUA = lua(2.6, 0.36), LUA2 = lua(2.2, 0.09);
-  /** Arco que acompanha o golpe num plano inclinado em volta do lutador. Ângulos em radianos: 0 = à frente, positivo = esquerda (ou para cima, quando o plano está em pé). */
-  function arco(lut, { incl, de, ate, raio, alto }, forte) {
-    const o = new T.Group(), eixo = new T.Group(), a = new T.Mesh(LUA, veu({ vertexColors: true })), b = new T.Mesh(LUA2, veu({ vertexColors: true })), s = Math.sign(ate - de); a.scale.set(1, 1, s); b.scale.set(1.16, 1, 1.16 * s); a.renderOrder = b.renderOrder = 4; eixo.add(a, b); eixo.rotation.x = incl; o.add(eixo);
+  const lua = (ang, larg, corA = '#ff7420', corB = '#ffe48c') => { const n = 26, P = [], C = [], I = [], cauda = new T.Color(corA), frente = new T.Color(corB); for (let i = 0; i <= n; i++) { const t = i / n, a = t * ang, w = larg * Math.sin(Math.PI * Math.min(1, t * 0.93 + 0.04)) ** 0.8; c.copy(cauda).lerp(frente, t ** 1.8); for (const [r, al] of [[1, 0.95], [1 - w * 0.35, 0.55], [1 - w, 0.03]]) { P.push(Math.cos(a) * r, 0, -Math.sin(a) * r); C.push(c.r, c.g, c.b, Math.min(1, al * 1.15) * t ** 0.75); } if (i) for (const j of [0, 1]) { const o = i * 3 + j; I.push(o - 3, o, o - 2, o, o + 1, o - 2); } } const l = new T.BufferGeometry(); l.setAttribute('position', new T.Float32BufferAttribute(P, 3)); l.setAttribute('color', new T.Float32BufferAttribute(C, 4)); l.setIndex(I); return l; };
+  const LUA = lua(2.6, 0.36), LUA2 = lua(2.2, 0.09), LUA_ACIDO = lua(2.8, 0.42, '#55661a', COR.bile), LUA2_ACIDO = lua(2.4, 0.12, '#55661a', COR.bile);
+  /** Arco que acompanha o golpe num plano inclinado em volta do lutador. Ângulos em radianos: 0 = à frente, positivo = esquerda (ou para cima, quando o plano está em pé). `cor: 'acido'` troca o laranja pelo ácido. */
+  function arco(lut, { incl, de, ate, raio, alto, cor }, forte) {
+    const o = new T.Group(), eixo = new T.Group(), a = new T.Mesh(cor ? LUA_ACIDO : LUA, veu({ vertexColors: true })), b = new T.Mesh(cor ? LUA2_ACIDO : LUA2, veu({ vertexColors: true })), s = Math.sign(ate - de); a.scale.set(1, 1, s); b.scale.set(1.16, 1, 1.16 * s); a.renderOrder = b.renderOrder = 4; eixo.add(a, b); eixo.rotation.x = incl; o.add(eixo);
     nasce(o, forte ? 0.42 : 0.32, (k) => {
       const v = 1 - (1 - Math.min(1, k * 1.7)) ** 3, x = de + (ate - de) * v; // x: onde está a frente do arco
       o.position.set(lut.p.x, lut.p.y + alto, lut.p.z); o.rotation.y = lut.b.raiz.rotation.y - Math.PI / 2; a.rotation.y = x - 2.6 * s; b.rotation.y = x - 2.45 * s;
@@ -122,6 +122,30 @@ export function criarEfeitos(cena, camera) {
       if (!feito && k > 0) feito = aoPassar(frente);
     });
   }
+  // ---------- Disparo de Lodo: poça facetada, com bolhas, que fica no chão ----------
+  const BOLHA = new T.SphereGeometry(1, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(), pocas = []; BOLHA.computeVertexNormals();
+  /** `spec` = { raio, dura, … }. Devolve o registro { p, raio, dono, spec, fim }, também listado em `pocas`: `raio` é o tamanho neste instante e `fim = true` seca a poça antes da hora. Quem fere e atrasa é o lutador que pisa nela (main.js). */
+  function poca(p, spec, dono) {
+    const { raio, dura } = spec, o = new T.Group(), n = 13, reg = { p: p.clone().setY(0), raio: 0, dono, spec, fim: false }; o.position.copy(reg.p);
+    // contorno irregular em lóbulos; por dentro, dois anéis de facetas: lodo escuro na borda, ácido no miolo
+    const R = Array.from({ length: n }, (_, i) => 0.84 + (i % 2) * 0.13 + Math.random() * 0.1), A = R.map((_, i) => (i + Math.random() * 0.5) / n * Math.PI * 2), em = (i, k, d = 0) => [Math.cos(A[i % n] + d) * R[i % n] * k, 0, Math.sin(A[i % n] + d) * R[i % n] * k];
+    const P = [], C = [], face = (a, b, c2, cor) => { P.push(...a, ...b, ...c2); c.set(cor); for (let i = 0; i < 3; i++) C.push(c.r, c.g, c.b); }, sorteia = (l) => l[Math.floor(Math.random() * l.length)], FORA = ['#2c3417', '#353f1a', '#3f4a1d'], MEIO = ['#525f20', '#5e6c24', '#6b7a28'], DENTRO = ['#7d8c2b', '#8c9b30', '#a0ae3a'];
+    for (let i = 0; i < n; i++) { const a = em(i, 1), b = em(i + 1, 1), e = em(i, 0.74, 0.12), f = em(i + 1, 0.74, 0.12), g2 = em(i, 0.42), h = em(i + 1, 0.42); face(a, e, b, sorteia(FORA)); face(b, e, f, sorteia(FORA)); face(e, g2, f, sorteia(MEIO)); face(f, g2, h, sorteia(MEIO)); face(g2, [0, 0, 0], h, sorteia(DENTRO)); }
+    const gm = new T.BufferGeometry(); gm.setAttribute('position', new T.Float32BufferAttribute(P, 3)); gm.setAttribute('color', new T.Float32BufferAttribute(C, 3));
+    const lodo = new T.Mesh(gm, veu({ vertexColors: true })), borda = new T.Mesh(gm, veu({ color: '#11150a' })), brilho = new T.Mesh(gm, luz({ color: COR.acido })); lodo.position.y = 0.04; borda.position.y = 0.03; borda.scale.setScalar(1.035); brilho.position.y = 0.045; brilho.scale.setScalar(0.6); borda.renderOrder = 1; lodo.renderOrder = 2; brilho.renderOrder = 3; lodo.userData.proprio = true;
+    const N2 = 11, bolha = new T.InstancedMesh(BOLHA, new T.MeshToonMaterial({ color: '#96a436', emissive: '#4d5a12', emissiveIntensity: 0.45 }), N2), traco = new T.InstancedMesh(BOLHA, TINTA.clone(), N2); bolha.frustumCulled = traco.frustumCulled = false;
+    const bs = Array.from({ length: N2 }, (_, i) => ({ a: Math.random() * 6.28, r: Math.sqrt(Math.random()) * 0.72, s: 0.07 + Math.random() * 0.12, v: 0.7 + Math.random() * 0.8, f: i / N2 }));
+    o.add(borda, lodo, brilho, bolha, traco); pocas.push(reg); let vapor = 0, seca = 0;
+    nasce(o, dura, (k, dt) => {
+      const t = k * dura; if (reg.fim) seca += dt; const abre = 1 - (1 - Math.min(1, t / 0.32)) ** 3, some = Math.min(limitaK((dura - t) / 0.7), limitaK(1 - seca / 0.5)), s = Math.max(0.01, raio * abre * (0.55 + 0.45 * some)), onda = 1 + Math.sin(t * 2.4) * 0.012;
+      reg.raio = some > 0.4 ? raio * abre : 0; for (const [m, e] of [[lodo, 1], [borda, 1.035], [brilho, 0.6]]) m.scale.set(s * e * onda, 1, s * e * (2 - onda)); lodo.material.opacity = 0.93 * some; borda.material.opacity = 0.9 * some; brilho.material.opacity = (0.05 + 0.04 * Math.sin(t * 3.1)) * some;
+      bs.forEach((b, i) => { const f = (t * b.v + b.f) % 1, e = b.s * (f < 0.85 ? Math.sqrt(f / 0.85) : 0) * abre * some; q.identity(); esc.set(e, e * 0.9, e); const v = V(Math.cos(b.a) * b.r * s, 0.04, Math.sin(b.a) * b.r * s); bolha.setMatrixAt(i, m4.compose(v, q, esc)); traco.setMatrixAt(i, m4.compose(v, q, esc.set(e ? e + 0.012 : 0, e ? e * 0.9 + 0.012 : 0, e ? e + 0.012 : 0))); }); bolha.instanceMatrix.needsUpdate = traco.instanceMatrix.needsUpdate = true;
+      vapor -= dt; if (dt && vapor <= 0 && some > 0.5) { vapor = 0.16; const a = Math.random() * 6.28, r = Math.random() * raio * 0.8; estilhaca(V(p.x + Math.cos(a) * r, 0.12, p.z + Math.sin(a) * r), 1, [COR.acido, COR.bile, COR.lodo], { f: 0.9, g: -1.4, t: 0.1, d: 0.8, cima: 2 }); }
+      o.visible = some > 0; if (!o.visible) reg.fora = true;
+    }, () => { reg.fora = true; });
+    return reg;
+  }
+
   const limitaK = (x) => Math.min(1, Math.max(0, x));
 
   // ---------- presos ao lutador ----------
@@ -144,7 +168,7 @@ export function criarEfeitos(cena, camera) {
   }
 
   return {
-    estilhaca, anel, clarao, arco, Rastro, onda, terremoto, escudo, sombra,
+    estilhaca, anel, clarao, arco, Rastro, onda, terremoto, poca, pocas, escudo, sombra,
     /** Impacto completo de golpe. */
     impacto(p, dir, forte) {
       clarao(p, forte ? COR.forte : COR.golpe, forte ? 0.95 : 0.7); anel(p, forte ? COR.forte : COR.golpe, 0.15, forte ? 1.35 : 0.85, forte ? 0.4 : 0.28); if (forte) anel(p, COR.claro, 0.1, 1.15, 0.3, { lados: 8, fino: true });
@@ -152,13 +176,19 @@ export function criarEfeitos(cena, camera) {
     },
     /** Golpe que bate na armadura do Bruto e não o interrompe: lascas de pedra e um hexágono de argila. */
     couraca(p, dir) { anel(p, COR.argila, 0.25, 1.05, 0.3); anel(p, COR.claro, 0.15, 0.7, 0.22, { fino: true }); estilhaca(p, 12, ['#7b746f', COR.rocha, '#8f8780', COR.argila], { f: 5.5, t: 0.15, dir, d: 0.55, g: 9 }); },
+    /** Marca de ácido: respingos que escorrem e um hexágono fino. */
+    marca(p, dir) { anel(p, COR.acido, 0.12, 0.8, 0.34, { fino: true }); estilhaca(p, 12, [COR.acido, COR.bile, COR.lodo], { f: 4, t: 0.13, dir, d: 0.7, g: 10, alonga: 0.8 }); },
+    /** O ácido corroendo o corpo: gotas que caem e um fio de vapor. */
+    corrosao(p, n = 1) { const o = V(p.x, p.y + 1 + Math.random() * 0.8, p.z); estilhaca(o, 2 + n * 2, [COR.acido, COR.lodo, COR.bile], { f: 1.5, t: 0.1, d: 0.55, g: 8, raio: 0.32, cima: 0.2 }); estilhaca(o, n, [COR.bile, COR.acido], { f: 0.8, t: 0.09, d: 0.6, g: -2.5, raio: 0.3 }); },
+    /** Leque de lodo que sai da garra na varredura. */
+    lodacal(de, dir) { const base = Math.atan2(dir.x, dir.z); for (let i = 0; i < 9; i++) { const a = base + (i / 8 * 2 - 1) * 1.15, d = V(Math.sin(a), 0.25, Math.cos(a)); estilhaca(V(de.x + d.x * 1.3, 0.75, de.z + d.z * 1.3), 5, [COR.acido, COR.lodo, COR.bile], { f: 6.5, cima: 1, dir: d.normalize(), t: 0.17, d: 0.5, g: 13, alonga: 1.3 }); } },
     bloqueio(p, dir) { anel(p, COR.energia, 0.2, 1.15, 0.32); anel(p, COR.gelo, 0.1, 0.7, 0.24, { fino: true }); estilhaca(p, 12, [COR.energia, COR.gelo, '#8fd8ff'], { f: 5, t: 0.12, dir, alonga: 1, d: 0.35 }); },
     esquiva(p, dir) { anel(p, COR.energia, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [COR.energia, COR.gelo], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },
-    limpa() { ondas.length = 0; for (const v of vivos.splice(0)) cena.remove(v.o); },
+    limpa() { ondas.length = pocas.length = 0; for (const v of vivos.splice(0)) cena.remove(v.o); },
     passo(dt, limite) {
-      passoCacos(dt); passoOndas(dt, limite);
-      for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { cena.remove(v.o); v.o.traverse((o) => o.material?.dispose()); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
+      passoCacos(dt); passoOndas(dt, limite); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
+      for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); cena.remove(v.o); v.o.traverse((o) => { o.material?.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
     },
   };
 }

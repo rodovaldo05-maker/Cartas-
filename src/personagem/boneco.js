@@ -16,12 +16,12 @@ export async function carregarModelo(buffer) {
   g.scene.traverse((o) => { const u = o.userData; if (u.slot) { (catalogo[u.slot] ??= []).push(u); if (u.slot === 'corpo') corpo.push(o); } if (o.isSkinnedMesh) malhas.push(o); });
   for (const m of malhas) prepara(m.geometry);
   // as 15 peças do corpo viram uma malha só no jogo: menos trabalho para o celular. `rosto` guarda a zona de cor: 0 placas, 1 rosto, 2 juntas
-  const pose = g.scene.userData.pose;
+  const { pose, garra } = g.scene.userData;
   const pele = malhas.filter((m) => corpo.some((n) => { let q = m; while (q && q !== n) q = q.parent; return q; }));
   for (const m of pele) { let n = m; while (!n.userData.slot) n = n.parent; const G = m.geometry, N = G.attributes.normal, P = G.attributes.position, rosto = new Float32Array(N.count).fill({ junta: 2, sombra: 3 }[m.material.name] || 0); if (n.userData.opcao === 'cabeca' && !pose) for (let i = 0; i < N.count; i++) rosto[i] = P.getZ(i) > 0.12 && Math.abs(P.getX(i)) < 0.15 ? 1 : 0; G.setAttribute('rosto', new T.BufferAttribute(rosto, 1)); }
   const tudo = new T.SkinnedMesh(mergeGeometries(pele.map((m) => m.geometry)), pele[0].material); tudo.name = 'corpo_inteiro'; tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo' };
   const pai = corpo[0].parent; pai.add(tudo); tudo.bind(pele[0].skeleton, pele[0].bindMatrix); corpo.forEach((n) => n.removeFromParent());
-  return { cena: g.scene, clipe: g.animations[0], catalogo, pose };
+  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra };
 }
 /** Atributos do traço: `suave` (normal média de cada bloco, para o contorno sair fechado) e `tom` (pequena variação de cor por face). */
 function prepara(g) {
@@ -158,6 +158,9 @@ function pintura() {
       g.fillStyle = d; g.beginPath(); P.forEach((p, k) => (k ? g.lineTo(...p) : g.moveTo(...p))); g.fill();
     }
   }
+  // azul = poros da pele mutada: furos redondos, de tamanhos variados, com a borda dura
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 620; i++) { const r = 1.2 + R() ** 3 * 5.5, x = R() * N, y = R() * N, a = R() * 3; g.fillStyle = `rgb(0,0,${150 + R() * 105 | 0})`; for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { g.beginPath(); g.ellipse(x + dx, y + dy, r, r * 0.72, a, 0, 7); g.fill(); } }
   pinceladas = new T.CanvasTexture(c); pinceladas.wrapS = pinceladas.wrapT = T.RepeatWrapping; pinceladas.anisotropy = 4; return pinceladas;
 }
 /** Trechos do shader que só a pedra usa: pinceladas presas ao bloco, faces de cima claras, faces de baixo em ardósia e quinas claras. */
@@ -166,10 +169,17 @@ const PEDRA = {
   cor: `vec3 pin=texture2D(uPintura,vPin*1.25).rgb;float fp=eJunta>.5?.45:1.;
     diffuseColor.rgb*=mix(1.,mix(.62,1.42,pin.r),fp)*mix(vec3(1.),mix(vec3(.9,.97,1.1),vec3(1.12,1.,.88),smoothstep(.25,.75,pin.g)),fp);`,
   luz: `vec3 nW=inverseTransformDirection(normal,viewMatrix);float plano=smoothstep(.12,1.02,.33+.38*normal.z+.62*nW.y-.14*normal.x);
-    outgoingLight*=mix(vec3(.31,.335,.4),vec3(1.95,1.88,1.76),plano);
+    outgoingLight*=mix(vec3(.31,.335,.4),TOPO,plano);
     #ifdef USE_MAP
     float quina=smoothstep(.9,1.,li);outgoingLight=mix(outgoingLight*(1.-.3*quina*(1.-plano)),outgoingLight*1.5+.07,quina*smoothstep(.45,.9,plano));
     #endif`,
+};
+/** Mistura de cores por vértice (Séptico): ácido, carne, tom (0,5 = neutro; abaixo escurece; até 0,75 clareia e daí em diante vira osso) e poros. */
+const MISTURA = {
+  vert: 'attribute vec4 _mistura;varying vec4 vMix;', vertPos: 'vMix=_mistura;', frag: 'varying vec4 vMix;',
+  base: `float eJunta=vMix.y;diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,vMix.x),uJunta,eJunta);
+    diffuseColor.rgb=vMix.z<.5?diffuseColor.rgb*mix(.1,1.,vMix.z*2.):mix(diffuseColor.rgb*min(2.*vMix.z,1.5),vec3(.78,.74,.52),max(0.,vMix.z*4.-3.));`,
+  poros: 'float poro=smoothstep(.3,.6,texture2D(uPintura,vPin*2.6).b)*vMix.w;diffuseColor.rgb*=1.-.62*poro;',
 };
 /** Linha de tinta entre os blocos: o cordão cresce com a distância para não sumir de longe. */
 const TINTA = new T.MeshBasicMaterial({ color: 0x0b0c13, side: T.DoubleSide, fog: false });
@@ -179,18 +189,18 @@ TINTA.customProgramCacheKey = () => 'linha';
 function tinta(m, zona, c) {
   const a = m.material, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map ? T.FrontSide : T.DoubleSide });
   if (r.map) r.map.anisotropy = 8;
-  const rosto = !!m.geometry.attributes.rosto, pedra = !!c.relevo.value;
+  const rosto = !!m.geometry.attributes.rosto, pedra = !!c.relevo.value, mix = pedra && !!m.geometry.attributes._mistura;
   r.onBeforeCompile = (s) => {
     s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra; s.uniforms.uJunta = c.junta; s.uniforms.uAceso = c.aceso; if (pedra) s.uniforms.uPintura = { value: pintura() };
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;${pedra ? PEDRA.vert : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vRosto=${rosto ? 'rosto' : '0.'};${pedra ? PEDRA.vertPos : ''}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTom,vRosto;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta;uniform float uAceso;' + (pedra ? PEDRA.frag : ''))
-      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);${pedra ? PEDRA.cor : 'diffuseColor.rgb*=mix(.8,1.12,smoothstep(.9,1.,li));'}\n#endif\ndiffuseColor.rgb*=${pedra ? '.86+.28*vTom' : '.9+.18*vTom'};`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;${pedra ? PEDRA.vert : ''}${mix ? MISTURA.vert : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vRosto=${rosto ? 'rosto' : '0.'};${pedra ? PEDRA.vertPos : ''}${mix ? MISTURA.vertPos : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTom,vRosto;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta;uniform float uAceso;' + (pedra ? PEDRA.frag : '') + (mix ? MISTURA.frag : ''))
+      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;${mix ? MISTURA.base : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);'}${pedra ? PEDRA.cor + (mix ? MISTURA.poros : '') : 'diffuseColor.rgb*=mix(.8,1.12,smoothstep(.9,1.,li));'}\n#endif\ndiffuseColor.rgb*=${pedra ? '.86+.28*vTom' : '.9+.18*vTom'};`)
       .replace('#include <opaque_fragment>', `vec3 V0=normalize(vViewPosition);float borda=1.-abs(dot(V0,normal)),topo=clamp(normal.y*.75+.4,0.,1.);
         float lado=0.;
         #if NUM_DIR_LIGHTS > 0
         lado=smoothstep(-.15,.35,dot(normalize(normal.xz+1e-4),normalize(directionalLights[0].direction.xz+1e-4)));
         #endif
-        ${pedra ? PEDRA.luz : 'float faixa=floor(clamp(dot(normal,vec3(-.35,.74,.57))*.5+.5,0.,.999)*5.)/4.; outgoingLight*=mix(.66,1.1,faixa);'}
+        ${pedra ? PEDRA.luz.replace('TOPO', mix ? 'vec3(1.72,1.7,1.55)' : 'vec3(1.95,1.88,1.76)') : 'float faixa=floor(clamp(dot(normal,vec3(-.35,.74,.57))*.5+.5,0.,.999)*5.)/4.; outgoingLight*=mix(.66,1.1,faixa);'}
         outgoingLight+=diffuseColor.rgb*uSombra*(1.-topo);
         #ifdef USE_MAP
         outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);
@@ -198,7 +208,7 @@ function tinta(m, zona, c) {
         outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${pedra ? '.8*topo' : '(.3+.7*topo)'};
         #include <opaque_fragment>`);
   };
-  r.customProgramCacheKey = () => 'tinta' + rosto + pedra; // o texto do shader muda com `rosto` e com a pedra
+  r.customProgramCacheKey = () => 'tinta' + rosto + pedra + mix; // o texto do shader muda com `rosto` e com a pedra
   return r;
 }
 /** Contorno a tinta: casca invertida. `forte` fica recuada e só aparece na silhueta; a fina marca a divisão das placas. */
@@ -272,7 +282,7 @@ export class Boneco {
       p.nos.forEach((n) => { n.visible = mostra; }); p.mostra = mostra;
       for (const [zona, z] of Object.entries(p.zonas)) {
         if (zona === 'tinta') continue;
-        const cor = slot === 'corpo' ? visual.pele : slot === 'fendas' ? visual.energia : zona === 'principal' ? v.cor || (p.info.pele && visual.pele) : zona === 'pano' ? v.cor : zona === 'metal' ? visual.metal : null;
+        const cor = slot === 'corpo' ? visual.pele : slot === 'fendas' ? visual.energia : zona === 'principal' ? v.cor || (p.info.pele && visual[p.info.pele === true ? 'pele' : p.info.pele]) : zona === 'pano' ? v.cor : zona === 'metal' ? visual.metal : null;
         z.mat.color.copy(cor ? new T.Color(cor) : z.padrao);
         if (slot === 'fendas') this.miolo = { mat: z.mat, base: z.mat.color.clone() };
       }
@@ -361,7 +371,7 @@ export class Boneco {
     s.brilho = Math.max(0, s.brilho - dt * 9); s.carga = Math.max(0, s.carga - dt * 2.2);
     const c = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = forca;
     s.cor.aceso.value += (s.armadura - s.cor.aceso.value) * Math.min(1, dt * 14);
-    if (s.miolo) s.miolo.mat.color.copy(s.miolo.base).lerp(CLARO, 0.45 + Math.min(0.45, s.carga * 0.45));
+    if (s.miolo) s.miolo.mat.color.copy(s.miolo.base).lerp(CLARO, (s.modelo.pose ? 0.12 : 0.45) + Math.min(0.45, s.carga * 0.45));
     if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(c).multiplyScalar(s.brilho * 0.2); }
   }
 
@@ -412,6 +422,7 @@ export class Boneco {
   /** Trecho do punho ou do pé que bate, no mundo: de `a` (junta) até `b` (ponta). */
   membro(n, a, b) {
     if (/Pe$/.test(n)) { const l = n.startsWith('Left') ? 'Left' : 'Right'; this.osso(l + 'Leg', a); this.osso(l + 'ToeBase', b); a.lerp(b, 0.62); b.lerp(a, -0.25); return; }
+    if (n === 'Right' && this.modelo.garra) { this.osso('RightHand', a); this.osso(this.modelo.garra, b); b.lerp(a, -0.35); return; }
     this.osso(n + 'ForeArm', a); this.osso(n + 'Hand', b); const x = b.clone().sub(a); a.addScaledVector(x, 0.55); b.addScaledVector(x, 0.45);
   }
   osso(n, alvo) { return alvo.setFromMatrixPosition(this.ossos[n].o.matrixWorld); }

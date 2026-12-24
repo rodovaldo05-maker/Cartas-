@@ -140,7 +140,7 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 `ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, luta melhor de três contra um adversário, treino livre e guarda-roupa.
 
 ```bash
-npm run personagem:modelo   # refaz os dois modelos (Original e Bruto) a partir do esqueleto base
+npm run personagem:modelo   # refaz os três modelos (Original, Bruto e Séptico) a partir do esqueleto base
 npm run personagem          # gera ArenaPersonagem.html
 ```
 
@@ -152,8 +152,11 @@ No menu, você escolhe a sua variante e a do adversário. Cada uma tem corpo, pa
 |---|---|---|
 | **Original** | nenhuma | **Onda de Energia:** linha reta de espigões, 24 de dano |
 | **Bruto** (impacto, rocha) | **Massa Inercial:** socos e chutes ferem, mas não o interrompem enquanto ele ataca; anda 15% mais devagar | **Impacto Terrestre:** soco em martelo que abre uma onda de choque em cone (cerca de 7,5 m, 71° de abertura), 18 de dano, empurra de 3 a 4 m e derruba |
+| **Séptico** (bio, ácido) | **Toque Corrosivo:** cada golpe que entra soma uma marca de ácido (até 3) e renova a duração, de 4,2 s. Cada marca tira 0,9 de vida a cada 0,7 s; com qualquer marca, o alvo leva 10% a mais de dano e gasta 10% a mais de guarda | **Disparo de Lodo:** varredura baixa com a garra (9 de dano, 3 m, 143° de abertura) que deixa por 6 s uma poça de 1,6 m de raio: anda-se nela à metade da velocidade e perde-se 4 de vida por segundo |
 
 A armadura do Bruto não vale parado, andando ou defendendo, e não segura agarrão nem habilidade. As juntas de argila acendem enquanto ela está ativa. Pular escapa do cone.
+
+O ácido do Séptico não interrompe nem empurra, e corrói o Bruto mesmo blindado. Golpe defendido não marca. As gotas ao lado da barra de vida mostram quantas marcas há. A poça não afeta quem a fez; pular ou esquivar atravessa. A garra alcança 0,4 m a mais que um braço. No treino livre o ácido não nocauteia, e marcas e poças somem entre os rounds.
 
 Para criar outra variante: gere um GLB com o mesmo esqueleto, acrescente uma entrada em `src/personagem/naturezas.js` e inclua o GLB em `modelos`, no fim de `main.js`. Se a ativa for nova, escreva o que ela faz na tabela `ATIVAS`.
 
@@ -162,7 +165,7 @@ Para criar outra variante: gere um GLB com o mesmo esqueleto, acrescente uma ent
 Vale para tudo o que for criado neste jogo:
 
 - **Estilo:** low poly com cel-shading sutil e contorno escuro a tinta. Corpo musculoso em placas facetadas, superfícies foscas, sem textura realista.
-- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco. A pedra dele leva manchas de pincel angulosas, faces de baixo em ardósia escura, quinas claras e linha de tinta entre os blocos.
+- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco. A pedra dele leva manchas de pincel angulosas, faces de baixo em ardósia escura, quinas claras e linha de tinta entre os blocos. **Séptico:** verde-oliva escuro com amarelo-ácido fosco, carne porosa exposta e armadura preta; os efeitos de ácido usam esse mesmo amarelo-esverdeado.
 - **Cenário:** ruínas geométricas em pedra e areia dessaturadas, céu de índigo a dourado, luz lateral quente e névoa baixa.
 - **Efeitos:** geometria chapada (arcos translúcidos, estilhaços triangulares, anéis hexagonais). Golpe e impacto em laranja/dourado; energia, defesa e esquiva em ciano.
 - **HUD:** hexágonos translúcidos com borda fina. Vida e energia no alto à esquerda, combo no alto à direita, analógico embaixo à esquerda e ações em arco embaixo à direita.
@@ -175,11 +178,13 @@ Vale para tudo o que for criado neste jogo:
 | `scripts/separar-personagem.mjs` | junta corpo, roupas e esqueleto em `assets/personagem/personagem-blocos.glb` |
 | `scripts/corpo-bruto.mjs` | corpo do Bruto em blocos de pedra, traçado sobre a folha de quatro vistas; as mãos são desenhadas já fechadas e abertas depois para a pose do esqueleto |
 | `scripts/montar-bruto.mjs` | junta o Bruto, o equipamento e o esqueleto em `assets/personagem/personagem-bruto.glb` |
+| `scripts/corpo-septico.mjs` | corpo do Séptico, traçado sobre a folha de quatro vistas: músculos, carapaça, cristais e a garra |
+| `scripts/montar-septico.mjs` | junta o Séptico, o equipamento e o esqueleto em `assets/personagem/personagem-septico.glb` |
 | `scripts/kit-blocos.mjs`, `scripts/glb-blocos.mjs` | ferramentas comuns aos corpos: blocos, placas, facetas, pesos dos ossos e gravação do GLB |
 | `src/personagem/naturezas.js` | variantes: passiva, ativa, velocidade, animações próprias, cores e abas do guarda-roupa |
 | `src/personagem/boneco.js` | cel-shading, contorno, roupas e animações (`criarAcoes`) |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa e luz |
-| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, escudo, onda de energia, onda de choque em cone e sombra de contato |
+| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, escudo, onda de energia, onda de choque em cone, poça de lodo e sombra de contato |
 | `src/personagem/main.js` | combate, adversário, câmera, controles e guarda-roupa |
 
 ### Modelo
@@ -202,6 +207,8 @@ Vale para tudo o que for criado neste jogo:
 | `arma` | espada, machado (`extras.base` e `extras.ponta` marcam a lâmina, na pose T); não aparecem neste jogo, que é de mãos vazias |
 
 `personagem-bruto.glb` tem 54 ossos: os mesmos 52 e `PanoF` e `PanoT`, que balançam a tanga. O corpo tem as mesmas 15 peças, e o equipamento são os slots `cinturao` (pedra), `tanga` (dupla), `placas` (duplas) e `cravos` (piramide). As roupas do Original não servem nele. As zonas são `principal` (pedra), `junta` (argila), `pano` e `sombra`. As linhas de tinta entre os blocos são geometria: as do corpo ficam no slot `tracos`, sempre visível, e as de cada equipamento na zona `tinta` dele, para sumirem junto com a peça.
+
+`personagem-septico.glb` usa os mesmos 54 ossos, com os da mão direita esticados até as pontas da garra (o indicador é a lâmina maior). O equipamento são os slots `cinturao` (aco), `tanga` (tasseta), `placas` (saiote) e `cravos` (cristais). Cada vértice do corpo leva um atributo `_MISTURA` (ácido, carne, tom e poros), que o material usa para passar de uma cor à outra sem textura; em outros programas, sem esse atributo, o modelo aparece só com as cores de cada zona.
 
 Os materiais têm nome de zona (`principal`, `metal`, `detalhe`, `brilho`), então dá para trocar a cor de cada zona. Para criar uma peça, acrescente um `grava('slot', 'opcao', 'Rótulo', …)` em `scripts/separar-personagem.mjs` e rode os dois comandos: ela aparece sozinha no guarda-roupa. `casca()` faz roupa a partir do próprio corpo; `peca()` prende um objeto rígido a um osso.
 

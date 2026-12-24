@@ -1,5 +1,5 @@
 // Ferramentas para modelar corpos em blocos: volumes facetados fechados, com pesos por osso e cópia espelhada.
-// Usado por corpo-blocos.mjs (lutador original) e corpo-bruto.mjs (variante Bruto).
+// Usado por corpo-blocos.mjs (lutador original), corpo-bruto.mjs e corpo-septico.mjs (variantes).
 import * as T from 'three';
 import { ConvexHull } from 'three/examples/jsm/math/ConvexHull.js';
 export const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -38,10 +38,30 @@ export function ajustarMaos(root, MAO) {
   if (fechado.size) throw new Error('dedos sem trilha na animação: ' + [...fechado.keys()].map((n) => n.getName()));
 }
 
+/** Põe os dedos no lugar quando cada mão tem desenho próprio e grava na animação o quanto eles fecham.
+ *  `dedos`: { osso1: { pontos: [junta 1, 2, 3, ponta] na pose T, fecha: [graus de cada junta], eixo } }, com o nome completo sem o número ("LeftHandIndex"). */
+export function porDedos(root, dedos) {
+  const no = (n) => root.listNodes().find((q) => q.getName() === 'mixamorig:' + n), alvo = new Map();
+  for (const [nome, { pontos, fecha, eixo }] of Object.entries(dedos)) {
+    let soma = 0, antes = new T.Quaternion();
+    pontos.forEach((p, i) => {
+      const n = no(nome + (i + 1)); if (!n) return; const pai = n.getParentNode(); n.setTranslation(p.clone().applyMatrix4(new T.Matrix4().fromArray(pai.getWorldMatrix()).invert()).toArray()); if (i > 2) return;
+      soma += fecha[i]; const a = new T.Quaternion().setFromAxisAngle(eixo, soma * Math.PI / 180), g = (q) => new T.Quaternion(...q.getWorldRotation());
+      alvo.set(n, antes.clone().multiply(g(pai)).invert().multiply(a.clone().multiply(g(n)))); antes = a;
+    });
+  }
+  for (const a of root.listAnimations()) for (const c of a.listChannels()) {
+    const n = c.getTargetNode(); if (!alvo.has(n)) continue; if (c.getTargetPath() !== 'rotation') { c.dispose(); continue; }
+    const o = c.getSampler().getOutput(), q = alvo.get(n).toArray(); o.setArray(Float32Array.from({ length: o.getCount() * 4 }, (_, i) => q[i % 4])).setNormalized(false); alvo.delete(n);
+  }
+  if (alvo.size) throw new Error('dedos sem trilha na animação: ' + [...alvo.keys()].map((n) => n.getName()));
+}
+
 /** Estado e ferramentas de um corpo. `COLUNA`: alturas em que o peso do tronco passa de um osso ao outro.
- *  `estado.zona` é a zona de cor das próximas peças. `estado.folha(p, pesos)`, quando existe, leva um ponto desenhado na pose da folha de referência para a pose T. */
+ *  `estado.zona` é a zona de cor das próximas peças. `estado.folha(p, pesos)`, quando existe, leva um ponto desenhado na pose da folha de referência para a pose T.
+ *  `estado.mix(p)`, quando existe, dá a mistura de cores do vértice: [ácido, carne, tom (0,5 = neutro), poros], de 0 a 1. */
 export function criarKit({ J, CX, troca, COLUNA }) {
-  const tris = [], estado = { zona: 'principal', folha: null }; let volumes = 0;
+  const tris = [], estado = { zona: 'principal', folha: null, mix: null }; let volumes = 0;
   const principal = (w) => [...w].sort((a, b) => b[1] - a[1])[0][0];
   const pesos = (t) => new Map(t.split(' ').map((q) => { const [n, x = 1] = q.split(':'); return [J['Left' + n] ?? J[n], +x]; }));
   const espelho = (v) => ({ ...v, p: V(2 * CX - v.p.x, v.p.y, v.p.z), w: new Map([...v.w].map(([j, x]) => [troca[j], x])) });
@@ -54,7 +74,7 @@ export function criarKit({ J, CX, troca, COLUNA }) {
 
   /** Guarda um volume fechado e, se for par, a cópia espelhada. */
   function guarda(peca, tag, novos, par) {
-    volumes++; if (estado.folha) novos = novos.map((t) => t.map((v) => ({ ...v, p: estado.folha(v.p, v.w) })));
+    volumes++; if (estado.mix) novos = novos.map((t) => t.map((v) => (v.mix ? v : { ...v, mix: estado.mix(v.p) }))); if (estado.folha) novos = novos.map((t) => t.map((v) => ({ ...v, p: estado.folha(v.p, v.w) })));
     for (const t of novos) { t.vol = volumes; t.osso = principal(t[0].w); t.peca = peca + (par ? 'E' : ''); t.tag = tag; t.zona = estado.zona; tris.push(t); }
     if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
   }
@@ -80,12 +100,13 @@ export function criarKit({ J, CX, troca, COLUNA }) {
   const unico = { par: false };
 
   /** Placa moldada: grade de pontos [x, y, z] (linhas de cima para baixo), com borda chanfrada que afunda `esp` no corpo.
-   *  `meio`: as linhas começam no eixo do corpo e a outra metade é espelhada na mesma peça. */
-  function placa(peca, tag, linhas, { w = coluna, esp = 0.06, bisel = 0.009, meio = false, eixo = 0 } = {}) {
+   *  `meio`: as linhas começam no eixo do corpo e a outra metade é espelhada na mesma peça. `borda`: mistura de cores do chanfro (friso).
+   *  `centro` e `eixo`: x e z do miolo do membro que a placa cobre; dizem para que lado fica o lado de fora. */
+  function placa(peca, tag, linhas, { w = coluna, esp = 0.06, bisel = 0.009, meio = false, eixo = 0, centro = 0, par = !meio, borda = null } = {}) {
     const L = linhas.map((l) => { const d = l.map((q) => V(...q)); return meio ? [...d.slice(1).reverse().map((q) => V(-q.x, q.y, q.z)), ...d] : d; }), R = L.length, C = L[0].length;
     const quads = []; for (let i = 1; i < R; i++) for (let k = 1; k < C; k++) quads.push([[i - 1, k - 1], [i - 1, k], [i, k], [i, k - 1]]);
     const at = ([i, k]) => L[i][k], nq = (q) => at(q[2]).clone().sub(at(q[0])).cross(at(q[3]).clone().sub(at(q[1])));
-    let s = 0; for (const q of quads) { const m = q.reduce((a, b) => a.add(at(b)), V()).divideScalar(4); s += nq(q).dot(V(m.x, 0, m.z - eixo)); } const sinal = Math.sign(s);
+    let s = 0; for (const q of quads) { const m = q.reduce((a, b) => a.add(at(b)), V()).divideScalar(4); s += nq(q).dot(V(m.x - centro, 0, m.z - eixo)); } const sinal = Math.sign(s);
     const N = L.map((l) => l.map(() => V())); for (const q of quads) { const n = nq(q).multiplyScalar(sinal); q.forEach(([i, k]) => N[i][k].add(n)); } N.flat().forEach((n) => n.normalize());
     const volta = []; for (let k = 0; k < C; k++) volta.push([0, k]); for (let i = 1; i < R; i++) volta.push([i, C - 1]); for (let k = C - 2; k >= 0; k--) volta.push([R - 1, k]); for (let i = R - 2; i > 0; i--) volta.push([i, 0]);
     const n = volta.length, fora = volta.map((q, i) => at(volta[(i + 1) % n]).clone().sub(at(volta[(i + n - 1) % n])).cross(N[q[0]][q[1]]).normalize());
@@ -97,8 +118,8 @@ export function criarKit({ J, CX, troca, COLUNA }) {
     for (const q of quads) { const v = q.map(g); sinal > 0 ? quad(...v) : quad(v[1], v[0], v[3], v[2]); }
     const b1 = volta.map(([i, k], j) => vt(at([i, k]).clone().addScaledVector(N[i][k], -bisel).addScaledVector(fora[j], sf * bisel))), b2 = volta.map(([i, k], j) => vt(at([i, k]).clone().addScaledVector(N[i][k], -esp).addScaledVector(fora[j], sf * bisel * 0.4)));
     const o = V(); b2.forEach((v) => o.addScaledVector(v.p, 1 / n)); const fundo = { p: o, w: b2[0].w };
-    for (let j = 0; j < n; j++) { const e = (j + 1) % n, a = g(volta[j]), b = g(volta[e]), faixas = [[b, a, b1[j], b1[e]], [b1[e], b1[j], b2[j], b2[e]]]; for (const f of faixas) (sinal > 0 ? quad(...f) : quad(f[1], f[0], f[3], f[2])); sinal > 0 ? poe(b2[e], b2[j], fundo, [[0, 0], [1, 0], [0.5, 0.5]]) : poe(b2[j], b2[e], fundo, [[0, 0], [1, 0], [0.5, 0.5]]); }
-    guarda(peca, tag, novos, !meio);
+    for (let j = 0; j < n; j++) { const e = (j + 1) % n, a = g(volta[j]), b = g(volta[e]), friso = (v) => (borda ? { ...v, mix: borda } : v), faixas = [[b, a, b1[j], b1[e]].map(friso), [b1[e], b1[j], b2[j], b2[e]]]; for (const f of faixas) (sinal > 0 ? quad(...f) : quad(f[1], f[0], f[3], f[2])); sinal > 0 ? poe(b2[e], b2[j], fundo, [[0, 0], [1, 0], [0.5, 0.5]]) : poe(b2[j], b2[e], fundo, [[0, 0], [1, 0], [0.5, 0.5]]); }
+    guarda(peca, tag, novos, par);
   }
 
   /** Filete de seção em losango ao longo de um caminho de pontos [ponto, meia largura]. `N` aponta para fora do corpo. */
