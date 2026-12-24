@@ -12,20 +12,28 @@ const mistura = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), rampa = (a, b,
 // ---------- céu ----------
 /** Ruído de valor que fecha na horizontal, para as faixas de nuvem. */
 function ruido(nx, ny) { const g = Array.from({ length: nx * ny }, rnd), s = (x) => x * x * (3 - 2 * x); return (u, v) => { const x = u * nx, y = T.MathUtils.clamp(v, 0, 0.999) * (ny - 1), i = Math.floor(x), j = Math.floor(y), a = s(x - i), b = s(y - j), at = (p, q) => g[(p % nx) + Math.min(q, ny - 1) * nx]; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; }; }
-function ceu() {
+/** Horas do dia. `faixas`: do horizonte ao alto; `nuvens`: escura e clara, embaixo e no alto. O pôr do sol é o da direção de arte. */
+export const HORAS = {
+  poente: { nome: 'Pôr do sol', faixas: [[252, 190, 112], [226, 128, 88], [122, 78, 102], [60, 52, 96], [28, 30, 72]], astro: [255, 206, 132], nuvens: [[146, 86, 96], [80, 62, 102], [244, 156, 100], [126, 84, 110]], nevoa: '#8a6e74', luz: ['#ffcf98', 3.1], ceu: ['#a4aee0', '#7c6a56', 1.3], bruma: ['#c9a3a2', '#a08ea6'] },
+  noite: { nome: 'Noite de lua', faixas: [[74, 104, 150], [50, 72, 122], [36, 48, 94], [22, 30, 70], [9, 12, 38]], astro: [150, 184, 236], nuvens: [[46, 58, 98], [28, 36, 72], [92, 120, 168], [48, 62, 106]], nevoa: '#3b4668', luz: ['#a9c6ff', 2.5], ceu: ['#8fa4ee', '#454a68', 1.3], bruma: ['#7f93bd', '#6d78a8'], estrelas: true },
+  aurora: { nome: 'Amanhecer', faixas: [[255, 220, 190], [246, 176, 170], [186, 152, 196], [118, 142, 206], [72, 104, 180]], astro: [255, 232, 190], nuvens: [[206, 150, 170], [140, 140, 196], [255, 206, 176], [196, 176, 214]], nevoa: '#b3a0b2', luz: ['#ffe2c4', 2.9], ceu: ['#c8d4ff', '#94887f', 1.5], bruma: ['#f0d2cc', '#c9bbd6'] },
+};
+function ceu({ faixas: F, astro, nuvens, estrelas }) {
   const W = 1024, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H);
   const n1 = ruido(7, 12), n2 = ruido(17, 30), n3 = ruido(41, 70), sol = Math.atan2(SOL.z, -SOL.x) / (2 * PI);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const u = x / W, h = 1 - y / H; let d = Math.abs(((u - sol) % 1 + 1.5) % 1 - 0.5) * 2; d = 1 - Math.min(1, d); // 1 na direção do sol
     const p = 0.72 + 0.28 * d;
-    let cor = mistura([252, 190, 112], [226, 128, 88], rampa(0, 0.14 * p, h)); cor = mistura(cor, [122, 78, 102], rampa(0.1 * p, 0.36 * p, h)); cor = mistura(cor, [60, 52, 96], rampa(0.26, 0.52, h)); cor = mistura(cor, [28, 30, 72], rampa(0.45, 0.9, h));
-    cor = mistura(cor, [255, 206, 132], rampa(0.72, 1, d) * (1 - rampa(0, 0.2, h)) * 0.75);
+    let cor = mistura(F[0], F[1], rampa(0, 0.14 * p, h)); cor = mistura(cor, F[2], rampa(0.1 * p, 0.36 * p, h)); cor = mistura(cor, F[3], rampa(0.26, 0.52, h)); cor = mistura(cor, F[4], rampa(0.45, 0.9, h));
+    cor = mistura(cor, astro, rampa(0.72, 1, d) * (1 - rampa(0, 0.2, h)) * 0.75);
     // nuvens chapadas em dois tons
     const n = n1(u, h * 1.25) * 0.55 + n2(u, h * 1.15) * 0.3 + n3(u, h) * 0.15, k = rampa(0.5, 0.56, n), k2 = rampa(0.58, 0.63, n), alto = 1 - rampa(0.62, 0.92, h), chao = rampa(0.03, 0.12, h);
-    cor = mistura(cor, h < 0.3 ? [146, 86, 96] : [80, 62, 102], k * 0.5 * alto * chao); cor = mistura(cor, h < 0.34 ? [244, 156, 100] : [126, 84, 110], k2 * 0.42 * alto * chao * (0.45 + 0.55 * d));
+    cor = mistura(cor, h < 0.3 ? nuvens[0] : nuvens[1], k * 0.5 * alto * chao); cor = mistura(cor, h < 0.34 ? nuvens[2] : nuvens[3], k2 * 0.42 * alto * chao * (0.45 + 0.55 * d));
     im.data.set([cor[0], cor[1], cor[2], 255], (y * W + x) * 4);
   }
-  g.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; return t;
+  g.putImageData(im, 0, 0);
+  if (estrelas) for (let i = 0; i < 260; i++) { const x = rnd() * W, y = rnd() * H * 0.72, r = rnd() < 0.12 ? 2 : 1; g.fillStyle = `rgba(226,236,255,${(0.25 + rnd() * 0.65) * (1 - y / H)})`; g.fillRect(x, y, r, r); }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; return t;
 }
 
 // ---------- chão ----------
@@ -96,7 +104,7 @@ function arco(x, z, ry) {
 // ---------- montagem ----------
 export function criarArena(cena) {
   cena.fog = new T.Fog('#8a6e74', 18, 135); cena.background = new T.Color('#8a6e74');
-  const abobada = new T.Mesh(new T.SphereGeometry(190, 48, 16, 0, 2 * PI, 0, PI * 0.56), new T.MeshBasicMaterial({ map: ceu(), side: T.BackSide, fog: false, depthWrite: false })); abobada.renderOrder = -2; cena.add(abobada);
+  const abobada = new T.Mesh(new T.SphereGeometry(190, 48, 16, 0, 2 * PI, 0, PI * 0.56), new T.MeshBasicMaterial({ map: ceu(HORAS.poente), side: T.BackSide, fog: false, depthWrite: false })); abobada.renderOrder = -2; cena.add(abobada);
 
   // chão de lajes; o tom varia aos poucos para não parecer repetido
   const LADO = 150, gc = new T.PlaneGeometry(LADO, LADO, 50, 50).rotateX(-PI / 2), P = gc.attributes.position, U = gc.attributes.uv, cor = new Float32Array(P.count * 3), var1 = ruido(9, 9);
@@ -126,12 +134,21 @@ export function criarArena(cena) {
   for (let i = 0; i < 14; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: tn, color: i % 2 ? '#c9a3a2' : '#a08ea6', transparent: true, opacity: 0.55, depthWrite: false, fog: false })), a = i / 14 * 2 * PI + entre(-0.1, 0.1), r = entre(R + 3, R + 13); s.position.set(Math.sin(a) * r, entre(1, 1.8), Math.cos(a) * r); s.scale.set(entre(16, 24), entre(5, 7), 1); s.userData = { a, r, v: entre(-0.006, 0.006) }; cena.add(s); nevoas.push(s); }
 
   // luz lateral quente do sol baixo, preenchimento lilás do céu
-  cena.add(new T.HemisphereLight('#a4aee0', '#7c6a56', 1.3));
+  const hemi = new T.HemisphereLight('#a4aee0', '#7c6a56', 1.3); cena.add(hemi);
   const luz = new T.DirectionalLight('#ffcf98', 3.1); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024);
   Object.assign(luz.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 1, far: 40 }); luz.shadow.bias = -0.0006; luz.shadow.normalBias = 0.03;
   cena.add(luz, luz.target);
-  return (t, foco) => {
+  const ceus = { poente: abobada.material.map }; let atual = 'poente';
+  const anda = (t, foco) => {
     for (const s of nevoas) { const a = s.userData.a + t * s.userData.v; s.position.x = Math.sin(a) * s.userData.r; s.position.z = Math.cos(a) * s.userData.r; }
     luz.target.position.copy(foco); luz.position.copy(foco).addScaledVector(SOL, 18);
   };
+  /** Troca a hora do dia. Cada céu é pintado na primeira vez em que aparece. */
+  anda.hora = (nome) => {
+    const h = HORAS[nome]; if (!h || nome === atual) return; atual = nome; if (!ceus[nome]) { semente = 11; ceus[nome] = ceu(h); }
+    abobada.material.map = ceus[nome]; cena.fog.color.set(h.nevoa); cena.background.set(h.nevoa); luz.color.set(h.luz[0]); luz.intensity = h.luz[1]; hemi.color.set(h.ceu[0]); hemi.groundColor.set(h.ceu[1]); hemi.intensity = h.ceu[2]; nevoas.forEach((s, i) => s.material.color.set(h.bruma[i % 2 ? 0 : 1]));
+  };
+  /** Sombra mais simples, para celulares fracos. */
+  anda.leve = (sim) => { const n = sim ? 512 : 1024; if (luz.shadow.mapSize.x === n) return; luz.shadow.mapSize.set(n, n); luz.shadow.map?.dispose(); luz.shadow.map = null; };
+  return anda;
 }

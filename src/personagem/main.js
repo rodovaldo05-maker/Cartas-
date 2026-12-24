@@ -1,4 +1,5 @@
-// Arena do Personagem: combate 3D em terceira pessoa, com câmera de costas, treino livre e guarda-roupa.
+// Arena do Personagem: combate 3D em terceira pessoa, com câmera de costas, contra um rival, na torre ou em treino.
+// Aqui ficam a cena, os comandos, a partida e a câmera; as telas estão em telas.js e as regras da luta, em lutador.js.
 import * as T from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { carregarModelo } from './boneco.js';
@@ -8,6 +9,7 @@ import { KITS, nomeDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
 import { ENFEITES } from './enfeites.js';
 import { criarEfeitos } from './efeitos.js';
+import { criarTelas } from './telas.js';
 import glbOriginal from '../../assets/personagem/personagem-blocos.glb';
 import glbBruto from '../../assets/personagem/personagem-bruto.glb';
 import glbSeptico from '../../assets/personagem/personagem-septico.glb';
@@ -17,6 +19,11 @@ import glbLaminar from '../../assets/personagem/personagem-laminar.glb';
 
 const $ = (s) => document.querySelector(s), corpo = document.body;
 
+// ---------- preferências e recordes ----------
+const le = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } }, grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
+const opcoes = { volume: 0.8, tremor: true, vibra: true, lento: false, botoes: 'm', canhoto: false, leve: false, hora: 'poente', nivel: 'guerreiro', ...le('arena-personagem-opcoes') };
+const recordes = { vitorias: 0, derrotas: 0, combo: 0, torre: {}, provas: {}, relogio: {}, ...le('arena-personagem-recordes') };
+
 // ---------- cena ----------
 const render = new T.WebGLRenderer({ canvas: $('#jogo'), antialias: true, powerPreference: 'high-performance' });
 render.shadowMap.enabled = true; render.shadowMap.type = T.PCFShadowMap;
@@ -24,16 +31,19 @@ const cena = new T.Scene(), camera = new T.PerspectiveCamera(50, 1, 0.1, 400);
 const luzes = criarArena(cena), fx = criarEfeitos(cena, camera);
 function medir() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return;
-  render.setPixelRatio(Math.min(devicePixelRatio, 1.75)); render.setSize(w, h, false);
+  render.setPixelRatio(Math.min(devicePixelRatio, opcoes.leve ? 1 : 1.75)); render.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
-addEventListener('resize', medir); medir();
+addEventListener('resize', medir);
 
 // ---------- som ----------
-let audio;
+let audio, mestre;
+/** O navegador só libera o som depois do primeiro toque. */
+function ligaSom() { if (audio) return audio.resume(); try { audio = new (window.AudioContext || window.webkitAudioContext)(); mestre = audio.createGain(); mestre.gain.value = opcoes.volume; mestre.connect(audio.destination); } catch { audio = null; } }
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, ligaSom, { capture: true, once: true });
 function som(tipo) {
-  if (!audio) return;
-  const t = audio.currentTime, g = audio.createGain(); g.connect(audio.destination);
+  if (!audio || !opcoes.volume) return;
+  const t = audio.currentTime, g = audio.createGain(); g.connect(mestre);
   const env = (v, d) => { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); };
   const tom = (f1, f2, d, forma = 'sine') => { const o = audio.createOscillator(); o.type = forma; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); o.connect(g); o.start(t); o.stop(t + d); };
   const ruido = (f, d, q = 1) => { const b = audio.createBuffer(1, audio.sampleRate * d, audio.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; const s = audio.createBufferSource(), k = audio.createBiquadFilter(); k.type = 'bandpass'; k.frequency.setValueAtTime(f, t); k.frequency.exponentialRampToValueAtTime(f / 3, t + d); k.Q.value = q; s.buffer = b; s.connect(k).connect(g); s.start(t); };
@@ -66,29 +76,34 @@ function som(tipo) {
   else if (tipo === 'agulha') { env(0.18, 0.2); ruido(3400, 0.16, 2); tom(900, 1700, 0.14, 'triangle'); }
   else if (tipo === 'ruptura') { env(0.45, 0.5); ruido(800, 0.45, 1.6); tom(240, 60, 0.4, 'sine'); }
   else if (tipo === 'coluna') { env(0.65, 0.8); ruido(420, 0.75, 1.2); tom(90, 210, 0.5, 'sawtooth'); }
+  else if (tipo === 'provoca') { env(0.14, 0.3); tom(300, 520, 0.12, 'triangle'); tom(520, 780, 0.28, 'sine'); }
+  else if (tipo === 'toque') { env(0.07, 0.09); tom(880, 1180, 0.08, 'triangle'); }
+  else if (tipo === 'abre') { env(0.09, 0.2); tom(420, 840, 0.18, 'triangle'); ruido(2600, 0.12, 1); }
+  else if (tipo === 'estrela') { env(0.22, 0.7); tom(660, 990, 0.3, 'triangle'); tom(1320, 1980, 0.6, 'sine'); }
   else if (tipo === 'gongo') { env(0.35, 1.4); tom(220, 214, 1.4); tom(331, 326, 1.4); }
 }
 
 // ---------- escolhas do jogador ----------
 const copia = (o) => JSON.parse(JSON.stringify(o)), CHAVE = 'arena-personagem-visual-2';
-const le = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
 /** Um visual por natureza. O do Original continua na chave antiga, então quem já tinha um não perde. */
 const chaveDe = (id) => (id === 'original' ? CHAVE : CHAVE + '-' + id), visuais = Object.fromEntries(Object.entries(NATUREZAS).map(([id, n]) => [id, { ...copia(Object.values(n.conjuntos)[0]), ...le(chaveDe(id)) }]));
 const escolha = { eu: 'original', rival: 'original', ...le('arena-personagem-escolha') }; for (const q in escolha) if (!NATUREZAS[escolha[q]]) escolha[q] = 'original';
-const guarda = () => { try { localStorage.setItem(chaveDe(escolha.eu), JSON.stringify(visuais[escolha.eu])); localStorage.setItem('arena-personagem-escolha', JSON.stringify(escolha)); } catch { /* sem armazenamento */ } };
+const guarda = () => { grava(chaveDe(escolha.eu), visuais[escolha.eu]); grava('arena-personagem-escolha', escolha); };
+const NIVEIS = { aprendiz: { nome: 'Aprendiz', dano: 0.45, reage: 0.4, ritmo: 1.6, inteiro: 0.3 }, guerreiro: { nome: 'Guerreiro', dano: 0.7, reage: 1, ritmo: 1, inteiro: 0.55 }, mestre: { nome: 'Mestre', dano: 0.95, reage: 1.55, ritmo: 0.72, inteiro: 0.85 } }; // `dano`: quanto do golpe dele o herói sente; `reage`: guarda e esquiva; `ritmo`: pausa entre decisões; `inteiro`: sequências até o fim
+if (!NIVEIS[opcoes.nivel]) opcoes.nivel = 'guerreiro';
 
 // ---------- entrada ----------
 const toque = matchMedia('(pointer: coarse)').matches; corpo.classList.toggle('toque', toque);
 const tecla = new Set(), stick = { x: 0, y: 0 }; let defBotao = false, giro = 0;
-const jogando = () => estado === 'luta';
-const comando = { ...Object.fromEntries(['soco', 'chute', 'habilidade', 'agarrar', 'pulo'].map((q) => [q, () => heroi.pede(q)])), esquiva: () => heroi.pede('esquiva', direcao()) };
-const MAPA = { KeyJ: 'soco', KeyK: 'chute', KeyL: 'habilidade', KeyU: 'agarrar', ShiftLeft: 'esquiva', ShiftRight: 'esquiva', Space: 'pulo' };
+const jogando = () => estado === 'luta' && !ensaio;
+const comando = { ...Object.fromEntries(['soco', 'chute', 'habilidade', 'agarrar', 'pulo'].map((q) => [q, () => heroi.pede(q)])), provoca: () => heroi.provocar(), esquiva: () => heroi.pede('esquiva', direcao()) };
+const MAPA = { KeyJ: 'soco', KeyK: 'chute', KeyL: 'habilidade', KeyU: 'agarrar', ShiftLeft: 'esquiva', ShiftRight: 'esquiva', Space: 'pulo', KeyT: 'provoca' };
 const acende = (a, on) => { const b = $(`#botoes [data-a=${a}]`); if (b) b.classList.toggle('on', on); };
 addEventListener('keydown', (e) => {
-  if (e.target.matches?.('input')) return;
+  if (e.target.matches?.('input') || !$('#ajustes').hidden) return; if (ensaio && estado === 'luta') fimEnsaio();
   if (jogando() && /Arrow|Space/.test(e.code)) e.preventDefault();
   if (e.repeat) return; tecla.add(e.code);
-  if (e.code === 'Escape' || e.code === 'KeyP') return estado === 'luta' ? pausar() : estado === 'pausa' && continuar();
+  if (e.code === 'Escape' || e.code === 'KeyP') return estado === 'luta' ? pausar() : estado === 'pausa' ? continuar() : /vs|torre|resultado/.test(estado) ? abrirMenu() : estado === 'visual' && $('#pronto').click();
   if (e.code === 'KeyQ') acende('defesa', true);
   if (jogando() && MAPA[e.code]) { comando[MAPA[e.code]](); acende(MAPA[e.code], true); }
 });
@@ -100,18 +115,18 @@ function direcao() {
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
   const s = Math.sin(giro), c = Math.cos(giro); return V(s * y - c * x, 0, c * y + s * x);
 }
-const tela = $('#jogo'); let arrasta = null, rodaMenu = 0;
+const tela = $('#jogo'); let arrasta = null;
 const area = $('#stick'), pino = $('#stick i'); let dedo = null;
 const mexe = (e) => { const r = area.getBoundingClientRect(), R = r.width * 0.36; let x = e.clientX - dedo.x, y = e.clientY - dedo.y; const l = Math.hypot(x, y) || 1, k = Math.min(1, R / l); x *= k; y *= k; pino.style.transform = `translate(${x}px,${y}px)`; const f = Math.hypot(x, y) / R; stick.x = f < 0.12 ? 0 : x / R; stick.y = f < 0.12 ? 0 : -y / R; };
 tela.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse') { if (jogando()) { if (e.button === 0) comando.soco(); if (e.button === 2) defBotao = true; return; } } else if (!toque) corpo.classList.add('toque');
   const r = area.getBoundingClientRect();
-  if (jogando() && e.pointerType !== 'mouse' && !dedo && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.35) { const cx = r.left + r.width / 2, cy = r.top + r.height / 2, perto = Math.hypot(e.clientX - cx, e.clientY - cy) < r.width * 0.75; dedo = { id: e.pointerId, x: perto ? cx : e.clientX, y: perto ? cy : e.clientY }; mexe(e); }
-  else arrasta = { id: e.pointerId, x: e.clientX };
+  if (jogando() && e.pointerType !== 'mouse' && !dedo && (opcoes.canhoto ? e.clientX > innerWidth * 0.55 : e.clientX < innerWidth * 0.45) && e.clientY > innerHeight * 0.35) { const cx = r.left + r.width / 2, cy = r.top + r.height / 2, perto = Math.hypot(e.clientX - cx, e.clientY - cy) < r.width * 0.75; dedo = { id: e.pointerId, x: perto ? cx : e.clientX, y: perto ? cy : e.clientY }; mexe(e); }
+  else arrasta = { id: e.pointerId, x: e.clientX, x0: e.clientX, y0: e.clientY, t: e.timeStamp };
   try { tela.setPointerCapture(e.pointerId); } catch { /* ok */ }
 });
-tela.addEventListener('pointermove', (e) => { if (dedo?.id === e.pointerId) mexe(e); else if (arrasta?.id === e.pointerId) { if (estado === 'visual' || estado === 'menu') rodaMenu += (e.clientX - arrasta.x) * 0.01; arrasta.x = e.clientX; } });
-const larga = (e) => { if (e.button === 2) defBotao = false; if (dedo?.id === e.pointerId) { dedo = null; stick.x = stick.y = 0; pino.style.transform = ''; } if (arrasta?.id === e.pointerId) arrasta = null; };
+tela.addEventListener('pointermove', (e) => { if (dedo?.id === e.pointerId) mexe(e); else if (arrasta?.id === e.pointerId) { if (estado in PALCOS && estado !== 'vs') { const d = (e.clientX - arrasta.x) * 0.01; palco.roda += d; palco.vroda = d * 40; palco.alvo = null; } arrasta.x = e.clientX; } });
+const larga = (e) => { if (e.button === 2) defBotao = false; if (dedo?.id === e.pointerId) { dedo = null; stick.x = stick.y = 0; pino.style.transform = ''; } if (arrasta?.id === e.pointerId) { if (estado in PALCOS && e.type === 'pointerup' && Math.hypot(e.clientX - arrasta.x0, e.clientY - arrasta.y0) < 9 && e.timeStamp - arrasta.t < 450) tocaPalco(e.clientX, e.clientY); arrasta = null; } };
 tela.addEventListener('pointerup', larga); tela.addEventListener('pointercancel', larga);
 addEventListener('contextmenu', (e) => e.preventDefault());
 document.querySelectorAll('#botoes button').forEach((b) => {
@@ -121,14 +136,14 @@ document.querySelectorAll('#botoes button').forEach((b) => {
 });
 
 // ---------- adversário ----------
-const ia = { t: 0, faz: 'chega', lado: 1, plano: '', cadeia: 0 };
+const ia = { nivel: NIVEIS.guerreiro, t: 0, faz: 'chega', lado: 1, plano: '', cadeia: 0 };
 /** Sequência inteira ou cortada no meio, sorteada entre as da natureza. */
-const sorteiaPlano = (id) => { const f = Object.keys(KITS[id]).filter((k) => /^[SC]+$/.test(k) && !['S', 'C'].some((q) => KITS[id][k + q])), p = f[Math.floor(Math.random() * f.length)]; return Math.random() < 0.55 ? p : p.slice(0, 1 + Math.floor(Math.random() * p.length)); };
+const sorteiaPlano = (id) => { const f = Object.keys(KITS[id]).filter((k) => /^[SC]+$/.test(k) && !['S', 'C'].some((q) => KITS[id][k + q])), p = f[Math.floor(Math.random() * f.length)]; return Math.random() < ia.nivel.inteiro ? p : p.slice(0, 1 + Math.floor(Math.random() * p.length)); };
 function pensar(dt) {
-  const e = rival, h = heroi; e.foco = true; e.mov.set(0, 0, 0); if (e.morto || h.morto || estado !== 'luta') { e.defende = false; return; }
-  const d = h.p.clone().sub(e.p).setY(0), L = d.length(); d.normalize(); ia.t -= dt; const ameaca = GOLPE.test(h.acao || '') && h.b.tAcao > 0.06 && L < 3 + e.folga;
-  if (ameaca && !e.ocupado && !ia.viu) { ia.viu = true; const s = Math.random(); const [guarda, foge] = e.nat.baluarte ? [0.5, 0.55] : e.nat.vapor || e.nat.navalha ? [0.18, 0.5] : [0.34, 0.44]; if (s < guarda) { ia.faz = 'defende'; ia.t = 0.7; if (Math.random() < 0.8) e.foraGuarda = 0; } else if (s < foge) e.esquivar(d.clone().negate()); } else if (!h.acao) ia.viu = false; // poucas vezes ele ergue a guarda na hora exata de aparar
-  if (h.acao === 'habilidade' && h.b.tAcao > (h.nat.investida || h.nat.jato || h.nat.vulto ? 0.16 : 0.32) && !e.ocupado && !ia.saiu) { ia.saiu = true; if (Math.random() < 0.4) e.esquivar(V(-d.z, 0, d.x).multiplyScalar(ia.lado)); } else if (h.acao !== 'habilidade') ia.saiu = false;
+  const e = rival, h = heroi, N = ia.nivel; e.foco = true; e.mov.set(0, 0, 0); if (e.morto || h.morto || estado !== 'luta') { e.defende = false; return; }
+  const d = h.p.clone().sub(e.p).setY(0), L = d.length(); d.normalize(); ia.t -= dt; if (h.acao === 'tombo') ia.caiu = true; if (h.acao === 'tombo' && L < 3.6 && /^gesto/.test(e.acao || '')) e.b.soltar(); const ameaca = GOLPE.test(h.acao || '') && h.b.tAcao > 0.06 && L < 3 + e.folga;
+  if (ameaca && !e.ocupado && !ia.viu) { ia.viu = true; const s = Math.random(); const [guarda, foge] = e.nat.baluarte ? [0.5, 0.55] : e.nat.vapor || e.nat.navalha ? [0.18, 0.5] : [0.34, 0.44]; if (s < guarda * N.reage) { ia.faz = 'defende'; ia.t = 0.7; if (Math.random() < 0.8) e.foraGuarda = 0; } else if (s < foge * N.reage) e.esquivar(d.clone().negate()); } else if (!h.acao) ia.viu = false; // poucas vezes ele ergue a guarda na hora exata de aparar
+  if (h.acao === 'habilidade' && h.b.tAcao > (h.nat.investida || h.nat.jato || h.nat.vulto ? 0.16 : 0.32) && !e.ocupado && !ia.saiu) { ia.saiu = true; if (Math.random() < 0.4 * N.reage) e.esquivar(V(-d.z, 0, d.x).multiplyScalar(ia.lado)); } else if (h.acao !== 'habilidade') ia.saiu = false;
   if (e.cadeia && e.cadeia !== ia.cadeia) { ia.cadeia = e.cadeia; if (Math.random() < 0.55) ia.emenda = 0.12 + Math.random() * 0.12; } else if (!e.cadeia && !/^habilidade/.test(e.acao || '')) ia.cadeia = 0; // continua a habilidade em cadeia
   if (ia.emenda > 0) { ia.emenda -= dt; if (ia.emenda <= 0) e.pede('habilidade'); }
   if (ia.t <= 0) {
@@ -136,6 +151,7 @@ function pensar(dt) {
     const { cone, poca, investida, jato, vulto } = e.nat, reta = investida ? investida.veloc * investida.dura : jato ? jato.alcance + 1 : vulto ? vulto.alcance : 99, pode = e.en >= CUSTO.habilidade; ia.atravessa = Math.random() < 0.4;
     if (L > 4.6) { ia.faz = s < 0.28 && pode && !poca && (!cone || L < cone.alcance - 0.4) && L < reta ? 'habilidade' : 'chega'; ia.t = 0.8; } else if (L > 2.3 + e.folga) { ia.faz = (cone || investida || jato || vulto || (poca && L < 3.6)) && pode && s < 0.24 ? 'habilidade' : s < 0.62 ? 'chega' : 'rodeia'; ia.t = 0.4 + Math.random() * 0.5; }
     else { ia.faz = poca && pode && Math.random() < 0.2 ? 'habilidade' : h.defende && s < 0.45 ? 'agarra' : s < 0.6 ? 'bate' : s < 0.68 ? 'agarra' : s < 0.8 ? 'recua' : s < 0.92 ? 'rodeia' : 'defende'; ia.t = ia.faz === 'bate' ? 1 + Math.random() * 0.7 : 0.6; if (ia.faz === 'bate') { ia.plano = sorteiaPlano(e.id); ia.passo = 0; } }
+    ia.t *= N.ritmo; if (L > 3.4 && ia.caiu && Math.random() < 0.5) { ia.faz = 'para'; ia.t = 1.3; e.provocar(); } ia.caiu = false; // depois de derrubar, às vezes provoca
     if (ia.faz === 'habilidade') e.habilidade(); if (ia.faz === 'agarra') e.agarrar();
   }
   e.defende = ia.faz === 'defende' && !e.ocupado;
@@ -151,68 +167,115 @@ function pensar(dt) {
 }
 
 // ---------- partida ----------
-const jogo = { tremor: 0, parada: 0, abalado: null, treino: false, heroi: null };
-let estado = 'menu', treino = false, round = 1, relogio = 0, combo = 0, tCombo = 0, lento = false, heroi, rival, fila = [];
-const TCOMBO = 2;
+const jogo = { tremor: 0, parada: 0, abalado: null, treino: false, heroi: null, dano: 0.7 };
+let estado = 'menu', tipo = 'luta', treino = false, andar = 0, round = 1, alvoPts = 2, relogio = 0, combo = 0, tCombo = 0, heroi, rival, telas, fila = [], ensaio = null, corrida = null, conta = {}, vencedor = null;
+const TCOMBO = 2, ANDARES = 6, treinoOp = { get on() { return treino; }, rival: 'parado' };
 const depois = (s, f) => fila.push({ s, f });
-const avisa = (t, s = 1.1) => { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('on'), s * 1000); };
-function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', e === 'pausa' ? 'menu pausado' : e].join(' '); if (e !== 'luta') soltaTeclas(); }
-function pontos() { [heroi, rival].forEach((l, i) => { $('#pts' + i).innerHTML = treino ? '' : [0, 1].map((k) => `<i class="${l.pts > k ? 'v' : ''}"></i>`).join(''); }); }
+const avisa = (t, s = 1.1) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('longo', t.length > 13); a.classList.add('on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('on'), s * 1000); };
+function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.volume ? '' : 'calado', e].join(' '); if (e !== 'luta') soltaTeclas(); }
+/** Põe as preferências em prática. */
+function aplicaOpcoes() { if (mestre) mestre.gain.value = opcoes.volume; luzes.hora(opcoes.hora); luzes.leve(opcoes.leve); medir(); modo(estado); }
+function pontos() { [heroi, rival].forEach((l, i) => { $('#pts' + i).innerHTML = treino || alvoPts < 2 ? '' : [0, 1].map((k) => `<i class="${l.pts > k ? 'v' : ''}"></i>`).join(''); }); }
 function comecarRound() {
-  fila = []; fx.limpa(); jogo.parada = jogo.tremor = 0; heroi.nasce(1, -3, 0); rival.nasce(-0.6, 3, Math.PI); heroi.encara(99); rival.encara(99);
-  combo = 0; ia.t = 0.8; ia.faz = 'chega'; ia.emenda = 0; ia.passo = 9; giro = heroi.dir; pontos(); modo('intro');
-  avisa(treino ? 'Treino livre' : 'Round ' + round, 1.2); depois(treino ? 0.6 : 1.4, () => { modo('luta'); som('gongo'); if (!treino) avisa('Lute!', 0.7); });
+  fila = []; fx.limpa(); ensaio = null; jogo.parada = jogo.tremor = 0; heroi.nasce(1, -3, 0); rival.nasce(-0.6, 3, Math.PI); heroi.encara(99); rival.encara(99);
+  combo = 0; $('#combo').classList.remove('on'); ia.t = 0.8; ia.faz = 'chega'; ia.emenda = 0; ia.passo = 9; ia.caiu = false; giro = heroi.dir; pontos(); modo('intro');
+  avisa(treino ? 'Treino' : tipo === 'torre' ? andar + 1 + 'º andar' : 'Round ' + round, 1.2); depois(treino ? 0.6 : 1.4, () => { modo('luta'); som('gongo'); if (!treino) avisa('Lute!', 0.7); });
 }
+/** Comemoração de quem venceu: a marca registrada ou o gesto escolhido no guarda-roupa. */
+const festeja = (l) => { const v = l.b.visual.vitoria; l.b.fazer(!v || v === 'propria' ? 'vitoria' : 'gesto_' + v); };
 function fimRound() {
   const g = heroi.morto ? (rival.morto ? null : rival) : heroi; modo('fim'); for (const q of fx.pocas) q.fim = true; if (g) { g.pts++; g.defende = false; } som('gongo'); pontos();
-  avisa(!g ? 'Empate' : 'K.O.', 1.4); depois(0.9, () => g && !g.morto && g.b.fazer('vitoria'));
-  depois(3.4, () => { if (g?.pts >= 2) { avisa(g === heroi ? 'Vitória' : 'Derrota', 2); depois(2.4, () => { heroi.pts = rival.pts = 0; round = 1; abrirMenu(g === heroi ? 'Você venceu. Quer lutar de novo?' : 'Não foi desta vez. Tente de novo.'); }); } else { round++; comecarRound(); } });
+  avisa(!g ? 'Empate' : g === heroi && heroi.hp >= 100 ? 'Perfeito!' : 'K.O.', 1.4); depois(0.9, () => g && !g.morto && festeja(g));
+  depois(2.9, () => { if (g?.pts >= alvoPts) fimPartida(g); else { round++; comecarRound(); } });
 }
-function iniciar(t) {
-  try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { audio = null; }
-  if (corpo.classList.contains('toque')) { try { document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch { /* sem tela cheia */ } }
-  treino = jogo.treino = t; round = 1; heroi.pts = rival.pts = 0; rival.b.raiz.visible = true; comecarRound();
+const relogioDe = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function fimPartida(g) {
+  const venceu = g === heroi, id = escolha.eu, novoCombo = conta.maior > recordes.combo; vencedor = g; if (venceu) recordes.vitorias++; else recordes.derrotas++; if (novoCombo) recordes.combo = conta.maior;
+  let titulo = venceu ? 'Vitória' : 'Derrota', sub = `${NATUREZAS[escolha.eu].nome} contra ${rival.apelido || rival.nat.nome}`; const de = () => abrirMenu();
+  let botoes = [[venceu ? 'Outra vez' : 'Revanche', () => iniciar(tipo, andar)], ['Trocar rival', () => { abrirMenu(); $('#lutar').click(); }], ['Início', de]];
+  if (tipo === 'torre') {
+    const feitos = recordes.torre[id] || 0, topo = venceu && andar === ANDARES - 1; if (venceu && andar >= feitos) recordes.torre[id] = andar + 1; sub = venceu ? `${andar + 1}º andar vencido.` : `Você caiu no ${andar + 1}º andar.`;
+    if (topo) { titulo = 'Topo da Torre'; sub = feitos < ANDARES ? 'O acabamento Ouro está liberado no visual.' : 'A torre é sua de novo.'; som('estrela'); }
+    botoes = [venceu && !topo ? ['Próximo andar', () => iniciar('torre', andar + 1)] : [venceu ? 'Outra vez' : 'Tentar de novo', () => iniciar('torre', andar)], ['Torre', () => { abrirMenu(); $('#torre-b').click(); }], ['Início', de]]; if (topo && feitos < ANDARES) botoes.unshift(['Vestir ouro', () => { visuais[id].acabamento = 'ouro'; heroi.b.vestir(visuais[id]); guarda(); abrirMenu(); $('#visual').click(); }]);
+  }
+  grava('arena-personagem-recordes', recordes); telas.resultado({ venceu, titulo, sub, dados: [['Dano', Math.round(conta.dano)], ['Maior combo', 'x' + conta.maior + (novoCombo ? ' recorde' : ''), novoCombo], ['Aparos', conta.aparos], ['Tempo', relogioDe(conta.tempo)]], botoes });
+  Object.assign(palco, { roda: 0, vroda: 0, gira: false, y: 1.35, z: 1, alvo: 0.35 }); modo('resultado');
 }
-function abrirMenu(txt) { treino = jogo.treino = false; modo('menu'); $('#sub').textContent = txt; $('#lutar').textContent = 'Lutar'; rodaMenu = 0; desenhaEscolha(); heroi.nasce(0, 0, -0.8); heroi.foco = false; rival.b.raiz.visible = false; heroi.b.fazer('pose'); rival.nasce(0, -9, 0); }
-function pausar() { modo('pausa'); $('#sub').textContent = 'Jogo pausado.'; $('#lutar').textContent = 'Continuar'; }
+/** Os seis andares da torre: os outros cinco corpos e, no topo, a sombra de quem está subindo. */
+function andares(id) {
+  const sombra = { ...copia(NATUREZAS[id].rival), pele: '#2b2838', rosto: '#443c55', junta: '#1c1926', energia: '#b48aff', acabamento: 'neon', aura: { op: 'brasas', cor: null } }, i = Object.keys(NATUREZAS).indexOf(id), ids = Object.keys(NATUREZAS);
+  return [...Array.from({ length: 5 }, (_, k) => ids[(i + 1 + k) % 6]).map((x) => ({ id: x, nome: NATUREZAS[x].nome, visual: NATUREZAS[x].rival })), { id, nome: 'Sua sombra', visual: sombra, sombra: true }];
+}
+const mede = (k, a, b) => a + (b - a) * k, nivelDoAndar = (n) => { const k = n / (ANDARES - 1), { aprendiz: a, mestre: m } = NIVEIS; return Object.fromEntries(['dano', 'reage', 'ritmo', 'inteiro'].map((q) => [q, mede(k, a[q], m[q])])); };
+/** `t`: 'luta' (melhor de três), 'torre' (um round no andar `n`) ou 'treino'. */
+function iniciar(t, n = 0) {
+  ligaSom(); if (corpo.classList.contains('toque')) { try { document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch { /* sem tela cheia */ } }
+  tipo = t; andar = n; treino = jogo.treino = t === 'treino'; alvoPts = t === 'torre' ? 1 : 2; const a = t === 'torre' ? andares(escolha.eu)[n] : { id: escolha.rival, visual: NATUREZAS[escolha.rival].rival }; rival.vira(a.id, a.visual); rival.apelido = a.nome;
+  ia.nivel = t === 'torre' ? nivelDoAndar(n) : NIVEIS[opcoes.nivel]; jogo.dano = ia.nivel.dano; round = 1; heroi.pts = rival.pts = 0; conta = { dano: 0, maior: 0, aparos: 0, tempo: 0 }; corrida = null; heroi.b.raiz.visible = rival.b.raiz.visible = true; if (treino) { treinoOp.rival = 'parado'; telas.provas(); } comecarRound();
+}
+function abrirMenu(txt) {
+  treino = jogo.treino = false; ensaio = corrida = null; fila = []; fx.limpa(); jogo.parada = jogo.tremor = 0; rival.vira(escolha.rival, NATUREZAS[escolha.rival].rival); rival.apelido = null; Object.assign(palco, { roda: 0, vroda: 0, gira: false, y: 1.35, z: 1, alvo: null }); modo('menu'); noPalco(heroi);
+  telas.inicio(txt || (recordes.vitorias ? `${recordes.vitorias} ${recordes.vitorias > 1 ? 'vitórias' : 'vitória'}, maior combo x${recordes.combo}` : 'Escolha um lutador.'));
+}
+/** Deixa só um dos dois no palco, na pose de repouso. */
+function noPalco(l) { const o = l === heroi ? rival : heroi; l.nasce(0, -0.8, 0); l.dir = 0; l.foco = false; l.b.raiz.visible = true; o.nasce(0, -9, 0); o.b.raiz.visible = false; l.b.fazer('pose'); }
+function troca(quem, id) { escolha[quem] = id; guarda(); if (quem === 'eu') { heroi.vira(id, visuais[id]); noPalco(heroi); icone(); } else { rival.vira(id, NATUREZAS[id].rival); if (estado === 'vs') noDuelo(); else rival.b.raiz.visible = false; } }
+/** Os dois frente a frente, na tela de escolha do rival. */
+function noDuelo() { heroi.nasce(-1.3, 0, Math.PI / 2); rival.nasce(1.3, 0, -Math.PI / 2); heroi.b.raiz.visible = rival.b.raiz.visible = true; heroi.foco = rival.foco = true; }
+function pausar() { modo('pausa'); telas.pausa(); }
 function continuar() { modo('luta'); }
-$('#lutar').onclick = () => (estado === 'pausa' ? continuar() : iniciar(false));
-$('#treino').onclick = () => iniciar(true); $('#pausa').onclick = () => jogando() && pausar();
-$('#lento').onchange = (e) => { lento = e.target.checked; };
-/** Seleção de natureza, para o jogador e para o adversário, com a passiva e a ativa de quem o jogador escolheu. */
-function desenhaEscolha() {
-  for (const [quem, id] of [['eu', '#eu'], ['rival', '#outro']]) $(id).replaceChildren(...Object.entries(NATUREZAS).map(([n, o]) => { const b = document.createElement('button'); b.textContent = o.nome; b.setAttribute('aria-pressed', escolha[quem] === n); b.onclick = () => { escolha[quem] = n; guarda(); if (quem === 'eu') { heroi.vira(n, visuais[n]); heroi.nasce(0, 0, -0.8); heroi.b.fazer('pose'); aba = 'pele'; } else { rival.vira(n, NATUREZAS[n].rival); rival.nasce(0, -9, 0); rival.b.raiz.visible = false; } icone(); desenhaEscolha(); }; return b; }));
-  const n = NATUREZAS[escolha.eu], linha = (t, [nome, txt]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'), c = document.createElement('b'); a.textContent = t; c.textContent = nome; b.append(c, ': ' + txt); d.append(a, b); return d; };
-  $('#tipo').textContent = `${n.tipo}. ${n.resumo}`; $('#dons').replaceChildren(...[['Passiva', n.passiva], ['Ativa', n.ativa]].filter(([, x]) => x).map(([t, x]) => linha(t, x)));
-}
+$('#pausa').onclick = () => estado === 'luta' && pausar();
 const icone = () => $('#botoes [data-a=habilidade] use').setAttribute('href', '#i-' + NATUREZAS[escolha.eu].icone);
-let volta = 'menu';
-$('#visual').onclick = () => { volta = estado; rodaMenu = 0; modo('visual'); desenhaRoupas(); };
-$('#pronto').onclick = () => { modo(volta); };
 
-// ---------- guarda-roupa ----------
-let aba = 'pele';
-function botao(txt, on, f, cor) { const b = document.createElement('button'); b.setAttribute('aria-pressed', on); if (cor) { b.style.background = cor; b.setAttribute('aria-label', 'Cor ' + cor); } else b.textContent = txt; b.onclick = () => { f(); heroi.b.vestir(visuais[escolha.eu]); guarda(); desenhaRoupas(); }; return b; }
-function desenhaRoupas() {
-  const rola = ['#conjuntos', '#abas'].map((q) => [$(q), $(q).scrollLeft]);
-  const id = escolha.eu, nat = NATUREZAS[id], visual = visuais[id], catalogo = modelos[id].catalogo, v = visual[aba], simples = typeof v === 'string', atual = simples ? v : v.cor;
-  $('#conjuntos').replaceChildren(...Object.entries(nat.conjuntos).map(([n, c]) => botao(n, JSON.stringify(c) === JSON.stringify(visual), () => { visuais[id] = copia(c); })));
-  $('#abas').replaceChildren(...Object.entries(nat.abas).map(([id, n]) => botao(n, id === aba, () => { aba = id; })));
-  $('#opcoes').replaceChildren(...(simples ? [] : [...(nat.fixos?.includes(aba) ? [] : [{ opcao: null, rotulo: 'Nada' }]), ...catalogo[aba]].map((o) => botao(o.rotulo, v.op === o.opcao, () => { v.op = o.opcao; }))));
-  const muda = (c) => { if (simples) visual[aba] = c; else v.cor = c; };
-  const cores = (nat.paletas[aba] || nat.paletas['']).map((c) => botao('', c === atual, () => muda(c), c));
-  const l = document.createElement('label'), i = document.createElement('input'); i.type = 'color'; i.id = 'cor-livre'; i.value = atual || '#888888'; i.oninput = () => { muda(i.value); heroi.b.vestir(visual); }; i.onchange = () => { guarda(); desenhaRoupas(); }; l.append(i, 'Outra cor');
-  $('#cores').replaceChildren(...(simples || v.op ? [...cores, l] : []));
-  rola.forEach(([e, x]) => { e.scrollLeft = x; });
+// ---------- demonstração de golpes e desafio do relógio ----------
+/** Mostra uma sequência inteira no rival, que fica parado. No início, a câmera vai para o lado; no treino, os dois se ajeitam na arena. */
+function ensaia(via) {
+  if (ensaio) fimEnsaio(); const menu = estado === 'menu', L = 1.7 + (heroi.nat.raio + NATUREZAS[escolha.rival].raio - 1.28), z = menu ? -0.8 : 0; if (menu) { heroi.nasce(-L / 2, z, Math.PI / 2); rival.nasce(L / 2, z, -Math.PI / 2); } else { const f = dirDe(giro); heroi.nasce(-f.x * L / 2, -f.z * L / 2, giro); rival.nasce(f.x * L / 2, f.z * L / 2, giro + Math.PI); }
+  rival.b.raiz.visible = true; ensaio = { via, i: 0, t: -0.45, fim: 0, menu }; combo = 0;
+}
+function fimEnsaio() { const { menu } = ensaio; ensaio = null; combo = 0; fx.limpa(); if (menu && estado === 'menu') noPalco(heroi); }
+function passoEnsaio(dt) {
+  const e = ensaio, h = heroi, n = e.via.length, q = e.via[e.i]; e.t += dt; h.en = 100; if (e.t < 0) return;
+  if (e.i >= n) { if (!h.acao) e.fim += dt; } else if (q === 'H') { if (e.i ? h.cadeia === e.i && (h.jato ? h.jato.t > 0.2 : h.b.tAcao > 0.2 || !h.acao) : h.solto) { if (h.habilidade()) e.i++; } else if (e.i && !h.acao) e.fim += dt; } else if (e.i ? h.brecha && h.via === e.via.slice(0, e.i) : h.solto) { if (h.bater(q === 'S' ? 'soco' : 'chute')) e.i++; } else if (e.i && !h.acao) e.fim += dt;
+  if (e.fim > 0.75 || e.t > 7) fimEnsaio();
+}
+/** Trinta segundos para tirar o máximo de vida do rival parado. */
+function relogioDeDano() { if (corrida) { corrida = null; telas.provas(); return; } corrida = { t: 30, dano: 0 }; treinoOp.rival = 'parado'; if (ensaio) fimEnsaio(); telas.provas(); avisa('30 segundos!', 0.9); som('gongo'); }
+function passoRelogio(dt) {
+  corrida.t -= dt; $('#pv-tempo').textContent = `${Math.max(0, Math.ceil(corrida.t))} s: ${Math.round(corrida.dano)}`; if (corrida.t > 0) return;
+  const id = escolha.eu, n = Math.round(corrida.dano), antes = recordes.relogio[id] || 0; corrida = null; $('#pv-tempo').textContent = '30 s'; som('gongo'); if (n > antes) { recordes.relogio[id] = n; grava('arena-personagem-recordes', recordes); som('estrela'); } avisa(n > antes ? `Recorde: ${n} de dano` : `${n} de dano (recorde ${antes})`, 2.4);
 }
 
-// ---------- câmera de costas ----------
+// ---------- palco das telas ----------
+const PALCOS = { menu: '#menu .palco', vs: '#vs .palco', torre: '#torre .palco', visual: '#roupas .palco', resultado: '#resultado .palco' }, palco = { roda: 0, vroda: 0, gira: false, y: 1.35, z: 1, alvo: null, py: 1.35, pz: 1, dx: 0, dy: 0 };
+const ator = () => (estado === 'torre' ? rival : estado === 'resultado' ? vencedor : heroi), naTela = (p) => { p.project(camera); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight }; };
+const chaoPalco = (() => { // plataforma hexagonal rente ao chão, com a borda na cor de energia de quem está em cima
+  const g = new T.Group(), m = (r0, r1, op, y) => { const o = new T.Mesh(new T.RingGeometry(r0, r1, 6, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, opacity: op, depthWrite: false, fog: false })); o.position.y = y; g.add(o); return o; }, placa = m(0, 1.34, 0.5, 0.012), borda = m(1.3, 1.38, 1, 0.016), fora = m(1.56, 1.59, 0.55, 0.014); placa.material.color.set('#1d1e3c'); cena.add(g);
+  return (t) => { const a = ator(); g.visible = (/menu|visual|torre/.test(estado) && !ensaio); if (!g.visible) return; g.position.set(a.p.x, 0, a.p.z); fora.rotation.y = t * 0.25; for (const o of [borda, fora]) o.material.color.set(a.b.visual.energia || '#6fe6ff'); };
+})();
+let toques = 0, tToque = 0;
+function tocaPalco(x, y) {
+  const a = ator(), p = V(), topo = (a.b.osso('Head', p), naTela(p)), pe = naTela(a.p.clone()), h = pe.y - topo.y; if (Math.abs(x - pe.x) > h * 0.42 || y < topo.y - h * 0.2 || y > pe.y + h * 0.08) return;
+  $('#dica')?.classList.add('foi'); cutuca(x < pe.x ? -1 : 1, (pe.y - y) / h);
+}
+/** O lutador reage ao toque: um gesto, um golpe ou, com insistência, fica tonto. */
+function cutuca(lado = 1, alto = 0.7) {
+  if (ensaio || estado === 'vs') return; const a = ator(), b = a.b; toques = relogio - tToque < 0.9 ? toques + 1 : 1; tToque = relogio;
+  const p = a.p.clone().setY(0.2 + alto * 2); fx.anel(p, b.cor.energia.value, 0.2, 0.85, 0.35); fx.estilhaca(p, 7, ['#' + b.cor.energia.value.getHexString(), '#ffffff'], { f: 3.4, t: 0.09, d: 0.45, g: 4 });
+  if (a.tonto > 0) return; if (toques >= 6) { toques = 0; a.tonto = 1.7; b.fazer('atordoado'); fx.atordoa(a); som('quebra'); return; }
+  if (toques > 1) { b.sente(lado * 0.8, -1, 0.75, alto > 0.75 ? 'cabeca' : alto > 0.35 ? 'barriga' : 'perna'); som('bloqueio'); return; }
+  const gestos = ['propria', 'chamar', 'peito', 'reverencia', 'gargalhada', 'pescoco', 'punho'], golpes = Object.keys(a.kit).filter((k) => /^[SC]+$/.test(k)); if (Math.random() < 0.5) { b.fazer('gesto_' + gestos[Math.floor(Math.random() * gestos.length)]); som('provoca'); } else a.golpear(golpes[Math.floor(Math.random() * golpes.length)]);
+}
+
+// ---------- câmera ----------
 let desvia = 0; const posCam = V(0, 2, 8), olho = V(0, 1.4, 0);
 function filmar(dt) {
-  const retrato = camera.aspect < 1; let p, o, k = 9, desvio = [0, 0];
-  if (estado === 'menu' || estado === 'visual') {
-    const d = retrato ? 8 : 5.4, a = heroi.dir - rodaMenu + (estado === 'menu' ? 0.5 : 0.2); p = heroi.p.clone().add(V(Math.sin(a) * d, 1.35, Math.cos(a) * d)); o = heroi.p.clone().add(V(0, 1.35, 0)); k = 6;
-    desvio = retrato ? [0, estado === 'menu' ? 0.2 : 0.23] : [estado === 'menu' ? -Math.max(0.19, Math.min(0.3, 190 / innerWidth)) : Math.min(0.25, 200 / innerWidth), 0];
+  const retrato = camera.aspect < 1, W = innerWidth, H = innerHeight; let p, o, k = 9, dx = 0, dy = 0;
+  if (estado in PALCOS) {
+    // enquadra pelo espaço livre entre os painéis da tela
+    const r = $(PALCOS[estado]).getBoundingClientRect(), A = ator(), dupla = estado === 'vs' || ensaio, q = palco, larg = dupla ? 4.4 : 2.15, alt = dupla ? 3.1 : 2.95; if (q.gira) q.roda += dt * 0.7; q.vroda *= Math.exp(-3.2 * dt); if (!arrasta) q.roda += q.vroda * dt; if (q.alvo !== null) q.roda += Math.atan2(Math.sin(-q.alvo - q.roda), Math.cos(-q.alvo - q.roda)) * amort(5, dt);
+    q.py += (q.y - q.py) * amort(6, dt); q.pz += (q.z - q.pz) * amort(6, dt); const z = dupla ? 1 : q.pz, y = dupla ? 1.35 : q.py, d = Math.max(alt * H / (0.9326 * Math.max(60, r.height) * 0.92), larg * H / (0.9326 * Math.max(60, r.width))) * z, a = dupla ? 0 : A.dir - q.roda + (estado === 'menu' ? 0.45 : 0);
+    const c = estado === 'vs' ? V(0, 0, 0) : ensaio ? V((heroi.p.x + rival.p.x) / 2, 0, -0.8) : V(A.p.x, 0, A.p.z); p = c.clone().add(V(Math.sin(a) * d, y + 0.05, Math.cos(a) * d)); o = c.setY(y); k = 7; dx = 0.5 - (r.left + r.width / 2) / W; dy = 0.5 - (r.top + r.height / 2) / H;
   } else {
     const r = rival, vivo = !r.morto, L = Math.hypot(r.p.x - heroi.p.x, r.p.z - heroi.p.z);
     if (vivo && L > 0.8 && !heroi.pego && !r.pego) giro += difAng(Math.atan2(r.p.x - heroi.p.x, r.p.z - heroi.p.z), giro) * amort(L < 2 ? 3 : 5, dt);
@@ -221,9 +284,21 @@ function filmar(dt) {
     o = heroi.p.clone().add(V(0, 1.42 - heroi.p.y * 0.4, 0)).addScaledVector(lado, retrato ? 0.35 : 0.95); p = o.clone().addScaledVector(f, -D); p.y += 0.62; o.addScaledVector(f, 3);
     const q = Math.hypot(p.x, p.z); if (q > RAIO + 1.6) { p.x *= (RAIO + 1.6) / q; p.z *= (RAIO + 1.6) / q; }
   }
-  posCam.lerp(p, amort(k, dt)); olho.lerp(o, amort(k + 3, dt)); camera.position.copy(posCam);
-  if (jogo.tremor > 0.001) { camera.position.add(V(Math.random() - 0.5, Math.random() - 0.5, 0).multiplyScalar(jogo.tremor)); jogo.tremor *= Math.exp(-9 * dt); }
-  camera.fov = retrato ? 58 : 50; camera.setViewOffset(innerWidth, innerHeight, desvio[0] * innerWidth, desvio[1] * innerHeight, innerWidth, innerHeight); camera.lookAt(olho);
+  posCam.lerp(p, amort(k, dt)); olho.lerp(o, amort(k + 3, dt)); camera.position.copy(posCam); palco.dx += (dx - palco.dx) * amort(9, dt); palco.dy += (dy - palco.dy) * amort(9, dt);
+  if (jogo.tremor > 0.001) { if (opcoes.tremor) camera.position.add(V(Math.random() - 0.5, Math.random() - 0.5, 0).multiplyScalar(jogo.tremor)); jogo.tremor *= Math.exp(-9 * dt); }
+  camera.fov = retrato && !(estado in PALCOS) ? 58 : 50; camera.setViewOffset(W, H, palco.dx * W, palco.dy * H, W, H); camera.lookAt(olho); camera.updateMatrixWorld();
+}
+
+// ---------- fotos ----------
+const camFoto = new T.PerspectiveCamera(26, 1, 0.1, 60), fundoFoto = new T.Color();
+/** Fotografa o herói com outro visual num canto da tela e copia para `quadro`, antes de o jogo desenhar por cima. */
+function fotografa(quadro, visual, { y = 1.35, d = 6.6, a = 0.45, fov = 26, fundo = '#23244a' } = {}) {
+  const b = heroi.b, W = quadro.width, H = quadro.height, pr = render.getPixelRatio(), atual = b.visual, some = cena.children.filter((o) => o.visible && o !== b.raiz && !o.isLight), [fu, sombra] = [cena.background, render.shadowMap.autoUpdate], g = b.raiz.rotation.y + a, p = b.raiz.position, c = camFoto;
+  if (visual !== atual) b.vestir(visual); some.forEach((o) => { o.visible = false; }); cena.background = fundoFoto.set(fundo); render.shadowMap.autoUpdate = false;
+  c.fov = fov; c.aspect = W / H; c.position.set(p.x + Math.sin(g) * d, p.y + y + 0.12, p.z + Math.cos(g) * d); c.lookAt(p.x, p.y + y, p.z); c.updateProjectionMatrix();
+  render.setViewport(0, 0, W / pr, H / pr); render.setScissor(0, 0, W / pr, H / pr); render.setScissorTest(true); render.render(cena, c);
+  quadro.getContext('2d').drawImage(render.domElement, 0, render.domElement.height - H, W, H, 0, 0, W, H);
+  render.setScissorTest(false); render.setViewport(0, 0, innerWidth, innerHeight); render.shadowMap.autoUpdate = sombra; cena.background = fu; some.forEach((o) => { o.visible = true; }); if (visual !== atual) b.vestir(atual);
 }
 
 // ---------- laço ----------
@@ -232,13 +307,18 @@ function passo(dt) {
   // parada no impacto: os dois congelam pelos quadros do golpe, e quem apanhou vibra
   if (jogo.parada > 0) { const k = Math.min(jogo.parada, dt); jogo.parada -= k; dt -= k; const b = jogo.abalado?.b; if (jogo.parada > 1e-6) { if (b) { b.vibra = b.vibra > 0 ? -0.03 : 0.03; b.corpo.position.x = b.vibra; } return; } jogo.parada = 0; if (b) b.corpo.position.x = 0; if (dt < 1e-5) return; }
   for (const f of fila.splice(0)) { f.s -= dt; if (f.s <= 0) f.f(); else fila.push(f); }
-  const lutando = /luta|intro|fim/.test(estado);
+  if (ensaio) passoEnsaio(dt); const lutando = /luta|intro|fim|vs/.test(estado) || !!ensaio, solo = /menu|visual|torre|resultado/.test(estado) && !ensaio;
   heroi.mov.copy(jogando() ? direcao() : V()); heroi.foco = lutando; heroi.defende = jogando() && !heroi.ocupado && heroi.noChao && (defBotao || tecla.has('KeyQ'));
-  if (treino) { rival.mov.set(0, 0, 0); rival.foco = true; rival.defende = false; if (rival.eras < -1.5 && !rival.marcas && !rival.poca) rival.hp = Math.min(100, rival.hp + 40 * dt); if (rival.hp < 25) rival.hp = 25; heroi.en = Math.min(100, heroi.en + 14 * dt); } else pensar(dt);
-  heroi.passo(dt); rival.passo(dt);
+  if (treino || ensaio) {
+    const modoR = ensaio ? 'parado' : treinoOp.rival; if (modoR === 'luta') pensar(dt); else { rival.mov.set(0, 0, 0); rival.foco = true; rival.defende = modoR === 'defende' && !rival.ocupado; if (rival.defende) rival.en = 100; }
+    if (rival.eras < -1.5 && !rival.marcas && !rival.poca) rival.hp = Math.min(100, rival.hp + 40 * dt); const piso = corrida ? 70 : 25; if (rival.hp < piso) rival.hp = piso; heroi.en = Math.min(100, heroi.en + 14 * dt); if (modoR === 'luta' && heroi.hp < 30) heroi.hp = Math.min(100, heroi.hp + 70);
+  } else pensar(dt);
+  const vida = rival.hp; heroi.passo(dt); rival.passo(dt); heroi.aura.passo(dt, heroi); rival.aura.passo(dt, rival); const dano = Math.max(0, vida - rival.hp);
+  if (estado === 'luta') { conta.tempo += dt; conta.dano += dano; if (corrida && !ensaio) { corrida.dano += dano; passoRelogio(dt); } }
+  if (solo) { const a = ator(); if (a && !a.morto && !a.tonto && !a.b.acao) { if (estado === 'resultado') { if ((a.descanso = (a.descanso || 0) + dt) > 1.6) { a.descanso = 0; festeja(a); } } else a.b.fazer('pose'); } if (a && estado !== 'resultado') { const v = a.acao === 'pose' ? amort(5, dt) : 0; a.p.x -= a.p.x * v; a.p.z += (-0.8 - a.p.z) * v; a.dir += difAng(0, a.dir) * v; } }
   const d = rival.p.clone().sub(heroi.p); d.y = 0; const L = d.length() || 1, MIN = heroi.nat.raio + rival.nat.raio; if (L < MIN && Math.abs(rival.p.y - heroi.p.y) < 1.8 && !rival.morto && !heroi.morto && !heroi.pego && !rival.pego && !heroi.vulto && !rival.vulto) { d.multiplyScalar((MIN - L) / L / 2); rival.p.add(d); heroi.p.sub(d); }
   if (estado === 'luta' && !treino && (heroi.morto || rival.morto)) fimRound();
-  tCombo -= dt; if (tCombo <= 0 && combo) { combo = 0; $('#combo').classList.remove('on'); }
+  tCombo -= dt; if (tCombo <= 0 && combo) { combo = 0; $('#combo').classList.remove('on'); } telas.passo(dt);
 }
 const ESC = (id, x) => { $(id).style.transform = `scaleX(${limita(x, 0, 1)})`; }, atraso = [100, 100], acidos = ['0', '0'], cargas = ['0', '0'], tp = V();
 /** Contador de cada passiva, em três hexágonos: [acesos, tempo que resta (0 a 1), completo]. */
@@ -252,8 +332,8 @@ let antes = performance.now();
 function quadro(agora) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora; relogio += dt;
-  const ds = lento && !/menu|visual/.test(estado) ? dt * 0.25 : dt, preso = jogo.parada > 0;
-  if (!window.__arena.congela) { passo(ds); fx.passo(estado === 'pausa' ? 0 : preso ? ds * 0.35 : ds, RAIO + 1); } filmar(dt); luzes(relogio, heroi.p); hud(dt); render.render(cena, camera);
+  const ds = opcoes.lento && !(estado in PALCOS && !ensaio) ? dt * 0.25 : dt, preso = jogo.parada > 0;
+  if (!window.__arena.congela) { passo(ds); fx.passo(estado === 'pausa' ? 0 : preso ? ds * 0.35 : ds, RAIO + 1); } filmar(dt); luzes(relogio, estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : heroi.p); chaoPalco(relogio); hud(dt); render.render(cena, camera);
 }
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); });
 
@@ -263,8 +343,17 @@ const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: 
 for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id]; for (const s in e) modelos[id].catalogo[s] = e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo })); }
 const Lutador = criarLutador({ cena, fx, som, jogo, modelos }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
 heroi.rival = rival; rival.rival = heroi; jogo.heroi = heroi;
-heroi.aoAcertar = () => { combo++; tCombo = TCOMBO; const c = $('#combo'); $('#cn').textContent = 'x' + combo; c.classList.toggle('on', combo > 1); c.classList.remove('bate'); void c.offsetWidth; c.classList.add('bate'); };
+heroi.aoAcertar = (g) => {
+  combo++; tCombo = TCOMBO; if (estado === 'luta') conta.maior = Math.max(conta.maior || 0, combo); const c = $('#combo'); $('#cn').textContent = 'x' + combo; c.classList.toggle('on', combo > 1); c.classList.remove('bate'); void c.offsetWidth; c.classList.add('bate');
+  if (treino) { const h = /^habilidade(\d?)/.exec(heroi.acao || ''); telas.acertou(g?.via || 'H'.repeat(h ? +(h[1] || 1) : heroi.etapa + 1)); } if (opcoes.vibra && corpo.classList.contains('toque')) navigator.vibrate?.(g?.forte ? 35 : 14);
+};
+heroi.aoAparar = () => { conta.aparos = (conta.aparos || 0) + 1; };
 heroi.semEnergia = () => { const e = $('.vida'); e.classList.remove('falta'); void e.offsetWidth; e.classList.add('falta'); };
-abrirMenu('Vença dois rounds contra o adversário ou treine os golpes sem revide.');
+telas = criarTelas({
+  get heroi() { return heroi; }, get rival() { return rival; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, fotografa, naTela, vetor: () => V(),
+  treino: treinoOp, ensaiando: () => !!ensaio, relogio: relogioDeDano, toque: () => corpo.classList.contains('toque'), salvaOpcoes: () => { grava('arena-personagem-opcoes', opcoes); aplicaOpcoes(); }, salvaRecordes: () => grava('arena-personagem-recordes', recordes),
+  duelo: () => { modo('vs'); noDuelo(); }, gesto: (k) => { heroi.b.fazer('gesto_' + k); som('provoca'); }, mostraAndar: (a) => { rival.vira(a.id, a.visual); noPalco(rival); rival.b.fazer('gesto_propria'); },
+});
+aplicaOpcoes(); abrirMenu();
 requestAnimationFrame(quadro);
-window.__arena = { enfeites: ENFEITES, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; } }; // usado nos testes
+window.__arena = { enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes

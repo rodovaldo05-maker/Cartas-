@@ -6,6 +6,7 @@ const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2;
 export default {
   ponta: { Right: 0.34, Left: 0.08 }, // quanto a garra passa do punho
   massa: 0.95, sobra: 1.2, mola: [3.6, 0.28], passoT: 0.15,
+  garra: true,
   guarda: { q: [-0.02, 0.8, -0.06], qr: [16, -28, -3], t: [26, 8, -4], c: [0, 0, 0], L: [-12, 24, 0.5, 24, 30], R: [24, -46, 0.86, 34, 10], mL: 0.7, mR: 0.72, pE: [0.06, 0.24, 6, 0, 10], pD: [0.1, -0.28, 44, 26, 14] },
   parado: { q: [0, 0.88, 0], qr: [10, -10, -3], t: [22, 6, -4], c: [0, 0, 4], L: [16, -66, 0.84, 34, 20], R: [18, -72, 0.93, 34, 10], mL: 0.6, mR: 0.7, pE: [0.07, 0.08, 12, 0, 8], pD: [0.08, -0.1, 28, 10, 10] },
   // respira curto e irregular, com tiques da cabeça

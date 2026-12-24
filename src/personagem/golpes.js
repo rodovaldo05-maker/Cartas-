@@ -44,5 +44,16 @@ export const KITS = {
     H: [g('habilidade', [15, 17, 26], 14, 5, 0, -8), g('habilidade2', [8, 6, 18], 20, 7, 0, -10, { custo: 8 }), g('habilidade3', [10, 8, 20], 9, 5, 0, -8, { custo: 8 })], A: [10, 8, 30],
   },
 };
+/** Sequências com nome, na ordem em que aparecem na lista de golpes e nas provas de combo. H = habilidade. */
+export const SEQUENCIAS = {
+  original: [['SSS', 'Trinca de Aço'], ['CC', 'Dupla Rasante'], ['CS', 'Elevador'], ['SCC', 'Contraluz'], ['SSCC', 'Quatro Ventos'], ['H', 'Onda de Energia']],
+  bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HH', 'Impacto Terrestre']],
+  septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo']],
+  vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HH', 'Investida de Escudo']],
+  laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim']],
+  automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor']],
+};
+/** Dano somado de uma sequência inteira. */
+export const danoDe = (id, via) => { const k = KITS[id]; let s = 0; for (let i = 1; i <= via.length; i++) s += via[0] === 'H' ? k.H[i - 1].dano : k[via.slice(0, i)].dano; return s; };
 /** Nome da ação de um caminho: 'SSC' → 'chute_SSC'. */
 export const nomeDe = (via) => (via.at(-1) === 'S' ? 'soco_' : 'chute_') + via;

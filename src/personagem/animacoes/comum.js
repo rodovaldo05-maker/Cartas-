@@ -85,6 +85,27 @@ const AR = {
   sobe: { q: [0, 0.9, 0], qr: [4, -14, 0], t: [4, 6, 0], L: [16, 10, 0.7, 50, 30], R: [40, -30, 0.7, 50, 30], pE: { ar: [4, -28, 0.62], ponta: 24 }, pD: { ar: [172, -74, 0.86], ponta: 40 } },
   desce: { q: [0, 0.88, 0], qr: [8, -12, 0], t: [10, 4, 0], L: [56, 10, 0.75, 60, 30], R: [66, 14, 0.75, 60, 30], pE: { ar: [4, -58, 0.8], ponta: 16 }, pD: { ar: [176, -84, 0.82], ponta: 20 } },
 };
+/** Provocações que todo corpo sabe. A sexta, `gesto_propria`, é a comemoração de cada um, encurtada. */
+const DE_PE = { pE: [0.08, 0.05, 14, 0, 6], pD: [0.1, -0.07, 24, 0, 6] }, CINTURA = [44, -62, 0.6, 74, 30];
+const GESTOS_ = {
+  gesto_chamar: cena(1.7, {}, // palma para cima, dois puxões com os dedos: vem
+    [0.24, { ...DE_PE, q: [0, 0.93, 0], qr: [0, -20, 0], t: [-2, 4, 0], c: [-4, 8, -6], L: CINTURA, R: [14, -24, 0.86, 30, -84], mR: 0 }],
+    [0.5, { q: [0, 0.93, 0], qr: [0, -20, 0], t: [-2, 6, 0], c: [-8, 8, -6], L: CINTURA, R: [12, -14, 0.74, 34, -84, -24], mR: 0.95 }], [0.72, { q: [0, 0.93, 0], qr: [0, -20, 0], t: [-2, 4, 0], c: [-4, 8, -6], L: CINTURA, R: [14, -24, 0.86, 30, -84], mR: 0 }],
+    [0.98, { q: [0, 0.93, 0], qr: [0, -20, 0], t: [-2, 6, 0], c: [-8, 8, -6], L: CINTURA, R: [12, -14, 0.74, 34, -84, -24], mR: 0.95 }], [1.3, { ...DE_PE, q: [0, 0.93, 0], qr: [0, -20, 0], t: [-2, 4, 0], c: [-6, 8, -6], L: CINTURA, R: [14, -22, 0.84, 30, -84], mR: 0.3 }], [1.7, {}]),
+  gesto_reverencia: cena(1.8, {}, // punho contra a palma e o tronco se inclina
+    [0.3, { ...DE_PE, q: [0, 0.94, 0], qr: [0, 0, 0], t: [0, 0, 0], c: [0, 0, 0], L: [-32, -24, 0.54, 44, 60], R: [-32, -24, 0.54, 44, 40], mL: 0.1, mR: 1 }], [0.5, { ...DE_PE, q: [0, 0.94, 0], qr: [0, 0, 0], t: [0, 0, 0], c: [2, 0, 0], L: [-32, -24, 0.54, 44, 60], R: [-32, -24, 0.54, 44, 40], mL: 0.1, mR: 1 }],
+    [0.82, { q: [0, 0.92, -0.06], qr: [20, 0, 0], t: [26, 0, 0], c: [16, 0, 0], olho: 0, L: [-32, -26, 0.54, 44, 60], R: [-32, -26, 0.54, 44, 40], mL: 0.1, mR: 1 }], [1.12, { q: [0, 0.92, -0.06], qr: [20, 0, 0], t: [27, 0, 0], c: [16, 0, 0], olho: 0, L: [-32, -26, 0.54, 44, 60], R: [-32, -26, 0.54, 44, 40], mL: 0.1, mR: 1 }],
+    [1.42, { ...DE_PE, q: [0, 0.94, 0], qr: [0, 0, 0], t: [0, 0, 0], c: [-2, 0, 0], L: [-32, -24, 0.54, 44, 60], R: [-32, -24, 0.54, 44, 40], mL: 0.1, mR: 1 }], [1.8, {}]),
+  gesto_peito: cena(1.35, {}, // duas batidas no peito e o braço aponta para o rival
+    [0.16, { ...DE_PE, q: [0, 0.93, 0], qr: [0, -16, 0], t: [-4, 0, 0], c: [-6, 6, 0], L: CINTURA, R: [30, -22, 0.6, 70, 60] }], [0.28, { q: [0, 0.92, 0], qr: [0, -16, 0], t: [-1, 2, 0], c: [-4, 6, 0], L: CINTURA, R: [-44, -30, 0.38, 60, 70] }, 1], [0.42, { q: [0, 0.93, 0], qr: [0, -16, 0], t: [-4, 0, 0], c: [-6, 6, 0], L: CINTURA, R: [26, -22, 0.58, 70, 60] }],
+    [0.54, { q: [0, 0.92, 0], qr: [0, -16, 0], t: [-1, 2, 0], c: [-4, 6, 0], L: CINTURA, R: [-44, -30, 0.38, 60, 70] }, 1], [0.8, { q: [0, 0.92, 0.04], qr: [2, 6, 0], t: [4, 16, 0], c: [-6, 0, 0], L: CINTURA, R: [8, -12, 0.99, 20, 60] }, 1], [1.05, { ...DE_PE, q: [0, 0.92, 0.04], qr: [2, 6, 0], t: [3, 16, 0], c: [-8, 0, 0], L: CINTURA, R: [8, -10, 0.98, 20, 60] }], [1.35, {}]),
+  gesto_gargalhada: cena(1.9, {}, // mãos na cintura, o corpo todo sacode
+    ...[0.26, 0.42, 0.58, 0.74, 0.9, 1.06, 1.22, 1.38].map((t, i) => [t, { ...DE_PE, q: [0, i % 2 ? 0.925 : 0.95, -0.02], qr: [-3, 0, 0], t: [i % 2 ? -5 : -13, 0, 0], c: [i % 2 ? -14 : -24, 0, 4], olho: 0, L: CINTURA, R: CINTURA, sL: i % 2 ? 0 : 10, sR: i % 2 ? 0 : 10 }]), [1.9, {}]),
+  gesto_pescoco: cena(1.7, {}, // estala o pescoço para um lado e para o outro
+    [0.26, { ...DE_PE, q: [0, 0.94, 0], qr: [0, -8, 0], t: [2, 0, 4], c: [6, 0, 30], olho: 0, L: [16, -72, 0.86, 30, 10], R: [16, -72, 0.86, 30, 10], sL: 12 }], [0.5, { q: [0, 0.94, 0], qr: [0, -8, 0], t: [2, 0, 5], c: [8, 0, 36], olho: 0, L: [16, -72, 0.86, 30, 10], R: [16, -72, 0.86, 30, 10], sL: 14 }, 1],
+    [0.86, { q: [0, 0.94, 0], qr: [0, -8, 0], t: [2, 0, -4], c: [6, 0, -30], olho: 0, L: [16, -72, 0.86, 30, 10], R: [16, -72, 0.86, 30, 10], sR: 12 }], [1.1, { ...DE_PE, q: [0, 0.94, 0], qr: [0, -8, 0], t: [2, 0, -5], c: [8, 0, -36], olho: 0, L: [16, -72, 0.86, 30, 10], R: [16, -72, 0.86, 30, 10], sR: 14 }, 1], [1.7, {}]),
+};
+export const GESTOS = [['propria', 'Marca registrada'], ['chamar', 'Vem'], ['peito', 'Bater no peito'], ['reverencia', 'Reverência'], ['gargalhada', 'Gargalhada'], ['pescoco', 'Estalar o pescoço'], ['punho', 'Punho ao alto']];
 const VITORIA = cena(Infinity, {}, [0, { q: [0, 0.9, 0], qr: [4, -6, 0], t: [10, 0, 0], R: [-6, -20, 0.5, 40, 20] }], [0.4, { q: [0, 0.98, 0], qr: [-3, -8, 0], t: [-6, 4, 0], c: [-6, 0, 0], olho: 0, L: [34, -60, 0.6, 60, 20], R: [10, 78, 0.94, 20, 0], pE: [0.06, 0.04, 14, 0, 4], pD: [0.08, -0.08, 26, 0, 4] }]);
 
 /** Coloca a animação `a` nos quadros [S, A, R] do golpe (60 por segundo): preparação, impacto e retorno. */
@@ -98,16 +119,19 @@ const cadeia = (a) => { const k = Math.min(1, a.acerto[0] / 0.16), m = a.membro,
 
 /** Prepara todas as ações de um lutador. `e` é o arquivo dele nesta pasta; `kit`, as sequências em ../golpes.js. */
 export function criarAcoes(e, kit) {
-  const G = { ...pose({ c: [0, 0, 0], olho: 1, fL: 0, fR: 0, sL: 0, sR: 0, mL: 1, mR: 1 }), ...pose(e.guarda) }, comuns = { ...basicas(), vitoria: VITORIA }, lib = { ...comuns, ...e.acoes }, a = {};
+  const G = { ...pose({ c: [0, 0, 0], olho: 1, fL: 0, fR: 0, sL: 0, sR: 0, mL: 1, mR: 1 }), ...pose(e.guarda) }, comuns = { ...basicas(), ...GESTOS_, vitoria: VITORIA, gesto_punho: { ...VITORIA, dur: 1.6 } }, lib = { ...comuns, ...e.acoes }, a = {};
+  // quem tem uma garra no braço direito gesticula com o esquerdo
+  if (e.garra) for (const n in GESTOS_) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => { const { L, R, mL, mR, ...resto } = p; return [t, L ? { ...resto, L: R, R: n === 'gesto_reverencia' ? L : [20, -60, 0.8, 50, 20], ...(mR !== undefined && { mL: mR }), ...(mL !== undefined && { mR: mL }) } : p, s]; }) };
   // quem tem escudo no braço esquerdo nunca aponta o antebraço para cima: a ponta do escudo bateria no rosto
   if (e.escudo) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, Array.isArray(p.L) ? { ...p, L: [p.L[0], Math.min(p.L[1], -30), p.L[2], Math.max(p.L[3], 110), 10] } : p, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
-  if (e.guarda.mL !== undefined) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
+  if (e.guarda.mL !== undefined) for (const n in comuns) if (lib[n] === comuns[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
   const pronta = (q) => {
     if (!q.quadros) return q; let ks = q.quadros; if (q.cronometrado && !ks.some((k) => k[2])) { const i = ks.findIndex((k) => k[0] >= q.acerto[0] - 1e-4); ks = ks.map((k, j) => (j === i ? [k[0], k[1], 1] : k)); }
     const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, pose(p), s]), G), atraso: q.cronometrado ? cadeia(q) : null };
   };
   for (const [n, q] of Object.entries(lib)) if (!q.fases) a[n] = pronta(q);
+  a.gesto_propria = { ...a.vitoria, dur: Math.min(2.2, a.vitoria.laco?.[1] ?? 1.7), laco: null };
   const faz = (m, extra = {}) => { const base = lib[m.anim]; if (!base) throw new Error('sem animação: ' + m.anim); return pronta({ ...cronometra(base, m.saq), ...m, ...extra, forte: !!(m.derruba || m.lanca || m.parede || m.quebra || m.tonteia || base.forte) }); };
   for (const [via, m] of Object.entries(kit)) if (/^[SC]+$/.test(via)) a[(via.at(-1) === 'S' ? 'soco_' : 'chute_') + via] = faz(m, { via });
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));

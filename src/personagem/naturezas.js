@@ -14,7 +14,7 @@ import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
 
 /** Monta um visual: cada slot vira { op, cor }; as cores soltas (pele, junta…) ficam na raiz. */
-const vis = (slots, cores) => (o = {}) => ({ acabamento: 'fosco', ...Object.fromEntries(Object.entries({ ...slots, ...EXTRAS }).map(([s, op]) => [s, { op: null, cor: null, ...(o[s] ? { op: o[s][0], cor: o[s][1] || null } : op ? { op } : {}) }])), ...cores, ...Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string')) });
+const vis = (slots, cores) => (o = {}) => ({ acabamento: 'fosco', provoca: 'propria', vitoria: 'propria', ...Object.fromEntries(Object.entries({ ...slots, ...EXTRAS }).map(([s, op]) => [s, { op: null, cor: null, ...(o[s] ? { op: o[s][0], cor: o[s][1] || null } : op ? { op } : {}) }])), ...cores, ...Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string')) });
 /** Slots que todo corpo tem: enfeites (enfeites.js), pintura do corpo e efeitos. */
 const EXTRAS = { topo: null, dorso: null, flanco: null, emblema: null, pintura: null, aura: null };
 const QUENTE = ['#8a4660', '#ffb070', '#2a0f1c']; // luz de contorno do adversário
@@ -29,6 +29,9 @@ const automato = vis({ canos: 'escapamentos', engrenagens: 'dentadas', alcas: 'c
 
 const laminar = vis({ laminas: 'gemeas', ombreiras: 'pontas', placas: 'duplas', aletas: 'grevas' }, { pele: '#424148', rosto: '#5f2629', junta: '#2d2221', energia: '#ff4a4f' });
 
+/** Cores de energia de quem não tem uma lista própria. */
+export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', '#b48aff', '#ff8ad0', '#ffffff'];
+
 export const NATUREZAS = {
   original: {
     nome: 'Original', tipo: 'Equilíbrio', resumo: 'Corpo ágil, sem ponto fraco.',
@@ -42,8 +45,10 @@ export const NATUREZAS = {
       Grafite: original({ pele: '#5d6b7c', rosto: '#77879a', energia: '#7ff0ff' }),
       Guardião: original({ ombros: ['redondas', '#5f7f98'], bracos: ['bracadeiras', '#5f7f98'], pes: ['grevas', '#5f7f98'] }),
       Cavaleiro: original({ elmo: ['chifres'], peito: ['couraca', '#4a6076'], ombros: ['redondas', '#4a6076'], bracos: ['bracadeiras', '#4a6076'], cintura: ['saiote', '#33465a'], pernas: ['calca', '#2d3946'], pes: ['grevas', '#4a6076'], capa: ['longa', '#2f6d88'] }),
+      Arauto: original({ pele: '#d3d5d2', rosto: '#e6e6e0', energia: '#ffd76a', topo: ['halo'], dorso: ['asas'], pintura: ['faixas', '#d8b46a'], acabamento: 'perolado' }),
+      Ronin: original({ pele: '#4b5563', rosto: '#77879a', energia: '#ff6a5a', topo: ['faixa'], dorso: ['montante'], cintura: ['saiote', '#2d3946'], pintura: ['tigre', '#2a303b'], aura: ['folhas', '#e07a5a'], provoca: 'reverencia' }),
     },
-    rival: { ...original({ pele: '#7b3a31', rosto: '#c0663f', energia: '#ffa13d', metal: '#a8703c' }), contra: QUENTE },
+    rival: { ...original({ pele: '#7b3a31', rosto: '#c0663f', energia: '#ffa13d', metal: '#a8703c', topo: ['crista'], provoca: 'chamar' }), contra: QUENTE },
     abas: { pele: 'Placas', rosto: 'Rosto', energia: 'Energia', elmo: 'Elmo', cabelo: 'Cabelo', peito: 'Peito', ombros: 'Ombros', bracos: 'Braços', cintura: 'Cintura', pernas: 'Pernas', pes: 'Pés', capa: 'Capa', metal: 'Metais' },
     paletas: {
       pele: ['#98bdd6', '#d3d5d2', '#8fa9bd', '#7d93a3', '#5d6b7c', '#9fb8b4', '#b9b4c6', '#3f4b5a'], rosto: ['#bcd8e8', '#e6e6e0', '#98bdd6', '#77879a', '#d9c7a0', '#5d6b7c'],
@@ -63,9 +68,11 @@ export const NATUREZAS = {
       Basalto: bruto({ pele: '#45464f', junta: '#c2542c' }),
       Arenito: bruto({ pele: '#93826c', junta: '#a04a2c' }),
       Mármore: bruto({ pele: '#b9b6b0', junta: '#8a5a46' }),
+      'Rei da Montanha': bruto({ pele: '#45464f', junta: '#c2542c', energia: '#ffb040', topo: ['coroa'], dorso: ['obeliscos'], flanco: ['espigoes'], pintura: ['veios'], aura: ['brasas'] }),
+      Jardim: bruto({ pele: '#7b8074', junta: '#5d4a38', energia: '#a8ff7a', topo: ['broto'], dorso: ['geodo'], pintura: ['camuflagem', '#5f7a45'], aura: ['folhas', '#8fc25a'], provoca: 'pescoco' }),
     },
-    rival: { ...bruto({ pele: '#5b4742', junta: '#cf6a30' }), contra: QUENTE },
-    abas: { pele: 'Pedra', junta: 'Argila', cinturao: 'Cinturão', tanga: 'Tanga', placas: 'Quadril', cravos: 'Punhos' },
+    rival: { ...bruto({ pele: '#5b4742', junta: '#cf6a30', topo: ['carneiro'], provoca: 'peito' }), contra: QUENTE },
+    abas: { pele: 'Pedra', junta: 'Argila', energia: 'Brilho', cinturao: 'Cinturão', tanga: 'Tanga', placas: 'Quadril', cravos: 'Punhos' },
     paletas: {
       pele: ['#5c5a5b', '#45464f', '#93826c', '#b9b6b0', '#5f6b72', '#7a5c50', '#5d6656', '#2f3038'], junta: ['#9a5f46', '#c2542c', '#a04a2c', '#8a5a46', '#c98a3f', '#7d3b34', '#5f7f98'],
       tanga: ['#5a504a', '#3d3a40', '#7a3f2e', '#8c6a3f', '#4a5a4c', '#2f4a5f'], '': ['#5c5a5b', '#45464f', '#8f8780', '#b98a4a', '#8a5a46', '#2f3038', '#b9b6b0'],
@@ -87,8 +94,10 @@ export const NATUREZAS = {
       Pântano: septico({ pele: '#2f3f39', rosto: '#617f33', junta: '#4a3a48', energia: '#b8ff4a' }),
       Enxofre: septico({ pele: '#5b5138', rosto: '#ab8f1f', junta: '#6a3f34', energia: '#ffcf3a' }),
       Peste: septico({ pele: '#45414e', rosto: '#8f8a3c', junta: '#6b2f4a', energia: '#ffe45c' }),
+      Escaravelho: septico({ pele: '#23343f', rosto: '#3f7f8a', junta: '#3a3048', energia: '#7ff0ff', topo: ['besouro'], dorso: ['asas'], flanco: ['esporoes'], acabamento: 'perolado' }),
+      Brejo: septico({ pele: '#4d5230', rosto: '#8a7a34', junta: '#5a3d44', energia: '#c8ff5a', topo: ['olhos'], dorso: ['cogumelos'], pintura: ['camuflagem', '#6b4a63'], aura: ['vapor', '#b8d060'], provoca: 'gargalhada' }),
     },
-    rival: { ...septico({ pele: '#5a4636', rosto: '#a8782a', junta: '#6e2f35', energia: '#ffb03a' }), contra: QUENTE },
+    rival: { ...septico({ pele: '#5a4636', rosto: '#a8782a', junta: '#6e2f35', energia: '#ffb03a', dorso: ['cauda'], provoca: 'gargalhada' }), contra: QUENTE },
     abas: { pele: 'Couro', rosto: 'Ácido', junta: 'Carne', energia: 'Olhos', cinturao: 'Cinto', tanga: 'Tasseta', placas: 'Saiote', cravos: 'Cristais' },
     paletas: {
       pele: ['#3c473b', '#2f3f39', '#5b5138', '#45414e', '#3f4a52', '#5a4636', '#2c312b', '#6d7360'], rosto: ['#787e38', '#617f33', '#ab8f1f', '#8f8a3c', '#4f9a6a', '#a8782a', '#b0b48a'], junta: ['#56433f', '#4a3a48', '#6a3f34', '#6b2f4a', '#6e2f35', '#3d3a40'],
@@ -111,9 +120,11 @@ export const NATUREZAS = {
       Legião: vanguarda({ pele: '#363e4c', rosto: '#a37f45', junta: '#33312f' }),
       Ferrugem: vanguarda({ pele: '#6b7077', rosto: '#8a583e', junta: '#3a3735' }),
       Pátina: vanguarda({ pele: '#35565b', rosto: '#8f8455', junta: '#3f403c' }),
+      Centurião: vanguarda({ pele: '#6d4a42', rosto: '#b98d4a', junta: '#2f2a2a', energia: '#ffcf5a', topo: ['penacho'], dorso: ['estandarte', '#8a2b30'], emblema: ['sol'], escudo: ['torre', '#7a3530'], provoca: 'peito' }),
+      Valquíria: vanguarda({ pele: '#8595a6', rosto: '#c9b27a', junta: '#3a4250', energia: '#9fe8ff', topo: ['alado'], dorso: ['lancas'], flanco: ['asas'], emblema: ['runa'], acabamento: 'polido', aura: ['runas'] }),
     },
-    rival: { ...vanguarda({ pele: '#713d36', rosto: '#a87a42', junta: '#3d322e' }), contra: QUENTE },
-    abas: { pele: 'Aço', rosto: 'Bronze', junta: 'Ferro', escudo: 'Escudo', frisos: 'Ombreiras', joelheiras: 'Joelhos', cinturao: 'Cinturão', placas: 'Tassetas' },
+    rival: { ...vanguarda({ pele: '#713d36', rosto: '#a87a42', junta: '#3d322e', energia: '#ffa13d', topo: ['chifres'], emblema: ['garras'], provoca: 'peito' }), contra: QUENTE },
+    abas: { pele: 'Aço', rosto: 'Bronze', junta: 'Ferro', energia: 'Energia', escudo: 'Escudo', frisos: 'Ombreiras', joelheiras: 'Joelhos', cinturao: 'Cinturão', placas: 'Tassetas' },
     paletas: {
       pele: ['#3a557b', '#363e4c', '#6b7077', '#35565b', '#8595a6', '#4b4f6b', '#6d4a42', '#2c3036'], junta: ['#46433f', '#33312f', '#3a3735', '#5a5148', '#2b2f36', '#5c4438'],
       ...Object.fromEntries(['rosto', 'frisos', 'joelheiras', 'cinturao'].map((s) => [s, ['#756a5e', '#a37f45', '#8a583e', '#8f8455', '#7b7f86', '#5e4a3a', '#a9a294']])), '': ['#3a557b', '#363e4c', '#6b7077', '#35565b', '#8595a6', '#6d4a42', '#d3d5d2'],
@@ -134,8 +145,10 @@ export const NATUREZAS = {
       Cobre: automato({ pele: '#7d4a33', rosto: '#5f8a80', junta: '#3f3b3a' }),
       Chumbo: automato({ pele: '#5c6068', rosto: '#8a5a3c', junta: '#2e2f33' }),
       Azinhavre: automato({ pele: '#5c7a68', rosto: '#8a6b3f', junta: '#3b403d' }),
+      Cavalheiro: automato({ pele: '#8a6b3f', rosto: '#3f4a5c', junta: '#2e2f33', energia: '#ffe2a0', topo: ['cartola'], dorso: ['corda'], flanco: ['lampioes'], acabamento: 'polido', provoca: 'reverencia' }),
+      Aviador: automato({ pele: '#6b7a5c', rosto: '#a0703a', junta: '#3a3634', topo: ['farol'], dorso: ['helices'], pintura: ['faixas', '#e6dcc0'], provoca: 'chamar' }),
     },
-    rival: { ...automato({ pele: '#7a3f2c', rosto: '#8d7638', junta: '#3a2e2c' }), contra: QUENTE },
+    rival: { ...automato({ pele: '#7a3f2c', rosto: '#8d7638', junta: '#3a2e2c', topo: ['cartola'], provoca: 'chamar' }), contra: QUENTE },
     abas: { pele: 'Metal', rosto: 'Pátina', junta: 'Juntas', energia: 'Luz', engrenagens: 'Engrenagens', canos: 'Escapamentos', alcas: 'Alças' },
     paletas: {
       pele: ['#7d6142', '#7d4a33', '#a08444', '#5c6068', '#5c7a68', '#6d5a48', '#8d8a80', '#3a3634'], rosto: ['#647c6c', '#5f8a80', '#7fa08a', '#8a6b3f', '#8a5a3c', '#54706e', '#6f6a4a'], junta: ['#474541', '#2e2f33', '#3f3b3a', '#5a4a3a', '#4b4f56', '#6a6258'],
@@ -158,9 +171,11 @@ export const NATUREZAS = {
       Prata: laminar({ pele: '#7f8590', rosto: '#39404e', junta: '#24262c', energia: '#9fe8ff' }),
       Ônix: laminar({ pele: '#2b2c33', rosto: '#7d6a3a', junta: '#1f1d1c', energia: '#ffcf5a' }),
       Índigo: laminar({ pele: '#474b5c', rosto: '#37407a', junta: '#26262f', energia: '#8aa8ff' }),
+      Oni: laminar({ pele: '#2b2c33', rosto: '#8a2b30', junta: '#1f1d1c', energia: '#ff5a3a', topo: ['oni'], dorso: ['espadas'], flanco: ['penas'], pintura: ['tigre', '#5f1f24'], aura: ['brasas'], provoca: 'gargalhada' }),
+      Serafim: laminar({ pele: '#a3a7ae', rosto: '#c9ced8', junta: '#3a3440', energia: '#ffd76a', topo: ['aureola'], dorso: ['leque'], flanco: ['cristais'], acabamento: 'perolado', aura: ['estilhacos'] }),
     },
-    rival: { ...laminar({ pele: '#5b4138', rosto: '#a4562b', junta: '#33241f', energia: '#ffa13d' }), contra: QUENTE },
-    abas: { pele: 'Aço', rosto: 'Placas', junta: 'Malha', laminas: 'Lâminas', ombreiras: 'Ombreiras', placas: 'Tassetas', aletas: 'Aletas' },
+    rival: { ...laminar({ pele: '#5b4138', rosto: '#a4562b', junta: '#33241f', energia: '#ffa13d', dorso: ['cachecol'], provoca: 'pescoco' }), contra: QUENTE },
+    abas: { pele: 'Aço', rosto: 'Placas', junta: 'Malha', energia: 'Energia', laminas: 'Lâminas', ombreiras: 'Ombreiras', placas: 'Tassetas', aletas: 'Aletas' },
     paletas: {
       pele: ['#424148', '#2b2c33', '#7f8590', '#474b5c', '#5b4138', '#4a5550', '#6a6470', '#a3a7ae'], rosto: ['#5f2629', '#8a2b30', '#39404e', '#37407a', '#7d6a3a', '#a4562b', '#2f5a56', '#5a3560'], junta: ['#2d2221', '#24262c', '#1f1d1c', '#33241f', '#3a3440', '#2a332f'],
       '': ['#424148', '#5f2629', '#8a2b30', '#7f8590', '#2b2c33', '#a3a7ae', '#7d6a3a'],

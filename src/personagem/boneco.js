@@ -124,7 +124,7 @@ const PRATA = '\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.41,.45)*(.7+.6*v
     #endif`;
 /** Pinturas do corpo: desenhos calculados na pose T, por cima da cor das placas. A última acende com a cor da energia. A ordem é a do shader. */
 export const PINTURAS = [['faixas', 'Faixas de corrida'], ['tigre', 'Tigrado'], ['metade', 'Meio a meio'], ['desgaste', 'Pontas gastas'], ['colmeia', 'Colmeia'], ['camuflagem', 'Camuflagem'], ['luvas', 'Luvas e botas'], ['veios', 'Veios de energia']];
-export const ACABAMENTOS = [['fosco', 'Fosco'], ['polido', 'Polido'], ['perolado', 'Perolado'], ['neon', 'Neon']];
+export const ACABAMENTOS = [['fosco', 'Fosco'], ['polido', 'Polido'], ['perolado', 'Perolado'], ['neon', 'Neon'], ['ouro', 'Ouro da Torre']];
 export const COR_PINTURA = '#e8ecf2';
 const PADRAO = `varying vec3 vP0;uniform float uPadrao,uAcabado;uniform vec3 uTinta2,uEnergia;uniform sampler2D uPintura;
   float padrao(vec3 p){float x=p.x-.01,a=abs(x);vec2 q=vec2(p.x+p.z*.6,p.y+p.z*.3);float n=texture2D(uPintura,q*.62).r;
@@ -137,11 +137,12 @@ const PADRAO = `varying vec3 vP0;uniform float uPadrao,uAcabado;uniform vec3 uTi
     if(uPadrao<7.5)return max(step(.84,a),step(p.y,.66)*step(a,.5));
     vec2 g=q*5.2+(n-.5)*.7,f=floor(g);float d1=9.,d2=9.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 c=f+vec2(float(i),float(j)),h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.5);float d=length(c+h-g);if(d<d1){d2=d1;d1=d;}else d2=min(d2,d);}return 1.-smoothstep(.02,.07,d2-d1);}
   `;
-/** Acabamentos: 1 polido (degraus de brilho), 2 perolado (a cor muda com o ângulo), 3 neon (borda acesa). */
+/** Acabamentos: 1 polido (degraus de brilho), 2 perolado (a cor muda com o ângulo), 3 neon (borda acesa), 4 ouro (prêmio da Torre). */
 const ACABADO = `float ref=dot(normal,normalize(vec3(-.3,.42,.85)));
   if(uAcabado<1.5)outgoingLight=outgoingLight*mix(.72,1.08,smoothstep(-.1,.9,ref))+(diffuseColor.rgb*.7+.1)*(.32*smoothstep(.8,.86,ref)+.6*smoothstep(.945,.965,ref));
   else if(uAcabado<2.5)outgoingLight=mix(outgoingLight,outgoingLight*(.75+.75*cos(6.2832*(borda*1.15+vec3(0.,.33,.67))))+vec3(.06),.72*smoothstep(.02,.6,borda))+.16*smoothstep(.9,.93,ref);
-  else outgoingLight=outgoingLight*.62+uEnergia*(.95*smoothstep(.45,.85,borda)+.05);`;
+  else if(uAcabado<3.5)outgoingLight=outgoingLight*.62+uEnergia*(.95*smoothstep(.45,.85,borda)+.05);
+  else{float l=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(mix(vec3(.13,.05,.02),vec3(.62,.3,.06),smoothstep(.0,.16,l)),vec3(1.,.72,.22),smoothstep(.12,.55,l))+vec3(1.,.9,.6)*(.18*smoothstep(.8,.86,ref)+.5*smoothstep(.945,.965,ref));}`;
 /** Linha de tinta entre os blocos: o cordão cresce com a distância para não sumir de longe. */
 const TINTA = new T.MeshBasicMaterial({ color: 0x0b0c13, side: T.DoubleSide, fog: false });
 TINTA.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'float dist=-(modelViewMatrix*vec4(0.,1.3,0.,1.)).z;vec3 transformed=position+normal*clamp(dist*.0017,.0055,.02);').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 frente=projectionMatrix*vec4(mvPosition.xyz+vec3(0.,0.,.003),1.);gl_Position.z=frente.z/frente.w*gl_Position.w;'); };
