@@ -73,9 +73,9 @@ function grade(m) {
 const TRI = new T.Triangle(), ALVO = V(), MELHOR = V();
 /** Pele mais perto de `p`: { d, i, p }: distância, começo do triângulo e ponto. `serve(osso)` limita a certas partes. */
 function pele(m, p, serve, longe = 5) {
-  const G = grade(m), F = m.faces, D = m.dono, c = [p.x, p.y, p.z].map((x) => Math.floor(x / CELA)); let d = Infinity, i = -1; const visto = new Set();
+  const G = grade(m), F = m.faces, D = m.dono, c = [p.x, p.y, p.z].map((x) => Math.floor(x / CELA)); let d = Infinity, i = -1; const visto = new Set(), borda = Math.min(...[p.x, p.y, p.z].map((x, e) => Math.min(x / CELA - c[e], c[e] + 1 - x / CELA))) * CELA; // até a parede do cubo onde `p` está
   for (let R = 0; R <= longe; R++) {
-    if (d < (R - 1) * CELA) break;
+    if (R && d < (R - 1) * CELA + borda) break;
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) for (let e = -R; e <= R; e++) {
       if (Math.max(Math.abs(a), Math.abs(b), Math.abs(e)) !== R) continue; const l = G.get((c[0] + a) + ',' + (c[1] + b) + ',' + (c[2] + e)); if (!l) continue;
       for (const j of l) { if (visto.has(j)) continue; visto.add(j); if (serve && !serve.test(m.nomes[D[j / 9]])) continue; TRI.a.fromArray(F, j); TRI.b.fromArray(F, j + 3); TRI.c.fromArray(F, j + 6); TRI.closestPointToPoint(p, ALVO); const q = ALVO.distanceTo(p); if (q < d) { d = q; i = j; MELHOR.copy(ALVO); } }
@@ -84,11 +84,11 @@ function pele(m, p, serve, longe = 5) {
   return i < 0 ? null : { d, i, p: MELHOR.clone() };
 }
 /** Prende uma forma à pele que está embaixo dela, com os mesmos pesos do corpo. `mole`: cada ponto segue a sua pele (corda, pano); senão a forma inteira segue um ponto só e não entorta. */
-function cola(m, q, mole, serve, ancora) {
+function cola(m, q, mole, serve, ancora, feito = new Map()) {
   const n = q.P.length / 3, at = m.malha.geometry.attributes, I = m.malha.geometry.index; q.J = new Uint8Array(n * 4); q.W = new Float32Array(n * 4);
   const pesos = (p) => { const h = pele(m, p, serve); if (!h) return null; const s = new Map(), B = [0, 1, 2].map((e) => I.getX(h.i / 3 + e)), F = m.faces; TRI.a.fromArray(F, h.i); TRI.b.fromArray(F, h.i + 3); TRI.c.fromArray(F, h.i + 6); TRI.getBarycoord(h.p, ALVO); const k = [ALVO.x, ALVO.y, ALVO.z]; B.forEach((v, e) => { for (let j = 0; j < 4; j++) { const w = at.skinWeight.getComponent(v, j) * Math.max(0, k[e]); if (w > 1e-4) s.set(at.skinIndex.getComponent(v, j), (s.get(at.skinIndex.getComponent(v, j)) || 0) + w); } }); const l = [...s].sort((a, b) => b[1] - a[1]).slice(0, 4), t = l.reduce((x, y) => x + y[1], 0) || 1; return { d: h.d, l: l.map(([a, b]) => [a, b / t]) }; };
   const poe = (i, l) => l.forEach(([a, b], j) => { q.J[i * 4 + j] = a; q.W[i * 4 + j] = b; });
-  if (mole) { const feito = new Map(); for (let i = 0; i < n; i++) { const c = chave(q.P, i * 3); let l = feito.get(c); if (!l) feito.set(c, l = pesos(V().fromArray(q.P, i * 3))); if (!l) return false; poe(i, l.l); } return true; }
+  if (mole) { for (let i = 0; i < n; i++) { const c = chave(q.P, i * 3); let l = feito.get(c); if (!l) feito.set(c, l = pesos(V().fromArray(q.P, i * 3))); if (!l) return false; poe(i, l.l); } return true; }
   let melhor = ancora ? pesos(ancora) : null; const passo = Math.max(1, Math.floor(n / 24)); if (!melhor) for (let i = 0; i < n; i += passo) { const l = pesos(V().fromArray(q.P, i * 3)); if (l && (!melhor || l.d < melhor.d)) melhor = l; } if (!melhor) return false; for (let i = 0; i < n; i++) poe(i, melhor.l); return true;
 }
 /** Pontos de dentro de uma peça pendurada, nos eixos dela: é com eles que ela sente a coxa. `n`: para onde fica o lado de fora. */
@@ -132,18 +132,18 @@ export function construir(def, m) {
   def.faz(k);
   const zs = {}, vivas = grupos.filter((g) => g.anima || g.pai), prende = (q, i) => { const n = q.P.length / 3; q.J = new Uint8Array(n * 4); q.W = new Float32Array(n * 4); for (let j = 0; j < n; j++) { q.J[j * 4] = i; q.W[j * 4] = 1; } return q; }; // em `vivas`, a ordem garante que o pai vem antes
   for (const [z, l] of Object.entries(cascas)) (zs[z] ??= []).push(...l);
-  for (const g of grupos) { const w = vivas.indexOf(g), i = w < 0 ? m.nomes.indexOf(g.preso) : m.nomes.length + w; for (const [z, gs] of Object.entries(g.partes)) (zs[z] ??= []).push(...gs.map((x) => { if (g.gira) { const c = g.ancora; x.translate(-c.x, -c.y, -c.z).rotateZ(g.gira).translate(c.x, c.y, c.z); } const q = solta(x, w < 0 ? g.onde : null); return g.cola && cola(m, q, g.cola === 'mole', g.serve, g.ancora) ? q : prende(q, i); })); }
+  for (const g of grupos) { const w = vivas.indexOf(g), i = w < 0 ? m.nomes.indexOf(g.preso) : m.nomes.length + w; for (const [z, gs] of Object.entries(g.partes)) (zs[z] ??= []).push(...gs.map((x) => { if (g.gira) { const c = g.ancora; x.translate(-c.x, -c.y, -c.z).rotateZ(g.gira).translate(c.x, c.y, c.z); } const q = solta(x, w < 0 ? g.onde : null); return g.cola && cola(m, q, g.cola === 'mole', g.serve, g.ancora, g.feito ??= new Map()) ? q : prende(q, i); })); }
   return { zonas: Object.entries(zs).map(([zona, l]) => ({ zona, g: junta(l) })), vivas: vivas.map((g) => ({ osso: g.preso, onde: g.onde, pai: g.pai ? vivas.indexOf(g.pai) : -1, anima: g.anima, avesso: g.anima?.cai && !g.pai ? avesso(g) : null })) };
 }
 
 const a = V(), b = V(), c = V();
 /** Uma forma em faces soltas, viradas para fora, com o desenho da superfície calculado. */
 function solta(g, onde) {
-  const vs = g.userData.veio; if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, q = g.attributes._veio, P = [], C = []; let vol = 0; const m = V(); for (let i = 0; i < p.count; i++) m.add(a.fromBufferAttribute(p, i)); m.divideScalar(p.count);
+  const vs = g.userData.veio, folha = g.userData.folha; if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, q = g.attributes._veio, P = [], C = []; let vol = 0; const m = V(); for (let i = 0; i < p.count; i++) m.add(a.fromBufferAttribute(p, i)); m.divideScalar(p.count);
   for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i).sub(m); b.fromBufferAttribute(p, i + 1).sub(m); c.fromBufferAttribute(p, i + 2).sub(m); vol += a.dot(b.cross(c)); }
   const seme = Math.abs(Math.sin(m.x * 91.7 + m.y * 47.3 + m.z * 71.1) * 437.5) % 1, E = q ? null : quadroDe(p, m, vs, seme);
   for (let i = 0; i < p.count; i += 3) {
-    const t = vol < 0 ? [i, i + 2, i + 1] : [i, i + 1, i + 2]; a.fromBufferAttribute(p, t[0]); b.fromBufferAttribute(p, t[1]).sub(a); c.fromBufferAttribute(p, t[2]).sub(a); if (b.cross(c).lengthSq() < 1e-13) continue;
+    const t = vol < 0 && !folha ?  [i, i + 2, i + 1] : [i, i + 1, i + 2]; a.fromBufferAttribute(p, t[0]); b.fromBufferAttribute(p, t[1]).sub(a); c.fromBufferAttribute(p, t[2]).sub(a); if (b.cross(c).lengthSq() < 1e-13) continue;
     for (const j of t) { a.fromBufferAttribute(p, j); if (q) C.push(q.getX(j), q.getY(j), q.getZ(j), seme); else { b.copy(a).sub(E.o); C.push(b.dot(E.d), b.dot(E.u), b.dot(E.w), seme); } if (onde) a.add(onde); P.push(a.x, a.y, a.z); }
   }
   return { P, C };

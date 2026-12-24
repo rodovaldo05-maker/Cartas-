@@ -98,16 +98,19 @@ export function fecha(tris, esp) {
 /** Malha a partir de triângulos já fechados. */
 export const solido = (tris) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(tris.flat().flatMap((p) => [p.x, p.y, p.z]), 3)); return g; };
 /** Pinta um desenho sobre uma superfície facetada: o contorno `pts` ([u, v], em metros a partir de `o`) é projetado contra `d` e recortado em cada face, então acompanha as quinas. Devolve chapas finas. */
-export function pinta(tris, o, d, u, pts, alto = 0.0035) {
-  const D = d.clone().normalize(), U = u.clone().addScaledVector(D, -u.dot(D)).normalize(), W = D.clone().cross(U), l = [], em = (p) => { const q = p.clone().sub(o); return [q.dot(U), q.dot(W)]; };
+export function pinta(tris, o, d, u, pts, alto = 0.0035, leve = false) {
+  const D = d.clone().normalize(), U = u.clone().addScaledVector(D, -u.dot(D)).normalize(), W = D.clone().cross(U), l = [], em = (p) => { const x = p.x - o.x, y = p.y - o.y, z = p.z - o.z; return [x * U.x + y * U.y + z * U.z, x * W.x + y * W.y + z * W.z]; };
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   for (const [a, b, c] of tris) {
-    const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(); if (n.dot(D) < 0.12) continue; const t = [a, b, c].map(em); let q = pts;
+    const A = em(a), B = em(b), C = em(c); if (Math.max(A[0], B[0], C[0]) < x0 || Math.min(A[0], B[0], C[0]) > x1 || Math.max(A[1], B[1], C[1]) < y0 || Math.min(A[1], B[1], C[1]) > y1) continue; // longe do desenho
+    const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(); if (n.dot(D) < 0.12) continue; const t = [A, B, C]; let q = pts;
     for (let i = 0; i < 3 && q.length; i++) { const [x0, y0] = t[i], [x1, y1] = t[(i + 1) % 3], lado = ([x, y]) => (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0), r = []; q.forEach((p, j) => { const z = q[(j + 1) % q.length], e = lado(p), f = lado(z); if (e >= 0) r.push(p); if (e >= 0 !== f >= 0) { const k = e / (e - f); r.push([p[0] + (z[0] - p[0]) * k, p[1] + (z[1] - p[1]) * k]); } }); q = r; }
     q = q.filter((p, i) => Math.hypot(p[0] - q[(i + 1) % q.length][0], p[1] - q[(i + 1) % q.length][1]) > 1e-4); if (q.length < 3) continue; let area = 0; q.forEach((p, i) => { const z = q[(i + 1) % q.length]; area += p[0] * z[1] - z[0] * p[1]; }); if (Math.abs(area) < 4e-6) continue; if (area < 0) q.reverse();
     const pos = ([x, y], h) => { const e = o.clone().addScaledVector(U, x).addScaledVector(W, y), k = a.clone().sub(e).dot(n) / D.dot(n); return e.addScaledVector(D, k).addScaledVector(n, h); }, P = [], poe = (...z) => z.forEach((p) => P.push(p.x, p.y, p.z));
-    for (const [i, j, k] of T.ShapeUtils.triangulateShape(q.map(([x, y]) => new T.Vector2(x, y)), [])) poe(pos(q[i], alto), pos(q[j], alto), pos(q[k], alto), pos(q[i], -0.004), pos(q[k], -0.004), pos(q[j], -0.004));
-    q.forEach((p, i) => { const z = q[(i + 1) % q.length]; poe(pos(p, alto), pos(p, -0.004), pos(z, -0.004), pos(p, alto), pos(z, -0.004), pos(z, alto)); });
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); l.push(g);
+    for (let [i, j, k] of T.ShapeUtils.triangulateShape(q.map(([x, y]) => new T.Vector2(x, y)), [])) { if ((q[j][0] - q[i][0]) * (q[k][1] - q[i][1]) < (q[j][1] - q[i][1]) * (q[k][0] - q[i][0])) [j, k] = [k, j]; poe(pos(q[i], alto), pos(q[j], alto), pos(q[k], alto)); if (!leve) poe(pos(q[i], -0.004), pos(q[k], -0.004), pos(q[j], -0.004)); }
+    const emenda = (p, z) => leve && t.some(([x, y], i) => { const [u, v] = t[(i + 1) % 3], L = Math.hypot(u - x, v - y) || 1; return [p, z].every((e) => Math.abs((u - x) * (e[1] - y) - (v - y) * (e[0] - x)) < L * 2e-5); }); // `leve`: sem fundo nem parede entre facetas vizinhas; 'tinta': só a cor, sem contorno
+    q.forEach((p, i) => { const z = q[(i + 1) % q.length]; if (leve !== 'tinta' && !emenda(p, z)) poe(pos(p, alto), pos(p, -0.004), pos(z, -0.004), pos(p, alto), pos(z, -0.004), pos(z, alto)); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.userData.folha = true; l.push(g); // aberta: já nasce com o lado certo
   }
   return l;
 }

@@ -49,7 +49,7 @@ export const NATUREZAS = {
       Totem: original({ mascara: ['totem'], peito: ['contas'], ombros: ['cascas'], cintura: ['ripas'], bracos: ['cordas'], pes: ['cepos'], provoca: 'peito' }),
       Andarilho: original({ pele: '#d8b98c', rosto: '#5b4a3e', topo: ['chapeu'], mascara: ['olhos'], bracos: ['cordas'], cintura: ['corda'], pernas: ['bambu'], pes: ['sandalias'], dorso: ['lenha'], provoca: 'reverencia' }),
       Tanoeiro: original({ pele: '#b5794a', rosto: '#4a3428', junta: '#5a3a28', energia: '#ffc45a', peito: ['tabuas'], bracos: ['aduelas'], cintura: ['ripas'], dorso: ['rodela'], ombros: ['toras'] }),
-      Raposa: original({ pele: '#e2d3b8', rosto: '#8a5a40', junta: '#a34a35', energia: '#ff8a5a', mascara: ['raposa'], peito: ['contas'], bracos: ['cordas', '#b23a35'], cintura: ['corda'], pes: ['sandalias'], aura: ['folhas', '#ffb070'], provoca: 'chamar' }),
+      Raposa: original({ pele: '#e2d3b8', rosto: '#8a5a40', junta: '#a34a35', energia: '#4fe3ff', mascara: ['raposa'], peito: ['contas'], bracos: ['cordas', '#b23a35'], cintura: ['corda'], pes: ['sandalias'], aura: ['folhas', '#ffb070'], provoca: 'chamar' }),
       Ancião: original({ pele: '#a8a08c', rosto: '#4d5a3c', junta: '#5d6b4a', energia: '#a8ff7a', topo: ['coroa'], mascara: ['barba'], ombros: ['galhos'], pernas: ['musgo'], pes: ['raizes'], dorso: ['arvore'], provoca: 'pescoco' }),
     },
     rival: { ...original({ pele: '#8c4a2f', rosto: '#33201b', junta: '#c0703c', energia: '#ffa13d', topo: ['coroa'], ombros: ['cascas'], provoca: 'chamar' }), contra: QUENTE },
