@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as clonar } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const RAD = Math.PI / 180;
 const Q = (x = 0, y = 0, z = 0, ordem = 'XYZ') => new T.Quaternion().setFromEuler(new T.Euler(x * RAD, y * RAD, z * RAD, ordem));
@@ -10,10 +11,24 @@ const limita = T.MathUtils.clamp;
 const EIXO_X = new T.Vector3(1, 0, 0);
 
 export async function carregarModelo(buffer) {
-  const g = await new GLTFLoader().parseAsync(buffer, '');
-  const catalogo = {};
-  g.scene.traverse((o) => { const u = o.userData; if (u.slot) (catalogo[u.slot] ??= []).push(u); });
+  const g = await new GLTFLoader().parseAsync(buffer, ''), catalogo = {}, malhas = [], corpo = [];
+  g.scene.updateMatrixWorld(true);
+  g.scene.traverse((o) => { const u = o.userData; if (u.slot) { (catalogo[u.slot] ??= []).push(u); if (u.slot === 'corpo') corpo.push(o); } if (o.isSkinnedMesh) malhas.push(o); });
+  for (const m of malhas) prepara(m.geometry);
+  // as 15 peças do corpo viram uma malha só no jogo: menos trabalho para o celular
+  const pele = malhas.filter((m) => corpo.some((n) => { let q = m; while (q && q !== n) q = q.parent; return q; }));
+  for (const m of pele) { let n = m; while (!n.userData.slot) n = n.parent; const G = m.geometry, N = G.attributes.normal, P = G.attributes.position, rosto = new Float32Array(N.count); if (n.userData.opcao === 'cabeca') for (let i = 0; i < N.count; i++) rosto[i] = P.getZ(i) > 0.12 && Math.abs(P.getX(i)) < 0.15 ? 1 : 0; G.setAttribute('rosto', new T.BufferAttribute(rosto, 1)); }
+  const tudo = new T.SkinnedMesh(mergeGeometries(pele.map((m) => m.geometry)), pele[0].material); tudo.name = 'corpo_inteiro'; tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo' };
+  const pai = corpo[0].parent; pai.add(tudo); tudo.bind(pele[0].skeleton, pele[0].bindMatrix); corpo.forEach((n) => n.removeFromParent());
   return { cena: g.scene, clipe: g.animations[0], catalogo };
+}
+/** Atributos do traço: `suave` (normal média de cada bloco, para o contorno sair fechado) e `tom` (pequena variação de cor por face). */
+function prepara(g) {
+  const P = g.attributes.position, N = g.attributes.normal, soma = new Map(), k = (i) => `${Math.round(P.getX(i) * 5e3)},${Math.round(P.getY(i) * 5e3)},${Math.round(P.getZ(i) * 5e3)}`;
+  for (let i = 0; i < P.count; i++) { const c = k(i); if (!soma.has(c)) soma.set(c, []); const l = soma.get(c), n = new T.Vector3().fromBufferAttribute(N, i); if (!l.some((q) => q.dot(n) > 0.995)) l.push(n); }
+  const s = new Float32Array(P.count * 3), t = new Float32Array(P.count);
+  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
+  g.setAttribute('suave', new T.BufferAttribute(s, 3)); g.setAttribute('tom', new T.BufferAttribute(t, 1));
 }
 
 // ---------- poses ----------
@@ -42,45 +57,84 @@ function monta({ tronco = [0, 0, 0], cabeca, R, L, pD, pE, quadril = [0, 0, 0] }
   perna(pE, 'Left', 1); perna(pD, 'Right', -1);
   return p;
 }
-const GUARDA_E = [45, -45, -40, 75];
+const G_D = [52, -42, -72, 116], G_E = [74, -26, -74, 102]; // guarda: punhos na frente do rosto
+const BASE = { pE: [20, 30, 9], pD: [-16, 24, 11] };
+/** Postura de luta: joelhos dobrados, corpo de lado e punhos altos. */
+const POSTURA = monta({ tronco: [9, -16, 0], cabeca: [-4, 14, 0], R: G_D, L: G_E, ...BASE });
 
-/** Cada ação: quadros [tempo, pose], janela de acerto e quando já aceita encadear. */
+/** Cada ação: quadros [tempo, pose], janela de acerto, quando já aceita encadear, membro que bate e arco do efeito. */
 export const ACOES = {
-  golpe1: { dur: 0.52, acerto: [0.17, 0.3], encadeia: 0.32, quadros: [
-    [0.0, monta({ tronco: [4, -30, 0], R: [-5, 25, -60, 70], L: GUARDA_E, pE: [18, 25], pD: [-14, 18, 8] })],
-    [0.13, monta({ tronco: [0, -48, -6], R: [-25, 42, -70, 85], L: [70, -20, -40, 60], pE: [12, 22], pD: [-12, 20, 8] })],
-    [0.26, monta({ tronco: [16, 30, 4], R: [95, -8, -25, 8, 15], L: [-10, -45, 0, 50], pE: [42, 48], pD: [-26, 12, 8] })],
-    [0.38, monta({ tronco: [18, 48, 4], R: [125, -32, 0, 25, 10], L: [-20, -45, 0, 50], pE: [44, 50], pD: [-28, 12, 8] })]] },
-  golpe2: { dur: 0.5, acerto: [0.14, 0.28], encadeia: 0.31, quadros: [
-    [0.0, monta({ tronco: [14, 48, 0], R: [128, -10, 20, 45], L: [-15, -45, 0, 50], pE: [36, 42], pD: [-22, 14, 8] })],
-    [0.1, monta({ tronco: [6, 55, 6], R: [138, 14, 30, 60], L: [-10, -40, 0, 60], pE: [26, 34], pD: [-18, 16, 8] })],
-    [0.24, monta({ tronco: [10, -22, -4], R: [50, 8, 20, 6, -20], L: [50, -40, -30, 70], pE: [-20, 14, 8], pD: [38, 44] })],
-    [0.36, monta({ tronco: [8, -48, -4], R: [5, 16, 10, 12, -15], L: GUARDA_E, pE: [-24, 14, 8], pD: [40, 46] })]] },
-  golpe3: { dur: 0.74, acerto: [0.27, 0.42], encadeia: 0.6, quadros: [
-    [0.0, monta({ tronco: [0, -20, 0], R: [40, 40, -90, 60], L: [70, 20, -90, 60], pE: [10, 20], pD: [10, 30] })],
-    [0.2, monta({ tronco: [-20, -12, 0], R: [80, 105, -90, 70], L: [75, 90, -90, 75], pE: [35, 65], pD: [-8, 20, 8] })],
-    [0.35, monta({ tronco: [38, 8, 0], R: [92, -28, -90, 4, 0], L: [100, -30, -90, 25], pE: [62, 72], pD: [-38, 18, 10] })],
-    [0.52, monta({ tronco: [42, 10, 0], R: [94, -42, -90, 6, 0], L: [100, -42, -90, 28], pE: [64, 76], pD: [-38, 20, 10] })]] },
-  defesa: { dur: Infinity, quadros: [
-    [0.0, monta({ tronco: [10, 14, 0], R: [55, -50, -60, 85], L: [68, -38, -75, 92], pE: [28, 42, 8], pD: [-12, 34, 10] })]] },
-  poder: { dur: 0.8, acerto: [0.36, 0.4], encadeia: 0.6, quadros: [
-    [0.0, monta({ tronco: [6, 30, 0], R: [20, -40, -30, 50], L: [10, -10, -60, 100], pE: [-10, 25, 8], pD: [22, 34] })],
-    [0.26, monta({ tronco: [-4, 48, 0], R: [40, -40, -30, 60], L: [-15, 0, -70, 115], pE: [-14, 30, 8], pD: [20, 36] })],
-    [0.38, monta({ tronco: [18, -34, 0], R: [-15, -50, 0, 50], L: [82, 6, -90, 0, -50], pE: [46, 52], pD: [-30, 12, 8] })],
-    [0.6, monta({ tronco: [15, -30, 0], R: [-10, -50, 0, 50], L: [84, 4, -90, 5, -45], pE: [42, 48], pD: [-28, 12, 8] })]] },
+  soco1: { dur: 0.36, acerto: [0.08, 0.17], encadeia: 0.2, membro: 'Left', quadros: [ // direto de esquerda
+    [0.0, monta({ tronco: [8, 10, 0], R: G_D, L: [56, -34, -70, 118], ...BASE })],
+    [0.1, monta({ tronco: [13, -34, 0], cabeca: [-6, 30, 0], R: [46, -44, -72, 122], L: [96, 10, -84, 3], pE: [36, 40, 8], pD: [-24, 14, 10] })],
+    [0.18, monta({ tronco: [13, -36, 0], cabeca: [-6, 32, 0], R: [46, -44, -72, 122], L: [97, 9, -84, 5], pE: [36, 40, 8], pD: [-24, 14, 10] })],
+    [0.32, monta({ tronco: [9, -12, 0], R: G_D, L: G_E, ...BASE })]] },
+  soco2: { dur: 0.46, acerto: [0.1, 0.2], encadeia: 0.27, membro: 'Right', arco: { incl: 0.2, de: -1.5, ate: 0.9, raio: 1.5, alto: 1.75 }, quadros: [ // cruzado de direita
+    [0.0, monta({ tronco: [8, -38, -4], cabeca: [-4, 34, 0], R: [14, -26, -72, 116], L: G_E, pE: [16, 28, 9], pD: [-12, 28, 11] })],
+    [0.12, monta({ tronco: [17, 44, -5], cabeca: [-10, -36, 0], R: [104, 11, -84, 3], L: [54, -44, -72, 122], pE: [40, 46, 8], pD: [-34, 18, 10] })],
+    [0.22, monta({ tronco: [19, 52, -5], cabeca: [-12, -42, 0], R: [112, 6, -84, 8], L: [52, -44, -72, 122], pE: [42, 48, 8], pD: [-36, 18, 10] })],
+    [0.4, monta({ tronco: [9, -6, 0], R: G_D, L: G_E, ...BASE })]] },
+  soco3: { dur: 0.68, acerto: [0.17, 0.3], encadeia: 0.5, membro: 'Right', forte: true, arco: { incl: 1.35, de: -1.7, ate: 1.1, raio: 1.55, alto: 1.5 }, quadros: [ // gancho de baixo para cima
+    [0.0, monta({ tronco: [24, -40, -10], cabeca: [-14, 36, 0], R: [22, -66, -40, 74], L: G_E, pE: [58, 78, 10], pD: [10, 60, 12] })],
+    [0.12, monta({ tronco: [22, -30, -10], cabeca: [-14, 28, 0], R: [40, -62, -50, 80], L: G_E, pE: [56, 76, 10], pD: [8, 58, 12] })],
+    [0.24, monta({ tronco: [-10, 40, 8], cabeca: [8, -34, 0], R: [94, 12, -90, 82], L: [40, -50, -60, 116], pE: [26, 20, 8], pD: [-24, 8, 10] })],
+    [0.36, monta({ tronco: [-14, 50, 10], cabeca: [10, -42, 0], R: [100, 44, -90, 74], L: [36, -52, -60, 116], pE: [22, 14, 8], pD: [-26, 6, 10] })],
+    [0.58, monta({ tronco: [8, -8, 0], R: G_D, L: G_E, ...BASE })]] },
+  chute1: { dur: 0.62, acerto: [0.16, 0.29], encadeia: 0.42, membro: 'Pe', lado: 'Right', arco: { incl: 0.32, de: -2.1, ate: 1.1, raio: 1.75, alto: 1.35 }, quadros: [ // chute giratório de direita
+    [0.0, monta({ tronco: [4, -14, 0], R: G_D, L: G_E, quadril: [0, 6, 0], pE: [8, 18, 6], pD: [30, 80, 14] })],
+    [0.1, monta({ tronco: [-6, -18, 6], cabeca: [4, -14, 0], R: [20, -50, -40, 60], L: [70, -20, -70, 100], quadril: [-4, 38, -6], pE: [2, 14, 4], pD: [86, 104, 26] })],
+    [0.21, monta({ tronco: [-10, -30, 14], cabeca: [6, -30, 0], R: [-20, -56, -20, 30], L: [66, -14, -70, 96], quadril: [-8, 76, -14], pE: [0, 10, 2], pD: [84, 5, 50] })],
+    [0.32, monta({ tronco: [-8, -26, 12], cabeca: [6, -50, 0], R: [-24, -56, -20, 30], L: [62, -18, -70, 96], quadril: [-8, 98, -12], pE: [0, 12, 2], pD: [74, 14, 44] })],
+    [0.52, monta({ tronco: [8, -14, 0], R: G_D, L: G_E, ...BASE })]] },
+  chute2: { dur: 0.66, acerto: [0.17, 0.29], encadeia: 0.6, membro: 'Pe', lado: 'Left', forte: true, arco: { incl: 1.45, de: -1.8, ate: 0.4, raio: 1.7, alto: 1.2 }, quadros: [ // chute frontal de empurrar
+    [0.0, monta({ tronco: [10, 10, 0], R: G_D, L: G_E, pE: [40, 80, 6], pD: [6, 26, 8] })],
+    [0.12, monta({ tronco: [2, 14, 0], cabeca: [4, -8, 0], R: G_D, L: [50, -44, -60, 90], pE: [104, 122, 6], pD: [4, 22, 8] })],
+    [0.21, monta({ tronco: [-24, 6, 0], cabeca: [22, -4, 0], R: [20, -48, -40, 70], L: [10, -46, -30, 50], quadril: [-10, 0, 0], pE: [92, 4, 4], pD: [-8, 14, 8] })],
+    [0.34, monta({ tronco: [-20, 4, 0], cabeca: [18, -4, 0], R: [22, -48, -40, 72], L: [14, -46, -30, 54], quadril: [-8, 0, 0], pE: [86, 16, 4], pD: [-6, 16, 8] })],
+    [0.56, monta({ tronco: [9, -14, 0], R: G_D, L: G_E, ...BASE })]] },
+  defesa: { dur: Infinity, quadros: [ // antebraços fechados na frente do rosto
+    [0.0, monta({ tronco: [14, 0, 0], cabeca: [4, 0, 0], R: [88, -14, -86, 122, -10], L: [92, -8, -86, 122, -10], pE: [30, 46, 9], pD: [-14, 40, 11] })]] },
+  habilidade: { dur: 1.0, acerto: [0.5, 0.56], encadeia: 0.9, membro: 'Right', forte: true, arco: { incl: 1.5, de: 2.1, ate: -0.8, raio: 1.9, alto: 1.3 }, quadros: [ // carrega e soca o chão
+    [0.0, monta({ tronco: [6, -20, 0], R: [20, -20, -60, 90], L: G_E, pE: [30, 50, 10], pD: [4, 46, 12] })],
+    [0.22, monta({ tronco: [-14, -36, 0], cabeca: [4, 26, 0], R: [20, 74, -80, 74], L: [84, 4, -80, 50], pE: [6, 24, 10], pD: [6, 30, 12] })],
+    [0.42, monta({ tronco: [-18, -40, 0], cabeca: [6, 30, 0], R: [16, 84, -80, 80], L: [86, 8, -80, 46], pE: [10, 20, 10], pD: [2, 26, 12] })],
+    [0.52, monta({ tronco: [64, 22, 0], cabeca: [-34, -14, 0], R: [92, -52, -90, 4], L: [-10, -20, 0, 50], quadril: [10, 0, 0], pE: [92, 112, 12], pD: [-6, 96, 12] })],
+    [0.76, monta({ tronco: [62, 20, 0], cabeca: [-34, -12, 0], R: [92, -54, -90, 6], L: [-10, -24, 0, 50], quadril: [10, 0, 0], pE: [90, 112, 12], pD: [-6, 98, 12] })],
+    [0.96, monta({ tronco: [12, -10, 0], R: G_D, L: G_E, ...BASE })]] },
+  agarrar: { dur: 0.5, acerto: [0.12, 0.24], encadeia: 0.45, aberta: true, quadros: [
+    [0.0, monta({ tronco: [10, 0, 0], R: [56, -6, -60, 70], L: [56, -6, -60, 70], ...BASE })],
+    [0.14, monta({ tronco: [24, 0, 0], cabeca: [-14, 0, 0], R: [94, -2, -80, 14], L: [94, -2, -80, 14], pE: [48, 52, 8], pD: [-34, 18, 10] })],
+    [0.26, monta({ tronco: [25, 0, 0], cabeca: [-14, 0, 0], R: [97, -4, -80, 18], L: [97, -4, -80, 18], pE: [48, 52, 8], pD: [-34, 18, 10] })],
+    [0.46, monta({ tronco: [9, -10, 0], R: G_D, L: G_E, ...BASE })]] },
+  arremessar: { dur: 0.98, solta: 0.56, aberta: true, quadros: [ // ergue o rival acima da cabeça e lança para a frente
+    [0.0, monta({ tronco: [22, 0, 0], R: [97, -4, -80, 22], L: [97, -4, -80, 22], pE: [48, 52, 8], pD: [-34, 18, 10] })],
+    [0.2, monta({ tronco: [-6, 0, 0], cabeca: [-8, 0, 0], R: [84, 74, -80, 14], L: [84, 74, -80, 14], pE: [22, 34, 12], pD: [-10, 26, 14] })],
+    [0.36, monta({ tronco: [-15, 0, 0], cabeca: [4, 0, 0], R: [84, 80, -80, 26], L: [84, 80, -80, 26], pE: [14, 24, 12], pD: [-6, 30, 14] })],
+    [0.54, monta({ tronco: [38, 0, 0], cabeca: [-20, 0, 0], R: [96, 6, -80, 6], L: [96, 6, -80, 6], pE: [54, 62, 9], pD: [-36, 18, 11] })],
+    [0.7, monta({ tronco: [42, 0, 0], cabeca: [-22, 0, 0], R: [92, -26, -80, 12], L: [92, -26, -80, 12], pE: [54, 62, 9], pD: [-36, 18, 11] })],
+    [0.96, monta({ tronco: [9, -12, 0], R: G_D, L: G_E, ...BASE })]] },
+  preso: { dur: 1.2, aberta: true, quadros: [
+    [0.0, monta({ tronco: [-14, 0, 0], cabeca: [16, 0, 0], R: [30, 10, -40, 50], L: [30, 10, -40, 50], pE: [16, 40, 10], pD: [4, 36, 10] })],
+    [0.3, monta({ tronco: [-24, 14, 0], cabeca: [20, 0, 0], R: [10, 34, -40, 40], L: [20, 30, -40, 50], pE: [44, 60, 14], pD: [20, 70, 14] })]] },
   esquiva: { dur: 0.32, quadros: [
-    [0.0, monta({ tronco: [38, 0, 0], R: [-50, -50, -40, 25], L: [-50, -50, -40, 25], pE: [58, 60], pD: [-42, 40] })]] },
+    [0.0, monta({ tronco: [40, 0, 0], R: [-50, -50, -40, 30], L: [-50, -50, -40, 30], pE: [60, 62], pD: [-42, 40] })]] },
   dano: { dur: 0.36, quadros: [
-    [0.0, monta({ tronco: [-24, 18, 8], R: [30, -30, 0, 60], L: [50, -10, 0, 70], pE: [16, 26], pD: [-18, 30, 8] })]] },
+    [0.0, monta({ tronco: [-22, 24, 8], cabeca: [-12, 20, 8], R: [40, -34, -40, 80], L: [40, -20, -40, 80], pE: [16, 26, 8], pD: [-18, 30, 10] })]] },
+  dano2: { dur: 0.36, quadros: [
+    [0.0, monta({ tronco: [-16, -28, -8], cabeca: [-10, -24, -8], R: [44, -24, -40, 80], L: [36, -34, -40, 80], pE: [10, 24, 8], pD: [-14, 28, 10] })]] },
+  tombo: { dur: 0.95, quadros: [
+    [0.0, monta({ tronco: [-20, 10, 0], cabeca: [14, 0, 0], R: [30, -10, 0, 40], L: [30, -5, 0, 50], pE: [40, 50, 8], pD: [24, 60, 10] })],
+    [0.6, monta({ tronco: [8, 6, 0], cabeca: [16, 0, 0], R: [10, -25, 0, 30], L: [15, -10, 0, 40], pE: [30, 60, 10], pD: [40, 80, 10] })]] },
   queda: { dur: Infinity, quadros: [
     [0.0, monta({ tronco: [-20, 10, 0], R: [30, -10, 0, 40], L: [30, -5, 0, 50], pE: [20, 40], pD: [10, 50] })],
     [0.55, monta({ tronco: [4, 6, 0], R: [10, -25, 0, 20], L: [15, -10, 0, 30], pE: [12, 20, 10], pD: [30, 60, 8] })]] },
   pose: { dur: Infinity, quadros: [ // parado no menu: peito aberto, punhos fechados, pernas afastadas
-    [0.0, monta({ tronco: [-3, 0, 0], cabeca: [2, 12, 0], R: [8, -62, 0, 14], L: [8, -62, 0, 14], pE: [5, 6, 11], pD: [-3, 4, 11] })]] },
+    [0.0, monta({ tronco: [-3, 0, 0], cabeca: [2, 12, 0], R: [4, -60, 0, 20], L: [4, -60, 0, 20], pE: [5, 6, 12], pD: [-3, 4, 12] })]] },
   vitoria: { dur: Infinity, quadros: [
     [0.0, monta({ tronco: [6, 0, 0], R: [60, -30, -90, 70], L: [40, -60, 0, 60], pE: [6, 12, 8], pD: [6, 12, 8] })],
-    [0.45, monta({ tronco: [-8, -8, 0], R: [50, 92, -90, 10, 30], L: [20, -65, 0, 85], pE: [8, 8, 9], pD: [-6, 6, 9] })]] },
+    [0.45, monta({ tronco: [-8, -8, 0], R: [50, 88, -90, 10, 30], L: [20, -62, 0, 85], pE: [8, 8, 11], pD: [-6, 6, 12] })]] },
 };
+const INTEIRA = /chute|esquiva|habilidade|agarrar|arremessar|preso|tombo|queda/; // nestas ações as pernas não seguem os passos
 const AR_SOBE = monta({ tronco: [6, 0, 0], R: [10, -30, -30, 45], L: [20, 0, -30, 50], pE: [70, 85, 8], pD: [-6, 40, 8] });
 const AR_DESCE = monta({ tronco: [14, 0, 0], R: [5, 10, -20, 30], L: [5, 12, -20, 30], pE: [32, 38, 10], pD: [6, 34, 10] });
 const PERNAS = new Set(['LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'Hips']);
@@ -88,27 +142,45 @@ const suave = (x) => x * x * (3 - 2 * x);
 const golpe = (x) => 1 - (1 - x) ** 3;
 
 // ---------- materiais ----------
-const degrade = new T.DataTexture(new Uint8Array([95, 170, 225, 255]), 4, 1, T.RedFormat);
-degrade.minFilter = degrade.magFilter = T.NearestFilter; degrade.needsUpdate = true;
-const contorno = new T.MeshBasicMaterial({ color: 0x1d1520, side: T.BackSide });
-contorno.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + suave * 0.011;').replace('#include <common>', '#include <common>\nattribute vec3 suave;'); };
-
-/** Material do corpo em blocos: fosco, com as linhas claras e a sombra de contato do GLB e um contraluz laranja nas bordas. */
-function argila(m, zona) {
-  const a = m.material, r = new T.MeshStandardMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, roughness: zona === 'metal' ? 0.42 : 0.78, metalness: zona === 'metal' ? 0.25 : 0, side: T.DoubleSide, emissive: zona === 'brilho' ? 0xff2200 : 0 });
+/** Cel-shading: quatro tons chapados por face. */
+const TONS = new T.DataTexture(new Uint8Array([60, 118, 205, 255]), 4, 1, T.RedFormat); TONS.minFilter = TONS.magFilter = T.NearestFilter; TONS.needsUpdate = true;
+/** Luz de contorno: quente do lado do sol, fria do outro, mais forte nos ombros e nas costas. */
+function tinta(m, zona, c) {
+  const a = m.material, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map ? T.FrontSide : T.DoubleSide });
   if (r.map) r.map.anisotropy = 8;
-  r.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * 1.3 + vec3(1., .5, .2) * pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6) * .8;\n#include <opaque_fragment>'); };
+  const rosto = !!m.geometry.attributes.rosto;
+  r.onBeforeCompile = (s) => {
+    s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vRosto=${rosto ? 'rosto' : '0.'};`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTom,vRosto;uniform vec3 uFrio,uQuente,uRosto,uSombra;')
+      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;diffuseColor.rgb=mix(diffuseColor.rgb,uRosto,vRosto);diffuseColor.rgb*=mix(.8,1.12,smoothstep(.9,1.,li));\n#endif\ndiffuseColor.rgb*=.9+.18*vTom;`)
+      .replace('#include <opaque_fragment>', `vec3 V0=normalize(vViewPosition);float borda=1.-abs(dot(V0,normal)),topo=clamp(normal.y*.75+.4,0.,1.);
+        float lado=0.;
+        #if NUM_DIR_LIGHTS > 0
+        lado=smoothstep(-.15,.35,dot(normalize(normal.xz+1e-4),normalize(directionalLights[0].direction.xz+1e-4)));
+        #endif
+        float faixa=floor(clamp(dot(normal,vec3(-.35,.74,.57))*.5+.5,0.,.999)*5.)/4.; outgoingLight*=mix(.66,1.1,faixa);
+        outgoingLight+=diffuseColor.rgb*uSombra*(1.-topo);
+        outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*(.3+.7*topo);
+        #include <opaque_fragment>`);
+  };
   return r;
 }
-
-/** Normal média por posição: mantém o contorno fechado também nas malhas facetadas. */
-function suavizar(g) {
-  if (g.attributes.suave) return;
-  const P = g.attributes.position, N = g.attributes.normal, soma = new Map(), S = new Float32Array(P.count * 3), n = new T.Vector3();
-  const k = (i) => `${Math.round(P.getX(i) * 5e3)},${Math.round(P.getY(i) * 5e3)},${Math.round(P.getZ(i) * 5e3)}`;
-  for (let i = 0; i < P.count; i++) soma.set(k(i), (soma.get(k(i)) || new T.Vector3()).add(n.fromBufferAttribute(N, i)));
-  for (let i = 0; i < P.count; i++) n.copy(soma.get(k(i))).normalize().toArray(S, i * 3);
-  g.setAttribute('suave', new T.BufferAttribute(S, 3));
+/** Contorno a tinta: casca invertida. `forte` fica recuada e só aparece na silhueta; a fina marca a divisão das placas. */
+const traco = (min, k, max, recuo, cor = 0x0c0e18) => {
+  const m = new T.MeshBasicMaterial({ color: cor, side: T.BackSide, fog: false });
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suave;').replace('#include <begin_vertex>', `float dist=-(modelViewMatrix*vec4(0.,1.3,0.,1.)).z;vec3 transformed=position+suave*clamp(dist*${k},${min},${max});`).replace('#include <project_vertex>', `#include <project_vertex>\nvec4 atras=projectionMatrix*vec4(mvPosition.xyz-vec3(0.,0.,${recuo}),1.);gl_Position.z=atras.z/atras.w*gl_Position.w;`); };
+  m.customProgramCacheKey = () => 'traco' + [min, k, max, recuo]; return m;
+};
+const TRACO_FINO = traco('.004', '.0013', '.016', '.0'), TRACO_FORTE = traco('.012', '.0042', '.045', '.3');
+/** Halo das fendas: casca macia somada à cena. */
+function halo(c, raio) {
+  const m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });
+  m.onBeforeCompile = (s) => { s.uniforms.uEnergia = c.energia; s.uniforms.uForca = c.forca;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suave;varying vec3 vS,vP;').replace('#include <begin_vertex>', `vec3 transformed=position+suave*${raio};`).replace('#include <beginnormal_vertex>', 'vec3 objectNormal=suave;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvec3 oN=suave;\n#ifdef USE_SKINNING\noN=(skinMatrix*vec4(oN,0.)).xyz;\n#endif\nvS=normalize(normalMatrix*oN);vP=mvPosition.xyz;');
+    s.vertexShader = s.vertexShader.replace('#include <skinbase_vertex>', '#include <skinbase_vertex>').replace('#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )', '#if 1');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vS,vP;uniform vec3 uEnergia;uniform float uForca;').replace('#include <opaque_fragment>', 'float q=max(0.,dot(normalize(vS),normalize(-vP)));gl_FragColor=vec4(uEnergia*pow(q,2.)*.5*uForca,1.);'); };
+  m.customProgramCacheKey = () => 'halo' + raio; return m;
 }
 
 export class Boneco {
@@ -117,60 +189,54 @@ export class Boneco {
     this.raiz = new T.Group();       // posição e direção no mundo
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
-    this.pecas = {}; this.brilho = 0;
+    this.pecas = {}; this.brilho = 0; this.carga = 0;
+    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 } };
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
-    const barro = this.barro = malhas.some((m) => m.material.map); // corpo em blocos: argila com contraluz, sem contorno
+    const esqueleto = malhas.find((m) => m.userData.slot === 'corpo').skeleton;
     for (const m of malhas) {
+      m.bind(esqueleto, m.bindMatrix); // um esqueleto só para todas as peças
       let no = m; while (!no.userData.slot) no = no.parent;
-      const { slot, opcao } = no.userData, zona = m.material.name;
-      m.material = barro ? argila(m, zona) : new T.MeshToonMaterial({ color: m.material.color, gradientMap: degrade, side: T.DoubleSide, emissive: zona === 'brilho' ? 0xff2200 : 0 });
-      suavizar(m.geometry);
-      m.castShadow = true; m.frustumCulled = false;
-      if (!barro) { const c = new T.SkinnedMesh(m.geometry, contorno); c.frustumCulled = false; c.bind(m.skeleton, m.bindMatrix); m.add(c); }
+      const { slot, opcao } = no.userData, zona = m.material.name, padrao = m.material.color.clone();
+      const filha = (mat, ordem = 0) => { const c = new T.SkinnedMesh(m.geometry, mat); c.frustumCulled = false; c.renderOrder = ordem; c.bind(esqueleto, m.bindMatrix); m.add(c); return c; };
+      m.frustumCulled = false;
+      if (slot === 'fendas') { m.material = new T.MeshBasicMaterial({ fog: false }); filha(halo(this.cor, '.02'), 2); }
+      else { m.material = tinta(m, zona, this.cor); m.castShadow = m.receiveShadow = true; filha(TRACO_FINO); if (slot !== 'capa') filha(TRACO_FORTE); }
       const peca = ((this.pecas[slot] ??= {})[opcao] ??= { nos: [], zonas: {}, info: no.userData });
-      peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao: m.material.color.clone() };
+      peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao };
     }
     // ossos: guarda a pose T e as conversões para girar cada osso nos eixos do personagem
     this.ossos = {}; this.corpo.updateMatrixWorld(true);
     this.corpo.traverse((o) => {
       if (!/^(mixamorig|Capa\d|Rabo\d)/.test(o.name)) return;
       const n = o.name.replace(/^mixamorig:?/, ''), pai = o.parent.getWorldQuaternion(new T.Quaternion());
-      this.ossos[n] = { o, pre: pai.clone().invert(), pos: pai.multiply(o.quaternion), alvo: new T.Quaternion(), guarda: o.quaternion.clone() };
+      this.ossos[n] = { o, pre: pai.clone().invert(), pos: pai.multiply(o.quaternion), alvo: new T.Quaternion(), aberto: o.quaternion.clone() };
     });
     this.lista = Object.entries(this.ossos);
     this.trilhas = modelo.clipe.tracks.filter((t) => t.name.endsWith('.quaternion')).map((t) => ({ osso: this.ossos[t.name.split('.')[0].replace(/^mixamorig:?/, '')], f: t.createInterpolant() })).filter((t) => t.osso);
     this.pes = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) ? 0.0 : 0.02) }; });
-    // pontos da arma, medidos em relação à mão
-    this.arma = {};
-    for (const [k, p] of Object.entries(this.pecas.arma || {})) this.arma[k] = ['base', 'ponta'].map((x) => this.ossos.RightHand.o.worldToLocal(new T.Vector3(...p.info[x])));
-    const lugar = (n) => this.ossos[n].o.getWorldPosition(new T.Vector3()), dobra = this.barro ? [58, 78, 62] : [62, 72, 72];
-    const punho = (l, s) => {
-      for (const d of ['Index', 'Middle', 'Ring', 'Pinky']) {
-        const v = lugar(`${l}Hand${d}3`).sub(lugar(`${l}Hand${d}1`)), abertura = Math.atan2(v.z, Math.abs(v.x)) / RAD; // fecha com os dedos paralelos
-        for (const i of [1, 2, 3]) this.dedos.push([this.ossos[`${l}Hand${d}${i}`], Q(0, i === 1 ? -s * abertura : 0, s * dobra[i - 1], 'ZYX'), l]);
-      }
-      const polegar = this.barro ? [Q(0, s * 6, s * 35), Q(0, -s * 45, 0), Q(0, -s * 45, 0)] : [null, Q(28, 0, s * 24), Q(28, 0, s * 24)];
-      polegar.forEach((q, i) => q && this.dedos.push([this.ossos[`${l}HandThumb${i + 1}`], q, l]));
-    };
-    this.dedos = []; punho('Left', -1); punho('Right', 1);
-    this.mao = { Left: 0.8, Right: 1 }; this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
+    this.dedos = this.lista.filter(([n]) => /Hand(Index|Middle|Ring|Pinky|Thumb)[123]$/.test(n)).map(([n, o]) => [o, n.startsWith('Left') ? 'Left' : 'Right']); // o punho fechado vem na animação do GLB
+    this.mao = { Left: 1, Right: 1 }; this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
     this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0;
-    this.acao = null; this.tAcao = 0; this.ritmo = 1; this.apoio = 0; this.tomba = 0; this.cores = {};
+    this.acao = null; this.tAcao = 0; this.ritmo = 1; this.apoio = 0; this.tomba = 0; this.luta = 0; this.pesoLuta = 0;
     this.vestir(visual);
   }
 
-  /** visual = { slot: { op: id|null, cor: '#hex'|null }, metal: '#hex', pele: '#hex' } */
+  /** visual = { slot: { op: id|null, cor: '#hex'|null }, metal, pele, rosto, energia: '#hex' } */
   vestir(visual) {
-    this.visual = visual;
+    this.visual = visual; const c = this.cor;
+    c.rosto.value.set(visual.rosto || visual.pele); c.energia.value.set(visual.energia);
+    if (visual.contra) { c.frio.value.set(visual.contra[0]); c.quente.value.set(visual.contra[1]); c.sombra.value.set(visual.contra[2]); }
     for (const [slot, ops] of Object.entries(this.pecas)) for (const [id, p] of Object.entries(ops)) {
       const v = visual[slot] || {};
       let mostra = slot === 'corpo' || v.op === id;
       if (slot === 'cabelo' && visual.elmo?.op) mostra = false; // elmo cobre o cabelo
-      p.nos.forEach((n) => { n.visible = mostra; });
+      if (slot === 'fendas') mostra = !visual.peito?.op && !visual.pernas?.op; // a roupa cobre as fendas
+      p.nos.forEach((n) => { n.visible = mostra; }); p.mostra = mostra;
       for (const [zona, z] of Object.entries(p.zonas)) {
-        const cor = slot === 'corpo' ? visual.pele : zona === 'principal' ? v.cor : zona === 'metal' ? visual.metal : null;
+        const cor = slot === 'corpo' ? visual.pele : slot === 'fendas' ? visual.energia : zona === 'principal' ? v.cor : zona === 'metal' ? visual.metal : null;
         z.mat.color.copy(cor ? new T.Color(cor) : z.padrao);
+        if (slot === 'fendas') this.miolo = { mat: z.mat, base: z.mat.color.clone() };
       }
     }
   }
@@ -217,7 +283,10 @@ export class Boneco {
     const andar = limita(s.vel / 1.6, 0, 1), corre = limita((s.vel - 2) / 4, 0, 1);
     const passo = T.MathUtils.lerp(2.3, 4.9, corre);
     s.fase = (s.fase + dt * s.vel / passo * Math.PI * 2) % (Math.PI * 2);
-    if (andar > 0.002) aplica(s.poseCorrida(corre, andar), suave(andar));
+    // em luta: postura de guarda, que se desfaz na corrida
+    s.pesoLuta += (s.luta - s.pesoLuta) * Math.min(1, dt * 6);
+    if (s.pesoLuta > 0.002) aplica(POSTURA, s.pesoLuta * 0.92);
+    if (andar > 0.002) { const solto = 1 - s.pesoLuta * (1 - corre) * 0.9; aplica(s.poseCorrida(corre, andar), suave(andar), (n) => (/Arm|Hand|Shoulder/.test(n) ? solto : 1)); }
 
     // 3. ar
     const cai = limita(0.5 - e.vy / 8, 0, 1);
@@ -229,20 +298,19 @@ export class Boneco {
       if (s.tAcao >= s.acao.dur) s.saindo = true;
       s.pesoAcao += ((s.saindo ? 0 : 1) - s.pesoAcao) * Math.min(1, dt * (s.saindo ? 10 : 26));
       if (s.saindo && s.pesoAcao < 0.01) { s.acao = null; s.pesoAcao = 0; }
-      else { const livre = s.nomeAcao === 'esquiva' ? 1 : 1 - Math.max(andar, s.pesoAr); aplica(s.poseAcao(), s.pesoAcao, (n) => (PERNAS.has(n) ? livre : 1)); }
+      else { const livre = INTEIRA.test(s.nomeAcao) ? 1 : 1 - Math.max(andar, s.pesoAr); aplica(s.poseAcao(), s.pesoAcao, (n) => (PERNAS.has(n) ? livre : 1)); }
     }
-    // dedos: a mão fecha na arma, abre para lançar o poder e relaxa na queda
-    const abre = s.acao && !s.saindo && (s.nomeAcao === 'poder' ? s.tAcao > 0.2 : s.nomeAcao === 'queda');
-    const alvoMao = { Left: abre ? 0 : 0.85, Right: s.visual.arma?.op ? 1 : abre && s.nomeAcao === 'queda' ? 0.1 : 0.85 };
+    // dedos: punho fechado; a mão abre para agarrar e na queda
+    const abre = s.acao && !s.saindo && (s.acao.aberta || s.nomeAcao === 'queda'), alvoMao = { Left: abre ? 0.12 : 1, Right: abre ? 0.12 : 1 };
     for (const l in alvoMao) s.mao[l] += (alvoMao[l] - s.mao[l]) * Math.min(1, dt * 16);
-    for (const [o, q, l] of s.dedos) o.alvo.slerp(tmp.copy(o.pre).multiply(q).multiply(o.pos), s.mao[l]);
+    for (const [o, l] of s.dedos) o.alvo.slerp(o.aberto, 1 - s.mao[l]);
     s.balancar(dt, e);
     for (const [, o] of s.lista) o.o.quaternion.copy(o.alvo);
 
     // 5. queda e apoio: o pé (ou o corpo) mais baixo sempre encosta no chão
-    const deitado = s.nomeAcao === 'queda' && s.acao ? 1 : 0;
+    const deitado = s.acao && (s.nomeAcao === 'queda' || (s.nomeAcao === 'tombo' && s.tAcao < 0.62)) ? 1 : 0;
     s.tomba += (deitado - s.tomba) * Math.min(1, dt * (deitado ? 5.5 : 9));
-    s.corpo.rotation.x = -s.tomba * 86 * RAD; s.corpo.position.set(0, 0, 0);
+    s.corpo.rotation.x = -s.tomba * 86 * RAD - (s.gira || 0); s.corpo.position.set(0, 0, 0);
     s.raiz.updateMatrixWorld(true);
     const chao = s.raiz.position.y; let baixo = Infinity;
     for (const p of s.pes) baixo = Math.min(baixo, v.setFromMatrixPosition(p.o.matrixWorld).y - chao - p.y);
@@ -251,10 +319,11 @@ export class Boneco {
     s.apoio = alvo; s.corpo.position.y = alvo;
     s.corpo.position.z = s.tomba * 1.1;
 
-    // brilho ao levar dano ou carregar poder
-    s.brilho = Math.max(0, s.brilho - dt * 5);
-    const c = s.corBrilho || BRANCO;
-    for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) for (const [z, m] of Object.entries(p.zonas)) if (z !== 'brilho') m.mat.emissive.copy(c).multiplyScalar(s.brilho * 0.7);
+    // clarão ao levar dano; as fendas pulsam e acendem com a carga
+    s.brilho = Math.max(0, s.brilho - dt * 9); s.carga = Math.max(0, s.carga - dt * 2.2);
+    const c = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = forca;
+    if (s.miolo) s.miolo.mat.color.copy(s.miolo.base).lerp(CLARO, 0.45 + Math.min(0.45, s.carga * 0.45));
+    if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(c).multiplyScalar(s.brilho * 0.2); }
   }
 
   /** Capa e rabo de cavalo: molas que ficam para trás no movimento, abrem no giro e sobem na queda. */
@@ -295,12 +364,11 @@ export class Boneco {
     return p;
   }
 
-  descartar() { for (const ops of Object.values(this.pecas)) for (const p of Object.values(ops)) for (const z of Object.values(p.zonas)) z.mat.dispose(); }
-  /** Pontos da lâmina no mundo, para o rastro do golpe. */
-  lamina(a, b) {
-    const p = this.arma[this.visual.arma?.op]; if (!p) { this.ossos.RightHand.o.getWorldPosition(b); this.ossos.RightForeArm.o.getWorldPosition(a); return; }
-    const m = this.ossos.RightHand.o.matrixWorld; a.copy(p[0]).applyMatrix4(m); b.copy(p[1]).applyMatrix4(m);
+  /** Trecho do punho ou do pé que bate, no mundo: de `a` (junta) até `b` (ponta). */
+  membro(n, a, b) {
+    if (/Pe$/.test(n)) { const l = n.startsWith('Left') ? 'Left' : 'Right'; this.osso(l + 'Leg', a); this.osso(l + 'ToeBase', b); a.lerp(b, 0.62); b.lerp(a, -0.25); return; }
+    this.osso(n + 'ForeArm', a); this.osso(n + 'Hand', b); const x = b.clone().sub(a); a.addScaledVector(x, 0.55); b.addScaledVector(x, 0.45);
   }
   osso(n, alvo) { return alvo.setFromMatrixPosition(this.ossos[n].o.matrixWorld); }
 }
-const tmp = new T.Quaternion(), v = new T.Vector3(), BRANCO = new T.Color(1, 0.75, 0.6);
+const tmp = new T.Quaternion(), v = new T.Vector3(), BRANCO = new T.Color(1, 0.75, 0.6), CLARO = new T.Color(1, 1, 1);

@@ -7,7 +7,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), src = path.join(root, 'src/personagem');
 const r = await esbuild.build({ entryPoints: [path.join(src, 'main.js')], bundle: true, format: 'esm', target: ['es2022'], minify: true, legalComments: 'none', write: false, loader: { '.glb': 'binary' } });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const css = readFileSync(path.join(src, 'style.css'), 'utf8').replace(/url\((img\/[^)]+)\)/g, (_, f) => `url(data:image/webp;base64,${readFileSync(path.join(src, f)).toString('base64')})`);
+const css = readFileSync(path.join(src, 'style.css'), 'utf8').replace(/url\((fontes\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(path.join(src, f)).toString('base64')})`);
 let html = readFileSync(path.join(src, 'index.html'), 'utf8');
 for (const [a, b] of [['<link rel="stylesheet" href="style.css">', `<style>\n${css}</style>`], ['<script type="module" src="app.js"></script>', `<script type="module">\n${js}</script>`]]) {
   if (!html.includes(a)) throw new Error('não achei: ' + a);

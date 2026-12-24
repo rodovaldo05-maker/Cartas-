@@ -135,24 +135,44 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 **O que não deu para verificar aqui:** a taxa de quadros real em celulares Android e em placas de vídeo de verdade (o teste usou renderização por software), o toque físico na tela e o som. Se ficar pesado no celular, use **Configurações → Gráficos → Baixo**. Os bots e o equilíbrio de dano foram ajustados por simulação e ainda merecem partidas reais para afinar.
 
-## Arena do Personagem (teste do personagem modular)
+## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: arena de chão plano, luta melhor de três contra um adversário, treino livre e guarda-roupa.
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, luta melhor de três contra um adversário, treino livre e guarda-roupa.
 
 ```bash
-npm run personagem:partes   # refaz os três modelos (partes, low e blocos) a partir do modelo base
+npm run personagem:modelo   # refaz o modelo a partir do esqueleto base
 npm run personagem          # gera ArenaPersonagem.html
 ```
 
-**`personagem-blocos.glb`** é o corpo musculoso em blocos, modelado do zero em `scripts/corpo-blocos.mjs`: cada músculo é um volume separado, com linhas claras nas arestas (textura) e sombra de contato (cor de vértice). As proporções mudam (pernas mais longas, ombros mais largos) ajustando só o comprimento dos ossos, então as mesmas animações servem. Tem 4.778 faces no corpo.
+### Direção de arte
 
-**`personagem-low.glb`** é a versão low poly: corpo de 1.191 faces (a versão em peças do original tem 2.965), facetado e simétrico, com os cinco dedos separados e articulados. Usa os mesmos ossos, slots e nomes, então as versões são intercambiáveis; no jogo, a troca fica em **Mudar visual**.
+Vale para tudo o que for criado neste jogo:
 
-**`personagem-partes.glb`** tem o mesmo esqueleto Mixamo e a mesma animação do original, com a malha dividida em peças. Cada peça é um nó `slot_opcao` com `extras` `{ slot, opcao, rotulo }`:
+- **Estilo:** low poly com cel-shading sutil e contorno escuro a tinta. Corpo musculoso em placas facetadas, superfícies foscas, sem textura realista.
+- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar.
+- **Cenário:** ruínas geométricas em pedra e areia dessaturadas, céu de índigo a dourado, luz lateral quente e névoa baixa.
+- **Efeitos:** geometria chapada (arcos translúcidos, estilhaços triangulares, anéis hexagonais). Golpe e impacto em laranja/dourado; energia, defesa e esquiva em ciano.
+- **HUD:** hexágonos translúcidos com borda fina. Vida e energia no alto à esquerda, combo no alto à direita, analógico embaixo à esquerda e ações em arco embaixo à direita.
+
+### Código
+
+| Arquivo | O que faz |
+|---|---|
+| `scripts/corpo-blocos.mjs` | corpo modelado em placas sobre a referência de três vistas, incluindo as fendas de energia |
+| `scripts/separar-personagem.mjs` | junta corpo, roupas e esqueleto em `assets/personagem/personagem-blocos.glb` |
+| `src/personagem/boneco.js` | cel-shading, contorno, roupas e animações (tabela `ACOES`) |
+| `src/personagem/arena.js` | céu, chão, ruínas, névoa e luz |
+| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, escudo, onda da habilidade e sombra de contato |
+| `src/personagem/main.js` | combate, adversário, câmera, controles e guarda-roupa |
+
+### Modelo
+
+`personagem-blocos.glb` tem 57 ossos: os 52 do esqueleto Mixamo original (com pulso e 3 por dedo) e 5 para o que balança, `Capa1`–`Capa3` e `Rabo1`–`Rabo2`. Cada peça é um nó `slot_opcao` com `extras` `{ slot, opcao, rotulo }`:
 
 | Slot | Opções |
 |---|---|
 | `corpo` (sempre visível, 15 peças) | cabeça, tronco, quadril e, de cada lado: braço, antebraço, mão, coxa, canela, pé |
+| `fendas` | energia |
 | `cabelo` | curto, moicano, rabo |
 | `elmo` | sol, chifres |
 | `peito` | tunica, couraca |
@@ -162,12 +182,10 @@ npm run personagem          # gera ArenaPersonagem.html
 | `pernas` | calca, short |
 | `pes` | botas, grevas |
 | `capa` | longa |
-| `arma` | espada, machado (`extras.base` e `extras.ponta` marcam a lâmina, na pose T) |
-
-As três versões têm 57 ossos: os 52 do original (incluindo pulso e 3 por dedo) e 5 novos para o que balança, `Capa1`–`Capa3` e `Rabo1`–`Rabo2`.
+| `arma` | espada, machado (`extras.base` e `extras.ponta` marcam a lâmina, na pose T); não aparecem neste jogo, que é de mãos vazias |
 
 Os materiais têm nome de zona (`principal`, `metal`, `detalhe`, `brilho`), então dá para trocar a cor de cada zona. Para criar uma peça, acrescente um `grava('slot', 'opcao', 'Rótulo', …)` em `scripts/separar-personagem.mjs` e rode os dois comandos: ela aparece sozinha no guarda-roupa. `casca()` faz roupa a partir do próprio corpo; `peca()` prende um objeto rígido a um osso.
 
-O modelo só traz a animação de guarda. Andar, correr, pular, golpes, defesa, poder, dano, queda e vitória são calculados em `src/personagem/boneco.js` (tabela `ACOES`).
+O arquivo só traz a animação de guarda. Andar, correr, golpes, defesa, habilidade, arremesso, esquiva, dano, queda e vitória são calculados em `boneco.js`. `personagem-base.glb` é o arquivo original e fica porque fornece o esqueleto e essa animação.
 
 Modelo base: *Animated Character Base*, por J-Toastie. Confira a licença na página de origem antes de publicar o jogo.
