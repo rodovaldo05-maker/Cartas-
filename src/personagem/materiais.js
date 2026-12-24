@@ -77,17 +77,18 @@ const PELO = {
     outgoingLight=mix(outgoingLight,mix(uEnergia*vec3(.32,.3,.46),mix(uEnergia,vec3(1.,.16,.9),.36)*.94,smoothstep(.6,.98,vMix.x))*(.86+.2*topo),mMar);
     outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.72+.36*smoothstep(-.2,.8,esp))+vec3(.3)*smoothstep(.9,.93,esp),mAce);`,
 };
-/** Vanguarda Imperial. A mistura do vértice é [força, relevo, tom, matéria]. Matéria: 0 placa (cor da peça), 0,1 ouro na cor da peça, 0,2 ouro do corpo, 0,4 couro do corpo, 0,5 couro na cor da peça, 0,6 pano na cor da peça, 0,7 pano do corpo, 0,8 prata, 1 aceso.
- *  Força: no pano e na prata, o quanto escurece; no aceso, o quanto brilha (e o tom acima de 0,5 esquenta o miolo). Relevo: detalhe miúdo, com contorno mais fino (boneco.js). Metal ganha brilho em degraus; couro e pano são foscos. */
+/** Vanguarda Imperial. A mistura do vértice é [força, relevo, tom, matéria]. Matéria: 0 placa (cor da peça), 0,1 ouro na cor da peça, 0,2 ouro do corpo, 0,33 pele à mostra, 0,4 couro do corpo, 0,5 couro na cor da peça, 0,6 pano na cor da peça, 0,7 pano do corpo, 0,8 prata, 1 aceso.
+ *  Força: no pano e na prata, o quanto escurece; no aceso, o quanto brilha (e o tom acima de 0,5 esquenta o miolo). Relevo: detalhe miúdo, com contorno mais fino (boneco.js). Metal ganha brilho em degraus; couro, pele e pano são foscos.
+ *  Corpo com `aco` (Punho do Trovão Negro): as molduras brilham frias, e o aceso parte de um azul fundo e sobe com as cargas (`uPressao`). */
 const IMPERIO = {
-  frag: 'uniform vec3 uPano;',
+  frag: 'uniform vec3 uPano,uCarne;uniform float uPressao;',
   base: `float mt=vMix.w,mOu=step(.05,mt)*step(mt,.3),mPa=step(.55,mt)*step(mt,.75),mAc=step(.9,mt),eJunta=max(step(.3,mt)*step(mt,.55),mPa);
-    if(mt>.05&&mt<.09)diffuseColor.rgb=vec3(.44,.235,.065);else if(mt>.15&&mt<.3)diffuseColor.rgb=uRosto;else if(mt>.35&&mt<.45)diffuseColor.rgb=uJunta;else if(mt>.65&&mt<.75)diffuseColor.rgb=uPano;else if(mt>.75&&mt<.9)diffuseColor.rgb=mix(vec3(.4,.41,.44),vec3(.03,.034,.04),vMix.x);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.016,.017,.017),smoothstep(.04,.96,vMix.x)*mPa);diffuseColor.rgb*=vMix.z<.5?mix(.14,1.,vMix.z*2.):mix(1.,1.75,vMix.z*2.-1.);`,
+    if(mt>.05&&mt<.09)diffuseColor.rgb=vec3(.44,.235,.065);else if(mt>.15&&mt<.3)diffuseColor.rgb=uRosto;else if(mt>.3&&mt<.36)diffuseColor.rgb=uCarne;else if(mt>.35&&mt<.45)diffuseColor.rgb=uJunta;else if(mt>.65&&mt<.75)diffuseColor.rgb=uPano;else if(mt>.75&&mt<.9)diffuseColor.rgb=mix(vec3(.4,.41,.44),vec3(.03,.034,.04),vMix.x);
+    diffuseColor.rgb=mix(diffuseColor.rgb,BREU,smoothstep(.04,.96,vMix.x)*mPa);diffuseColor.rgb*=vMix.z<.5?mix(.14,1.,vMix.z*2.):mix(1.,1.75,vMix.z*2.-1.);`,
   luz: `vec3 nW=inverseTransformDirection(normal,viewMatrix);float plano=smoothstep(.12,1.02,.33+.38*normal.z+.62*nW.y-.14*normal.x),metal=1.-eJunta;outgoingLight*=mix(BAIXO,CIMA,plano);
     float quina=smoothstep(.9,1.,li),esp=dot(normal,normalize(vec3(-.28,.4,.87)));outgoingLight=mix(outgoingLight*(1.-.26*quina*(1.-plano)),outgoingLight*1.45+.05,quina*smoothstep(.45,.9,plano)*mix(.12,.3+.5*mOu,metal));
-    outgoingLight*=mix(1.,mix(.7,1.08,smoothstep(-.1,.95,esp)),metal);outgoingLight+=diffuseColor.rgb*(.26*smoothstep(.78,.85,esp)+.46*smoothstep(.945,.965,esp))*metal*mix(vec3(1.),vec3(1.2,1.04,.76),mOu);
-    outgoingLight=mix(outgoingLight,mix(vec3(.12,.045,.02),uEnergia*1.05+.08,vMix.x)*(.86+.2*topo)+vec3(.5,.62,.3)*smoothstep(.5,.95,vMix.z),mAc);`,
+    outgoingLight*=mix(1.,mix(.7,1.08,smoothstep(-.1,.95,esp)),metal);outgoingLight+=diffuseColor.rgb*(.26*smoothstep(.78,.85,esp)+.46*smoothstep(.945,.965,esp))*metal*mix(vec3(1.),vec3(1.2,1.04,.76),mOu*OURO);
+    outgoingLight=mix(outgoingLight,ACESO*(.86+.2*topo)+vec3(.5,.62,.3)*smoothstep(.5,.95,vMix.z),mAc);`,
 };
 /** Pinturas do corpo: desenhos calculados na pose T, por cima da cor das placas. A última acende com a cor da energia. A ordem é a do shader. */
 export const PINTURAS = [['faixas', 'Faixas de corrida'], ['tigre', 'Tigrado'], ['metade', 'Meio a meio'], ['desgaste', 'Pontas gastas'], ['colmeia', 'Colmeia'], ['camuflagem', 'Camuflagem'], ['luvas', 'Luvas e botas'], ['veios', 'Veios de energia']];
@@ -187,11 +188,11 @@ export function tinta(m, zona, c, materia = null) {
   r.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uPadrao: solta ? ZERO : c.padrao, uTinta2: c.tinta2, uAcabado: c.acabado, uEnergia: c.energia, uFrio: c.frio, uQuente: c.quente, uRosto: c.rosto, uSombra: c.sombra, uJunta: c.junta, uAceso: c.aceso, uAcende: c.acende, uAcendeK: c.acendeK, uOnda: c.onda, uPintura: { value: pintura() }, uMadeira: { value: mapaMadeira() } });
     if (patina) { s.uniforms.uPatina = { value: manchas() }; s.uniforms.uPressao = c.pressao; }
-    if (imperio) s.uniforms.uPano = c.pano;
+    if (imperio) { s.uniforms.uPano = c.pano; s.uniforms.uCarne = c.carne; s.uniforms.uPressao = c.pressao; }
     const at = `attribute float tom;varying float vTom,vAlt,vRosto;varying vec3 vP0,vRep;varying vec4 vMix;${rosto ? 'attribute float rosto;' : ''}${rochosa ? `varying vec2 vPin;${solta ? '' : 'attribute vec2 uv1;'}` : ''}${!solta && (mix || lenhosa) ? 'attribute vec4 _mistura;' : ''}${veio ? `attribute vec4 _veio;varying vec4 vVeio;` : ''}${solta ? 'attribute vec3 aresta;varying vec3 vAre;' : ''}`;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + at).replace('#include <begin_vertex>', `#include <begin_vertex>
       vTom=tom;vAlt=position.y;vP0=vRep=position;vRosto=${rosto ? 'rosto' : '0.'};${fixa || (mix || lenhosa ? 'vMix=_mistura;' : 'vMix=vec4(0.,0.,.5,0.);')}${rochosa ? (solta ? 'vPin=position.xy*1.1+position.z*vec2(.83,.41);' : 'vPin=uv1;') : ''}${veio ? 'vVeio=_veio;' : ''}${solta ? 'vAre=aresta;' : ''}`);
-    const base = lenhosa ? (solta ? 'vec3 corP=diffuseColor.rgb;' + MADEIRA.base.replace(/uRosto|uJunta/g, 'corP') : MADEIRA.base) : patina ? PATINA.base : peludo ? PELO.base : imperio ? IMPERIO.base : mix ? MISTURA.base : solta ? 'float eJunta=0.;' : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);';
+    const base = lenhosa ? (solta ? 'vec3 corP=diffuseColor.rgb;' + MADEIRA.base.replace(/uRosto|uJunta/g, 'corP') : MADEIRA.base) : patina ? PATINA.base : peludo ? PELO.base : imperio ? IMPERIO.base.replace('BREU', c.aco ? 'vec3(.027,.036,.062)' : 'vec3(.016,.017,.017)') : mix ? MISTURA.base : solta ? 'float eJunta=0.;' : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);';
     const cor = lenhosa ? MADEIRA.cor : rochosa ? PEDRA.cor + (polido ? PRATA : mix && !patina && !peludo && !imperio ? MISTURA.poros : '') : M.cor;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PADRAO}varying float vTom,vRosto,vAlt;varying vec3 vRep;varying vec4 vMix;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda;uniform sampler2D uMadeira;${rochosa ? 'varying vec2 vPin;' : ''}${veio ? 'varying vec4 vVeio;' : ''}${solta ? 'varying vec3 vAre;' : ''}${patina ? PATINA.frag : imperio ? IMPERIO.frag : ''}`)
       .replace('#include <map_fragment>', `${solta ? 'float mq=min(vAre.x,min(vAre.y,vAre.z)),li=mix(.918,1.,1.-smoothstep(.0025,.006,mq));' : 'float li=texture2D(map,vMapUv).r;'}${base}${cor}
@@ -202,16 +203,16 @@ float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5)diffu
         #if NUM_DIR_LIGHTS > 0
         lado=smoothstep(-.15,.35,dot(normalize(normal.xz+1e-4),normalize(directionalLights[0].direction.xz+1e-4)));
         #endif
-        ${(c.corpo === 'madeira' ? VERNIZ : imperio ? IMPERIO.luz : PEDRA.luz).replace('BAIXO', `vec3(${L.baixo})`).replace('CIMA', `vec3(${L.cima})`)}${patina ? PATINA.luz : polido ? POLIDO : peludo ? PELO.luz : ''}
+        ${(c.corpo === 'madeira' ? VERNIZ : imperio ? IMPERIO.luz : PEDRA.luz).replace('BAIXO', `vec3(${L.baixo})`).replace('CIMA', `vec3(${L.cima})`).replace('OURO', c.aco ? 'step(mt,.09)' : '1.').replace('ACESO', c.aco ? 'mix(uEnergia*vec3(.16,.18,.26),uEnergia*1.05+.08,clamp(vMix.x*(.12+1.8*uPressao),0.,1.15))*mix(.62,1.3,plano)' : 'mix(vec3(.12,.045,.02),uEnergia*1.05+.08,vMix.x)')}${patina ? PATINA.luz : polido ? POLIDO : peludo ? PELO.luz : ''}
         outgoingLight+=diffuseColor.rgb*${fosco ? 'vec3(.14,.15,.22)' : peludo ? 'mix(vec3(.13,.08,.2),uSombra,.2)' : c.corpo === 'madeira' ? 'mix(vec3(.1,.11,.2),uSombra,.3)' : 'uSombra'}*(1.-topo);
-        ${imperio ? 'outgoingLight+=vec3(1.15,.62,.14)*uAceso*(.5*smoothstep(.4,.95,borda)+.4*mOu);' : 'outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);'}
-        ${solta ? '' : `if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${lenhosa ? 'anel*(1.-cob)' : imperio ? 'mOu*.75' : 'smoothstep(.25,.7,vMix.x)'});}`}
+        ${imperio ? `outgoingLight+=${c.aco ? 'uEnergia*1.1' : 'vec3(1.15,.62,.14)'}*uAceso*(${c.aco ? '.35*smoothstep(.72,1.,borda)' : '.5*smoothstep(.4,.95,borda)+.4*mOu'});` : 'outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);'}
+        ${solta ? '' : `if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${lenhosa ? 'anel*(1.-cob)' : c.aco ? 'clamp(smoothstep(.25,.7,vMix.x)+.45*smoothstep(.66,1.,borda),0.,1.)*.85' : imperio ? 'mOu*.75' : 'smoothstep(.25,.7,vMix.x)'});}`}
         outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${L.borda};${M?.luz || ''}
         if(uPadrao>7.5)outgoingLight=mix(outgoingLight,uEnergia*1.25+.12,pinta);
         if(uAcabado>.5){${M && materia !== 'metal' ? '' : ACABADO}}
         #include <opaque_fragment>`);
   };
-  r.customProgramCacheKey = () => ['tinta', c.corpo, materia, rosto, mix].join(); // o texto do shader muda com a matéria do corpo e a da peça
+  r.customProgramCacheKey = () => ['tinta', c.corpo, c.aco, materia, rosto, mix].join(); // o texto do shader muda com a matéria do corpo e a da peça
   return r;
 }
 const ZERO = { value: 0 };

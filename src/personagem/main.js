@@ -19,6 +19,7 @@ import glbImperial from '../../assets/personagem/personagem-imperial.glb';
 import glbAutomato from '../../assets/personagem/personagem-automato.glb';
 import glbLaminar from '../../assets/personagem/personagem-laminar.glb';
 import glbLobisomem from '../../assets/personagem/personagem-lobisomem.glb';
+import glbTrovao from '../../assets/personagem/personagem-trovao.glb';
 
 const $ = (s) => document.querySelector(s), corpo = document.body;
 
@@ -33,7 +34,7 @@ if (!recordes.escala) { for (const id in recordes.relogio) recordes.relogio[id] 
 const render = new T.WebGLRenderer({ canvas: $('#jogo'), antialias: true, powerPreference: 'high-performance' });
 render.shadowMap.enabled = true; render.shadowMap.type = T.PCFShadowMap;
 const cena = new T.Scene(), camera = new T.PerspectiveCamera(50, 1, 0.1, 400);
-const luzes = criarArena(cena), fx = criarEfeitos(cena, camera);
+const luzes = criarArena(cena), fx = criarEfeitos(cena, camera); fx.som = som;
 function medir() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return;
   render.setPixelRatio(Math.min(devicePixelRatio, opcoes.leve ? 1 : 1.75)); render.setSize(w, h, false);
@@ -63,6 +64,7 @@ function som(tipo) {
   else if (tipo === 'def_raizes') { env(0.42, 0.26); ruido(900, 0.12, 2.4); tom(260, 150, 0.2, 'triangle'); }
   else if (tipo === 'def_membrana') { env(0.4, 0.4); ruido(700, 0.3, 3); tom(120, 260, 0.32, 'sine'); }
   else if (tipo === 'def_pedra') { env(0.46, 0.24); ruido(420, 0.2, 1.2); tom(150, 80, 0.16, 'square'); }
+  else if (tipo === 'def_manoplas') { env(0.36, 0.34); ruido(900, 0.12, 1.2); tom(280, 170, 0.26, 'triangle'); ruido(6800, 0.07, 1.1); tom(2900, 420, 0.08, 'square'); }
   else if (tipo === 'def_latao') { env(0.26, 0.5); ruido(4600, 0.3, 0.5); tom(540, 500, 0.45, 'triangle'); tom(812, 790, 0.3, 'square'); }
   else if (tipo === 'def_laminas' || tipo === 'def_haste' || tipo === 'def_katana') { env(0.24, 0.42); ruido(5200, 0.1, 1.4); tom(tipo === 'def_haste' ? 1240 : 1960, tipo === 'def_haste' ? 1130 : 1700, 0.4, 'triangle'); tom(3010, 2700, 0.24, 'sine'); }
   else if (tipo === 'def_jade') { env(0.3, 0.34); ruido(1500, 0.08, 1.8); tom(1180, 1010, 0.32, 'sine'); tom(420, 300, 0.2, 'triangle'); }
@@ -99,6 +101,12 @@ function som(tipo) {
   else if (tipo === 'agulha') { env(0.18, 0.2); ruido(3400, 0.16, 2); tom(900, 1700, 0.14, 'triangle'); }
   else if (tipo === 'ruptura') { env(0.45, 0.5); ruido(800, 0.45, 1.6); tom(240, 60, 0.4, 'sine'); }
   else if (tipo === 'coluna') { env(0.65, 0.8); ruido(420, 0.75, 1.2); tom(90, 210, 0.5, 'sawtooth'); }
+  else if (tipo === 'estala') { env(0.2, 0.13); ruido(7200, 0.07, 1.1); tom(3600, 480, 0.07, 'square'); tom(1900, 260, 0.11, 'sawtooth'); } // estalo agudo de eletricidade
+  else if (tipo === 'zumbe') { g.gain.setValueAtTime(0.02, t); g.gain.exponentialRampToValueAtTime(0.24, t + 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + 0.95); tom(52, 116, 0.95, 'sawtooth'); tom(104, 235, 0.95, 'square'); ruido(1800, 0.9, 5); } // zumbido grave que cresce
+  else if (tipo === 'trovoa') { env(0.32, 0.85); tom(64, 150, 0.7, 'sawtooth'); tom(1320, 2640, 0.3, 'sine'); ruido(5200, 0.4, 0.7); }
+  else if (tipo === 'trovao') { env(0.75, 1.15); ruido(6200, 0.09, 0.6); ruido(230, 1.1, 0.4); tom(74, 25, 1, 'sawtooth'); tom(190, 38, 0.3, 'square'); } // trovão distorcido
+  else if (tipo === 'subgrave') { env(0.85, 1.2); tom(54, 23, 1.15, 'sine'); tom(81, 34, 0.8, 'sine'); }
+  else if (tipo === 'manoplas') { env(0.5, 0.5); ruido(1300, 0.1, 1.2); tom(310, 210, 0.4, 'triangle'); tom(777, 640, 0.3, 'square'); tom(120, 46, 0.3, 'sine'); }
   else if (tipo === 'provoca') { env(0.14, 0.3); tom(300, 520, 0.12, 'triangle'); tom(520, 780, 0.28, 'sine'); }
   else if (tipo === 'aura') { env(0.26, 1.5); tom(46, 118, 1.4, 'sawtooth'); tom(92, 238, 1.4, 'triangle'); ruido(240, 1.3, 1.4); }
   else if (tipo === 'terror') { env(0.75, 1.7); ruido(300, 1, 0.8); tom(74, 31, 1.5, 'sawtooth'); tom(196, 185, 1.6, 'triangle'); tom(277, 262, 1.5, 'sine'); }
@@ -174,7 +182,7 @@ function valor({ v, fim, dano }, h, d) {
 function escolheRota(id, h, d, inicio = '') { const l = rotasDe(id).filter((r) => r.v.startsWith(inicio) && r.v.length > inicio.length), w = l.map((r) => valor(r, h, d)); let s = Math.random() * w.reduce((a, b) => a + b, 0); return l[w.findIndex((x) => (s -= x) <= 0)] || l[0]; }
 function sorteiaPlano(id, h = heroi, d = V(0, 0, 1)) { const { v } = escolheRota(id, h, d); ia.ultimo = v; ia.carrega = v[0] === 'F' && (h.tonto > 0.5 || h.defende || Math.random() < 0.25); return Math.random() < ia.nivel.inteiro ? v : v.slice(0, 1 + Math.floor(Math.random() * v.length)); }
 /** Temperamento de cada corpo: quanto demora entre decisões, quanto devolve depois de bloquear e quanto o golpe dele pesa quando é o rival. O Bruto é lento e não recua; o Vanguarda vive do contra-ataque. */
-const TEMPERAMENTO = { original: [0.85, 0.6, 1.15], bruto: [1.7, 0.3, 0.72], septico: [1, 0.45, 1], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1] };
+const TEMPERAMENTO = { original: [0.85, 0.6, 1.15], bruto: [1.7, 0.3, 0.72], septico: [1, 0.45, 1], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1], trovao: [0.9, 0.6, 1] };
 function pensar(dt) {
   const e = rival, h = heroi, N = ia.nivel, [calma, troco] = TEMPERAMENTO[e.id]; e.foco = true; e.mov.set(0, 0, 0); if (e.morto || h.morto || estado !== 'luta') { e.defende = false; return; }
   const d = h.p.clone().sub(e.p).setY(0), L = d.length(); d.normalize(); ia.t -= dt; if (h.acao === 'tombo') ia.caiu = true; if (h.acao === 'tombo' && L < 3.6 && /^gesto/.test(e.acao || '')) e.b.soltar(); const longa = (e.nat.haste || 0) * 0.85, ameaca = GOLPE.test(h.acao || '') && h.b.tAcao > 0.06 && L < 3 + e.folga + (h.nat.haste || 0) * 0.9; // `longa`: quanto a lâmina dele alcança além do punho
@@ -380,7 +388,7 @@ function passo(dt) {
 }
 const ESC = (id, x) => { $(id).style.transform = `scaleX(${limita(x, 0, 1)})`; }, atraso = [100, 100], firmes = [100, 100], acidos = ['0', '0'], cargas = ['0', '0'], tp = V();
 /** Contador de cada passiva, em três hexágonos: [acesos, tempo que resta (0 a 1), completo]. */
-const cargasDe = (l) => { const k = l.nat; return k.vapor ? [l.pressao, l.tPressao / k.vapor.dura, l.pressao >= k.vapor.max] : k.petala ? [Math.ceil((l.rival?.petalas || 0) * 0.6), (l.rival?.tPetala || 0) / k.petala.dura, l.rival?.petalas >= k.petala.avisa] : k.fenda ? [l.rival?.fendas || 0, (l.rival?.tFenda || 0) / k.fenda.dura, l.rival?.fendas >= k.fenda.max] : k.baluarte ? [l.carregado ? 3 : l.blocos, l.carregado || l.blocos ? 1 : 0, l.carregado] : k.navalha ? [l.navalha >= k.navalha.max ? 3 : Math.min(3, l.fios % k.navalha.cada || (l.navalha ? 3 : 0)), l.tFio / TCOMBO, l.navalha > 0] : k.frenesi ? [l.frenesi, l.frenesi / k.frenesi.max, l.frenesi >= k.frenesi.max] : [0, 0, false]; };
+const cargasDe = (l) => { const k = l.nat; return k.vapor ? [l.pressao, l.tPressao / k.vapor.dura, l.pressao >= k.vapor.max] : k.petala ? [Math.ceil((l.rival?.petalas || 0) * 0.6), (l.rival?.tPetala || 0) / k.petala.dura, l.rival?.petalas >= k.petala.avisa] : k.fenda ? [l.rival?.fendas || 0, (l.rival?.tFenda || 0) / k.fenda.dura, l.rival?.fendas >= k.fenda.max] : k.baluarte ? [l.carregado ? 3 : l.blocos, l.carregado || l.blocos ? 1 : 0, l.carregado] : k.navalha ? [l.navalha >= k.navalha.max ? 3 : Math.min(3, l.fios % k.navalha.cada || (l.navalha ? 3 : 0)), l.tFio / TCOMBO, l.navalha > 0] : k.frenesi ? [l.frenesi, l.frenesi / k.frenesi.max, l.frenesi >= k.frenesi.max] : k.condutor ? [l.raios, l.raios ? l.tRaio / k.condutor.dura : 0, l.eletrico] : [0, 0, false]; };
 function hud(dt) {
   [heroi, rival].forEach((l, i) => { const vida = l.hp / l.nat.vida * 100; atraso[i] = vida > atraso[i] ? vida : atraso[i] + (vida - atraso[i]) * amort(3, dt); ESC('#hp' + i, vida / 100); if (firmes[i] !== (l.firmeza | 0)) { firmes[i] = l.firmeza | 0; const f = $('#fi' + i); f.style.transform = `scaleX(${l.firmeza / 100})`; f.classList.toggle('on', l.firmeza < 99); } ESC('#at' + i, atraso[i] / 100); ESC('#en' + i, l.en / 100); const k = l.marcas + (l.poca ? '+' : ''); if (acidos[i] !== k) { acidos[i] = k; const e = $('#ac' + i); e.className = 'acido n' + l.marcas; $('#hp' + i).classList.toggle('corroi', l.marcas > 0 || !!l.poca); } const [n, resta, cheio] = cargasDe(l), u = l.id + n + cheio + '|' + Math.ceil(resta * 80); if (cargas[i] !== u) { cargas[i] = u; $('#pr' + i).setAttribute('class', `pressao ${l.nat.estilo} n${n}${cheio ? ' cheio' : ''}`); ESC('#pt' + i, resta); } });
   ESC('#tc', combo ? tCombo / TCOMBO : 0); const elo = heroi.cadeia, bh = $('#botoes [data-a=habilidade]'); bh.classList.toggle('vazio', heroi.en < (elo ? heroi.kit.H[elo].custo : heroi.custoH)); bh.classList.toggle('elo', elo > 0 && heroi.en >= (heroi.kit.H[elo]?.custo ?? 99)); $('#botoes [data-a=esquiva]').classList.toggle('vazio', heroi.en < CUSTO.esquiva); $('#botoes [data-a=forte]').classList.toggle('elo', heroi.forca >= 1);
@@ -397,7 +405,7 @@ addEventListener('visibilitychange', () => { if (document.hidden && estado === '
 
 /** Os modelos vêm compactados (gzip). Navegador sem DecompressionStream abre pela biblioteca. */
 const abre = async (z) => carregarModelo(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
-const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem }).map(async ([id, g]) => [id, await abre(g)])));
+const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, trovao: glbTrovao }).map(async ([id, g]) => [id, await abre(g)])));
 for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
 /** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
 function atualiza(id, v) {

@@ -2,7 +2,7 @@
 // O movimento de cada golpe (`anim`) está no arquivo do lutador, em animacoes/.
 
 /** Um golpe: [animação, [S, A, R], dano, parada no impacto (quadros), folga ao acertar, folga ao ser defendido, efeitos].
- *  Efeitos: derruba, lanca (impulso para cima), parede (quica na borda), quebra (rompe a guarda), tonteia (segundos), empurra, recua, vapor. */
+ *  Efeitos: derruba, lanca (impulso para cima), parede (quica na borda), quebra (rompe a guarda), tonteia (segundos), empurra, recua, vapor, desequilibra. */
 const g = (anim, saq, dano, hs, mais, menos, op = {}) => ({ anim, saq, dano, hs, mais, menos, ...op });
 /** Sequências: S = soco, C = chute. Cada chave é o caminho até o golpe. H = habilidade em cadeia, A = agarrão. */
 export const KITS = {
@@ -105,6 +105,19 @@ export const KITS = {
     // <<<
     H: [g('habilidade', [10, 14, 16], 515, 4, 6, -4, { garra: true, boca: 34 }), g('habilidade2', [8, 6, 16], 430, 3, 0, -6, { custo: 10 }), g('habilidade3', [12, 8, 22], 600, 6, 0, -10, { custo: 12, boca: 40 })], A: [8, 12, 20], danoA: 660,
   },
+  trovao: { // Punho do Trovão Negro. `hiper`: a partir do quadro de `armadura`, nem golpe pesado o interrompe. `desequilibra`: gasta a firmeza de quem defende e trava quem está recuando
+    S: g('direto', [7, 4, 12], 410, 4, 4, -2), SS: g('cruzadoE', [9, 5, 14], 490, 5, 4, -4), SSS: g('uper', [12, 6, 19], 640, 6, 0, -8, { lanca: 6.6 }), // Três Trovões
+    C: g('joelhada', [10, 5, 15], 480, 5, 4, -3, { desequilibra: true }), CS: g('cruzadoE', [9, 5, 14], 490, 5, 4, -4), CSS: g('uper', [12, 6, 20], 600, 6, 0, -8, { derruba: true }), // Quebra-Postura
+    SC: g('joelhada', [10, 5, 15], 460, 5, 4, -3, { desequilibra: true }), SSC: g('caveira', [14, 6, 24], 620, 7, 0, -8, { parede: true, empurra: 13 }), // Encontrão da Caveira
+    // >>> forte
+    F: g('martelo', [18, 6, 28], 720, 7, 0, -10, { carrega: true, derruba: true }), SF: g('reverso', [15, 5, 24], 480, 6, 0, -7, { tonteia: 0.75 }), // Punho Reverso
+    SSF: g('rajada', [26, 6, 26], 780, 7, 0, -9, { parede: true, empurra: 13 }), CF: g('sobremao', [16, 6, 26], 620, 7, 0, -9, { quebra: true, derruba: true }), // Sobremão
+    SCF: g('sobremao', [15, 6, 26], 580, 7, 0, -9, { derruba: true }), CSF: g('caveira', [15, 6, 26], 600, 7, 0, -9, { quebra: true, tonteia: 0.8 }), // Chifrada
+    DF: g('cadente', [16, 7, 26], 700, 7, 0, -9, { avanca: 9.8, derruba: true, empurra: 10 }), EF: g('figado', [10, 6, 22], 500, 6, 0, -6, { avanca: 12.6, tonteia: 0.6 }), // Punho Cadente, Troco Relâmpago
+    PC: g('voadora', [8, 9, 15], 400, 4, 6, -2), PF: g('queda_raio', [15, 6, 30], 680, 8, 0, -11, { derruba: true }), PCF: g('queda_raio', [13, 6, 30], 580, 8, 0, -11, { derruba: true }), // Queda do Raio
+    // <<<
+    H: [g('habilidade', [18, 26, 30], 1680, 8, 0, -12, { armadura: 7, hiper: true })], A: [14, 6, 26], danoA: 920,
+  },
   automato: {
     S: g('pistao', [7, 4, 14], 265, 4, 5, -2), SS: g('soco2', [8, 5, 16], 310, 4, 4, -3, { bocal: 'Right' }), SSS: g('soco3', [12, 6, 22], 530, 6, 0, -7, { derruba: true, empurra: 11, vapor: true }), // Ciclo de Pistão
     SC: g('jatoPe', [10, 5, 16], 395, 4, 4, -3), SCS: g('soco3', [13, 6, 24], 530, 6, 0, -8, { lanca: 8.6, vapor: true }), // Válvula Dupla
@@ -128,6 +141,7 @@ export const SEQUENCIAS = {
   laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim'], ['SF', 'Pinça de Prata'], ['SSF', 'Hélice de Sangue'], ['CF', 'Meia-Lua'], ['CSF', 'Tesoura do Alfaiate'], ['F', 'Guilhotina'], ['DF', 'Risco Carmesim'], ['EF', 'Fio de Volta'], ['PF', 'Mergulho do Falcão']],
   lord: [['SSSS', 'Florada de Aço'], ['SSC', 'Pétala ao Vento'], ['CSS', 'Dança da Flor'], ['H', 'Jardim do Lord Demônio'], ['SF', 'Punho do Lótus'], ['SSF', 'Três Pétalas'], ['CF', 'Queda da Flor'], ['CSF', 'Corte da Lua Partida'], ['F', 'Iai do Demônio'], ['DF', 'Travessia Rubra'], ['EF', 'Eco da Pétala'], ['PF', 'Lua que Cai']],
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo'], ['SF', 'Rasga e Morde'], ['SSF', 'Fúria da Matilha'], ['CF', 'Lua Cheia'], ['CSF', 'Quarto Minguante'], ['F', 'Dilacera'], ['DF', 'Caçada'], ['EF', 'Cauda de Fuga'], ['PF', 'Eclipse']],
+  trovao: [['SSS', 'Três Trovões'], ['SSC', 'Encontrão da Caveira'], ['CSS', 'Quebra-Postura'], ['H', 'Punho do Trovão Negro'], ['SF', 'Punho Reverso'], ['SSF', 'Tempestade de Punhos'], ['CF', 'Sobremão'], ['SCF', 'Martelada Dupla'], ['CSF', 'Chifrada'], ['F', 'Martelo da Tempestade'], ['DF', 'Punho Cadente'], ['EF', 'Troco Relâmpago'], ['PF', 'Queda do Raio']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor'], ['SF', 'Morsa a Vapor'], ['SSF', 'Rebitadeira'], ['CF', 'Volante'], ['SCF', 'Virabrequim'], ['F', 'Canhão de Caldeira'], ['DF', 'Trem das Seis'], ['EF', 'Freio de Mão'], ['PF', 'Bate-Estaca']],
 };
 /** Dano somado de uma sequência inteira. */

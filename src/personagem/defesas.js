@@ -113,6 +113,13 @@ export function criarDefesas(fx, COR) {
       apara(P, dir) { const c = nosBracos(b, dir); fx.vapor(c, fora(dir), 9, { f: 5, r: 0.14, d: 0.6, abre: 0.5, atrito: 3.2, quente: 0.4 }); fx.centelhas(c, 14, ['#fff3d2', COR.ambar], { f: 9, t: 0.13, dir: fora(dir), d: 0.35, g: 6, alonga: 1.8 }); },
       quebra(P, dir) { const c = nosBracos(b, dir); fx.vapor(c, dir, 16, { f: 4, r: 0.18, d: 0.8, abre: 1, atrito: 2.4, quente: 0.6, raio: 0.3 }); fx.centelhas(c, 22, ['#fff3d2', COR.ambar, COR.brasa], { f: 8, t: 0.15, dir, d: 0.5, g: 10, alonga: 1, firme: 0.3 }); },
     }; },
+    /** Trovão: as duas manoplas fechadas no tronco, e a estática corre de uma para a outra. */
+    manoplas: (b) => { const C2 = [COR.cobalto, COR.raio], punho = (l, v) => { b.osso(l + 'ForeArm', q); b.osso(l + 'Hand', v); return v.lerp(q, 0.2); }, liga2 = (larg, dur, n = 1) => { for (let i = 0; i < n; i++) { const a = punho('Left', V()), c = punho('Right', V()); fx.raio(a, c, { cores: C2, larg, dur, torto: 0.34, segue: (x, y) => { punho('Left', x); punho('Right', y); } }); } }; let solta = 0; const pronto = arma(() => { liga2(0.06, 0.24, 2); fx.clarao(nosBracos(b, frente(b).negate(), 0.8), COR.cobalto, 0.6); }); return {
+      passo(liga, dt) { pronto(liga, dt); if (liga && dt && (solta -= dt) <= 0) { solta = 0.1 + Math.random() * 0.12; liga2(0.032, 0.13); } },
+      bate(P, dir, d, forte) { const c = nosBracos(b, dir, 0.8), f = fora(dir); liga2(0.07, 0.2, forte ? 3 : 2); fx.anel(c, COR.cobalto, 0.18, forte ? 1.1 : 0.8, 0.28); fx.centelhas(c, forte ? 18 : 11, ['#ffffff', COR.raio, COR.cobalto], { f: 8, t: 0.12, dir: f, d: 0.35, g: 8, alonga: 1.5, raio: 0.15 }); for (let i = 0; i < 2; i++) fx.raio(c, c.clone().add(V().randomDirection().multiplyScalar(0.7)), { cores: C2, larg: 0.045, dur: 0.18 }); },
+      apara(P, dir) { liga2(0.09, 0.26, 3); fx.centelhas(nosBracos(b, dir, 0.8), 16, ['#ffffff', COR.raio], { f: 10, t: 0.13, dir: fora(dir), d: 0.38, g: 5, alonga: 2.2 }); },
+      quebra(P, dir) { const c = nosBracos(b, dir, 0.8); for (let i = 0; i < 6; i++) fx.raio(c, c.clone().add(V().randomDirection().multiplyScalar(1.1)), { cores: C2, larg: 0.07, dur: 0.28, ramos: 1 }); fx.centelhas(c, 24, ['#ffffff', COR.raio, COR.cobalto], { f: 9, t: 0.15, dir, d: 0.5, g: 9, alonga: 1.3, firme: 0.3 }); fx.anel(c, COR.cobalto, 0.3, 1.6, 0.38); },
+    }; },
     /** Lobisomem: os braceletes de jade cruzados. O éter só aparece onde o golpe encosta. */
     jade: (b) => ({
       passo: arma(() => fx.braceletes(b)),

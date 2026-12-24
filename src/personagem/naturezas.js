@@ -13,6 +13,7 @@ import automato_ from './animacoes/automato.js';
 import laminar_ from './animacoes/laminar.js';
 import lord_ from './animacoes/lord.js';
 import lobisomem_ from './animacoes/lobisomem.js';
+import trovao_ from './animacoes/trovao.js';
 import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
 
@@ -37,6 +38,8 @@ const laminar = vis({ laminas: 'gemeas', ombreiras: 'pontas', placas: 'duplas', 
 const lord = vis({ chifres: 'oni', flor: 'lotus', ombreiras: 'petala', cinturao: 'oni', placas: 'tassetas', saiote: 'panos', joelheiras: 'lord', katana: 'demoniaca' }, { pele: '#8d939c', rosto: '#7a2422', junta: '#3f2f2a', energia: '#ff4a1c', pano: '#5e1a1f' });
 
 const lobisomem = vis({ mascara: 'nucleo', coleira: 'espinhos', algemas: 'jade', cinto: 'tanga', tornozeleiras: 'bronze', orelhas: null, cauda: null }, { pele: '#48446a', rosto: '#998058', junta: '#8a8aa6', energia: '#b440ff', nucleo: '#3fe0e4' });
+
+const trovao = vis({ crina: 'laminas', ombreira: 'caveira', cinturao: 'adaga', placas: 'tassetas', tabardo: 'chamas', capa: 'rasgada', joelheiras: 'cunha' }, { pele: '#505967', rosto: '#566070', junta: '#312f2f', energia: '#4aa0ff', pano: '#28467e', carne: '#e6b496' });
 
 /** Cores de energia de quem não tem uma lista própria. */
 export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', '#b48aff', '#ff8ad0', '#ffffff'];
@@ -247,7 +250,7 @@ export const NATUREZAS = {
     ativa: ['Jardim do Lord Demônio', 'crava a katana, e uma tempestade de pétalas fecha o alvo. Cinco cortes que ninguém vê, e a flor carmesim desabrocha e explode embaixo dele. Custa 60 de energia.'],
     efeitos: ['jardim'], icone: 'katana', carga: [COR.carmesim, '#ffd9d2'], brilho: [COR.carmesim, '#ff5a52', '#ffe9e4'], vida: 8100, mitiga: 0.08, custoH: 60, escala: [1, 0.88, 0.76, 0.65, 0.52, 0.42, 0.3], velocidade: 1.28, armadura: false, raio: 0.62, alcance: 0,
     haste: 0.24, // alcance a mais dos golpes com a katana
-    terror: { crava: 0.46, cresce: 0.5, abre: 1.36, solta: 3.2, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação: quando a katana crava, o botão nasce, a flor abre e solta as pétalas (s); energia que rende até o fim; até onde assusta; por quanto tempo, quanto o rival anda e quanto do golpe dele sobra
+    terror: { nome: 'Florada do Terror', crava: 0.46, cresce: 0.5, abre: 1.36, solta: 3.2, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação: quando a katana crava, o botão nasce, a flor abre e solta as pétalas (s); energia que rende até o fim; até onde assusta; por quanto tempo, quanto o rival anda e quanto do golpe dele sobra
     petala: { max: 5, avisa: 4, dura: 9, dano: 0.05, trava: 16 }, // quantas explodem; a partir de quantas a flor do peito pulsa; segundos até caírem; parte da vida do alvo; quadros em que ele fica preso
     jardim: { raio: 4.2, fecha: 9, saca: 20, passo: 6, guarda: 46, abre: 58, corte: 0.1, final: 0.45, flor: 2.6 }, // raio da tempestade; quadros de cada momento; parte do dano em cada corte e na flor
     estilo: 'flor', guarda: { com: 'katana', reduz: 0.92, sobe: 6, aparo: 7, folga: 12, some: 6, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4.5, livre: 12, cancela: true, efeito: 'petalas' }, agarra: 'lotus', braco: 0.55, // `some`: quadros desfeito em pétalas depois do aparo
@@ -299,6 +302,34 @@ export const NATUREZAS = {
       pele: ['#48446a', '#2f2e38', '#7c7f92', '#4b6078', '#5e3d37', '#574a52', '#3f4a42', '#a59a94'], rosto: ['#998058', '#8f96a6', '#a3834a', '#6f5a86', '#b07a3c', '#73707a', '#5a7a74', '#8a3a40'], junta: ['#8a8aa6', '#b9b6c4', '#6d6878', '#a9b8c6', '#a07a68', '#83807a'],
       energia: ['#b440ff', '#ff4ad8', '#6fe6ff', '#ff4a5f', '#ff9a45', '#ffd76a', '#8dff9a', '#8ab8ff'], nucleo: ['#3fe0e4', '#c8fbff', '#a8ffb8', '#ffe08a', '#ff8a5a', '#ff8ad0', '#b48aff', '#ffffff'],
       '': ['#998058', '#8f96a6', '#5b5a68', '#d6c9bb', '#8e2436', '#4f7f80', '#48446a', '#2f2e38'],
+    },
+  },
+  trovao: {
+    nome: 'Trovão', apelido: 'Punho Negro', tipo: 'Impacto · Raio', resumo: 'Punhos pesados, pressão sem descanso e um raio negro guardado em cada manopla.',
+    passiva: ['Condutor do Abismo', 'soco pesado ou emendado guarda uma Carga do Trovão nas manoplas, até 3. Com as três, o próximo soco ou a habilidade solta o raio negro: 18% mais dano, e o rival trava por mais tempo.'],
+    ativa: ['Punho do Trovão Negro', 'junta a energia nas duas manoplas, atravessa a arena e crava um soco colossal: um pilar de raio negro sobe e se espalha pelo chão. Depois que arma o golpe, nada o interrompe. Custa 60 de energia.'],
+    efeitos: ['trovoada'], icone: 'trovao', carga: [COR.cobalto, COR.raio], brilho: [COR.cobalto, COR.raio, '#ffffff'], vida: 10600, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'esquiva' }, velocidade: 1.02, armadura: false, raio: 0.7, alcance: 0.05,
+    condutor: { max: 3, dura: 12, dano: 0.18, trava: 6 }, // cargas; segundos até se perderem; dano a mais da descarga; quadros a mais que o rival fica travado
+    trovoada: { alcance: 5, corre: 10, soco: 11, pilar: 17, raio: 3.4, parte: 0.45, cheio: 1920 }, // até onde o avanço chega (m); quadros da corrida, do punho e do pilar; raio da onda; parte do dano no punho (o resto é do pilar); dano com as três cargas
+    terror: { nome: 'Caveira da Tempestade', figura: 'caveira', sons: ['manoplas', 'subgrave'], crava: 0.4, cresce: 0.62, abre: 1.56, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    estilo: 'trovao', guarda: { com: 'manoplas', reduz: 0.93, sobe: 6, aparo: 6, folga: 11, cor: COR.raio, choca: 10 }, esquiva: { quadros: 17, dist: 4.1, livre: 10, efeito: 'raio' }, agarra: 'choque', // `choca`: o aparo solta a estática e empurra quem bateu
+    acoes: criarAcoes(trovao_, KITS.trovao),
+    conjuntos: {
+      Trovão: trovao(),
+      Tempestade: trovao({ pele: '#3c4250', rosto: '#7d8798', junta: '#262a33', energia: '#7ac8ff', pano: '#1c2a4a' }),
+      Bronze: trovao({ pele: '#4a4038', rosto: '#9a7244', junta: '#33281f', energia: '#ffb648', pano: '#5a2a1c' }),
+      Abismo: trovao({ pele: '#2a2833', rosto: '#453f58', junta: '#1e1b26', energia: '#a45cff', pano: '#33205a', aura: ['brasas'] }),
+      Marfim: trovao({ pele: '#a49f95', rosto: '#8d8778', junta: '#4a4038', energia: '#5fd0ff', pano: '#2f5d86', acabamento: 'polido' }),
+      Carrasco: trovao({ pele: '#33343a', rosto: '#5a3a3a', junta: '#241f1f', energia: '#ff4a4a', pano: '#5c1a20', provoca: 'pescoco' }),
+      Jade: trovao({ pele: '#46534e', rosto: '#6f8a72', junta: '#2a302c', energia: '#5cffb0', pano: '#1f4a3a' }),
+    },
+    rival: { ...trovao({ pele: '#584038', rosto: '#7d5a40', junta: '#33262a', energia: '#ff9a3a', pano: '#6a2a1a', provoca: 'peito' }), contra: QUENTE },
+    abas: { pele: 'Aço', rosto: 'Bordas', junta: 'Couro', energia: 'Raio', pano: 'Pano', carne: 'Pele', crina: 'Crista', ombreira: 'Ombreira', capa: 'Capa', tabardo: 'Tabardo', cinturao: 'Cinto', placas: 'Tassetas', joelheiras: 'Joelhos' },
+    paletas: {
+      pele: ['#505967', '#3c4250', '#2a2833', '#4a4038', '#a49f95', '#33343a', '#46534e', '#584038'], rosto: ['#566070', '#7d8798', '#9a7244', '#453f58', '#8d8778', '#5a3a3a', '#6f8a72', '#33353c'], junta: ['#312f2f', '#262a33', '#33281f', '#4a4038', '#241f1f', '#2a302c'],
+      energia: ['#4aa0ff', '#7ac8ff', '#a45cff', '#ff4a4a', '#ffb648', '#5cffb0', '#ff5cc8', '#ffffff'], carne: ['#e6b496', '#f0c8ac', '#c98f6a', '#a06a48', '#7a4c34', '#54362a', '#8f9aa8', '#7a8a6a'],
+      ...Object.fromEntries(['pano', 'capa', 'crina', 'tabardo'].map((s) => [s, ['#28467e', '#1c2a4a', '#5c1a20', '#33205a', '#1f4a3a', '#5a2a1c', '#d8d2c4', '#26262c']])),
+      '': ['#505967', '#7d8798', '#9a7244', '#33343a', '#a49f95', '#5a3a3a', '#28467e'],
     },
   },
 };
