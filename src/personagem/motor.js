@@ -157,6 +157,7 @@ export class Esqueleto {
   empunha(c, chao) {
     const { W, P } = this, H = this.lanca, C = (n) => c[I[n]], b = this.braco.Right, u = H.u, k = limita(C('lR'), 0, 1), w = limita(C('lw'), 0, 1), a = C('la') * RAD, e = C('le') * RAD;
     u.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); if (w < 0.999) { ha.copy(Z).applyQuaternion(W.LeftHand); if (ha.dot(u) < -0.9) ha.addScaledVector(X, 0.3); u.multiplyScalar(w).addScaledVector(ha, 1 - w).normalize(); }
+    if (H.km && H.alvo) { if (H.so) { const y = limita(H.alvo.y, -0.75, 0.75), r = Math.hypot(u.x, u.z) || 1, q = Math.sqrt(1 - y * y) / r; ha.set(u.x * q, y, u.z * q); } else ha.copy(H.alvo); if (ha.dot(u) > 0.2) u.lerp(ha, H.km).normalize(); } // a ponta procura o corpo do rival
     const alto = Math.max(0.02, P.LeftHand.y - chao - 0.05); let p = Math.min(C('lp') + (H.folga || 0), H.teto ?? 9);
     const cabe = () => { if (u.y > 0.02) p = Math.max(p, Math.min(H.sobe, H.fim - alto / u.y)); else if (u.y < -0.02) p = Math.max(-H.desce, Math.min(p, alto / -u.y - H.ponta)); const lim = u.y > 0 ? alto / Math.max(0.05, H.fim - p) : alto / Math.max(0.05, H.ponta + p); if (Math.abs(u.y) > lim) { const r = Math.hypot(u.x, u.z), q = Math.sqrt(Math.max(0, 1 - lim * lim)); if (r < 1e-3) { u.x = 0; u.z = q; } else { u.x *= q / r; u.z *= q / r; } u.y = Math.sign(u.y) * lim; } };
     cabe(); this.agarra('Left', 1, u); const G = H.G, pega = (l, s, o) => o.set(s * H.pega[0], H.pega[1], H.pega[2]).applyQuaternion(W[l + 'Hand']).add(P[l + 'Hand']); pega('Left', 1, G);
@@ -176,7 +177,7 @@ export class Esqueleto {
     qa.copy(b.reto).invert().multiply(Q); let g = 2 * Math.atan2(qa.x * b.eixo.x + qa.y * b.eixo.y + qa.z * b.eixo.z, qa.w); g = Math.atan2(Math.sin(g), Math.cos(g)); b.torce = g / RAD; W[l + 'ForeArm'].copy(b.reto).multiply(qa.setFromAxisAngle(b.eixo, g * 0.55));
   }
   /** Prepara o esqueleto para lutar com lança. `m`: medidas gravadas no modelo, em metros a partir da mão. */
-  arma(m) { this.lanca = { ponta: m.ponta, guarda: m.guarda, fim: -m.fim, pega: m.pega, u: V(0, 1), G: V(), p: 0, sobe: 0.6, desce: 1 }; this.W.Lanca = new T.Quaternion(); for (const l of ['Left', 'Right']) this.braco[l].reto = new T.Quaternion(); }
+  arma(m) { this.lanca = { ponta: m.ponta, guarda: m.guarda, fim: -m.fim, pega: m.pega, u: V(0, 1), G: V(), p: 0, km: 0, sobe: 0.6, desce: 1 }; this.W.Lanca = new T.Quaternion(); for (const l of ['Left', 'Right']) this.braco[l].reto = new T.Quaternion(); }
   /** Giro do antebraço (graus, a partir do plano do cotovelo) que deixa a palma a `alvo` graus do punho em pé, contados do chão: 90 = palma para baixo, por mais que o cotovelo suba. Fica no que um punho de verdade alcança. */
   rola(g, n, s, alvo) {
     const k = g.y * Math.abs(g.y), polegar = ve.set(0, 1 - Math.abs(k), 0).addScaledVector(Z, -k); polegar.addScaledVector(g, -polegar.dot(g)).normalize();

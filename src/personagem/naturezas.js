@@ -42,8 +42,8 @@ export const NATUREZAS = {
   original: {
     nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio', resumo: 'Talhado num tronco só. Ágil, sem ponto fraco.',
     passiva: null, ativa: ['Raízes Vivas', 'soca o chão e faz uma fileira de raízes brotar até o rival.'],
-    efeitos: ['onda'], icone: 'raiz', carga: [COR.energia, COR.gelo], velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
-    estilo: 'fogo', guarda: { com: 'raizes', reduz: 0.88, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'erguer',
+    efeitos: ['onda'], icone: 'raiz', carga: [COR.energia, COR.gelo], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
+    estilo: 'fogo', guarda: { com: 'raizes', reduz: 0.93, sobe: 6, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'erguer',
     acoes: criarAcoes(original_, KITS.original),
     conjuntos: {
       Carvalho: original(),
@@ -69,9 +69,9 @@ export const NATUREZAS = {
     nome: 'Bruto', apelido: 'Punho da Montanha', tipo: 'Impacto · Rocha', resumo: 'Pesado, com punhos de marreta.',
     passiva: ['Massa Inercial', 'golpes leves não o interrompem enquanto ele ataca, e ferem só 60%. Anda 15% mais devagar.'],
     ativa: ['Impacto Terrestre', 'um soco em martelo ergue um cone de espinhos de pedra, que lança e derruba. De novo: arranca uma laje e a explode para a frente.'],
-    efeitos: ['impacto', 'laje'], abre: [0], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
+    efeitos: ['impacto', 'laje'], abre: [0], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], vida: 12400, mitiga: 0.18, cancela: { SS: 'agarrar' }, velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
     cone: { alcance: 6.4, abertura: 0.62, empurra: 6, lanca: 9 },
-    estilo: 'pedra', guarda: { com: 'pedra', reduz: 0.85, aparo: 6, folga: 12, cor: COR.argila }, esquiva: { quadros: 28, dist: 2.7, livre: 6, encara: true, efeito: 'arrasta' }, agarra: 'giro',
+    estilo: 'pedra', guarda: { com: 'pedra', reduz: 0.94, sobe: 8, aparo: 6, folga: 12, cor: COR.argila }, esquiva: { quadros: 22, dist: 2.7, livre: 6, encara: true, efeito: 'arrasta' }, agarra: 'giro',
     acoes: criarAcoes(bruto_, KITS.bruto),
     conjuntos: {
       Rocha: bruto(),
@@ -95,12 +95,12 @@ export const NATUREZAS = {
     nome: 'Séptico', apelido: 'Garra do Pântano', tipo: 'Bio · Ácido', resumo: 'Curvado, com uma garra comprida.',
     passiva: ['Toque Corrosivo', 'golpes marcam o alvo com ácido: ele perde vida aos poucos e a defesa cai 10%. Na terceira marca, o ácido estoura.'],
     ativa: ['Disparo de Lodo', 'a garra varre a frente e deixa uma poça que fere e atrasa. De novo: três agulhas dorsais. Se acertarem, mais uma vez: uma coluna de veneno sob o alvo.'],
-    efeitos: ['lodo', 'agulhas', 'coluna'], abre: [0], icone: 'lodo', carga: [COR.acido, COR.bile, COR.lodo], velocidade: 1, armadura: false, raio: 0.7, alcance: 0.04,
+    efeitos: ['lodo', 'agulhas', 'coluna'], abre: [0], icone: 'lodo', carga: [COR.acido, COR.bile, COR.lodo], vida: 8900, mitiga: 0.1, cancela: { SS: 'habilidade' }, velocidade: 1, armadura: false, raio: 0.7, alcance: 0.04,
     garra: 0.4, // alcance a mais dos golpes do braço direito
-    acido: { max: 3, dura: 3, ritmo: 0.7, dano: 0.8, defesa: 0.1, ruptura: 3 }, // cada golpe soma uma marca (até `max`) e renova a duração; cada marca tira `dano` a cada `ritmo` segundos; a última estoura
+    acido: { max: 3, dura: 3, ritmo: 0.5, dano: 0.018, defesa: 0.1, ruptura: 120 }, // cada golpe soma uma marca (até `max`) e renova a duração; com marca, o alvo perde `dano` da vida máxima por segundo, de `ritmo` em `ritmo`; a última estoura
     varredura: { alcance: 3, abertura: 1.25 },
-    poca: { dist: 2.2, raio: 1.6, dura: 4, dano: 1.2, ritmo: 0.5, lento: 0.75 },
-    estilo: 'acido', guarda: { com: 'membrana', reduz: 0.82, aparo: 5, folga: 10, reflete: 0.05, cor: COR.bile }, esquiva: { quadros: 22, dist: 3.5, livre: 18, efeito: 'desliza' }, agarra: 'injeta',
+    poca: { dist: 2.2, raio: 1.6, dura: 4, dano: 40, ritmo: 0.5, lento: 0.75 },
+    estilo: 'acido', guarda: { com: 'membrana', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, reflete: 0.05, cor: COR.bile }, esquiva: { quadros: 19, dist: 3.5, livre: 16, efeito: 'desliza' }, agarra: 'injeta',
     acoes: criarAcoes(septico_, KITS.septico),
     conjuntos: {
       Tóxico: septico(),
@@ -124,11 +124,11 @@ export const NATUREZAS = {
     nome: 'Vanguarda', apelido: 'Muralha de Aço', tipo: 'Defesa · Metal', resumo: 'Blindado, com um escudo no braço.',
     passiva: ['Baluarte', 'o escudo barra 92% do dano, e cada golpe absorvido vira energia. A cada 3 bloqueios ele carrega, e o próximo golpe de escudo rompe a guarda.'],
     ativa: ['Investida de Escudo', 'corre em linha reta com o escudo à frente, atropela e atordoa o primeiro inimigo que atingir. Na batida, de novo: um pulso hexagonal que atordoa outra vez.'],
-    efeitos: ['investida', 'pulso'], icone: 'investida', carga: [COR.energia, COR.gelo], velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
-    baluarte: { energia: 1.2 }, // cada ponto de dano do golpe bloqueado vira `energia`
+    efeitos: ['investida', 'pulso'], icone: 'investida', carga: [COR.energia, COR.gelo], vida: 11800, mitiga: 0.22, cancela: { SS: 'defesa' }, velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
+    baluarte: { energia: 0.03 }, // cada ponto de dano do golpe bloqueado vira `energia`
     investida: { veloc: 21, dura: 0.3, contato: 1.55, largura: 0.35, empurra: 9, atropela: 0.1, atordoa: 1.5 },
     pulso: { alcance: 3.4, atordoa: 30 }, // `atordoa`: quadros livres depois que ele mesmo se recupera
-    estilo: 'aco', guarda: { com: 'escudo', reduz: 0.92, aparo: 8, folga: 12, cor: COR.aco }, esquiva: { quadros: 24, dist: 2.6, livre: 13, encara: true }, agarra: 'prensa',
+    estilo: 'aco', guarda: { com: 'escudo', reduz: 0.92, aparo: 8, folga: 12, cor: COR.aco }, esquiva: { quadros: 20, dist: 2.6, livre: 12, encara: true }, agarra: 'prensa',
     fixos: ['escudo'], // faz parte do braço: dá para mudar a cor, não para tirar
     acoes: criarAcoes(vanguarda_, KITS.vanguarda),
     conjuntos: {
@@ -149,27 +149,43 @@ export const NATUREZAS = {
       ...Object.fromEntries(['rosto', 'frisos', 'joelheiras', 'cinturao'].map((s) => [s, ['#756a5e', '#a37f45', '#8a583e', '#8f8455', '#7b7f86', '#5e4a3a', '#a9a294']])), '': ['#3a557b', '#363e4c', '#6b7077', '#35565b', '#8595a6', '#6d4a42', '#d3d5d2'],
     },
   },
-  imperial: {
-    nome: 'Vanguarda Imperial', apelido: 'Lança do Império', tipo: 'Defesa · Metal', resumo: 'Trocou o escudo por uma lança.',
-    passiva: ['Baluarte', 'x'], ativa: ['Investida', 'x'],
-    efeitos: ['investida', 'pulso'], icone: 'investida', carga: [COR.ambar, COR.golpe], velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
-    baluarte: { energia: 1.2 }, investida: { veloc: 21, dura: 0.3, contato: 1.55, largura: 0.35, empurra: 9, atropela: 0.1, atordoa: 1.5 }, pulso: { alcance: 3.4, atordoa: 30 },
-    estilo: 'aco', guarda: { com: 'haste', reduz: 0.9, aparo: 8, folga: 12, cor: COR.ambar }, esquiva: { quadros: 24, dist: 2.6, livre: 13, encara: true }, agarra: 'prensa',
-    fixos: ['lanca'], acoes: criarAcoes(imperial_, KITS.imperial),
-    conjuntos: { Imperador: imperial() },
-    rival: { ...imperial(), contra: QUENTE },
-    abas: { pele: 'Aço', rosto: 'Ouro', junta: 'Couro', energia: 'Runas', pano: 'Pano' },
-    paletas: { pele: ['#3b3d43'], rosto: ['#b58a45'], junta: ['#4a3029'], '': ['#3b3d43'] },
+  imperial: { // o mesmo Vanguarda com outra armadura: troca o escudo por uma lança
+    skinDe: 'vanguarda', traje: 'Imperial', nome: 'Vanguarda Imperial', apelido: 'Deus da Guerra', tipo: 'Controle de Espaço · Lança', resumo: 'Trocou o escudo por uma lança: bate de longe e empala quem chega perto.',
+    passiva: ['Imposição Imperial', 'acertar com a ponta da lança, a 2,6 m ou mais, crava uma Fenda Rúnica e devolve 15 de energia. Com três fendas, a próxima estocada explode as runas: 4% da vida do alvo e um empurrão.'],
+    ativa: ['Lança Caçadora de Demônios', 'três empalamentos em avanço, um salto e a lança cravada no chão, com uma onda carmesim e dourada em volta. Golpes leves não o interrompem. Custa 60 de energia.'],
+    efeitos: ['cacada'], icone: 'lanca', carga: [COR.golpe, COR.forte, COR.carmesim], brilho: [COR.golpe, COR.forte, COR.claro], vida: 12200, mitiga: 0.1, custoH: 60, escala: [1, 0.85, 0.72, 0.6, 0.5, 0.35], velocidade: 0.92, armadura: false, raio: 0.74, alcance: 0.06,
+    haste: 1.3, // alcance a mais dos golpes com a lâmina
+    fenda: { perto: 2.6, longe: 3.7, max: 3, dura: 9, energia: 15, dano: 0.04 }, // distância que conta como ponta; marcas; segundos até sumirem; energia por acerto; parte da vida do alvo na explosão
+    cacada: { alcance: 3.4, passo: 1.1, salto: 2.3, raio: 3.3 },
+    estilo: 'aco', guarda: { com: 'haste', reduz: 0.93, sobe: 6, aparo: 6, folga: 12, cor: COR.forte, contra: true }, esquiva: { quadros: 21, dist: 2.7, livre: 10, encara: true }, agarra: 'empala', braco: 0.75, // `contra`: aparar já devolve uma estocada; `braco`: alcance a mais do agarrão
+    fixos: ['lanca'], // está sempre na mão
+    acoes: criarAcoes(imperial_, KITS.imperial),
+    conjuntos: {
+      Imperador: imperial(),
+      Pretoriano: imperial({ pele: '#23262d', rosto: '#8f9299', junta: '#2f2b2c', energia: '#6fe6ff', pano: '#5a2a7a' }),
+      Marfim: imperial({ pele: '#b9b2a4', rosto: '#b08a3e', junta: '#5a4334', energia: '#ffc24a', pano: '#a32a2e' }),
+      Bronze: imperial({ pele: '#4b3a30', rosto: '#a8703c', junta: '#3a2a22', energia: '#ff8a3a', pano: '#2f4a3a' }),
+      Netuno: imperial({ pele: '#2f4654', rosto: '#7fa39a', junta: '#33302e', energia: '#5cf0d8', pano: '#1f3f7a' }),
+      Triunfo: imperial({ pele: '#7a2a2c', rosto: '#c9a04c', junta: '#3a2422', energia: '#ffd76a', pano: '#e0d8c8', acabamento: 'polido', provoca: 'peito' }),
+      Sombra: imperial({ pele: '#1f1e26', rosto: '#4a4454', junta: '#221f26', energia: '#ff4a5f', pano: '#2a1220', acabamento: 'fosco', aura: ['brasas'] }),
+    },
+    rival: { ...imperial({ pele: '#4a2c2c', rosto: '#a87a42', junta: '#33262a', energia: '#ff7a3a', pano: '#23202e', provoca: 'peito' }), contra: QUENTE },
+    abas: { pele: 'Aço', rosto: 'Ouro', junta: 'Couro', energia: 'Runas', pano: 'Pano', capa: 'Capa', penacho: 'Penacho', lanca: 'Lança', ombreiras: 'Ombreiras', cinturao: 'Cinturão', saiote: 'Saiote', placas: 'Tassetas', joelheiras: 'Joelhos' },
+    paletas: {
+      pele: ['#2d3238', '#23262d', '#b9b2a4', '#4b3a30', '#2f4654', '#7a2a2c', '#6b7077', '#1f1e26'], rosto: ['#a08350', '#8f9299', '#c9a04c', '#a8703c', '#7fa39a', '#4a4454', '#d9d4c8'], junta: ['#453029', '#2f2b2c', '#5a4334', '#3a2422', '#33302e', '#5c4438'],
+      pano: ['#561b25', '#a32a2e', '#5a2a7a', '#1f3f7a', '#2f4a3a', '#23202e', '#b5763a', '#e0d8c8'], ...Object.fromEntries(['capa', 'penacho'].map((s) => [s, ['#561b25', '#a32a2e', '#5a2a7a', '#1f3f7a', '#2f4a3a', '#23202e', '#b5763a', '#e0d8c8']])),
+      '': ['#a08350', '#8f9299', '#c9a04c', '#a8703c', '#7fa39a', '#4a4454', '#2d3238'],
+    },
   },
   automato: {
     nome: 'Autômato', apelido: 'Coração de Caldeira', tipo: 'Vapor · Agilidade e Alcance', resumo: 'Latão ligeiro, com dedos em garra.',
     passiva: ['Pressão Constante', 'cada esquiva bem-sucedida ou golpe de vapor sobe um nível no manômetro: ataques 10% mais rápidos por 4 segundos, até 3 níveis.'],
     ativa: ['Jato Propulsor', 'uma explosão de vapor nas costas o lança pelo ar, e o pisão na queda joga os inimigos para o alto. No ar, de novo: queda vertical, bem mais forte. Se acertar, mais uma vez: vapor escaldante em volta.'],
-    efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], velocidade: 1.08, armadura: false, raio: 0.7, alcance: 0.2, // garras compridas: todo golpe chega um pouco mais longe
+    efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], vida: 9500, mitiga: 0.12, velocidade: 1.08, armadura: false, raio: 0.7, alcance: 0.2, // garras compridas: todo golpe chega um pouco mais longe
     vapor: { ritmo: 0.1, dura: 4, max: 3 }, // cada esquiva que escapa de um golpe, e cada golpe de vapor que acerta, soma `ritmo` à velocidade dos socos e chutes (até `max`) e renova a duração
-    jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 14, lanca: 9.4 }, // `dano`: queda simples; `lanca`: impulso para cima de quem é atingido
+    jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 615, lanca: 9.4 }, // `dano`: queda simples; `lanca`: impulso para cima de quem é atingido
     alivio: { raio: 3.1 },
-    estilo: 'vapor', guarda: { com: 'latao', reduz: 0.84, aparo: 5, folga: 10, cor: COR.ambar }, esquiva: { quadros: 20, dist: 3.7, livre: 16, encara: true, efeito: 'vapor' }, agarra: 'descarga',
+    estilo: 'vapor', guarda: { com: 'latao', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, cor: COR.ambar }, esquiva: { quadros: 19, dist: 3.7, livre: 15, encara: true, efeito: 'vapor' }, agarra: 'descarga',
     acoes: criarAcoes(automato_, KITS.automato),
     conjuntos: {
       Latão: automato(),
@@ -194,11 +210,11 @@ export const NATUREZAS = {
     nome: 'Laminar', apelido: 'Fio Carmesim', tipo: 'Corte · Velocidade', resumo: 'Esguio, com uma lâmina em cada antebraço.',
     passiva: ['Fio de Navalha', 'a cada 4 golpes sem perder o combo, ataca 15% mais rápido (até 2 vezes) e os cortes fazem sangrar.'],
     ativa: ['Dança Carmesim', 'atravessa o alvo com um corte em X e para às costas dele. De novo: gira e corta na volta. Mais uma vez: salta, crava as lâminas no chão, e o corte explode.'],
-    efeitos: ['sombra', 'retorno', 'execucao'], abre: [0, 1], icone: 'laminas', carga: [COR.carmesim, COR.prata], velocidade: 1.12, armadura: false, raio: 0.62, alcance: 0,
+    efeitos: ['sombra', 'retorno', 'execucao'], abre: [0, 1], icone: 'laminas', carga: [COR.carmesim, COR.prata], vida: 7600, mitiga: 0.08, cancela: { SSS: 'esquiva' }, velocidade: 1.12, armadura: false, raio: 0.62, alcance: 0,
     lamina: 0.35, // alcance a mais dos golpes com lâmina
-    navalha: { cada: 4, max: 2, ritmo: 0.15, sangra: 3, ritmoSangra: 0.5, danoSangra: 0.8 }, // a cada `cada` golpes seguidos soma `ritmo` à velocidade; `sangra`: segundos de sangramento
+    navalha: { cada: 4, max: 2, ritmo: 0.15, sangra: 3, ritmoSangra: 0.5, danoSangra: 35 }, // a cada `cada` golpes seguidos soma `ritmo` à velocidade; `sangra`: segundos de sangramento
     vulto: { alcance: 4.6 }, execucao: { raio: 2.3, espera: 8 }, // `espera`: quadros entre a queda e a explosão
-    estilo: 'lamina', guarda: { com: 'laminas', reduz: 0.8, aparo: 6, folga: 14, cor: COR.carmesim }, esquiva: { quadros: 18, dist: 4, livre: 14, cancela: true, efeito: 'sombras' }, agarra: 'volta',
+    estilo: 'lamina', guarda: { com: 'laminas', reduz: 0.92, sobe: 6, aparo: 6, folga: 14, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4, livre: 13, cancela: true, efeito: 'sombras' }, agarra: 'volta',
     acoes: criarAcoes(laminar_, KITS.laminar),
     fixos: ['laminas'], // fazem parte do antebraço: dá para mudar a cor, não para tirar
     conjuntos: {
@@ -224,10 +240,10 @@ export const NATUREZAS = {
     nome: 'Lobisomem', apelido: 'Uivo do Abismo', tipo: 'Fera · Éter', resumo: 'Lobo de pé, garras longas e sede de vida.',
     passiva: ['Fúria Acorrentada', 'cada garra que acerta enche o Frenesi, até 3 cargas. Cheio, o próximo golpe fere 25% mais e devolve 8% da vida.'],
     ativa: ['Corrente do Abismo', 'salta em arco baixo e rasga o rival. Se tocar nele, de novo: gira no ar e chuta com os dois pés. Mais uma vez: crava as garras no chão, e um pulso suga vida e o joga longe.'],
-    efeitos: ['bote', 'fenda', 'dreno'], abre: [1], icone: 'garras', carga: [COR.eter, COR.nucleo], velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
-    frenesi: { max: 3, forca: 0.25, cura: 8 }, // cargas; dano a mais do golpe faminto; vida que ele devolve
-    bote: { alcance: 4.4, alto: 0.7, gira: 0.95 }, dreno: { raio: 2.7, cura: 7 }, presa: { cura: 6 }, // `alto` e `gira`: altura do salto e do chute duplo, em metros
-    estilo: 'eter', guarda: { com: 'jade', reduz: 0.8, aparo: 6, folga: 10, cor: COR.nucleo }, esquiva: { quadros: 18, dist: 4, livre: 14, cancela: true, efeito: 'espectro' }, agarra: 'presa',
+    efeitos: ['bote', 'fenda', 'dreno'], abre: [1], icone: 'garras', carga: [COR.eter, COR.nucleo], vida: 9100, mitiga: 0.1, velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
+    frenesi: { max: 3, forca: 0.25, cura: 0.06 }, // cargas; dano a mais do golpe faminto; vida que ele devolve
+    bote: { alcance: 4.4, alto: 0.7, gira: 0.95 }, dreno: { raio: 2.7, cura: 0.05 }, presa: { cura: 0.04 }, // `alto` e `gira`: altura do salto e do chute duplo, em metros
+    estilo: 'eter', guarda: { com: 'jade', reduz: 0.92, sobe: 6, aparo: 6, folga: 10, cor: COR.nucleo }, esquiva: { quadros: 18, dist: 4, livre: 14, cancela: true, efeito: 'espectro' }, agarra: 'presa',
     acoes: criarAcoes(lobisomem_, KITS.lobisomem),
     fixos: ['mascara'], sem: { mascara: 'Rosto descoberto' }, // faz parte dele: nos conjuntos e no sorteio vai sempre com uma; só fica sem se a pessoa escolher
     conjuntos: {

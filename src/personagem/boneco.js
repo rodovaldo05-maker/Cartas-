@@ -260,6 +260,7 @@ export class Boneco {
       }
       if (s.segura) for (const l of s.acao?.maos ? [s.acao.maos === 'L' ? 'Left' : 'Right'] : ['Left', 'Right']) { const m = (s.miras[l] ??= new T.Vector3()); m.copy(r.sk.P[l === 'Left' ? 'RightArm' : 'LeftArm']); m.y += s.segura.y || 0; m.applyQuaternion(r.raiz.quaternion).add(r.raiz.position).sub(s.raiz.position).applyAxisAngle(EIXO_Y, -ry); sk.braco[l].mira = m; sk.braco[l].quer = s.segura.k ?? 0.8; } // agarrão: as mãos ficam nos ombros dele
     }
+    if (sk.lanca) s.apontaLanca(r, bate, ry, dt);
     for (const m of membros) { m.km = (m.km || 0) + (m.quer - (m.km || 0)) * Math.min(1, dt * (m.quer > (m.km || 0) ? 45 : 22)); if (m.km < 0.01) m.km = 0; if (!m.km) m.mira = null; } // solta aos poucos: a mão não salta do ombro dele
     if (sk.lanca) s.recolhe(dt, r, bate);
     sk.resolve(c, { olhar, plantado, chao: s.cambota ? -9 : solo });
@@ -350,11 +351,17 @@ export class Boneco {
   }
   /** A ponta não atravessa o rival: quando ele chega perto, a haste recua na mão; no golpe, ela entra só um palmo no corpo dele. */
   recolhe(dt, r, bate) {
-    const H = this.sk.lanca, L = this.lanca; let quer = 0; if (r && !this.pesoFolha) {
+    const H = this.sk.lanca, L = this.lanca; let quer = 0; if (r && !this.pesoFolha && !this.acao?.empala) {
       const u = H.u, x = pa.copy(r.raiz.position).sub(this.raiz.position).applyAxisAngle(EIXO_Y, -this.raiz.rotation.y), R = r.raio * 0.62, dx = x.x + this.sk.cx - H.G.x, dz = x.z - H.G.z, a = u.x * u.x + u.z * u.z, b = u.x * dx + u.z * dz, q = b * b - a * (dx * dx + dz * dz - R * R);
       if (a > 0.05 && q > 0 && b > 0) { const t = (b - Math.sqrt(q)) / a, y = H.G.y + u.y * t; if (t < H.ponta + H.p + 0.4 && y > x.y - 0.1 && y < x.y + r.sk.P.Head.y + 0.35) quer = Math.min(0, t + (bate ? 0.3 : -0.12) - H.ponta - (H.p - L.recuo)); }
     }
     quer = Math.max(-1.15, quer); L.recuo += (quer - L.recuo) * Math.min(1, dt * (quer < L.recuo ? 26 : 9)); H.folga = Math.abs(L.recuo) < 0.004 ? 0 : L.recuo; H.desce = 1.2;
+  }
+  /** A estocada vai até o corpo do rival; as varridas só acertam a altura. */
+  apontaLanca(r, bate, ry, dt) {
+    const H = this.sk.lanca, a = this.acao; let km = 0; if (r && bate && a.alvo && a.membro === 'Haste') { const [t0, t1] = a.acerto, t = this.tAcao; km = t < t0 ? suave((t - t0 * 0.55) / (t0 * 0.45)) : t < t1 ? 1 : 1 - suave((t - t1) / 0.12); }
+    if (km > 0.01) { const m = pa.copy(r.sk.P[{ cabeca: 'Head', peito: 'Spine2', barriga: 'Spine', perna: 'LeftLeg' }[a.alvo]]).applyQuaternion(r.raiz.quaternion).add(r.raiz.position).sub(this.raiz.position).applyAxisAngle(EIXO_Y, -ry); m.x += this.sk.cx; m.sub(H.G); (H.alvo ??= new T.Vector3()).copy(m).normalize(); H.so = !a.reta; }
+    H.km += (km * (a?.reta ? 0.8 : 0.7) - H.km) * Math.min(1, dt * (km > H.km ? 45 : 22)); if (H.km < 0.01) H.km = 0;
   }
   /** Pontas da lança no mundo: `a` a do cabo, `b` a da lâmina. */
   haste(a, b) { const m = this.ossos.Lanca.o.matrixWorld; a.copy(this.lanca.fim).applyMatrix4(m); b.copy(this.lanca.ponta).applyMatrix4(m); }

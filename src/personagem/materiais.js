@@ -204,8 +204,8 @@ float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5)diffu
         #endif
         ${(c.corpo === 'madeira' ? VERNIZ : imperio ? IMPERIO.luz : PEDRA.luz).replace('BAIXO', `vec3(${L.baixo})`).replace('CIMA', `vec3(${L.cima})`)}${patina ? PATINA.luz : polido ? POLIDO : peludo ? PELO.luz : ''}
         outgoingLight+=diffuseColor.rgb*${fosco ? 'vec3(.14,.15,.22)' : peludo ? 'mix(vec3(.13,.08,.2),uSombra,.2)' : c.corpo === 'madeira' ? 'mix(vec3(.1,.11,.2),uSombra,.3)' : 'uSombra'}*(1.-topo);
-        outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);
-        ${solta ? '' : `if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${lenhosa ? 'anel*(1.-cob)' : 'smoothstep(.25,.7,vMix.x)'});}`}
+        ${imperio ? 'outgoingLight+=vec3(1.15,.62,.14)*uAceso*(.5*smoothstep(.4,.95,borda)+.4*mOu);' : 'outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);'}
+        ${solta ? '' : `if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${lenhosa ? 'anel*(1.-cob)' : imperio ? 'mOu*.75' : 'smoothstep(.25,.7,vMix.x)'});}`}
         outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${L.borda};${M?.luz || ''}
         if(uPadrao>7.5)outgoingLight=mix(outgoingLight,uEnergia*1.25+.12,pinta);
         if(uAcabado>.5){${M && materia !== 'metal' ? '' : ACABADO}}
