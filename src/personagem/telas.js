@@ -127,7 +127,7 @@ export function criarTelas(J) {
   let grupo = 'conjuntos', aba = 'topo', volta = 'menu', historia = [], fila = [], pontos = []; const fotos = new Map();
   const CABIDES = 3, chaveCabide = () => 'arena-personagem-cabides-' + eu(), cabides = () => { const l = J.le(chaveCabide()); return Array.from({ length: CABIDES }, (_, i) => (l[i] ? J.atualiza(eu(), l[i]) : null)); };
   const PECAS = () => { const n = nat(), v = visual(), s = Object.keys(n.abas).filter((k) => typeof v[k] !== 'string'), c = J.modelos[eu()].catalogo; return [...Object.keys(NOVOS).filter((k) => c[k]).map((k) => [k, NOVOS[k]]), ...s.map((k) => [k, n.abas[k]])]; };
-  function abreRoupas(de) { volta = de; historia = []; J.palco.roda = J.palco.vroda = 0; J.palco.gira = false; J.modo('visual'); grupo = 'conjuntos'; if (!PECAS().some(([k]) => k === aba)) aba = 'topo'; desenha(true); }
+  function abreRoupas(de) { volta = de; historia = []; J.palco.roda = J.palco.vroda = 0; J.palco.gira = false; J.modo('visual'); grupo = 'conjuntos'; desenha(true); }
   /** Muda o visual, guardando o anterior para desfazer. */
   function muda(f, foco) { const antes = copia(visual()); f(visual()); if (igual(antes, visual())) return; historia.push(antes); if (historia.length > 40) historia.shift(); veste(); if (foco) olha(foco); desenha(); }
   const veste = () => { J.heroi.b.vestir(visual()); J.guarda(); };
@@ -144,7 +144,7 @@ export function criarTelas(J) {
   }
   const com = (f) => { const v = copia(visual()); f(v); return v; }, limpa = (v) => { for (const s of ['aura']) v[s] = { op: null, cor: null }; return v; };
   function desenha(novo) {
-    const id = eu(), n = nat(), v = visual(), cat = J.modelos[id].catalogo, a = $('#armario'), y = novo ? 0 : a.scrollTop, rola = $('#abas')?.scrollLeft || 0; fila = [];
+    const id = eu(), n = nat(), v = visual(), cat = J.modelos[id].catalogo, a = $('#armario'), y = novo ? 0 : a.scrollTop, rola = $('#abas')?.scrollLeft || 0; fila = []; if (!PECAS().some(([k]) => k === aba)) aba = PECAS()[0][0]; // cada corpo e cada traje têm as suas peças
     $('#grupos').replaceChildren(...[['conjuntos', 'Conjuntos'], ['pecas', 'Peças'], ['cores', 'Cores'], ['pintura', 'Pintura'], ['extras', 'Extras']].map(([g, t]) => el('button', { textContent: t, 'aria-pressed': g === grupo, onclick: toca(() => { grupo = g; olha(g === 'pecas' ? aba : null); desenha(true); }) })));
     $('#desfazer').disabled = !historia.length; const corpo = [1.35, 1, 0.45], paleta = (k) => n.paletas[k] || (k === 'energia' ? ENERGIAS : n.paletas['']);
     if (novo && grupo !== 'pecas') olha(null);
