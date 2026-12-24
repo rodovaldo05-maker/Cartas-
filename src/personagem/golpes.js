@@ -87,8 +87,8 @@ export const KITS = {
     C: g('danca', [8, 5, 14], 410, 4, 0, -6, { lanca: 8.2, alc: -0.15 }), CS: g('corteDuplo', [6, 5, 11], 360, 3, 5, -3), CSS: g('estocada', [9, 5, 18], 510, 6, 0, -8, { derruba: true, empurra: 8 }), // Dança da Flor
     // >>> forte
     F: g('iai', [18, 5, 24], 560, 6, 0, -8, { carrega: true, corta: true, derruba: true, empurra: 6 }), SF: g('punho', [10, 5, 18], 330, 5, 0, -5, { tonteia: 0.65 }), // Punho do Lótus
-    SSF: g('petalas', [22, 6, 24], 540, 5, 0, -9, { corta: true, lanca: 8.4 }), CF: g('queda', [14, 6, 24], 470, 6, 0, -8, { corta: true, derruba: true }), // Queda da Flor
-    CSF: g('queda', [14, 6, 24], 470, 6, 0, -8, { corta: true, quebra: true, derruba: true }), DF: g('travessia', [13, 6, 22], 500, 6, 0, -7, { avanca: 12.5, corta: true, derruba: true }), // Travessia
+    SSF: g('petalas', [22, 6, 24], 540, 5, 0, -9, { corta: true, lanca: 8.4 }), CF: g('florCai', [14, 6, 24], 470, 6, 0, -8, { corta: true, derruba: true }), // Queda da Flor
+    CSF: g('florCai', [14, 6, 24], 470, 6, 0, -8, { corta: true, quebra: true, derruba: true }), DF: g('travessia', [13, 6, 22], 500, 6, 0, -7, { avanca: 12.5, corta: true, derruba: true }), // Travessia
     EF: g('travessia', [10, 6, 20], 390, 5, 4, -5, { avanca: 12.5, corta: true, derruba: false }), PC: g('voadora', [6, 9, 12], 280, 3, 6, -2), PF: g('lua', [13, 6, 24], 500, 7, 0, -9, { corta: true, derruba: true }), PCF: g('lua', [11, 6, 24], 430, 7, 0, -9, { corta: true, derruba: true }),
     // <<<
     H: [g('habilidade', [14, 62, 24], 1580, 6, 0, -12)], A: [12, 6, 20], danoA: 840,

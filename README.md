@@ -175,7 +175,17 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 
 Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os dois trajes têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
 
-Soco e chute formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início). A sequência espera 14 quadros depois de cada golpe pelo próximo comando. Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
+Soco, chute e golpe forte formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início): de 12 a 16 por lutador. A sequência espera 14 quadros depois de cada golpe pelo próximo comando, e trocar de botão no meio muda o final. O golpe forte muda conforme a hora:
+
+| Quando | O que sai |
+|---|---|
+| Parado | golpe forte. Segurar o botão carrega: até 60% mais dano e, cheio, rompe a guarda e derruba |
+| Depois de um ou dois golpes | final diferente: atordoa, lança, joga na parede ou derruba |
+| Correndo | investida que cobre a distância |
+| Logo depois da esquiva (0,3 s) | contra-ataque rápido |
+| No pulo | mergulho com onda de choque. O chute no pulo é a voadora, e ela emenda no golpe forte ao pousar |
+
+Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
 
 Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e volta), esquiva 18, entrada na defesa 6. Cancelamentos principais: S2 → C e H1 → H2 → H3.
 
@@ -190,10 +200,11 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 
 Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chaves `arena-personagem-…`).
 
-**Teclado:** WASD ou setas anda, **J** soco, **K** chute, **L** habilidade, **U** agarrar, **Q** defesa, **Shift** esquiva, **Espaço** pulo, **T** provocar, **Esc** pausa.
+**Teclado:** WASD ou setas anda, **J** soco, **K** chute, **I** golpe forte (segurar carrega), **L** habilidade, **U** agarrar, **Q** defesa, **Shift** esquiva, **Espaço** pulo, **T** provocar, **Esc** pausa. No mouse: botão esquerdo soco, do meio golpe forte, direito defesa. Na tela de toque, **Forte** e **Pulo** têm botão próprio.
 
 ### Para acrescentar coisas
 
+- **Golpe:** a animação entra em `animacoes/` e o golpe no kit, em `golpes.js`, com o caminho como nome: `S` soco, `C` chute, `F` forte; `D`, `P` e `E` no começo valem para correndo, no pulo e saindo da esquiva. `antes`, na animação, marca os impactos que vêm antes do principal; `carrega`, `avanca` e `mergulha` ligam a carga, a corrida até o alcance e o mergulho. Todo lutador precisa de `F`, `DF`, `EF`, `PC` e `PF`.
 - **Lutador:** gere um GLB com o mesmo esqueleto, acrescente uma entrada em `naturezas.js`, as sequências em `golpes.js`, as animações em `animacoes/` e inclua o GLB em `modelos`, em `main.js`. O que a ativa faz fica em `lutador.js`.
 - **Enfeite:** uma entrada `{ op, rotulo, de, cor, faz(k) }` no arquivo do corpo, em `enfeites/`; ele aparece sozinho no guarda-roupa. `k.em('Osso')` devolve um grupo com um método por matéria (`g.metal(…)`, `g.pano(…)`, `g.energia(…)`), as formas estão em `formas.js`, e `k.sobre()` e `k.volta()` acham a superfície do corpo, para a peça encostar nela em vez de flutuar. Peça que fica sobre uma junta usa `k.naPele(…)`, que a prende à pele e a faz dobrar com o corpo (no braço, `gira` a deixa de pé quando ele desce da pose em T); saiote usa `pendura(…)`, que sente a coxa, e `k.rampa(…)`, que mede quanto ele precisa abrir. Para esculpir, `esculpe(…)` monta uma casca facetada espelhada e `pinta(…)` desenha seguindo as facetas. Um grupo com `anima` se mexe com o vento, o passo e o pulo.
 - **Traje:** um lutador com `skinDe: 'id do corpo'` e `traje: 'Nome'` em `naturezas.js` aparece como segundo traje daquele corpo, com golpes, passiva e ativa próprios. Arma comprida é um osso chamado `Lanca`; `lanca.mao`, no modelo, diz em que mão ela fica.

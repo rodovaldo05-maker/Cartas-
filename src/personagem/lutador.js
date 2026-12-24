@@ -419,7 +419,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       const alvo = V(), vMax = 5.6 * n.velocidade * (this.poca ? this.poca.spec.lento : 1);
       if (this.tDash > 0) { const E = n.esquiva, k = 1 - this.tDash / this.duraDash; this.tDash = Math.max(0, this.tDash - dt); this.v.copy(this.dirDash).multiplyScalar(E.dist / this.duraDash * 2 * (1 - k)); PASSOS[E.efeito]?.(this, k); if (!this.tDash) { this.v.multiplyScalar(0.35); b.lado = 0; this.tSaiu = 0.3; } }
       else if (this.investe) this.passoInvestida(dt); else if (this.jato) this.passoJato(dt); else if (this.vulto) this.passoVulto(dt); else if (this.salto) this.passoSalto(); else if (this.bote) this.passoBote(dt); else if (this.caca) this.passoCacada(dt); else if (this.jardim) this.passoJardim(dt); else if (this.sumiu > 0) { this.sumiu -= dt; this.v.set(0, 0, 0); }
-      else if (g?.avanca && this.noChao && GOLPE.test(a) && t < g.acerto[0] && this.distancia() > this.alcance(a) + this.folga - 0.8) { this.encara(9); this.v.lerp(dirDe(this.dir).multiplyScalar(g.avanca), amort(22, dt)); } // corre até o alcance do golpe
+      else if (g?.avanca && this.noChao && GOLPE.test(a) && t < g.acerto[0] && this.distancia() > this.alcance(a) + this.folga - 0.8) { this.encara(9); this.v.lerp(dirDe(this.dir).multiplyScalar(limita((this.distancia() - this.alcance(a) - this.folga + 0.9) / Math.max(0.05, g.acerto[0] - t), g.avanca * 0.7, g.avanca * 1.9)), amort(26, dt)); } // corre até o alcance do golpe, mais depressa quando está longe
       else {
         if (!this.morto && this.tDano <= 0 && !this.tonto && !this.voa) alvo.copy(this.mov).multiplyScalar(vMax * (OCUPA.test(a || '') && this.brecha < 2 ? 0.06 : this.defende || this.tBloq > 0 ? 0.3 : 1));
         this.v.lerp(alvo, amort(this.noChao ? 13 : 4, dt));
@@ -436,7 +436,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     }
     /** Golpe forte com o botão apertado: para no fim da preparação e junta força. Cheio, rompe a guarda; se ninguém solta, sai sozinho. */
     passoCarga(dt) {
-      const g = this.golpe, b = this.b; if (g?.mergulha && !this.noChao) { b.trava = g.acerto[0] * 0.9; if (b.tAcao > g.acerto[0] * 0.55) { this.vy = -19; if (dt) fx.queda?.(this); } return; }
+      const g = this.golpe, b = this.b; if (g?.mergulha && !this.noChao) { b.trava = g.acerto[0] * 0.9; const L = this.distancia() - this.folga; if (dt && L < 5) { this.encara(5); this.v.copy(dirDe(this.dir)).multiplyScalar(limita((L - 1.2) * 7, 0, 7)); } if (b.tAcao > g.acerto[0] * 0.55) { this.vy = -19; if (dt) fx.queda?.(this); } return; }
       if (!g?.carrega || !GOLPE.test(this.acao || '')) { b.trava = 0; return; } const marca = g.acerto[0] * 0.7;
       if (!this.segura || this.tForca > SEGURA || b.tAcao < marca - dt * 1.5 || b.tAcao > g.acerto[0] * 0.8) { b.trava = 0; return; }
       b.trava = marca; const antes = this.forca; this.forca = Math.min(1, antes + dt / CARGA); this.encara(8); b.carga = 0.6 + 0.9 * this.forca; b.vibra = 0; if (!antes) som('carga');

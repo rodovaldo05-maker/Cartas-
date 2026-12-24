@@ -252,7 +252,7 @@ function andares(id) {
   const sombra = { ...copia(NATUREZAS[id].rival), pele: '#2b2838', rosto: '#443c55', junta: '#1c1926', energia: '#b48aff', acabamento: 'neon', aura: { op: 'brasas', cor: null } }, ids = CORPOS, i = ids.indexOf(corpoDe(id));
   return [...Array.from({ length: ids.length - 1 }, (_, k) => ids[(i + 1 + k) % ids.length]).map((x) => ({ id: x, nome: NATUREZAS[x].nome, visual: NATUREZAS[x].rival })), { id, nome: 'Sua sombra', visual: sombra, sombra: true }];
 }
-const mede = (k, a, b) => a + (b - a) * k, nivelDoAndar = (n) => { const k = n / (ANDARES - 1), { aprendiz: a, mestre: m } = NIVEIS; return Object.fromEntries(['dano', 'reage', 'ritmo', 'inteiro', 'impeto'].map((q) => [q, mede(k, a[q], m[q])])); };
+const mede = (k, a, b) => a + (b - a) * k, nivelDoAndar = (n) => { const k = n / (ANDARES - 1), { aprendiz: a, mestre: m } = NIVEIS; return Object.fromEntries(['dano', 'reage', 'ritmo', 'inteiro', 'impeto', 'esperto'].map((q) => [q, mede(k, a[q], m[q])])); };
 /** `t`: 'luta' (melhor de três), 'torre' (um round no andar `n`) ou 'treino'. */
 function iniciar(t, n = 0) {
   ligaSom(); if (corpo.classList.contains('toque')) { try { document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch { /* sem tela cheia */ } }
@@ -284,7 +284,7 @@ function passoEnsaio(dt) {
   const e = ensaio, h = heroi, n = e.via.length, q = e.via[e.i]; e.t += dt; h.en = 100; if (e.t < 0) return;
   const antes = /[DPE]/.test(e.via[0]) ? 1 : 0, f = dirDe(h.dir); e.mov.set(0, 0, 0);
   if (e.i >= n) { if (!h.acao) e.fim += dt; } else if (q === 'H') { if (e.i ? h.cadeia === e.i && (h.jato ? h.jato.t > 0.2 : h.b.tAcao > 0.2 || !h.acao) : h.solto) { if (h.habilidade()) e.i++; } else if (e.i && !h.acao) e.fim += dt; }
-  else if (q === 'D') { e.mov.copy(f); if (h.correndo && h.distancia() < 3.9 + h.folga) e.i++; } else if (q === 'P') { if (h.noChao) { if (h.solto) h.pular(); } else if (h.vy < 2.6) e.i++; } else if (q === 'E') { if (!e.saiu) e.saiu = h.esquivar(f.clone().negate()) === true; else if (h.tDash <= 0) e.i++; }
+  else if (q === 'D') { e.mov.copy(f); if (h.correndo && h.distancia() < 3.9 + h.folga) e.i++; } else if (q === 'P') { if (h.noChao) { if (h.solto) h.pular(); } else if (h.vy < 2.6) e.i++; } else if (q === 'E') { if (!e.saiu) e.saiu = h.esquivar(V(f.x * -0.55 + f.z, 0, f.z * -0.55 - f.x)) === true; else if (h.tDash <= 0) e.i++; }
   else if (e.i > antes ? h.brecha && h.via === e.via.slice(0, e.i) : h.solto) { if (e.via[0] === 'D') e.mov.copy(f); if (h.bater(BOTAO[q])) e.i++; } else if (e.i > antes && !h.acao) e.fim += dt;
   if (e.fim > 0.75 || e.t > 7) fimEnsaio();
 }
