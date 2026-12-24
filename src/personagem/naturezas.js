@@ -312,7 +312,7 @@ export const NATUREZAS = {
     condutor: { max: 3, dura: 12, dano: 0.18, trava: 6 }, // cargas; segundos até se perderem; dano a mais da descarga; quadros a mais que o rival fica travado
     trovoada: { alcance: 5, corre: 10, soco: 11, pilar: 17, raio: 3.4, parte: 0.45, cheio: 1920 }, // até onde o avanço chega (m); quadros da corrida, do punho e do pilar; raio da onda; parte do dano no punho (o resto é do pilar); dano com as três cargas
     terror: { nome: 'Caveira da Tempestade', figura: 'caveira', sons: ['manoplas', 'subgrave'], crava: 0.4, cresce: 0.62, abre: 1.56, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
-    estilo: 'trovao', guarda: { com: 'manoplas', reduz: 0.93, sobe: 6, aparo: 6, folga: 11, cor: COR.raio, choca: 10 }, esquiva: { quadros: 17, dist: 4.1, livre: 10, efeito: 'raio' }, agarra: 'choque', // `choca`: o aparo solta a estática e empurra quem bateu
+    estilo: 'trovao', guarda: { com: 'manoplas', reduz: 0.93, sobe: 6, aparo: 6, folga: 11, cor: COR.raio, choca: 6.5 }, esquiva: { quadros: 17, dist: 4.1, livre: 10, efeito: 'raio' }, agarra: 'choque', // `choca`: o aparo solta a estática e empurra quem bateu
     acoes: criarAcoes(trovao_, KITS.trovao),
     conjuntos: {
       Trovão: trovao(),

@@ -27,7 +27,7 @@ const $ = (s) => document.querySelector(s), corpo = document.body;
 const le = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } }, grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
 const opcoes = { volume: 0.8, tremor: true, vibra: true, lento: false, botoes: 'm', canhoto: false, leve: false, hora: 'poente', nivel: 'guerreiro', ...le('arena-personagem-opcoes') };
 const recordes = { vitorias: 0, derrotas: 0, combo: 0, torre: {}, provas: {}, relogio: {}, ...le('arena-personagem-recordes') };
-if (!recordes.andares) { for (const id in recordes.torre) if (recordes.torre[id] >= 6) recordes.torre[id] = 7; } recordes.andares = 7; // a torre tinha seis andares: quem já chegou ao topo continua lá
+for (const id in recordes.torre) if (recordes.torre[id] >= (recordes.andares || 6)) recordes.torre[id] = 8; recordes.andares = 8; // a torre já teve seis e sete andares: quem chegou ao topo continua lá
 if (!recordes.escala) { for (const id in recordes.relogio) recordes.relogio[id] = Math.round(recordes.relogio[id] * 40); recordes.escala = 1; } // a vida era 100 para todos; hoje passa de 7 mil
 
 // ---------- cena ----------

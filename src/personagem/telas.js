@@ -15,8 +15,9 @@ import laminar from '../../assets/personagem/retratos/laminar.webp';
 import lobisomem from '../../assets/personagem/retratos/lobisomem.webp';
 import imperial from '../../assets/personagem/retratos/imperial.webp';
 import lord from '../../assets/personagem/retratos/lord.webp';
+import trovao from '../../assets/personagem/retratos/trovao.webp';
 
-const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord }, IDS = Object.keys(NATUREZAS);
+const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord, trovao }, IDS = Object.keys(NATUREZAS);
 const $ = (s) => document.querySelector(s), copia = (o) => JSON.parse(JSON.stringify(o)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 /** Cria um elemento. Chaves com hífen e `role` viram atributos; o resto, propriedades. */
 const el = (nome, p = {}, ...filhos) => { const e = document.createElement(nome); for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) { if (k === 'class') e.className = v; else if (/-|role/.test(k)) e.setAttribute(k, v); else e[k] = v; } e.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false)); return e; };
@@ -86,10 +87,11 @@ export function criarTelas(J) {
   document.querySelectorAll('.volta').forEach((b) => { b.onclick = toca(() => J.abrirMenu()); });
 
   // ---------- torre ----------
+  const NUMERO = { 7: 'Sete', 8: 'Oito', 9: 'Nove' };
   let andar = 0;
   function torre(escolhido) {
     const id = eu(), feitos = Math.min(subiu(id), J.ANDARES), topo = Math.min(feitos, J.ANDARES - 1); andar = escolhido ?? topo; const lista = J.andares(id);
-    $('#torre-txt').textContent = feitos >= J.ANDARES ? `${NATUREZAS[id].nome} chegou ao topo. Repita o andar que quiser.` : 'Sete rivais, cada um mais forte. Vencer o último libera o acabamento Ouro.';
+    $('#torre-txt').textContent = feitos >= J.ANDARES ? `${NATUREZAS[id].nome} chegou ao topo. Repita o andar que quiser.` : `${NUMERO[J.ANDARES] || J.ANDARES} rivais, cada um mais forte. Vencer o último libera o acabamento Ouro.`;
     $('#andares').replaceChildren(...lista.map((a, i) => el('li', {}, el('button', { class: (i < feitos ? 'feito' : '') + (i > feitos ? ' fechado' : ''), disabled: i > feitos, 'aria-pressed': i === andar, onclick: toca(() => torre(i)) }, el('b', {}, String(i + 1)), el('img', { src: RETRATO[a.id], alt: '', draggable: false, class: a.sombra ? 'sombra' : '' }), el('span', {}, a.nome), i < feitos ? icone('estrela', 'est') : i > feitos ? icone('cadeado') : null))).reverse());
     $('#subir').textContent = `Lutar no ${andar + 1}º andar`; J.mostraAndar(lista[andar]); $('#andares [aria-pressed=true]').scrollIntoView({ block: 'nearest' });
   }
