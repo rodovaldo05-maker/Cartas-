@@ -137,61 +137,78 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, luta melhor de três contra um adversário, treino livre e guarda-roupa.
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, seis lutadores, luta contra um rival, torre, treino e guarda-roupa.
 
 ```bash
-npm run personagem:modelo   # refaz os quatro modelos (Original, Bruto, Séptico e Vanguarda) a partir do esqueleto base
+npm run personagem:modelo   # refaz os seis modelos a partir do esqueleto base
 npm run personagem          # gera ArenaPersonagem.html
+NODE_PATH=$(npm root -g) node scripts/retratos.mjs   # refaz as fotos do menu (depois de gerar o jogo; precisa do Playwright)
 ```
 
-### Variantes
+### Lutadores
 
-No menu, você escolhe a sua variante e a do adversário. Cada uma tem corpo, passiva, ativa, animações e guarda-roupa próprios.
+Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próprios. A ativa em cadeia continua quando se aperta Habilidade de novo na hora certa.
 
-| Variante | Passiva | Ativa (Habilidade) |
+| Lutador | Passiva | Ativa (Habilidade) |
 |---|---|---|
-| **Original** | nenhuma | **Onda de Energia:** linha reta de espigões, 24 de dano |
-| **Bruto** (impacto, rocha) | **Massa Inercial:** socos e chutes ferem, mas não o interrompem enquanto ele ataca; anda 15% mais devagar | **Impacto Terrestre:** soco em martelo que abre uma onda de choque em cone (cerca de 7,5 m, 71° de abertura), 18 de dano, empurra de 3 a 4 m e derruba |
-| **Séptico** (bio, ácido) | **Toque Corrosivo:** cada golpe que entra soma uma marca de ácido (até 3) e renova a duração, de 4,2 s. Cada marca tira 0,9 de vida a cada 0,7 s; com qualquer marca, o alvo leva 10% a mais de dano e gasta 10% a mais de guarda | **Disparo de Lodo:** varredura baixa com a garra (9 de dano, 3 m, 143° de abertura) que deixa por 6 s uma poça de 1,6 m de raio: anda-se nela à metade da velocidade e perde-se 4 de vida por segundo |
-| **Vanguarda** (defesa, metal) | **Baluarte:** um golpe bloqueado passa metade do dano que passaria nos outros e enche a energia (1,2 por ponto de dano do golpe) em vez de gastá-la; por isso a guarda dela não quebra | **Investida de Escudo:** depois de 0,35 s de preparo, corre em linha reta por cerca de 7,5 m com o escudo à frente. O primeiro inimigo atingido leva 16 de dano, é atropelado por uns 2,5 m e fica atordoado por 1,6 s |
+| **Original** (equilíbrio) | nenhuma | **Onda de Energia:** soca o chão e dispara uma linha de espigões |
+| **Bruto** (impacto, rocha) | **Massa Inercial:** golpes leves não o interrompem enquanto ele ataca e ferem só 60%; anda 15% mais devagar | **Impacto Terrestre:** cone de espinhos de pedra que lança e derruba. 2ª vez: arranca uma laje e a explode para a frente |
+| **Séptico** (bio, ácido) | **Toque Corrosivo:** os golpes marcam com ácido, que tira vida aos poucos e baixa a defesa em 10%; na terceira marca, estoura | **Disparo de Lodo:** varredura que deixa uma poça que fere e atrasa. 2ª vez: três agulhas dorsais. 3ª vez, se acertarem: coluna de veneno |
+| **Vanguarda** (defesa, metal) | **Baluarte:** o escudo barra 92% do dano e cada golpe absorvido vira energia; a cada 3 bloqueios, o próximo golpe de escudo rompe a guarda | **Investida de Escudo:** corre em linha reta, atropela e atordoa. 2ª vez, na batida: pulso hexagonal que atordoa de novo |
+| **Autômato** (vapor, agilidade e alcance) | **Pressão Constante:** esquiva bem-sucedida ou golpe de vapor sobe um nível: ataques 10% mais rápidos por 4 s, até 3 níveis | **Jato Propulsor:** salto a vapor com pisão que joga para o alto. 2ª vez, no ar: queda vertical mais forte. 3ª vez, se acertar: vapor escaldante |
+| **Laminar** (corte, velocidade) | **Fio de Navalha:** a cada 4 golpes sem perder o combo, ataca 15% mais rápido (até 2 vezes) e os cortes fazem sangrar | **Dança Carmesim:** atravessa o alvo com um corte em X. 2ª vez: gira e corta na volta. 3ª vez: salta, crava as lâminas, e o corte explode |
 
-A armadura do Bruto não vale parado, andando ou defendendo, e não segura agarrão nem habilidade. As juntas de argila acendem enquanto ela está ativa. Pular escapa do cone.
+Soco e chute formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início). A sequência espera 14 quadros depois de cada golpe pelo próximo comando. Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia.
 
-O ácido do Séptico não interrompe nem empurra, e corrói o Bruto mesmo blindado. Golpe defendido não marca. As gotas ao lado da barra de vida mostram quantas marcas há. A poça não afeta quem a fez; pular ou esquivar atravessa. A garra alcança 0,4 m a mais que um braço. No treino livre o ácido não nocauteia, e marcas e poças somem entre os rounds.
+### Telas
 
-A guarda da Vanguarda só vale de frente e não segura agarrão. Durante a investida o escudo também bloqueia o que vem de frente; um golpe pelas costas interrompe a corrida, e a borda da arena a encerra. Esquivar para o lado escapa, e quem estiver em guarda bloqueia a pancada e não fica atordoado. A investida interrompe o Bruto mesmo blindado. Golpe fraco não acorda quem está atordoado; golpe forte derruba, e agarrão também encerra. O escudo faz parte do braço: dá para mudar a cor, não para tirar.
+- **Início:** os seis lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira.
+- **Lutar:** escolha do rival e do nível (Aprendiz, Guerreiro ou Mestre), melhor de três rounds.
+- **Torre:** seis andares de um round, cada um mais difícil: os outros cinco corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
+- **Treino:** sequências para cumprir, botão **Ver**, rival parado, na defensiva ou lutando, e desafio de dano em 30 segundos.
+- **Visual:** conjuntos prontos e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
+- **Opções:** volume, hora do dia (pôr do sol, noite de lua, amanhecer), imagem leve, tamanho dos botões, controles para canhoto, vibração, tremor da tela e câmera lenta.
 
-Para criar outra variante: gere um GLB com o mesmo esqueleto, acrescente uma entrada em `src/personagem/naturezas.js` e inclua o GLB em `modelos`, no fim de `main.js`. Se a ativa for nova, escreva o que ela faz na tabela `ATIVAS`.
+Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chaves `arena-personagem-…`).
+
+**Teclado:** WASD ou setas anda, **J** soco, **K** chute, **L** habilidade, **U** agarrar, **Q** defesa, **Shift** esquiva, **Espaço** pulo, **T** provocar, **Esc** pausa.
+
+### Para acrescentar coisas
+
+- **Lutador:** gere um GLB com o mesmo esqueleto, acrescente uma entrada em `naturezas.js`, as sequências em `golpes.js`, as animações em `animacoes/` e inclua o GLB em `modelos`, em `main.js`. O que a ativa faz fica em `lutador.js`.
+- **Enfeite:** uma função em `enfeites.js`, no corpo desejado; ele aparece sozinho no guarda-roupa.
+- **Pintura ou acabamento:** `PINTURAS` e `ACABAMENTOS`, em `boneco.js`. **Aura:** `TIPOS`, em `auras.js`.
 
 ### Direção de arte
 
 Vale para tudo o que for criado neste jogo:
 
 - **Estilo:** low poly com cel-shading sutil e contorno escuro a tinta. Corpo musculoso em placas facetadas, superfícies foscas, sem textura realista.
-- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco. A pedra dele leva manchas de pincel angulosas, faces de baixo em ardósia escura, quinas claras e linha de tinta entre os blocos. **Séptico:** verde-oliva escuro com amarelo-ácido fosco, carne porosa exposta e armadura preta; os efeitos de ácido usam esse mesmo amarelo-esverdeado. **Vanguarda:** azul-aço escuro com molduras em bronze fosco e juntas em cinza-ferro; a guarda e a corrida são em ciano, a pancada em dourado.
+- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco. A pedra dele leva manchas de pincel angulosas, faces de baixo em ardósia escura, quinas claras e linha de tinta entre os blocos. **Séptico:** verde-oliva escuro com amarelo-ácido fosco, carne porosa exposta e armadura preta; os efeitos de ácido usam esse mesmo amarelo-esverdeado. **Vanguarda:** azul-aço escuro com molduras em bronze fosco e juntas em cinza-ferro; a guarda e a corrida são em ciano, a pancada em dourado. **Autômato:** latão e cobre oxidado com azinhavre, vapor em âmbar e branco-acinzentado. **Laminar:** aço claro, carmesim e grafite, com rastros de corte finos.
 - **Cenário:** ruínas geométricas em pedra e areia dessaturadas, céu de índigo a dourado, luz lateral quente e névoa baixa.
 - **Efeitos:** geometria chapada (arcos translúcidos, estilhaços triangulares, anéis hexagonais). Golpe e impacto em laranja/dourado; energia, defesa e esquiva em ciano.
-- **HUD:** hexágonos translúcidos com borda fina. Vida e energia no alto à esquerda, combo no alto à direita, analógico embaixo à esquerda e ações em arco embaixo à direita.
+- **HUD:** hexágonos translúcidos com borda fina. Vida e energia no alto à esquerda, combo no alto à direita, analógico embaixo à esquerda e ações em arco embaixo à direita. As telas usam os mesmos hexágonos e cantos chanfrados, com dourado para a ação principal e ciano para o que está escolhido.
 
 ### Código
 
 | Arquivo | O que faz |
 |---|---|
-| `scripts/corpo-blocos.mjs` | corpo modelado em placas sobre a referência de três vistas, incluindo as fendas de energia |
-| `scripts/separar-personagem.mjs` | junta corpo, roupas e esqueleto em `assets/personagem/personagem-blocos.glb` |
-| `scripts/corpo-bruto.mjs` | corpo do Bruto em blocos de pedra, traçado sobre a folha de quatro vistas; as mãos são desenhadas já fechadas e abertas depois para a pose do esqueleto |
-| `scripts/montar-bruto.mjs` | junta o Bruto, o equipamento e o esqueleto em `assets/personagem/personagem-bruto.glb` |
-| `scripts/corpo-septico.mjs` | corpo do Séptico, traçado sobre a folha de quatro vistas: músculos, carapaça, cristais e a garra |
-| `scripts/montar-septico.mjs` | junta o Séptico, o equipamento e o esqueleto em `assets/personagem/personagem-septico.glb` |
-| `scripts/corpo-vanguarda.mjs` | corpo da Vanguarda, traçado sobre a folha de quatro vistas: armadura em placas, molduras de bronze e o escudo fundido ao antebraço esquerdo |
-| `scripts/montar-vanguarda.mjs` | junta a Vanguarda, o equipamento e o esqueleto em `assets/personagem/personagem-vanguarda.glb` |
-| `scripts/recortes.mjs` | manchas de borda dura e riscos a tinta desenhados na superfície dos blocos (garra e pernas do Séptico) |
+| `scripts/corpo-*.mjs` | corpo de cada lutador, traçado sobre a folha de referência dele (`corpo-blocos.mjs` é o Original) |
+| `scripts/separar-personagem.mjs`, `scripts/montar-*.mjs` | juntam corpo, equipamento e esqueleto em `assets/personagem/personagem-*.glb` |
+| `scripts/recortes.mjs` | manchas de borda dura e riscos a tinta desenhados na superfície dos blocos |
 | `scripts/kit-blocos.mjs`, `scripts/glb-blocos.mjs` | ferramentas comuns aos corpos: blocos, placas, molduras, facetas, pesos dos ossos e gravação do GLB |
-| `src/personagem/naturezas.js` | variantes: passiva, ativa, velocidade, animações próprias, cores e abas do guarda-roupa |
-| `src/personagem/boneco.js` | cel-shading, contorno, roupas e animações (`criarAcoes`) |
-| `src/personagem/arena.js` | céu, chão, ruínas, névoa e luz |
-| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, escudo, onda de energia, onda de choque em cone, poça de lodo, proa da investida, atordoamento e sombra de contato |
-| `src/personagem/main.js` | combate, adversário, câmera, controles e guarda-roupa |
+| `scripts/retratos.mjs` | fotos dos lutadores para o menu, em `assets/personagem/retratos` |
+| `src/personagem/naturezas.js` | os lutadores: passiva, ativa, números, conjuntos, cores e encaixes do guarda-roupa |
+| `src/personagem/golpes.js` | sequências de cada corpo: dano, quadros de acerto e efeito de cada golpe |
+| `src/personagem/lutador.js` | regras da luta: comandos, dano, guarda, aparo, agarrão, passivas e ativas |
+| `src/personagem/motor.js` | motor de animação: poses, mãos e pés presos ao alvo, limites das juntas e balanço |
+| `src/personagem/animacoes/` | movimentos comuns (`comum.js`) e o estilo de cada corpo |
+| `src/personagem/boneco.js` | cel-shading, contorno, peças, pinturas e acabamentos |
+| `src/personagem/enfeites.js`, `auras.js` | enfeites próprios de cada corpo e auras |
+| `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia |
+| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, ondas, poças, vapor, cortes e sombra de contato |
+| `src/personagem/main.js` | cena, comandos, rival, partida, torre, treino e câmera |
+| `src/personagem/telas.js`, `index.html`, `style.css` | telas, HUD e guarda-roupa |
 
 ### Modelo
 
@@ -214,12 +231,16 @@ Vale para tudo o que for criado neste jogo:
 
 `personagem-bruto.glb` tem 54 ossos: os mesmos 52 e `PanoF` e `PanoT`, que balançam a tanga. O corpo tem as mesmas 15 peças, e o equipamento são os slots `cinturao` (pedra), `tanga` (dupla), `placas` (duplas) e `cravos` (piramide). As roupas do Original não servem nele. As zonas são `principal` (pedra), `junta` (argila), `pano` e `sombra`. As linhas de tinta entre os blocos são geometria: as do corpo ficam no slot `tracos`, sempre visível, e as de cada equipamento na zona `tinta` dele, para sumirem junto com a peça.
 
-`personagem-septico.glb` usa os mesmos 54 ossos, com os da mão direita esticados até as pontas da garra (o indicador é a lâmina maior). O equipamento são os slots `cinturao` (aco), `tanga` (tasseta), `placas` (saiote) e `cravos` (cristais). Cada vértice do corpo leva um atributo `_MISTURA` (ácido, carne, tom e poros), que o material usa para passar de uma cor à outra sem textura; em outros programas, sem esse atributo, o modelo aparece só com as cores de cada zona.
+`personagem-septico.glb` tem 57 ossos: os do Bruto e `Espinhos1`–`Espinhos3`, no dorso, com os da mão direita esticados até as pontas da garra (o indicador é a lâmina maior). O equipamento são os slots `cinturao` (aco), `tanga` (tasseta), `placas` (saiote) e `cravos` (cristais). Cada vértice do corpo leva um atributo `_MISTURA` (ácido, carne, tom e poros), que o material usa para passar de uma cor à outra sem textura; em outros programas, sem esse atributo, o modelo aparece só com as cores de cada zona.
 
 `personagem-vanguarda.glb` tem os 52 ossos do esqueleto, sem os da tanga. O escudo (`escudo`, opção `torre`) é preso só ao osso do antebraço esquerdo e acompanha o braço em qualquer animação. Os outros slots são `frisos` (bronze, nas ombreiras), `cinturao` (fivelas), `placas` (tassetas) e `joelheiras` (facetadas). As zonas são `principal` (aço), `junta` (ferro) e `tinta`; o bronze vem do atributo `_MISTURA`, como no Séptico.
 
+`personagem-automato.glb` tem 63 ossos: os 52 do esqueleto e mais 11 que se mexem sozinhos: oito engrenagens (ombro, cotovelo, antebraço e quadril de cada lado), o ponteiro do manômetro e os dois canos das costas. Os slots são `canos` (escapamentos), `engrenagens` (dentadas) e `alcas` (couro).
+
+`personagem-laminar.glb` tem 56 ossos: os 52 e um para cada lâmina de antebraço e cada tasseta. Os slots são `laminas` (gêmeas), `ombreiras` (pontas), `placas` (duplas) e `aletas` (grevas).
+
 Os materiais têm nome de zona (`principal`, `metal`, `detalhe`, `brilho`), então dá para trocar a cor de cada zona. Para criar uma peça, acrescente um `grava('slot', 'opcao', 'Rótulo', …)` em `scripts/separar-personagem.mjs` e rode os dois comandos: ela aparece sozinha no guarda-roupa. `casca()` faz roupa a partir do próprio corpo; `peca()` prende um objeto rígido a um osso.
 
-O arquivo só traz a animação de guarda. Andar, correr, golpes, defesa, habilidade, arremesso, esquiva, dano, queda e vitória são calculados em `boneco.js`. `personagem-base.glb` é o arquivo original e fica porque fornece o esqueleto e essa animação.
+O arquivo só traz a animação de guarda. Andar, correr, golpes, defesa, habilidade, arremesso, esquiva, dano, queda e vitória são calculados em `motor.js`, com as poses de `animacoes/`. `personagem-base.glb` é o arquivo original e fica porque fornece o esqueleto e essa animação.
 
 Modelo base: *Animated Character Base*, por J-Toastie. Confira a licença na página de origem antes de publicar o jogo.
