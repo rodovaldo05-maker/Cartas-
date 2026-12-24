@@ -67,6 +67,7 @@ export const SEQUENCIAS = {
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor']],
 };
+KITS.lord = KITS.laminar; SEQUENCIAS.lord = SEQUENCIAS.laminar;
 /** Dano somado de uma sequência inteira. */
 export const danoDe = (id, via) => { const k = KITS[id]; let s = 0; for (let i = 1; i <= via.length; i++) s += via[0] === 'H' ? k.H[i - 1].dano : k[via.slice(0, i)].dano; return s; };
 /** Nome da ação de um caminho: 'SSC' → 'chute_SSC'. */

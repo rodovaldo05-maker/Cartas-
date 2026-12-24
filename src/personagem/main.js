@@ -14,6 +14,7 @@ import glbOriginal from '../../assets/personagem/personagem-blocos.glb';
 import glbBruto from '../../assets/personagem/personagem-bruto.glb';
 import glbSeptico from '../../assets/personagem/personagem-septico.glb';
 import glbVanguarda from '../../assets/personagem/personagem-vanguarda.glb';
+import glbLord from '../../assets/personagem/personagem-lord.glb';
 import glbImperial from '../../assets/personagem/personagem-imperial.glb';
 import glbAutomato from '../../assets/personagem/personagem-automato.glb';
 import glbLaminar from '../../assets/personagem/personagem-laminar.glb';
@@ -157,7 +158,7 @@ const ia = { nivel: NIVEIS.guerreiro, t: 0, faz: 'chega', lado: 1, plano: '', ca
 /** Sequência inteira ou cortada no meio, sorteada entre as da natureza. */
 const sorteiaPlano = (id) => { const f = Object.keys(KITS[id]).filter((k) => /^[SC]+$/.test(k) && !['S', 'C'].some((q) => KITS[id][k + q])), p = f[Math.floor(Math.random() * f.length)]; return Math.random() < ia.nivel.inteiro ? p : p.slice(0, 1 + Math.floor(Math.random() * p.length)); };
 /** Temperamento de cada corpo: quanto demora entre decisões, quanto devolve depois de bloquear e quanto o golpe dele pesa quando é o rival. O Bruto é lento e não recua; o Vanguarda vive do contra-ataque. */
-const TEMPERAMENTO = { original: [0.85, 0.6, 1.15], bruto: [1.7, 0.3, 0.72], septico: [1, 0.45, 1], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], laminar: [1, 0.6, 1], lobisomem: [1.05, 0.5, 1] };
+const TEMPERAMENTO = { original: [0.85, 0.6, 1.15], bruto: [1.7, 0.3, 0.72], septico: [1, 0.45, 1], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1] };
 function pensar(dt) {
   const e = rival, h = heroi, N = ia.nivel, [calma, troco] = TEMPERAMENTO[e.id]; e.foco = true; e.mov.set(0, 0, 0); if (e.morto || h.morto || estado !== 'luta') { e.defende = false; return; }
   const d = h.p.clone().sub(e.p).setY(0), L = d.length(); d.normalize(); ia.t -= dt; if (h.acao === 'tombo') ia.caiu = true; if (h.acao === 'tombo' && L < 3.6 && /^gesto/.test(e.acao || '')) e.b.soltar(); const longa = (e.nat.haste || 0) * 0.85, ameaca = GOLPE.test(h.acao || '') && h.b.tAcao > 0.06 && L < 3 + e.folga + (h.nat.haste || 0) * 0.9; // `longa`: quanto a lâmina dele alcança além do punho
@@ -366,7 +367,7 @@ addEventListener('visibilitychange', () => { if (document.hidden && estado === '
 
 /** Os modelos vêm compactados (gzip). Navegador sem DecompressionStream abre pela biblioteca. */
 const abre = async (z) => carregarModelo(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
-const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, laminar: glbLaminar, lobisomem: glbLobisomem }).map(async ([id, g]) => [id, await abre(g)])));
+const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem }).map(async ([id, g]) => [id, await abre(g)])));
 for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
 /** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
 function atualiza(id, v) {

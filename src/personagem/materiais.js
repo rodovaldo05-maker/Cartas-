@@ -82,7 +82,7 @@ const PELO = {
 const IMPERIO = {
   frag: 'uniform vec3 uPano;',
   base: `float mt=vMix.w,mOu=step(.05,mt)*step(mt,.3),mPa=step(.55,mt)*step(mt,.75),mAc=step(.9,mt),eJunta=max(step(.3,mt)*step(mt,.55),mPa);
-    if(mt>.15&&mt<.3)diffuseColor.rgb=uRosto;else if(mt>.35&&mt<.45)diffuseColor.rgb=uJunta;else if(mt>.65&&mt<.75)diffuseColor.rgb=uPano;else if(mt>.75&&mt<.9)diffuseColor.rgb=mix(vec3(.4,.41,.44),vec3(.03,.034,.04),vMix.x);
+    if(mt>.05&&mt<.09)diffuseColor.rgb=vec3(.44,.235,.065);else if(mt>.15&&mt<.3)diffuseColor.rgb=uRosto;else if(mt>.35&&mt<.45)diffuseColor.rgb=uJunta;else if(mt>.65&&mt<.75)diffuseColor.rgb=uPano;else if(mt>.75&&mt<.9)diffuseColor.rgb=mix(vec3(.4,.41,.44),vec3(.03,.034,.04),vMix.x);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.016,.017,.017),smoothstep(.04,.96,vMix.x)*mPa);diffuseColor.rgb*=vMix.z<.5?mix(.14,1.,vMix.z*2.):mix(1.,1.75,vMix.z*2.-1.);`,
   luz: `vec3 nW=inverseTransformDirection(normal,viewMatrix);float plano=smoothstep(.12,1.02,.33+.38*normal.z+.62*nW.y-.14*normal.x),metal=1.-eJunta;outgoingLight*=mix(BAIXO,CIMA,plano);
     float quina=smoothstep(.9,1.,li),esp=dot(normal,normalize(vec3(-.28,.4,.87)));outgoingLight=mix(outgoingLight*(1.-.26*quina*(1.-plano)),outgoingLight*1.45+.05,quina*smoothstep(.45,.9,plano)*mix(.12,.3+.5*mOu,metal));

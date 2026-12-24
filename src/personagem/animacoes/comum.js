@@ -1,6 +1,6 @@
 // O que todos os corpos sabem fazer: cair, levantar, apanhar, pular e correr. Cada lutador troca o que tiver de próprio.
 // As poses estão no formato de `pose` em ../motor.js: bacia, tronco, mãos e pés em medidas do corpo.
-import { pose, vetor, curvas, I, CANAIS } from '../motor.js';
+import { pose as ler, vetor, curvas, I, CANAIS } from '../motor.js';
 
 /** Um golpe em fases: 0 a 1 = preparação, 1 a 2 = impacto, 2 a 3 = retorno. O primeiro quadro-chave a partir da fase 1 é o do impacto. */
 export const fases = (op, ...quadros) => ({ ...op, fases: true, quadros });
@@ -140,7 +140,7 @@ const cadeia = (a) => { const k = Math.min(1, a.acerto[0] / 0.16), m = a.membro,
 
 /** Prepara todas as ações de um lutador. `e` é o arquivo dele nesta pasta; `kit`, as sequências em ../golpes.js. */
 export function criarAcoes(e, kit) {
-  const G = { ...pose({ c: [0, 0, 0], olho: 1, fL: 0, fR: 0, sL: 0, sR: 0, mL: 1, mR: 1 }), ...pose(e.guarda) }, comuns = { ...basicas(), ...GESTOS_, vitoria: VITORIA, gesto_punho: { ...VITORIA, dur: 1.6 } }, lib = { ...comuns, ...e.acoes }, a = {};
+  const pose = (p) => ler(p, e.katana ? 'R' : 'L'), G = { ...pose({ c: [0, 0, 0], olho: 1, fL: 0, fR: 0, sL: 0, sR: 0, mL: 1, mR: 1 }), ...pose(e.guarda) }, comuns = { ...basicas(), ...GESTOS_, vitoria: VITORIA, gesto_punho: { ...VITORIA, dur: 1.6 } }, lib = { ...comuns, ...e.acoes }, a = {};
   // quem luta com o pé direito à frente cai, tropeça e salta espelhado; `dano` e `dano2` trocam de nome porque são o mesmo golpe vindo de cada lado
   if (e.canhoto) { const m = Object.fromEntries(Object.entries(basicas()).map(([n, q]) => [n, { ...q, ...(q.apoio && { apoio: { ...q.apoio, mao: q.apoio.mao === 'L' ? 'R' : 'L' } }), quadros: q.quadros.map(([t, p, s]) => [t, espelha(p), s]) }])); [m.dano, m.dano2] = [m.dano2, m.dano]; for (const n in m) if (lib[n] === comuns[n]) lib[n] = m[n]; }
   // quem tem uma garra no braço direito gesticula com o esquerdo
@@ -149,6 +149,8 @@ export function criarAcoes(e, kit) {
   if (e.escudo) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, Array.isArray(p.L) ? { ...p, L: [p.L[0], Math.min(p.L[1], -30), p.L[2], Math.max(p.L[3], 110), 10] } : p, s]) };
   // quem luta com lança nunca a larga: no que é comum a todos, a mão esquerda segura a haste em pé ao lado do corpo nos gestos, e ela acompanha o punho nas quedas
   if (e.lanca) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { L: e.parado.L, lan: e.parado.lan, mL: 1, sL: 0, R: p.R || e.parado.R } : {}) } : { ...p, lan: null, mL: 1, ...(p.R ? {} : { R: e.parado.R }) }, s]) };
+  // a katana também não sai da mão direita: nos gestos ela pende ao lado do corpo, e a esquerda é que se mexe
+  if (e.katana) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { R: e.parado.R, lan: e.parado.lan, mR: 1, sR: 0, L: p.L || p.R } : {}) } : { ...p, lan: null, mR: 1, ...(p.L ? {} : { L: e.parado.L }) }, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
   if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
   const pronta = (q) => {

@@ -33,6 +33,8 @@ const automato = vis({ canos: 'escapamentos', engrenagens: 'dentadas', alcas: 'c
 
 const laminar = vis({ laminas: 'gemeas', ombreiras: 'pontas', placas: 'duplas', aletas: 'grevas' }, { pele: '#424148', rosto: '#5f2629', junta: '#2d2221', energia: '#ff4a4f' });
 
+const lord = vis({ chifres: 'oni', flor: 'lotus', ombreiras: 'petala', cinturao: 'oni', placas: 'tassetas', saiote: 'panos', joelheiras: 'lord', katana: 'demoniaca' }, { pele: '#b4b0ae', rosto: '#a5322d', junta: '#4a362e', energia: '#ff3f2a', pano: '#8a2226' });
+
 const lobisomem = vis({ mascara: 'nucleo', coleira: 'espinhos', algemas: 'jade', cinto: 'tanga', tornozeleiras: 'bronze', orelhas: null, cauda: null }, { pele: '#48446a', rosto: '#998058', junta: '#8a8aa6', energia: '#b440ff', nucleo: '#3fe0e4' });
 
 /** Cores de energia de quem não tem uma lista própria. */
@@ -236,6 +238,17 @@ export const NATUREZAS = {
       pele: ['#424148', '#2b2c33', '#7f8590', '#474b5c', '#5b4138', '#4a5550', '#6a6470', '#a3a7ae'], rosto: ['#5f2629', '#8a2b30', '#39404e', '#37407a', '#7d6a3a', '#a4562b', '#2f5a56', '#5a3560'], junta: ['#2d2221', '#24262c', '#1f1d1c', '#33241f', '#3a3440', '#2a332f'],
       '': ['#424148', '#5f2629', '#8a2b30', '#7f8590', '#2b2c33', '#a3a7ae', '#7d6a3a'],
     },
+  },
+  lord: { // o mesmo Laminar com armadura de demônio: troca as duas lâminas por uma katana
+    skinDe: 'laminar', traje: 'Katana', nome: 'Laminar Lord', apelido: 'Demônio das Flores', tipo: 'Corte · Precisão', resumo: 'Uma katana só, passos longos e uma flor que se abre a cada corte.',
+    passiva: ['Desabrochar Carmesim', 'cada corte da katana deixa uma Pétala Maldita, até 5. Com cinco, ou ao usar a habilidade, elas explodem juntas: 5% da vida do alvo em sangramento.'],
+    ativa: ['Jardim do Lord Demônio', 'crava a katana, e uma tempestade de pétalas fecha o alvo. Cinco cortes que ninguém vê, e a flor carmesim desabrocha e explode embaixo dele. Custa 60 de energia.'],
+    efeitos: ['sombra', 'retorno', 'execucao'], abre: [0, 1], icone: 'laminas', carga: [COR.carmesim, COR.prata], vida: 8100, mitiga: 0.08, velocidade: 1.28, armadura: false, raio: 0.62, alcance: 0,
+    lamina: 0.35, navalha: { cada: 4, max: 2, ritmo: 0.15, sangra: 3, ritmoSangra: 0.5, danoSangra: 35 }, vulto: { alcance: 4.6 }, execucao: { raio: 2.3, espera: 8 },
+    estilo: 'lamina', guarda: { com: 'laminas', reduz: 0.92, sobe: 6, aparo: 6, folga: 14, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4, livre: 13, cancela: true, efeito: 'sombras' }, agarra: 'volta',
+    acoes: criarAcoes(laminar_, KITS.laminar), fixos: ['katana', 'flor'],
+    conjuntos: { Carmesim: lord() }, rival: { ...lord(), contra: QUENTE },
+    abas: { pele: 'Marfim', rosto: 'Laca', junta: 'Couro', energia: 'Energia', pano: 'Pano' }, paletas: { pele: ['#b4b0ae'], rosto: ['#a5322d'], junta: ['#4a362e'], pano: ['#8a2226'], '': ['#b4b0ae'] },
   },
   lobisomem: {
     nome: 'Lobisomem', apelido: 'Uivo do Abismo', tipo: 'Fera · Éter', resumo: 'Lobo de pé, garras longas e sede de vida.',

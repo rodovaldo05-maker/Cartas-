@@ -108,6 +108,7 @@ export class Boneco {
     this.tique = null; this.incha = 0; this.erica = 0; this.giroCorpo = 0; this.recuo = 0;
     const solto = (n) => { const o = this.corpo.getObjectByName(n); return o && { o, aberto: o.quaternion.clone(), eixo: new T.Vector3(1, 0, 0).applyQuaternion(o.getWorldQuaternion(new T.Quaternion()).invert()) }; }; // osso que balança em volta do eixo lateral do personagem
     this.tassetas = ['Left', 'Right'].map((l) => { const t = solto(l + 'Tasseta'); return t && { ...t, l, a: 0 }; }).filter(Boolean); this.espinhos = ['Espinhos1', 'Espinhos2', 'Espinhos3'].map(solto).filter(Boolean);
+    this.barra = solto('BarraF'); if (this.barra) this.barra.a = 0; // segundo gomo do pano da frente
     this.fio = modelo.fio && Object.fromEntries(['Left', 'Right'].map((l) => { const o = this.corpo.getObjectByName(l + 'Lamina'), m = o.matrixWorld.clone().invert(); return [l, { o, p: modelo.fio[l].map((k) => new T.Vector3(...k).applyMatrix4(m)) }]; })); // o fio de cada lâmina: base, meio e ponta
     this.canos = ['Left', 'Right'].map((l) => this.corpo.getObjectByName(l + 'Cano')).filter(Boolean).map((o, i) => ({ l: i ? -1 : 1, ...solto(o.name) })); this.tombo = 0; // escapamentos: inclinam para trás no impulso
     this.bocas = modelo.bocas && modelo.bocas.canos.map(([x, y, z, a, b, c], i) => { const o = this.canos[i].o, m = o.matrixWorld.clone().invert(); return { o, p: new T.Vector3(x, y, z).applyMatrix4(m), d: new T.Vector3(a, b, c).transformDirection(m) }; }); // por onde sai o vapor
@@ -264,7 +265,7 @@ export class Boneco {
     for (const m of membros) { m.km = (m.km || 0) + (m.quer - (m.km || 0)) * Math.min(1, dt * (m.quer > (m.km || 0) ? 45 : 22)); if (m.km < 0.01) m.km = 0; if (!m.km) m.mira = null; } // solta aos poucos: a mão não salta do ombro dele
     if (sk.lanca) s.recolhe(dt, r, bate);
     sk.resolve(c, { olhar, plantado, chao: s.cambota ? -9 : solo });
-    if (sk.lanca) { const o = s.ossos.Lanca, w = 1 - suave(s.pesoFolha || 0); o.alvo.copy(o.pre).multiply(sk.local('Lanca', tmp)).multiply(o.pos); o.o.position.copy(o.p0).add(v.copy(sk.lanca.u).multiplyScalar(sk.lanca.p * w / o.escala).applyQuaternion(tmp.copy(sk.W.LeftHand).invert()).applyQuaternion(o.pre)); }
+    if (sk.lanca) { const o = s.ossos.Lanca, w = 1 - suave(s.pesoFolha || 0); o.alvo.copy(o.pre).multiply(sk.local('Lanca', tmp)).multiply(o.pos); o.o.position.copy(o.p0).add(v.copy(sk.lanca.u).multiplyScalar(sk.lanca.p * w / o.escala).applyQuaternion(tmp.copy(sk.W[sk.lanca.mao + 'Hand']).invert()).applyQuaternion(o.pre)); }
     for (const n of RESOLVIDOS) { const o = s.ossos[n]; if (o) o.alvo.copy(o.pre).multiply(sk.local(n, tmp)).multiply(o.pos); }
 
     // 8. por cima: pose da folha de referência (no menu), dedos, gestos e o que balança
@@ -315,8 +316,8 @@ export class Boneco {
     const a = coxa('LeftUpLeg'), b = coxa('RightUpLeg');
     for (const q of this.tassetas) { const alvo = Math.max(0, (q.l === 'Left' ? a : b) * 0.8 - 5) + p.x * 0.12; q.a += (alvo - q.a) * Math.min(1, dt * 18); q.o.quaternion.copy(q.aberto).multiply(tmp.setFromAxisAngle(q.eixo, -q.a * RAD)); } // cada tasseta sobe com a coxa do seu lado
     const f = Math.max(0, Math.max(a, b) * 0.92 - 6), t = Math.max(0, -Math.min(a, b) * 0.9 - 4 + p.x * 0.35), k = Math.min(1, dt * 22);
-    p.f = (p.f || 0) + (f - (p.f || 0)) * k; p.t = (p.t || 0) + (t - (p.t || 0)) * k; if (!PanoF) return; // os enfeites pendurados na cintura também leem `f` (frente) e `t` (trás), em graus
-    PanoF.alvo.copy(PanoF.pre).multiply(Q(-p.f - onda * 0.5, 0, p.z * 0.3)).multiply(PanoF.pos); PanoT.alvo.copy(PanoT.pre).multiply(Q(p.t + onda * 0.5, 0, p.z * 0.3)).multiply(PanoT.pos);
+    p.f = (p.f || 0) + (f - (p.f || 0)) * k; p.t = (p.t || 0) + (t - (p.t || 0)) * k; if (!PanoF) return; if (this.barra) { const g = this.barra; g.a += (p.f * 0.35 - g.a) * Math.min(1, dt * 7); g.o.quaternion.copy(g.aberto).multiply(tmp.setFromAxisAngle(g.eixo, (g.a - p.f * 0.2 + onda * 0.8) * RAD)); } // os enfeites pendurados na cintura também leem `f` (frente) e `t` (trás), em graus
+    PanoF.alvo.copy(PanoF.pre).multiply(Q(-p.f - onda * 0.5, 0, p.z * 0.3)).multiply(PanoF.pos); if (PanoT) PanoT.alvo.copy(PanoT.pre).multiply(Q(p.t + onda * 0.5, 0, p.z * 0.3)).multiply(PanoT.pos);
   }
 
   /** Ossos do Lobisomem que se mexem sozinhos: cauda e corrente são cordas; coleira, orelhas, mandíbula e juba giram na própria junta. */
@@ -351,10 +352,11 @@ export class Boneco {
   }
   /** A ponta não atravessa o rival: quando ele chega perto, a haste recua na mão; no golpe, ela entra só um palmo no corpo dele. */
   recolhe(dt, r, bate) {
-    const H = this.sk.lanca, L = this.lanca; let quer = 0; if (r && !this.pesoFolha && !this.acao?.empala) {
+    const H = this.sk.lanca, L = this.lanca; H.dt = dt; let quer = 0; if (r && !this.pesoFolha && !this.acao?.empala) {
       const u = H.u, x = pa.copy(r.raiz.position).sub(this.raiz.position).applyAxisAngle(EIXO_Y, -this.raiz.rotation.y), R = r.raio * 0.62, dx = x.x + this.sk.cx - H.G.x, dz = x.z - H.G.z, a = u.x * u.x + u.z * u.z, b = u.x * dx + u.z * dz, q = b * b - a * (dx * dx + dz * dz - R * R);
       if (a > 0.05 && q > 0 && b > 0) { const t = (b - Math.sqrt(q)) / a, y = H.G.y + u.y * t; if (t < H.ponta + H.p + 0.4 && y > x.y - 0.1 && y < x.y + r.sk.P.Head.y + 0.35) quer = Math.min(0, t + (bate ? 0.3 : -0.12) - H.ponta - (H.p - L.recuo)); }
     }
+    if (H.corte) { H.foge += ((bate ? 0 : limita(-quer * 70, 0, 62)) - H.foge) * Math.min(1, dt * 12); return; } // a katana não escorrega: a ponta sobe para não furar o rival
     quer = Math.max(-1.15, quer); L.recuo += (quer - L.recuo) * Math.min(1, dt * (quer < L.recuo ? 26 : 9)); H.folga = Math.abs(L.recuo) < 0.004 ? 0 : L.recuo; H.desce = 1.2;
   }
   /** A estocada vai até o corpo do rival; as varridas só acertam a altura. */
