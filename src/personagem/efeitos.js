@@ -1,5 +1,5 @@
 // Efeitos de combate em linguagem geométrica: arcos translúcidos, estilhaços triangulares, anéis poligonais.
-// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico; âmbar para o vapor do Autômato; prata e carmesim para as lâminas do Laminar; raízes de verdade para o Cerne; magenta e violeta com ponta ciano para o Lobisomem.
+// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico; âmbar para o vapor do Autômato; prata e carmesim para as lâminas do Laminar; pétalas carmesins e brancas para o Laminar Lord; raízes de verdade para o Cerne; magenta e violeta com ponta ciano para o Lobisomem.
 import * as T from 'three';
 import { tubo } from './enfeites/formas.js';
 import { criarDefesas } from './defesas.js';
@@ -43,6 +43,9 @@ export function criarEfeitos(cena, camera) {
   /** Sólido facetado com um tom por face, para ler o volume sem luz. */
   const facetas = (g, tons = [1.12, 0.8, 0.58]) => { if (g.index) g = g.toNonIndexed(); const P = g.attributes.position, C = new Float32Array(P.count * 3), a = V(), b = V(), d = V(); for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); d.fromBufferAttribute(P, i + 2).sub(a); const y = b.cross(d).normalize().y, t = tons[y > 0.3 ? 0 : y > -0.4 ? 1 : 2] * (0.93 + (i % 9) * 0.018); C.fill(t, i * 3, i * 3 + 9); } g.setAttribute('color', new T.BufferAttribute(C, 3)); return g; };
   const cacos = reserva(caco, 320, chapado()), pedras = reserva(facetas(new T.TetrahedronGeometry(0.8, 0)), 110, chapado({ vertexColors: true, opacity: 1, depthWrite: true })), centelhas = reserva(new T.PlaneGeometry(0.34, 1), 90, chapado()), octas = reserva(facetas(new T.OctahedronGeometry(1, 0), [1.5, 0.95, 0.6]), 90, chapado({ vertexColors: true, opacity: 1, depthWrite: true })), estilhaca = cacos.solta;
+  // pétala: concha de quatro facetas, dobrada no meio. Cai devagar e rodopia
+  const PETALA = (() => { const g = new T.BufferGeometry(), q4 = [[0, -0.9, 0], [0.5, 0, 0.16], [0, 0.1, -0.08], [-0.5, 0, 0.16], [0.16, 0.95, 0.1], [-0.16, 0.95, 0.1]], F = [[0, 1, 2], [0, 2, 3], [2, 1, 4], [2, 4, 5], [2, 5, 3]], P = [], C = []; F.forEach((f, i) => { for (const k of f) { P.push(...q4[k]); const t = [1, 0.82, 1.12, 1, 0.8][i] * (k === 0 ? 0.6 : 1); C.push(t, t, t); } }); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return g; })(), FLORAL = ['#e0303c', '#c41f2e', '#ff5a4a', '#f7e9e4', '#ffd3cb'];
+  const folhas = reserva(PETALA, 240, chapado({ vertexColors: true, opacity: 1, depthWrite: true })), petalas = (p, n, op = {}) => folhas.solta(p, n, op.cores || FLORAL, { f: 2.2, g: 1.3, d: 1.2, t: 0.075, cima: 0.6, raio: 0.15, ...op });
 
   // ---------- vapor: flocos facetados, claros em cima e âmbar por baixo, com contorno a tinta ----------
   const NV = 150, floco = new T.IcosahedronGeometry(1, 0); { const P = floco.attributes.position, C = new Float32Array(P.count * 3), a = V(), b = V(), d = V(), claro = new T.Color('#fff6e2'), meio = new T.Color('#e9c894'), base = new T.Color('#f0a24a'); for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) * 0.84); for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); d.fromBufferAttribute(P, i + 2).sub(a); const y = b.cross(d).normalize().y; c.copy(y > 0.25 ? claro : y > -0.35 ? meio : base); for (let k = 0; k < 3; k++) c.toArray(C, (i + k) * 3); } floco.setAttribute('color', new T.BufferAttribute(C, 3)); }
@@ -90,18 +93,30 @@ export function criarEfeitos(cena, camera) {
   /** Arco de cada natureza: [lua principal, fio externo]. */
   const LUAS = {
     fogo: [lua(2.6, 0.36), lua(2.2, 0.09)], pedra: [lua(2.4, 0.52, '#5a5048', '#ff9a5c'), lua(2.1, 0.16, '#6b625c', '#d8b79c')], acido: [lua(2.8, 0.44, '#55661a', COR.bile, { dentes: 0.5 }), lua(2.4, 0.14, '#55661a', COR.bile, { dentes: 0.6 })],
-    aco: [lua(2.5, 0.3, '#c8702a', '#fff0cf'), lua(2.2, 0.07, '#4f78a8', '#dcecff')], lamina: [lua(2.9, 0.17, '#a9adba', '#ffffff', { fora: COR.carmesim }), lua(2.5, 0.035, COR.sangue, COR.carmesim)], eter: [lua(2.75, 0.2, '#6a1fd0', '#eafdff', { dentes: 0.55, fora: COR.magenta }), lua(2.4, 0.06, '#8a2ce0', COR.nucleo, { dentes: 0.5 })], vapor: [lua(2.6, 0.34, '#d9863a', '#fff2d6'), lua(2.2, 0.09, '#b9ada0', '#fff6e2')],
+    aco: [lua(2.5, 0.3, '#c8702a', '#fff0cf'), lua(2.2, 0.07, '#4f78a8', '#dcecff')], lamina: [lua(2.9, 0.17, '#a9adba', '#ffffff', { fora: COR.carmesim }), lua(2.5, 0.035, COR.sangue, COR.carmesim)], flor: [lua(2.9, 0.15, '#8f1822', '#fff1ec', { fora: '#ff4a3a' }), lua(2.5, 0.035, COR.sangue, '#ff8a76')], eter: [lua(2.75, 0.2, '#6a1fd0', '#eafdff', { dentes: 0.55, fora: COR.magenta }), lua(2.4, 0.06, '#8a2ce0', COR.nucleo, { dentes: 0.5 })], vapor: [lua(2.6, 0.34, '#d9863a', '#fff2d6'), lua(2.2, 0.09, '#b9ada0', '#fff6e2')],
   };
   /** Arco que acompanha o golpe num plano inclinado em volta do lutador. Ângulos em radianos: 0 = à frente, positivo = esquerda (ou para cima, quando o plano está em pé). `dobro`: outro arco espelhado, em X. */
   function arco(lut, { incl, de, ate, raio, alto, dobro }, forte, estilo = 'fogo') {
     for (const lado of dobro ? [1, -1] : [1]) {
       const [L1, L2] = LUAS[estilo], o = new T.Group(), eixo = new T.Group(), a = new T.Mesh(L1, veu({ vertexColors: true })), b = new T.Mesh(L2, veu({ vertexColors: true })), s = Math.sign(ate - de) * lado, d0 = de * lado, d1 = ate * lado; a.scale.set(1, 1, s); b.scale.set(1.16, 1, 1.16 * s); a.renderOrder = b.renderOrder = 4; eixo.add(a, b); eixo.rotation.x = incl * lado; o.add(eixo);
-      nasce(o, (forte ? 0.42 : 0.32) * (estilo === 'lamina' ? 0.8 : 1), (k) => {
+      const flor = estilo === 'flor', pf = V(); nasce(o, (forte ? 0.42 : 0.32) * (estilo === 'lamina' || flor ? 0.8 : 1), (k, dt) => {
         const v = 1 - (1 - Math.min(1, k * 1.7)) ** 3, x = d0 + (d1 - d0) * v; // x: onde está a frente do arco
         o.position.set(lut.p.x, lut.p.y + alto, lut.p.z); o.rotation.y = lut.dir - Math.PI / 2; a.rotation.y = x - 2.6 * s; b.rotation.y = x - 2.45 * s;
         o.scale.setScalar(raio * (forte ? 1.12 : 1) * (0.92 + 0.12 * v)); a.material.opacity = b.material.opacity = 1 - Math.max(0, (k - 0.35) / 0.65) ** 1.3;
+        if (flor && dt && k < 0.55) { o.updateMatrixWorld(true); const g = x; pf.set(Math.cos(g) * 0.95, 0, -Math.sin(g) * 0.95); eixo.localToWorld(pf); petalas(pf, 2, { f: 1.5, raio: 0.12, d: 0.9 }); } // a lâmina deixa pétalas por onde passa
       });
     }
+  }
+
+  /** Flor de lótus de três voltas: abre em `abre` segundos, incha e se apaga. `deBruco`: deitada no chão, voltada para cima; senão, de frente para a câmera. */
+  const PETALONA = (() => { const n = 5, P = [], C = [], borda2 = new T.Color('#ff9a84'), meio = new T.Color('#e0303c'), fundo = new T.Color('#5c0d18'), at = (i, s) => { const t = i / n; return [s * 0.3 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.1)) ** 0.8 * (i === n ? 0 : 1), t, 0.34 * t * t - (s ? 0 : 0.07 * Math.sin(Math.PI * t))]; }, cor = (i, s) => new T.Color().copy(fundo).lerp(meio, Math.min(1, i / n * 1.8)).lerp(borda2, s ? 0.55 * i / n : 0.1); for (let i = 0; i < n; i++) for (const s of [-1, 1]) for (const [a, b] of [[[i, s], [i, 0]], [[i + 1, 0], [i + 1, s]]]) { const t = a[0] === i ? [[i, 0], [i, s], [i + 1, s]] : [[i, 0], [i + 1, s], [i + 1, 0]]; void b; for (const [x, y] of t) { P.push(...at(x, y)); const k = cor(x, y); C.push(k.r, k.g, k.b); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return g; })();
+  function corola(p, raio, abre, { deBruco }) {
+    const V3 = [[10, 1, 1.28, '#ffffff'], [8, 0.8, 0.92, '#ffd9cf'], [6, 0.55, 0.5, '#fff2e0']], N = 24, m = new T.InstancedMesh(PETALONA, veu({ vertexColors: true, depthWrite: true }), N), t2 = new T.InstancedMesh(PETALONA, veu({ color: '#3a0710' }), N), dur = abre + 0.42, o = V(), eixo = new T.Object3D(), pet = new T.Object3D(); eixo.add(pet); let k0 = 0; for (const [n, , , cor] of V3) for (let i = 0; i < n; i++) m.setColorAt(k0++, c.set(cor)); m.frustumCulled = t2.frustumCulled = false; m.renderOrder = 4; t2.renderOrder = 3; const g = new T.Group(); g.add(t2, m); g.position.copy(p);
+    nasce(g, dur, (k) => {
+      const t = k * dur, a = 1 - (1 - limitaK(t / abre)) ** 2.2, fim = limitaK((t - abre) / 0.42), R = raio * (0.3 + 0.7 * a) * (1 + 0.45 * fim); let j = 0; if (deBruco) g.rotation.set(0, t * 0.5, 0); else { g.quaternion.copy(camera.quaternion); g.rotateX(Math.PI / 2); g.rotateY(t * 0.8); }
+      V3.forEach(([n, tam, queda], v) => { for (let i = 0; i < n; i++, j++) { eixo.rotation.set(0, (i + (v % 2) * 0.5) / n * Math.PI * 2, 0); pet.rotation.set(0.12 + (queda + 0.12 * fim) * a, 0, 0); pet.scale.set(R * tam, R * tam, R * tam); pet.position.set(0, 0, R * 0.05); eixo.updateMatrixWorld(true); m.setMatrixAt(j, pet.matrixWorld); pet.scale.set(R * tam * 1.12, R * tam * 1.04, R * tam); pet.position.z -= 0.012 * R; eixo.updateMatrixWorld(true); t2.setMatrixAt(j, pet.matrixWorld); } });
+      m.instanceMatrix.needsUpdate = t2.instanceMatrix.needsUpdate = true; m.material.opacity = 0.96 * (1 - fim ** 1.4); t2.material.opacity = 0.9 * (1 - fim) ** 2; void o;
+    });
   }
 
   // ---------- rastro do punho e do pé ----------
@@ -258,6 +273,7 @@ export function criarEfeitos(cena, camera) {
       else if (estilo === 'acido') estilhaca(p, 8 * n, [COR.acido, COR.bile, COR.lodo], { f: 4.5, t: 0.13, dir, d: 0.6, g: 10, alonga: 0.8 });
       else if (estilo === 'aco') centelhas.solta(p, 11 * n, ['#fff3d2', COR.aco, '#d9e6f5', COR.forte], { f: 8.5, t: 0.13, dir, d: 0.35, g: 9, alonga: 1.2 });
       else if (estilo === 'vapor') vapor(p, dir, 3 * n, { f: 3.4, r: 0.13, d: 0.6, abre: 0.6, atrito: 3.4, quente: 0.35 });
+      else if (estilo === 'flor') { talho(p, dir, forte ? 1.5 : 1.05); petalas(p, 5 * n, { f: 4.6, dir, raio: 0.15, d: 0.9 }); estilhaca(p, 4 * n, [COR.prata, COR.carmesim], { f: 7.5, t: 0.12, dir, d: 0.36, g: 3, alonga: 2.4 }); }
       else if (estilo === 'lamina') { talho(p, dir, forte ? 1.5 : 1.05); estilhaca(p, 8 * n, [COR.prata, COR.carmesim, '#b9bec9'], { f: 7.5, t: 0.13, dir, d: 0.38, g: 3, alonga: 2.4 }); }
       else if (estilo === 'eter') { for (const s of [-0.24, 0, 0.24]) unhada(p, dir, forte ? 1.35 : 0.95, s); estilhaca(p, 7 * n, [COR.eter, COR.magenta, '#7a2fd8'], { f: 6.5, t: 0.14, dir, d: 0.42, g: 3, alonga: 1.6 }); octas.solta(p, 3 * n, [COR.nucleo, COR.eter], { f: 4, t: 0.06, dir, d: 0.6, g: 2 }); }
     },
@@ -437,13 +453,37 @@ export function criarEfeitos(cena, camera) {
     alivio(p, raio) { clarao(V(p.x, 1.5, p.z), COR.ambar, 1.7); for (const [r, cor, f] of [[raio * 1.1, COR.ambar, false], [raio * 0.85, COR.vapor, true], [raio * 1.3, COR.brasa, true]]) anel(p, cor, 0.4, r, 0.5, { chao: true, fino: f }); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, d = V(Math.cos(a), 0.12 + (i % 3) * 0.28, Math.sin(a)); vapor(V(p.x + d.x * 0.5, 0.5 + (i % 3) * 0.55, p.z + d.z * 0.5), d, 1, { f: 8.5, r: 0.27, d: 0.85, abre: 0.12, atrito: 3.6, sobe: 0.9, quente: 0.5 }); } estilhaca(V(p.x, 1.2, p.z), 22, [COR.ambar, COR.brasa, COR.vapor], { f: 9, t: 0.14, d: 0.45, g: 2, alonga: 2 }); },
     /** Vapor do peito à queima-roupa, no agarrão. */
     descarga(p, dir) { clarao(p, COR.ambar, 1.4); anel(p, COR.golpe, 0.3, 1.6, 0.36); vapor(p, dir, 18, { f: 9, r: 0.22, d: 0.8, abre: 0.4, atrito: 4, quente: 0.5 }); estilhaca(p, 18, [COR.ambar, COR.brasa, COR.vapor], { f: 10, t: 0.15, dir, d: 0.4, g: 2, alonga: 2.4 }); },
+    petalas,
+    // ---------- Laminar Lord: pétalas, dissolver e o jardim ----------
+    /** Uma Pétala Maldita gruda no peito do alvo. */
+    semeia(b, p, n) { const o = V(), a = n * 1.257 + 0.4, m = new T.Mesh(PETALA, veu({ color: n >= 4 ? '#ff5a4a' : COR.carmesim })); m.renderOrder = 6; petalas(p, 4, { f: 2.6 }); nasce(m, 0.75, (k) => { b.osso('Spine2', o); m.position.set(o.x + Math.cos(a) * 0.4, o.y + 0.12 + Math.sin(a) * 0.4, o.z + Math.sin(a) * 0.15); m.quaternion.copy(camera.quaternion); m.rotateZ(a - Math.PI / 2); m.scale.setScalar((k < 0.15 ? 2 - k * 6.6 : 1) * 0.15); m.material.opacity = 1 - k ** 4; }); },
+    /** As pétalas marcadas explodem juntas: cinco cortes que saem do mesmo ponto. */
+    desabrocha(b) { const o = V(); b.osso('Spine2', o); clarao(o, '#ff6a5a', 1.7); anel(o, COR.carmesim, 0.3, 1.9, 0.4); anel(o, '#ffd3cb', 0.2, 1.4, 0.34, { fino: true }); q.copy(camera.quaternion); for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.3, d = V(Math.cos(a), Math.sin(a), 0).applyQuaternion(q); fx.risco(o.clone().addScaledVector(d, 0.15), o.clone().addScaledVector(d, 1.35), i % 2 ? '#ffd3cb' : COR.carmesim, 0.3); } petalas(o, 34, { f: 6, raio: 0.3, d: 1.3, t: 0.09 }); estilhaca(o, 14, [COR.carmesim, COR.sangue, COR.prata], { f: 9, t: 0.15, d: 0.45, g: 5, alonga: 1.9 }); },
+    /** O corpo se desfaz em pétalas brancas e vermelhas. */
+    dissolve(b) { const x = V(), y = V(); fx.fantasma(b, [COR.carmesim, '#f7e9e4'], 0.36, 0.6); for (const [de, ate, r] of CORPO) { b.osso(de, x); if (ate) b.osso(ate, y); else y.copy(x); petalas(x.lerp(y, 0.5), 6, { f: 1.8, raio: r, d: 1.1, cima: 1, t: 0.085 }); } anel(b.raiz.position, COR.carmesim, 0.3, 1.5, 0.4, { chao: true }); },
+    refaz(b) { const x = V(); fx.fantasma(b, ['#f7e9e4', COR.carmesim], 0.3, 0.55); b.osso('Spine2', x); petalas(x, 16, { f: 3, raio: 0.45, d: 0.8 }); anel(x, '#ffd3cb', 1.2, 0.3, 0.26, { fino: true }); },
+    /** Fio de pétalas de um ponto ao outro. */
+    correPetalas(a, b) { const d = b.clone().sub(a), n = 14; for (let i = 0; i < n; i++) petalas(V().copy(a).addScaledVector(d, i / n).add(V(0, Math.sin(i / n * Math.PI) * 0.5, 0)), 1, { f: 0.8, raio: 0.2, dir: d.clone().normalize() }); },
+    /** Corte em X que floresce no alvo. */
+    xisFloral(p, dir) { const lado = V(dir.z, 0, -dir.x); for (const s of [1, -1]) { const d = lado.clone().multiplyScalar(s).add(V(0, 1, 0)).normalize(); fx.risco(p.clone().addScaledVector(d, -1.35), p.clone().addScaledVector(d, 1.35), '#ffffff', 0.34); fx.risco(p.clone().addScaledVector(d, -1.6), p.clone().addScaledVector(d, 1.6), COR.carmesim, 0.5); } corola(p, 1.15, 0.55, { deBruco: false }); clarao(p, '#ff6a5a', 1.8); petalas(p, 40, { f: 6.5, raio: 0.3, d: 1.4, t: 0.09 }); anel(p, COR.carmesim, 0.3, 2, 0.42); },
+    /** Pétalas correm em círculo, do chão até acima da cabeça, enquanto dura a habilidade. */
+    tempestade(lut, J, antes) {
+      const n = 130, m = new T.InstancedMesh(PETALA, veu({ vertexColors: true }), n), dur = antes + J.abre / 60 + 0.25, L = Array.from({ length: n }, (_, i) => ({ a: Math.random() * 6.283, r: 0.55 + 0.45 * Math.sqrt(Math.random()), h: Math.random(), w: 3.4 + Math.random() * 3, s: 0.07 + Math.random() * 0.07, g: Math.random() * 6 })), o = V(), e = V(1, 0.4, 0.2).normalize(), centro = lut.p.clone(); m.frustumCulled = false; m.renderOrder = 4; L.forEach((_, i) => m.setColorAt(i, c.set(FLORAL[i % FLORAL.length])));
+      nasce(m, dur, (k) => { const t = k * dur; if (!lut.jardim && t > antes + 0.12) m.userData.fim ??= t; const some = m.userData.fim ? Math.max(0, 1 - (t - m.userData.fim) / 0.25) : 1, cresce = limitaK(t / antes), R = J.raio * (0.35 + 0.65 * cresce * cresce); L.forEach((p, i) => { const a = p.a + t * p.w, r = R * p.r * (1 + 0.05 * Math.sin(t * 5 + p.g)); o.set(centro.x + Math.cos(a) * r, 0.15 + ((p.h + t * 0.5) % 1) * 2.6 * (0.4 + 0.6 * cresce), centro.z + Math.sin(a) * r); q.setFromAxisAngle(e, p.g + t * 6 + a); m.setMatrixAt(i, m4.compose(o, q, esc.setScalar(p.s * (0.4 + 0.6 * cresce) * some))); }); m.instanceMatrix.needsUpdate = true; m.material.opacity = Math.min(1, cresce * 1.4) * some; });
+    },
+    /** A katana cravada: rachadura, anéis no limite do círculo e um sopro de pétalas. */
+    brotaJardim(p, raio) { anel(p, COR.carmesim, 0.4, raio * 1.12, 0.5, { chao: true }); anel(p, '#ff8a76', 0.3, raio * 0.8, 0.42, { chao: true, fino: true }); anel(p, COR.sangue, raio * 1.15, raio * 1.05, 0.95, { chao: true, fino: true }); racha(p, 1.5, COR.carmesim); clarao(V(p.x, 0.4, p.z), '#ff6a5a', 1.6); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, d = V(Math.cos(a), 0.35, Math.sin(a)); petalas(V(p.x + d.x * 0.6, 0.2, p.z + d.z * 0.6), 1, { f: 9, dir: d, firme: 0.9, d: 1.1, t: 0.09 }); } },
+    /** Só se vê o rasgo que fica no ar, fino, atravessando o alvo. */
+    corteInvisivel(p, n) { const a = [0.5, -0.7, 2.5, -0.15, 1.2][n - 1], d = V(Math.cos(a), Math.sin(a), 0).applyQuaternion(camera.quaternion); fx.risco(p.clone().addScaledVector(d, -2), p.clone().addScaledVector(d, 2), '#ffffff', 0.26); fx.risco(p.clone().addScaledVector(d, -2.3), p.clone().addScaledVector(d, 2.3), COR.carmesim, 0.42); petalas(p, 7, { f: 4.5, dir: d, raio: 0.25 }); },
+    /** A flor abre no chão em `espera` segundos e estoura. */
+    florGigante(p, raio, espera) { corola(p.clone().setY(0.04), raio, espera, { deBruco: true }); anel(p, COR.carmesim, raio * 1.1, raio * 0.5, espera + 0.1, { chao: true, fino: true }); vivos.push({ o: new T.Group(), t: 0, dur: espera, anda() {}, fim() { clarao(V(p.x, 1, p.z), '#ff6a5a', 2.6); anel(p, COR.carmesim, 0.5, raio * 1.35, 0.5, { chao: true }); anel(V(p.x, 1.1, p.z), '#ffd3cb', 0.4, 2.4, 0.4, { fino: true }); petalas(V(p.x, 0.7, p.z), 70, { f: 9, cima: 2, raio: 0.7, d: 1.6, t: 0.11 }); estilhaca(V(p.x, 0.5, p.z), 24, [COR.carmesim, '#ff7a6a', COR.sangue], { f: 11, cima: 2.2, t: 0.22, d: 0.55, g: 7, alonga: 0.8, raio: 0.4 }); } }); },
     /** Queda do Pisão de Caldeira: riscos verticais acima dele. */
     mergulho(p) { estilhaca(V(p.x, p.y + 2, p.z), 2, [COR.ambar, COR.claro, COR.vapor], { f: 0.6, g: -14, t: 0.12, d: 0.22, raio: 0.45, alonga: 5, cima: 3 }); },
     esquiva(p, dir) { anel(p, COR.energia, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [COR.energia, COR.gelo], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },
-    limpa() { pocas.length = marcas.length = 0; for (const r of [cacos, pedras, centelhas, octas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) cena.remove(v.o); for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); },
+    limpa() { pocas.length = marcas.length = 0; for (const r of [cacos, pedras, centelhas, octas, folhas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) cena.remove(v.o); for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); },
     passo(dt, limite) {
-      borda = limite;      for (const r of [cacos, pedras, centelhas, octas]) r.passo(dt); passoVapor(dt); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
+      borda = limite;      for (const r of [cacos, pedras, centelhas, octas, folhas]) r.passo(dt); passoVapor(dt); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
       for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); cena.remove(v.o); v.o.traverse((o) => { o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
     },
   };

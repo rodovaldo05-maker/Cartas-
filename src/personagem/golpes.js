@@ -43,6 +43,12 @@ export const KITS = {
     C: g('baixo', [7, 4, 14], 250, 2, 4, -2), CS: g('cruzado', [6, 4, 12], 300, 2, 5, -2), CSC: g('giro360', [9, 5, 18], 500, 4, 0, -5, { tonteia: 0.6 }), // Finta Letal
     H: [g('habilidade', [12, 14, 20], 650, 4, 0, -8), g('habilidade2', [8, 10, 16], 500, 4, 0, -8, { custo: 10 }), g('habilidade3', [10, 6, 24], 950, 7, 0, -10, { custo: 12 })], A: [8, 14, 18], danoA: 720,
   },
+  lord: { // Laminar com uma katana só. `reta`: a estocada vai até o corpo do rival
+    S: g('corteSobe', [5, 4, 10], 320, 3, 6, -1), SS: g('corteDuplo', [6, 5, 11], 360, 3, 5, -2), SSS: g('vortice', [8, 7, 14], 440, 4, 4, -4), SSSS: g('estocada', [9, 5, 18], 510, 6, 0, -8, { derruba: true, empurra: 8 }), // Florada de Aço
+    SSC: g('danca', [8, 5, 14], 410, 4, 0, -6, { lanca: 8.2 }), // Pétala ao Vento
+    C: g('danca', [8, 5, 14], 410, 4, 0, -6, { lanca: 8.2 }), CS: g('corteDuplo', [6, 5, 11], 360, 3, 5, -3), CSS: g('estocada', [9, 5, 18], 510, 6, 0, -8, { derruba: true, empurra: 8 }), // Dança da Flor
+    H: [g('habilidade', [14, 62, 24], 1580, 6, 0, -12)], A: [12, 6, 20], danoA: 840,
+  },
   lobisomem: { // `garra`: só golpe de garra enche o Frenesi. `boca`: quanto a mandíbula abre, em graus
     S: g('rasgo', [5, 4, 12], 170, 2, 6, -1, { garra: true }), SS: g('rasgoCruzado', [6, 4, 13], 215, 2, 5, -2, { garra: true }), SSS: g('saltoX', [7, 5, 15], 300, 3, 4, -3, { garra: true, boca: 16 }), SSSS: g('mordida', [11, 6, 22], 515, 5, 0, -8, { garra: true, derruba: true, boca: 40 }), // Frenesi Lupino
     SSC: g('caudada', [9, 5, 19], 385, 4, 0, -7, { lanca: 7.4 }), // Chicote de Cauda
@@ -64,10 +70,10 @@ export const SEQUENCIAS = {
   vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HHH', 'Investida de Escudo']],
   imperial: [['SSS', 'Falange Imperial'], ['SSC', 'Quebra-Linha'], ['CSC', 'Ceifa do Leão'], ['H', 'Lança Caçadora de Demônios']],
   laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim']],
+  lord: [['SSSS', 'Florada de Aço'], ['SSC', 'Pétala ao Vento'], ['CSS', 'Dança da Flor'], ['H', 'Jardim do Lord Demônio']],
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor']],
 };
-KITS.lord = KITS.laminar; SEQUENCIAS.lord = SEQUENCIAS.laminar;
 /** Dano somado de uma sequência inteira. */
 export const danoDe = (id, via) => { const k = KITS[id]; let s = 0; for (let i = 1; i <= via.length; i++) s += via[0] === 'H' ? k.H[i - 1].dano : k[via.slice(0, i)].dano; return s; };
 /** Nome da ação de um caminho: 'SSC' → 'chute_SSC'. */

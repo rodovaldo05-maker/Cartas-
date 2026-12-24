@@ -150,7 +150,7 @@ export function criarAcoes(e, kit) {
   // quem luta com lança nunca a larga: no que é comum a todos, a mão esquerda segura a haste em pé ao lado do corpo nos gestos, e ela acompanha o punho nas quedas
   if (e.lanca) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { L: e.parado.L, lan: e.parado.lan, mL: 1, sL: 0, R: p.R || e.parado.R } : {}) } : { ...p, lan: null, mL: 1, ...(p.R ? {} : { R: e.parado.R }) }, s]) };
   // a katana também não sai da mão direita: nos gestos ela pende ao lado do corpo, e a esquerda é que se mexe
-  if (e.katana) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { R: e.parado.R, lan: e.parado.lan, mR: 1, sR: 0, L: p.L || p.R } : {}) } : { ...p, lan: null, mR: 1, ...(p.L ? {} : { L: e.parado.L }) }, s]) };
+  if (e.katana) for (const n in comuns) if (!e.acoes[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { R: e.parado.R, lan: e.parado.lan, mR: 1, sR: 0, L: p.L || p.R } : {}) } : { ...p, lan: null, mR: 1, ...(p.L ? {} : { L: e.parado.L }) }, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
   if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
   const pronta = (q) => {

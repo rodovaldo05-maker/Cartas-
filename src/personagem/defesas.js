@@ -127,6 +127,13 @@ export function criarDefesas(fx, COR) {
       apara(P, dir) { const c = cruz(dir); fio('#ffffff', 0.26); fx.centelhas(c, 20, ['#ffffff', COR.carmesim, COR.prata], { f: 11, t: 0.13, dir: fora(dir), d: 0.4, g: 5, alonga: 2.4 }); },
       quebra(P, dir) { const c = cruz(dir); fx.centelhas(c, 26, ['#ffffff', '#fff3d2', COR.carmesim], { f: 10, t: 0.15, dir, d: 0.5, g: 9, alonga: 1.6, firme: 0.3 }); fx.anel(c, COR.carmesim, 0.3, 1.6, 0.36, { fino: true }); },
     }; },
+    /** Laminar Lord: a katana em pé na frente do rosto. O golpe bate na lâmina e solta pétalas; no aparo, quem se solta é ele. */
+    katana: (b) => { const fio = (cor, dur = 0.2) => { const a = V(), c = V(); b.gume('Right', a, c); fx.risco(a, c, cor, dur); return p.copy(a).lerp(c, 0.45); }; return {
+      passo: arma(() => { fio('#ffffff', 0.24); b.osso('Lotus', q); fx.petalas(q, 5, { f: 1.6, raio: 0.2 }); }),
+      bate(P, dir, d, forte) { const c = fio(forte ? COR.carmesim : COR.prata, 0.18).addScaledVector(dir, -0.08), f = fora(dir); fx.clarao(c, '#ffffff', forte ? 0.8 : 0.55); fx.centelhas(c, forte ? 18 : 11, ['#ffffff', '#fff3d2', COR.carmesim], { f: 9, t: 0.12, dir: f, d: 0.36, g: 9, alonga: 1.8, raio: 0.1 }); fx.petalas(c, forte ? 10 : 6, { f: 3.6, dir: f, raio: 0.2 }); },
+      apara(P, dir) { const c = fio('#ffffff', 0.3); fx.centelhas(c, 14, ['#ffffff', COR.carmesim, COR.prata], { f: 11, t: 0.13, dir: fora(dir), d: 0.4, g: 5, alonga: 2.4 }); },
+      quebra(P, dir) { const c = fio(COR.carmesim); fx.centelhas(c, 20, ['#ffffff', '#fff3d2', COR.carmesim], { f: 10, t: 0.15, dir, d: 0.5, g: 9, alonga: 1.6, firme: 0.3 }); fx.petalas(c, 22, { f: 5, dir, raio: 0.4 }); fx.anel(c, COR.carmesim, 0.3, 1.6, 0.36, { fino: true }); },
+    }; },
     /** Vanguarda: o escudo de aço, com o corpo encolhido atrás dele. */
     escudo: (b) => { const face = () => { b.osso('LeftHand', p); b.osso('LeftForeArm', q); return p.lerp(q, 0.5).addScaledVector(frente(b), 0.26); }; return {
       passo: arma(() => { const f = frente(b), c = face(); fx.placa(c, f, COR.aco, 0.42, 0.62, 0.16); fx.poeira(b.raiz.position, 5, 1.8); }),
