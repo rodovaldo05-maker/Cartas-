@@ -3,7 +3,7 @@
 import * as T from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
-export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f' };
+export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753' };
 const luz = (op) => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, ...op });
 
 const veu = (op) => luz({ blending: T.NormalBlending, ...op }); // translúcido chapado: mantém o laranja também sobre fundo claro
@@ -95,6 +95,35 @@ export function criarEfeitos(cena, camera) {
     }
   }
 
+  // ---------- Impacto Terrestre: onda de choque em cone, com rachaduras em brasa e lajes que se erguem do chão ----------
+  const LAJE = new T.CylinderGeometry(0.42, 0.6, 1, 5, 1).toNonIndexed(), TINTA = new T.MeshBasicMaterial({ color: '#0c0e18', side: T.BackSide, fog: false }); LAJE.computeVertexNormals();
+  const RADIAL = V(), LADO = V(), q2 = new T.Quaternion();
+  /** `cone` = { alcance, abertura } (meia abertura em radianos). `aoPassar(frente)` recebe a distância já percorrida e devolve true quando não há mais nada a atingir. */
+  function terremoto(de, dir, cone, aoPassar) {
+    const { alcance, abertura } = cone, base = Math.atan2(dir.x, dir.z), o = new T.Group(), VEL = 13, dur = 1.25; o.position.copy(de).setY(0); o.rotation.y = base;
+    const lajes = []; for (let d = 1, i = 0; d < alcance; d += 0.78, i++) { const n = 2 + Math.round(d * abertura * 2 / 1.05); for (let k = 0; k < n; k++) { const a = ((k + 0.5) / n * 2 - 1) * abertura + (Math.random() - 0.5) * 0.12, r = d + (Math.random() - 0.5) * 0.4, s = 0.3 + Math.random() * 0.2 + r / alcance * 0.2; lajes.push({ a, r, s, h: s * (1.5 + Math.random() * 1.1), g: Math.random() * 6, t: r / VEL, i: 0.35 + Math.random() * 0.4 }); } }
+    const pedra = new T.InstancedMesh(LAJE, new T.MeshToonMaterial({ color: '#7d7c84', emissive: '#4a2210', emissiveIntensity: 0.12 }), lajes.length), traco = new T.InstancedMesh(LAJE, TINTA.clone(), lajes.length); pedra.frustumCulled = traco.frustumCulled = false; pedra.castShadow = true;
+    // rachaduras: raios em zigue-zague que abrem do ponto do soco
+    const P = [], I = []; for (let k = 0; k < 9; k++) { const a0 = (k / 8 * 2 - 1) * abertura * 0.95; let a = a0, r = 0.1; for (let j = 0; j < 9 && r < alcance; j++) { const l = 0.17 * (1 - r / alcance) + 0.03, n = P.length / 3; P.push(Math.sin(a) * r - Math.cos(a) * l, 0, Math.cos(a) * r + Math.sin(a) * l, Math.sin(a) * r + Math.cos(a) * l, 0, Math.cos(a) * r - Math.sin(a) * l); if (j) I.push(n - 2, n - 1, n, n, n - 1, n + 1); r += alcance / 8.5; a = a0 + (Math.random() - 0.5) * 0.17; } }
+    const gr = new T.BufferGeometry(); gr.setAttribute('position', new T.Float32BufferAttribute(P, 3)); gr.setIndex(I); const racha = new T.Mesh(gr, veu({ color: COR.golpe })), brasa = new T.Mesh(gr, luz({ color: '#ff7a2a' })); racha.position.y = 0.035; brasa.position.y = 0.045; brasa.scale.setScalar(0.97); racha.renderOrder = 2; brasa.renderOrder = 3;
+    // frentes da onda: arcos poligonais no chão
+    const setor = (dentro) => new T.RingGeometry(dentro, 1, 7, 1, Math.PI / 2 - abertura, abertura * 2).rotateX(-Math.PI / 2).scale(1, 1, -1), arcos = [[0.86, COR.golpe, 0], [0.95, COR.claro, 0.02], [0.93, COR.forte, 0.13]].map(([d, cor, atraso]) => { const m = new T.Mesh(setor(d), luz({ color: cor })); m.position.y = 0.07; m.renderOrder = 4; m.userData.atraso = atraso; return m; });
+    o.add(pedra, traco, racha, brasa, ...arcos); let feito = false, solta = 0;
+    nasce(o, dur, (k) => {
+      const t = k * dur, frente = Math.min(alcance, t * VEL), abre = Math.max(0.02, frente / alcance);
+      lajes.forEach((l, i) => {
+        const x = t - l.t, sobe = x <= 0 ? 0 : Math.min(1, x / 0.09), desce = limitaK((x - l.i) / 0.38), y = l.h * (sobe * 0.62 - desce * 0.9) - l.h * 0.5; RADIAL.set(Math.sin(l.a), 0, Math.cos(l.a)); LADO.set(RADIAL.z, 0, -RADIAL.x);
+        q.setFromAxisAngle(LADO, 0.42 * sobe).multiply(q2.setFromAxisAngle(Y, l.g)); const p = RADIAL.multiplyScalar(l.r); p.y = y; const s = x <= 0 || desce >= 1 ? 0 : 1;
+        pedra.setMatrixAt(i, m4.compose(p, q, esc.set(l.s * s, l.h * s, l.s * s))); traco.setMatrixAt(i, m4.compose(p, q, esc.set((l.s + 0.035) * s, (l.h + 0.05) * s, (l.s + 0.035) * s)));
+      }); pedra.instanceMatrix.needsUpdate = traco.instanceMatrix.needsUpdate = true;
+      racha.scale.set(abre, 1, abre); brasa.scale.set(abre * 0.98, 1, abre * 0.98); racha.material.opacity = 0.9 * (1 - limitaK((k - 0.5) / 0.5)); brasa.material.opacity = 0.55 * (1 - limitaK((k - 0.15) / 0.5));
+      for (const m of arcos) { const tt = t - m.userData.atraso, f = limitaK(tt * VEL / alcance); m.scale.setScalar(Math.max(0.01, f * alcance * 1.04)); m.material.opacity = tt < 0 ? 0 : f < 1 ? 0.95 : Math.max(0, 0.95 - (tt - alcance / VEL) * 5); }
+      while (solta < frente && frente < alcance) { solta += 0.55; const a = base + (Math.random() * 2 - 1) * abertura; estilhaca(V(de.x + Math.sin(a) * solta, 0.25, de.z + Math.cos(a) * solta), 5, [COR.golpe, COR.forte, COR.rocha, COR.argila], { f: 5.5, cima: 2.4, t: 0.17, d: 0.6, dir: V(Math.sin(a), 0.5, Math.cos(a)) }); }
+      if (!feito && k > 0) feito = aoPassar(frente);
+    });
+  }
+  const limitaK = (x) => Math.min(1, Math.max(0, x));
+
   // ---------- presos ao lutador ----------
   /** Escudo hexagonal translúcido. */
   function escudo(pai) {
@@ -115,12 +144,14 @@ export function criarEfeitos(cena, camera) {
   }
 
   return {
-    estilhaca, anel, clarao, arco, Rastro, onda, escudo, sombra,
+    estilhaca, anel, clarao, arco, Rastro, onda, terremoto, escudo, sombra,
     /** Impacto completo de golpe. */
     impacto(p, dir, forte) {
       clarao(p, forte ? COR.forte : COR.golpe, forte ? 0.95 : 0.7); anel(p, forte ? COR.forte : COR.golpe, 0.15, forte ? 1.35 : 0.85, forte ? 0.4 : 0.28); if (forte) anel(p, COR.claro, 0.1, 1.15, 0.3, { lados: 8, fino: true });
       estilhaca(p, forte ? 26 : 13, [COR.golpe, COR.forte, COR.claro, '#ff6a3c'], { f: forte ? 8 : 6, t: forte ? 0.2 : 0.14, dir, alonga: 1.6, d: 0.45, g: 5 });
     },
+    /** Golpe que bate na armadura do Bruto e não o interrompe: lascas de pedra e um hexágono de argila. */
+    couraca(p, dir) { anel(p, COR.argila, 0.25, 1.05, 0.3); anel(p, COR.claro, 0.15, 0.7, 0.22, { fino: true }); estilhaca(p, 12, ['#7b746f', COR.rocha, '#8f8780', COR.argila], { f: 5.5, t: 0.15, dir, d: 0.55, g: 9 }); },
     bloqueio(p, dir) { anel(p, COR.energia, 0.2, 1.15, 0.32); anel(p, COR.gelo, 0.1, 0.7, 0.24, { fino: true }); estilhaca(p, 12, [COR.energia, COR.gelo, '#8fd8ff'], { f: 5, t: 0.12, dir, alonga: 1, d: 0.35 }); },
     esquiva(p, dir) { anel(p, COR.energia, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [COR.energia, COR.gelo], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },

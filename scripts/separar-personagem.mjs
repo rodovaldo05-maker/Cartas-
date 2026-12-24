@@ -3,7 +3,8 @@
 // Uso: npm run personagem:modelo  →  assets/personagem/personagem-blocos.glb
 import { NodeIO } from '@gltf-transform/core';
 import * as T from 'three';
-import { ajustarOssos, altura, corpoBlocos, texturaArestas, MAO } from './corpo-blocos.mjs';
+import { ajustarOssos, altura, corpoBlocos, MAO } from './corpo-blocos.mjs';
+import { chave, criarGravador, face, gravarEsqueleto, limparDados, limparMalhas } from './glb-blocos.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -30,14 +31,9 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 const CX = 0.01; // o modelo original está deslocado 1 cm do eixo
 
 // ---------- 1. pose de descanso e corpo ----------
-const novo = new Float32Array(joints.length * 16);
-joints.forEach((j, i) => new T.Matrix4().fromArray(j.getWorldMatrix()).invert().toArray(novo, i * 16));
-skin.getInverseBindMatrices().setArray(novo);
-const troca = joints.map((j) => { const n = j.getName(); return joints.findIndex((q) => q.getName() === (/Left/.test(n) ? n.replace('Left', 'Right') : n.replace('Right', 'Left'))); });
+const troca = gravarEsqueleto(skin);
 const onde = (n) => V(...root.listNodes().find((q) => q.getName() === 'mixamorig:Left' + n).getWorldTranslation());
 const corpo = corpoBlocos({ J, CX, onde, troca });
-const chave = (p) => `${Math.round(p.x * 2e4)},${Math.round(p.y * 2e4)},${Math.round(p.z * 2e4)}`;
-const face = ([a, b, c]) => b.p.clone().sub(a.p).cross(c.p.clone().sub(a.p));
 { // normal suavizada, usada para inflar as roupas; a facetada sai na gravação
   const soma = new Map();
   for (const t of corpo) { const n = face(t); for (const v of t) soma.set(chave(v.p), (soma.get(chave(v.p)) || V(0, 0, 0)).add(n)); }
@@ -140,51 +136,11 @@ function sol(c, z, r, osso) {
 }
 
 // ---------- 4. gravação ----------
-const buffer = root.listBuffers()[0];
-const materiais = {};
-const arestas = doc.createTexture('arestas').setMimeType('image/png').setImage(await texturaArestas());
-const material = (n, cor, metal = 0) => (materiais[n + cor] ??= doc.createMaterial(n).setBaseColorFactor([...new T.Color(cor).toArray(), 1]).setRoughnessFactor(metal ? 0.4 : 0.85).setMetallicFactor(metal));
-const PADRAO = { principal: '#3b5aa0', metal: '#d8a94a', detalhe: '#6b4226' };
-const pai = joints[0].getParentNode() || scene;
-const resumo = [];
-function grava(slot, opcao, rotulo, zonas, extras = {}) {
-  const mesh = doc.createMesh(`${slot}_${opcao}`);
-  let n = 0;
-  for (const [zona, { tris, cor }] of Object.entries(zonas)) {
-    const mapa = new Map(), P = [], N = [], Q = [], W = [], I = [], TX = [], AO = [], linhas = slot === 'corpo';
-    for (const t of tris) { const n = face(t).normalize(); for (const u of t) {
-      const v = { ...u, n };
-      const k = chave(v.p) + '|' + v.n.toArray().map((x) => Math.round(x * 100)).join() + (linhas ? u.uv + '|' + u.ao : '');
-      if (!mapa.has(k)) {
-        mapa.set(k, mapa.size);
-        if (linhas) { TX.push(...u.uv); AO.push(u.ao, u.ao, u.ao, 1); }
-        P.push(...v.p.toArray()); N.push(...v.n.toArray());
-        const w = [...v.w].sort((a, b) => b[1] - a[1]).slice(0, 4);
-        const s = w.reduce((a, b) => a + b[1], 0);
-        while (w.length < 4) w.push([0, 0]);
-        Q.push(...w.map((x) => x[0])); W.push(...w.map((x) => x[1] / s));
-      }
-      I.push(mapa.get(k));
-    } }
-    n += I.length / 3;
-    const ac = (tipo, a) => doc.createAccessor().setType(tipo).setArray(a).setBuffer(buffer);
-    const curto = (tipo, a, max) => ac(tipo, (max > 255 ? Uint16Array : Uint8Array).from(a, (x) => Math.round(x * max))).setNormalized(true);
-    const mt = material(zona, cor || PADRAO[zona], zona === 'metal' ? 0.6 : 0), pr = doc.createPrimitive();
-    if (linhas) { pr.setAttribute('TEXCOORD_0', curto('VEC2', TX, 255)); pr.setAttribute('COLOR_0', curto('VEC4', AO, 255)); mt.setBaseColorTexture(arestas); }
-    mesh.addPrimitive(pr
-      .setAttribute('POSITION', ac('VEC3', new Float32Array(P))).setAttribute('NORMAL', ac('VEC3', new Float32Array(N)))
-      .setAttribute('JOINTS_0', ac('VEC4', new Uint8Array(Q))).setAttribute('WEIGHTS_0', curto('VEC4', W, 65535))
-      .setIndices(ac('SCALAR', new Uint16Array(I))).setMaterial(mt));
-  }
-  const node = doc.createNode(`${slot}_${opcao}`).setMesh(mesh).setSkin(skin).setExtras({ slot, opcao, rotulo, ...extras });
-  pai.addChild(node);
-  resumo.push(`${slot.padEnd(8)} ${opcao.padEnd(14)} ${n | 0} tri`);
-}
+const { grava, resumo } = await criarGravador({ doc, skin, pai: joints[0].getParentNode() || scene });
 const so = (tris, cor) => ({ principal: { tris, cor } });
 
 // remove a malha única original
-root.listNodes().filter((n) => n.getMesh()).forEach((n) => n.dispose());
-root.listMeshes().forEach((m) => { m.listPrimitives().forEach((p) => p.dispose()); m.dispose(); }); root.listMaterials().forEach((m) => m.dispose());
+limparMalhas(root);
 
 // ---------- 5. corpo em 15 peças ----------
 const AXILA = 1.72, pele = '#c9a78f';
@@ -308,7 +264,7 @@ grava('pes', 'grevas', 'Grevas', { principal: { tris: casca(regiao({ y: [-9, 0.6
 }
 
 // limpa dados que sobraram da malha única
-root.listAccessors().forEach((a) => { if (a.listParents().filter((q) => q !== root).length === 0) a.dispose(); });
+limparDados(root);
 root.listAnimations()[0].setName('Guarda');
 root.getAsset().copyright = 'Animated Character Base por J-Toastie; esqueleto e animação; corpo em blocos e guarda-roupa novos';
 await io.write(path.join(dir, 'personagem-blocos.glb'), doc);

@@ -61,6 +61,8 @@ svg{display:block;overflow:visible}
 h1{font:italic 800 clamp(34px,5.2vw,56px)/.98 Saira,sans-serif;text-transform:uppercase;margin:0;text-wrap:balance;max-width:9.5ch}
 #menu p{margin:0;font-size:17px;max-width:34ch;color:#ccd4e0}
 .acoes{display:flex;flex-wrap:wrap;gap:12px}
+#escolha{display:grid;gap:8px}.pausado #escolha{display:none}.quem{align-items:center}.quem>span{width:4.2em;font-size:15px;color:#ccd4e0}
+#menu #tipo{max-width:none;font-size:15px;color:var(--ouro);margin-top:2px}#dons{margin:0;display:grid;gap:4px;font-size:15px;line-height:1.35;max-width:46ch}#dons div{display:flex;gap:10px}#dons dt{flex:0 0 3.9em;color:var(--ciano)}#dons dd{margin:0;color:#ccd4e0}#dons b{color:#f3f6fa}
 #teclas{margin:4px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px;font-size:15px}#teclas div{display:flex;gap:8px}#teclas dt{color:var(--ciano)}#teclas dd{margin:0}
 .toque #teclas{display:none}
 #lento-l{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}#lento{width:22px;height:22px;accent-color:var(--ouro)}
@@ -80,6 +82,6 @@ h1{font:italic 800 clamp(34px,5.2vw,56px)/.98 Saira,sans-serif;text-transform:up
 #menu{inset:auto 0 0;width:100%;padding:70px 22px calc(26px + var(--baixo));background:linear-gradient(0deg,#12132af5 68%,#12132a00);justify-content:flex-end}h1{max-width:none}
 #roupas{top:auto;left:0;width:100%;height:46%;border-left:0;border-top:2px solid #6fe6ff99}
 }
-@media(max-height:480px){#menu{gap:10px}#lento-l{min-height:36px}.linha button{min-height:42px}}
+@media(max-height:480px){#menu{gap:7px;padding-top:10px;padding-bottom:10px}#lento-l{min-height:32px}.linha button{min-height:42px}#menu h1{font-size:30px;line-height:1;max-width:none;white-space:nowrap}#menu p{font-size:14px;max-width:none}#escolha{grid-template-columns:auto auto;justify-content:start;gap:5px 20px}.quem>span{width:auto}#menu #tipo{font-size:14px;margin:0}#tipo,#dons{grid-column:1/-1}#dons{font-size:14px;line-height:1.28;gap:2px;max-width:58ch}}
 @media(max-aspect-ratio:1/1),(max-height:480px){#conjuntos,#abas{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}#conjuntos button,#abas button{flex:none}}
 @media(prefers-reduced-motion:reduce){#aviso,#combo,#botoes button{transition:none}#combo.bate i,.vida.falta{animation:none}}

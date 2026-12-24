@@ -15,12 +15,13 @@ export async function carregarModelo(buffer) {
   g.scene.updateMatrixWorld(true);
   g.scene.traverse((o) => { const u = o.userData; if (u.slot) { (catalogo[u.slot] ??= []).push(u); if (u.slot === 'corpo') corpo.push(o); } if (o.isSkinnedMesh) malhas.push(o); });
   for (const m of malhas) prepara(m.geometry);
-  // as 15 peças do corpo viram uma malha só no jogo: menos trabalho para o celular
+  // as 15 peças do corpo viram uma malha só no jogo: menos trabalho para o celular. `rosto` guarda a zona de cor: 0 placas, 1 rosto, 2 juntas
+  const pose = g.scene.userData.pose;
   const pele = malhas.filter((m) => corpo.some((n) => { let q = m; while (q && q !== n) q = q.parent; return q; }));
-  for (const m of pele) { let n = m; while (!n.userData.slot) n = n.parent; const G = m.geometry, N = G.attributes.normal, P = G.attributes.position, rosto = new Float32Array(N.count); if (n.userData.opcao === 'cabeca') for (let i = 0; i < N.count; i++) rosto[i] = P.getZ(i) > 0.12 && Math.abs(P.getX(i)) < 0.15 ? 1 : 0; G.setAttribute('rosto', new T.BufferAttribute(rosto, 1)); }
+  for (const m of pele) { let n = m; while (!n.userData.slot) n = n.parent; const G = m.geometry, N = G.attributes.normal, P = G.attributes.position, rosto = new Float32Array(N.count).fill({ junta: 2, sombra: 3 }[m.material.name] || 0); if (n.userData.opcao === 'cabeca' && !pose) for (let i = 0; i < N.count; i++) rosto[i] = P.getZ(i) > 0.12 && Math.abs(P.getX(i)) < 0.15 ? 1 : 0; G.setAttribute('rosto', new T.BufferAttribute(rosto, 1)); }
   const tudo = new T.SkinnedMesh(mergeGeometries(pele.map((m) => m.geometry)), pele[0].material); tudo.name = 'corpo_inteiro'; tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo' };
   const pai = corpo[0].parent; pai.add(tudo); tudo.bind(pele[0].skeleton, pele[0].bindMatrix); corpo.forEach((n) => n.removeFromParent());
-  return { cena: g.scene, clipe: g.animations[0], catalogo };
+  return { cena: g.scene, clipe: g.animations[0], catalogo, pose };
 }
 /** Atributos do traço: `suave` (normal média de cada bloco, para o contorno sair fechado) e `tom` (pequena variação de cor por face). */
 function prepara(g) {
@@ -57,13 +58,9 @@ function monta({ tronco = [0, 0, 0], cabeca, R, L, pD, pE, quadril = [0, 0, 0] }
   perna(pE, 'Left', 1); perna(pD, 'Right', -1);
   return p;
 }
-const G_D = [52, -42, -72, 116], G_E = [74, -26, -74, 102]; // guarda: punhos na frente do rosto
-const BASE = { pE: [20, 30, 9], pD: [-16, 24, 11] };
-/** Postura de luta: joelhos dobrados, corpo de lado e punhos altos. */
-const POSTURA = monta({ tronco: [9, -16, 0], cabeca: [-4, 14, 0], R: G_D, L: G_E, ...BASE });
-
-/** Cada ação: quadros [tempo, pose], janela de acerto, quando já aceita encadear, membro que bate e arco do efeito. */
-export const ACOES = {
+/** Cada ação: quadros [tempo, pose], janela de acerto, quando já aceita encadear, membro que bate e arco do efeito.
+ *  G_D e G_E são os braços em guarda; BASE, as pernas da postura de luta. */
+const tabela = ({ G_D, G_E, BASE }) => ({
   soco1: { dur: 0.36, acerto: [0.08, 0.17], encadeia: 0.2, membro: 'Left', quadros: [ // direto de esquerda
     [0.0, monta({ tronco: [8, 10, 0], R: G_D, L: [56, -34, -70, 118], ...BASE })],
     [0.1, monta({ tronco: [13, -34, 0], cabeca: [-6, 30, 0], R: [46, -44, -72, 122], L: [96, 10, -84, 3], pE: [36, 40, 8], pD: [-24, 14, 10] })],
@@ -133,7 +130,10 @@ export const ACOES = {
   vitoria: { dur: Infinity, quadros: [
     [0.0, monta({ tronco: [6, 0, 0], R: [60, -30, -90, 70], L: [40, -60, 0, 60], pE: [6, 12, 8], pD: [6, 12, 8] })],
     [0.45, monta({ tronco: [-8, -8, 0], R: [50, 88, -90, 10, 30], L: [20, -62, 0, 85], pE: [8, 8, 11], pD: [-6, 6, 12] })]] },
-};
+});
+const JEITO = { G_D: [52, -42, -72, 116], G_E: [74, -26, -74, 102], BASE: { pE: [20, 30, 9], pD: [-16, 24, 11] }, tronco: [9, -16, 0], cabeca: [-4, 14, 0] }; // punhos na frente do rosto
+/** Ações e postura de luta (joelhos dobrados, corpo de lado e punhos altos) de cada natureza. `proprias` troca ou acrescenta ações. */
+export function criarAcoes({ jeito = {}, proprias } = {}) { const j = { ...JEITO, ...jeito }, a = { ...tabela(j), ...proprias?.(monta, j) }; a.postura = monta({ tronco: j.tronco, cabeca: j.cabeca, R: j.G_D, L: j.G_E, ...j.BASE }); return a; }
 const INTEIRA = /chute|esquiva|habilidade|agarrar|arremessar|preso|tombo|queda/; // nestas ações as pernas não seguem os passos
 const AR_SOBE = monta({ tronco: [6, 0, 0], R: [10, -30, -30, 45], L: [20, 0, -30, 50], pE: [70, 85, 8], pD: [-6, 40, 8] });
 const AR_DESCE = monta({ tronco: [14, 0, 0], R: [5, 10, -20, 30], L: [5, 12, -20, 30], pE: [32, 38, 10], pD: [6, 34, 10] });
@@ -150,20 +150,24 @@ function tinta(m, zona, c) {
   if (r.map) r.map.anisotropy = 8;
   const rosto = !!m.geometry.attributes.rosto;
   r.onBeforeCompile = (s) => {
-    s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra;
+    s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra; s.uniforms.uJunta = c.junta; s.uniforms.uAceso = c.aceso; s.uniforms.uRelevo = c.relevo;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vRosto=${rosto ? 'rosto' : '0.'};`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTom,vRosto;uniform vec3 uFrio,uQuente,uRosto,uSombra;')
-      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;diffuseColor.rgb=mix(diffuseColor.rgb,uRosto,vRosto);diffuseColor.rgb*=mix(.8,1.12,smoothstep(.9,1.,li));\n#endif\ndiffuseColor.rgb*=.9+.18*vTom;`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTom,vRosto;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta;uniform float uAceso,uRelevo;')
+      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);diffuseColor.rgb*=mix(.8,1.12+.38*uRelevo,smoothstep(.9,1.,li));\n#endif\ndiffuseColor.rgb*=mix(.9+.18*vTom,.8+.4*vTom,uRelevo);`)
       .replace('#include <opaque_fragment>', `vec3 V0=normalize(vViewPosition);float borda=1.-abs(dot(V0,normal)),topo=clamp(normal.y*.75+.4,0.,1.);
         float lado=0.;
         #if NUM_DIR_LIGHTS > 0
         lado=smoothstep(-.15,.35,dot(normalize(normal.xz+1e-4),normalize(directionalLights[0].direction.xz+1e-4)));
         #endif
-        float faixa=floor(clamp(dot(normal,vec3(-.35,.74,.57))*.5+.5,0.,.999)*5.)/4.; outgoingLight*=mix(.66,1.1,faixa);
+        float faixa=floor(clamp(dot(normal,vec3(-.35,.74,.57))*.5+.5,0.,.999)*5.)/4.; outgoingLight*=mix(.66-.14*uRelevo,1.1+.22*uRelevo,faixa);
         outgoingLight+=diffuseColor.rgb*uSombra*(1.-topo);
+        #ifdef USE_MAP
+        outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);
+        #endif
         outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*(.3+.7*topo);
         #include <opaque_fragment>`);
   };
+  r.customProgramCacheKey = () => 'tinta' + rosto; // o texto do shader muda com `rosto`
   return r;
 }
 /** Contorno a tinta: casca invertida. `forte` fica recuada e só aparece na silhueta; a fina marca a divisão das placas. */
@@ -184,13 +188,13 @@ function halo(c, raio) {
 }
 
 export class Boneco {
-  constructor(modelo, visual) {
-    this.modelo = modelo;
+  constructor(modelo, visual, acoes) {
+    this.modelo = modelo; this.acoes = acoes; this.armadura = 0;
     this.raiz = new T.Group();       // posição e direção no mundo
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
     this.pecas = {}; this.brilho = 0; this.carga = 0;
-    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 } };
+    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#a65f40') }, relevo: { value: modelo.pose ? 1 : 0 }, aceso: { value: 0 } };
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
     const esqueleto = malhas.find((m) => m.userData.slot === 'corpo').skeleton;
@@ -205,16 +209,17 @@ export class Boneco {
       const peca = ((this.pecas[slot] ??= {})[opcao] ??= { nos: [], zonas: {}, info: no.userData });
       peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao };
     }
+    if (modelo.pose) this.acoes = { ...acoes, pose: { dur: Infinity, quadros: [[0, Object.fromEntries(Object.entries(modelo.pose).map(([n, q]) => [n, new T.Quaternion(...q)]))]] } }; // parado no menu: a pose da folha de referência
     // ossos: guarda a pose T e as conversões para girar cada osso nos eixos do personagem
     this.ossos = {}; this.corpo.updateMatrixWorld(true);
     this.corpo.traverse((o) => {
-      if (!/^(mixamorig|Capa\d|Rabo\d)/.test(o.name)) return;
+      if (!/^(mixamorig|Capa\d|Rabo\d|Pano[FT])/.test(o.name)) return;
       const n = o.name.replace(/^mixamorig:?/, ''), pai = o.parent.getWorldQuaternion(new T.Quaternion());
       this.ossos[n] = { o, pre: pai.clone().invert(), pos: pai.multiply(o.quaternion), alvo: new T.Quaternion(), aberto: o.quaternion.clone() };
     });
     this.lista = Object.entries(this.ossos);
     this.trilhas = modelo.clipe.tracks.filter((t) => t.name.endsWith('.quaternion')).map((t) => ({ osso: this.ossos[t.name.split('.')[0].replace(/^mixamorig:?/, '')], f: t.createInterpolant() })).filter((t) => t.osso);
-    this.pes = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) ? 0.0 : 0.02) }; });
+    this.pes = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) || modelo.pose ? 0 : 0.02) }; });
     this.dedos = this.lista.filter(([n]) => /Hand(Index|Middle|Ring|Pinky|Thumb)[123]$/.test(n)).map(([n, o]) => [o, n.startsWith('Left') ? 'Left' : 'Right']); // o punho fechado vem na animação do GLB
     this.mao = { Left: 1, Right: 1 }; this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
     this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0;
@@ -225,7 +230,7 @@ export class Boneco {
   /** visual = { slot: { op: id|null, cor: '#hex'|null }, metal, pele, rosto, energia: '#hex' } */
   vestir(visual) {
     this.visual = visual; const c = this.cor;
-    c.rosto.value.set(visual.rosto || visual.pele); c.energia.value.set(visual.energia);
+    c.rosto.value.set(visual.rosto || visual.pele); if (visual.energia) c.energia.value.set(visual.energia); if (visual.junta) c.junta.value.set(visual.junta);
     if (visual.contra) { c.frio.value.set(visual.contra[0]); c.quente.value.set(visual.contra[1]); c.sombra.value.set(visual.contra[2]); }
     for (const [slot, ops] of Object.entries(this.pecas)) for (const [id, p] of Object.entries(ops)) {
       const v = visual[slot] || {};
@@ -234,7 +239,7 @@ export class Boneco {
       if (slot === 'fendas') mostra = !visual.peito?.op && !visual.pernas?.op; // a roupa cobre as fendas
       p.nos.forEach((n) => { n.visible = mostra; }); p.mostra = mostra;
       for (const [zona, z] of Object.entries(p.zonas)) {
-        const cor = slot === 'corpo' ? visual.pele : slot === 'fendas' ? visual.energia : zona === 'principal' ? v.cor : zona === 'metal' ? visual.metal : null;
+        const cor = slot === 'corpo' ? visual.pele : slot === 'fendas' ? visual.energia : zona === 'principal' ? v.cor || (p.info.pele && visual.pele) : zona === 'pano' ? v.cor : zona === 'metal' ? visual.metal : null;
         z.mat.color.copy(cor ? new T.Color(cor) : z.padrao);
         if (slot === 'fendas') this.miolo = { mat: z.mat, base: z.mat.color.clone() };
       }
@@ -243,7 +248,7 @@ export class Boneco {
 
   fazer(nome, ritmo = 1) {
     this.antes = this.acao && this.pesoAcao > 0.05 ? this.poseAcao() : null;
-    this.acao = ACOES[nome]; this.nomeAcao = nome; this.tAcao = 0; this.ritmo = ritmo; this.saindo = false;
+    this.acao = this.acoes[nome]; this.nomeAcao = nome; this.tAcao = 0; this.ritmo = ritmo; this.saindo = false;
   }
   soltar() { this.saindo = true; }
 
@@ -285,7 +290,7 @@ export class Boneco {
     s.fase = (s.fase + dt * s.vel / passo * Math.PI * 2) % (Math.PI * 2);
     // em luta: postura de guarda, que se desfaz na corrida
     s.pesoLuta += (s.luta - s.pesoLuta) * Math.min(1, dt * 6);
-    if (s.pesoLuta > 0.002) aplica(POSTURA, s.pesoLuta * 0.92);
+    if (s.pesoLuta > 0.002) aplica(s.acoes.postura, s.pesoLuta * 0.92);
     if (andar > 0.002) { const solto = 1 - s.pesoLuta * (1 - corre) * 0.9; aplica(s.poseCorrida(corre, andar), suave(andar), (n) => (/Arm|Hand|Shoulder/.test(n) ? solto : 1)); }
 
     // 3. ar
@@ -322,6 +327,7 @@ export class Boneco {
     // clarão ao levar dano; as fendas pulsam e acendem com a carga
     s.brilho = Math.max(0, s.brilho - dt * 9); s.carga = Math.max(0, s.carga - dt * 2.2);
     const c = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = forca;
+    s.cor.aceso.value += (s.armadura - s.cor.aceso.value) * Math.min(1, dt * 14);
     if (s.miolo) s.miolo.mat.color.copy(s.miolo.base).lerp(CLARO, 0.45 + Math.min(0.45, s.carga * 0.45));
     if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(c).multiplyScalar(s.brilho * 0.2); }
   }
@@ -335,6 +341,12 @@ export class Boneco {
     for (const [n, x, z] of [['Capa1', 0.5, 0.35], ['Capa2', 0.32, 0.4], ['Capa3', 0.25, 0.45], ['Rabo1', 0.5, 0.6], ['Rabo2', 0.4, 0.6]]) {
       const o = this.ossos[n]; if (o) o.alvo.copy(o.pre).multiply(Q(Math.max(0, p.x * x + (n === 'Capa1' ? 0 : onda)), 0, p.z * z)).multiply(o.pos);
     }
+    // tanga: cai reta, mas a coxa que sobe empurra o pano para a frente (ou para trás)
+    const { PanoF, PanoT } = this.ossos; if (!PanoF) return;
+    const coxa = (n) => { const o = this.ossos[n]; v.set(0, -1, 0).applyQuaternion(tmp.copy(o.pre).invert().multiply(o.alvo).multiply(q2.copy(o.pos).invert())); return Math.atan2(v.z, -v.y) / RAD; };
+    const a = coxa('LeftUpLeg'), b = coxa('RightUpLeg'), f = Math.max(0, Math.max(a, b) * 0.92 - 6), t = Math.max(0, -Math.min(a, b) * 0.9 - 4 + p.x * 0.35), k = Math.min(1, dt * 22);
+    p.f = (p.f || 0) + (f - (p.f || 0)) * k; p.t = (p.t || 0) + (t - (p.t || 0)) * k;
+    PanoF.alvo.copy(PanoF.pre).multiply(Q(-p.f - onda * 0.5, 0, p.z * 0.3)).multiply(PanoF.pos); PanoT.alvo.copy(PanoT.pre).multiply(Q(p.t + onda * 0.5, 0, p.z * 0.3)).multiply(PanoT.pos);
   }
 
   poseCorrida(corre, andar) {
@@ -371,4 +383,4 @@ export class Boneco {
   }
   osso(n, alvo) { return alvo.setFromMatrixPosition(this.ossos[n].o.matrixWorld); }
 }
-const tmp = new T.Quaternion(), v = new T.Vector3(), BRANCO = new T.Color(1, 0.75, 0.6), CLARO = new T.Color(1, 1, 1);
+const tmp = new T.Quaternion(), q2 = new T.Quaternion(), v = new T.Vector3(), BRANCO = new T.Color(1, 0.75, 0.6), CLARO = new T.Color(1, 1, 1);

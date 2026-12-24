@@ -140,16 +140,29 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 `ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, luta melhor de três contra um adversário, treino livre e guarda-roupa.
 
 ```bash
-npm run personagem:modelo   # refaz o modelo a partir do esqueleto base
+npm run personagem:modelo   # refaz os dois modelos (Original e Bruto) a partir do esqueleto base
 npm run personagem          # gera ArenaPersonagem.html
 ```
+
+### Variantes
+
+No menu, você escolhe a sua variante e a do adversário. Cada uma tem corpo, passiva, ativa, animações e guarda-roupa próprios.
+
+| Variante | Passiva | Ativa (Habilidade) |
+|---|---|---|
+| **Original** | nenhuma | **Onda de Energia:** linha reta de espigões, 24 de dano |
+| **Bruto** (impacto, rocha) | **Massa Inercial:** socos e chutes ferem, mas não o interrompem enquanto ele ataca; anda 15% mais devagar | **Impacto Terrestre:** soco em martelo que abre uma onda de choque em cone (cerca de 7,5 m, 71° de abertura), 18 de dano, empurra de 3 a 4 m e derruba |
+
+A armadura do Bruto não vale parado, andando ou defendendo, e não segura agarrão nem habilidade. As juntas de argila acendem enquanto ela está ativa. Pular escapa do cone.
+
+Para criar outra variante: gere um GLB com o mesmo esqueleto, acrescente uma entrada em `src/personagem/naturezas.js` e inclua o GLB em `modelos`, no fim de `main.js`. Se a ativa for nova, escreva o que ela faz na tabela `ATIVAS`.
 
 ### Direção de arte
 
 Vale para tudo o que for criado neste jogo:
 
 - **Estilo:** low poly com cel-shading sutil e contorno escuro a tinta. Corpo musculoso em placas facetadas, superfícies foscas, sem textura realista.
-- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar.
+- **Herói:** azul-aço e cerâmica, fendas em ciano, luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco.
 - **Cenário:** ruínas geométricas em pedra e areia dessaturadas, céu de índigo a dourado, luz lateral quente e névoa baixa.
 - **Efeitos:** geometria chapada (arcos translúcidos, estilhaços triangulares, anéis hexagonais). Golpe e impacto em laranja/dourado; energia, defesa e esquiva em ciano.
 - **HUD:** hexágonos translúcidos com borda fina. Vida e energia no alto à esquerda, combo no alto à direita, analógico embaixo à esquerda e ações em arco embaixo à direita.
@@ -160,9 +173,13 @@ Vale para tudo o que for criado neste jogo:
 |---|---|
 | `scripts/corpo-blocos.mjs` | corpo modelado em placas sobre a referência de três vistas, incluindo as fendas de energia |
 | `scripts/separar-personagem.mjs` | junta corpo, roupas e esqueleto em `assets/personagem/personagem-blocos.glb` |
-| `src/personagem/boneco.js` | cel-shading, contorno, roupas e animações (tabela `ACOES`) |
+| `scripts/corpo-bruto.mjs` | corpo do Bruto em blocos de pedra, traçado sobre a folha de quatro vistas |
+| `scripts/montar-bruto.mjs` | junta o Bruto, o equipamento e o esqueleto em `assets/personagem/personagem-bruto.glb` |
+| `scripts/kit-blocos.mjs`, `scripts/glb-blocos.mjs` | ferramentas comuns aos corpos: blocos, placas, facetas, pesos dos ossos e gravação do GLB |
+| `src/personagem/naturezas.js` | variantes: passiva, ativa, velocidade, animações próprias, cores e abas do guarda-roupa |
+| `src/personagem/boneco.js` | cel-shading, contorno, roupas e animações (`criarAcoes`) |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa e luz |
-| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, escudo, onda da habilidade e sombra de contato |
+| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, escudo, onda de energia, onda de choque em cone e sombra de contato |
 | `src/personagem/main.js` | combate, adversário, câmera, controles e guarda-roupa |
 
 ### Modelo
@@ -183,6 +200,8 @@ Vale para tudo o que for criado neste jogo:
 | `pes` | botas, grevas |
 | `capa` | longa |
 | `arma` | espada, machado (`extras.base` e `extras.ponta` marcam a lâmina, na pose T); não aparecem neste jogo, que é de mãos vazias |
+
+`personagem-bruto.glb` tem 54 ossos: os mesmos 52 e `PanoF` e `PanoT`, que balançam a tanga. O corpo tem as mesmas 15 peças, e o equipamento são os slots `cinturao` (pedra), `tanga` (dupla), `placas` (duplas) e `cravos` (piramide). As roupas do Original não servem nele. As zonas são `principal` (pedra), `junta` (argila), `pano` e `sombra`.
 
 Os materiais têm nome de zona (`principal`, `metal`, `detalhe`, `brilho`), então dá para trocar a cor de cada zona. Para criar uma peça, acrescente um `grava('slot', 'opcao', 'Rótulo', …)` em `scripts/separar-personagem.mjs` e rode os dois comandos: ela aparece sozinha no guarda-roupa. `casca()` faz roupa a partir do próprio corpo; `peca()` prende um objeto rígido a um osso.
 
