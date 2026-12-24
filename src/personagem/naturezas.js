@@ -12,7 +12,7 @@ const QUENTE = ['#8a4660', '#ffb070', '#2a0f1c']; // luz de contorno do adversá
 
 const original = vis({ cabelo: null, elmo: null, peito: null, ombros: null, capa: null, bracos: null, cintura: null, pernas: null, pes: null }, { pele: '#98bdd6', rosto: '#bcd8e8', energia: COR.energia, metal: '#c9d0d8' });
 const septico = vis({ cinturao: 'aco', tanga: 'tasseta', placas: 'saiote', cravos: 'cristais' }, { pele: '#3c473b', rosto: '#787e38', junta: '#56433f', energia: '#f6e01c' });
-const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#5c5a5b', junta: '#9a5f46' });
+const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#535355', rosto: '#616061', junta: '#85533f' });
 
 const vanguarda = vis({ escudo: 'torre', frisos: 'bronze', cinturao: 'fivelas', placas: 'tassetas', joelheiras: 'facetadas' }, { pele: '#3a557b', rosto: '#756a5e', junta: '#46433f' });
 

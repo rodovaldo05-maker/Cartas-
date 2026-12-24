@@ -17,12 +17,12 @@ export async function carregarModelo(buffer) {
   g.scene.traverse((o) => { const u = o.userData; if (u.slot) { (catalogo[u.slot] ??= []).push(u); if (u.slot === 'corpo') corpo.push(o); } if (o.isSkinnedMesh) malhas.push(o); });
   for (const m of malhas) prepara(m.geometry);
   // as 15 peças do corpo viram uma malha só no jogo: menos trabalho para o celular. `rosto` guarda a zona de cor: 0 placas, 1 rosto, 2 juntas
-  const { pose, garra, rodas, bocas, patina, polido, fio } = g.scene.userData;
+  const { pose, garra, rodas, bocas, patina, polido, fosco, fio } = g.scene.userData;
   const pele = malhas.filter((m) => corpo.some((n) => { let q = m; while (q && q !== n) q = q.parent; return q; }));
   for (const m of pele) { let n = m; while (!n.userData.slot) n = n.parent; const G = m.geometry, N = G.attributes.normal, P = G.attributes.position, rosto = new Float32Array(N.count).fill({ junta: 2, sombra: 3 }[m.material.name] || 0); if (n.userData.opcao === 'cabeca' && !pose) for (let i = 0; i < N.count; i++) rosto[i] = P.getZ(i) > 0.12 && Math.abs(P.getX(i)) < 0.15 ? 1 : 0; G.setAttribute('rosto', new T.BufferAttribute(rosto, 1)); }
   const tudo = new T.SkinnedMesh(mergeGeometries(pele.map((m) => m.geometry)), pele[0].material); tudo.name = 'corpo_inteiro'; tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo' };
   const pai = corpo[0].parent; pai.add(tudo); tudo.bind(pele[0].skeleton, pele[0].bindMatrix); corpo.forEach((n) => n.removeFromParent());
-  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fio };
+  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio };
 }
 /** Atributos do traço: `suave` (normal média de cada bloco, para o contorno sair fechado) e `tom` (pequena variação de cor por face). */
 function prepara(g) {
@@ -243,7 +243,7 @@ TINTA.customProgramCacheKey = () => 'linha';
 function tinta(m, zona, c) {
   const a = m.material, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map ? T.FrontSide : T.DoubleSide });
   if (r.map) r.map.anisotropy = 8;
-  const rosto = !!m.geometry.attributes.rosto, pedra = !!c.relevo.value, mix = pedra && !!m.geometry.attributes._mistura, patina = mix && c.patina, polido = mix && c.polido;
+  const rosto = !!m.geometry.attributes.rosto, pedra = !!c.relevo.value, mix = pedra && !!m.geometry.attributes._mistura, patina = mix && c.patina, polido = mix && c.polido, fosco = mix && c.fosco;
   r.onBeforeCompile = (s) => {
     s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra; s.uniforms.uJunta = c.junta; s.uniforms.uAceso = c.aceso; s.uniforms.uAcende = c.acende; s.uniforms.uAcendeK = c.acendeK; s.uniforms.uOnda = c.onda; if (pedra) s.uniforms.uPintura = { value: pintura() }; if (patina) { s.uniforms.uPatina = { value: manchas() }; s.uniforms.uPressao = c.pressao; }
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom,vAlt;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;${pedra ? PEDRA.vert : ''}${mix ? MISTURA.vert : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vAlt=position.y;vRosto=${rosto ? 'rosto' : '0.'};${pedra ? PEDRA.vertPos : ''}${mix ? MISTURA.vertPos : ''}`);
@@ -254,16 +254,16 @@ function tinta(m, zona, c) {
         #if NUM_DIR_LIGHTS > 0
         lado=smoothstep(-.15,.35,dot(normalize(normal.xz+1e-4),normalize(directionalLights[0].direction.xz+1e-4)));
         #endif
-        ${pedra ? PEDRA.luz.replace('TOPO', patina ? 'vec3(1.5,1.45,1.36)' : polido ? 'vec3(1.46,1.46,1.44)' : mix ? 'vec3(1.72,1.7,1.55)' : 'vec3(1.95,1.88,1.76)') + (patina ? PATINA.luz : polido ? POLIDO : '') : 'float faixa=floor(clamp(dot(normal,vec3(-.35,.74,.57))*.5+.5,0.,.999)*5.)/4.; outgoingLight*=mix(.66,1.1,faixa);'}
-        outgoingLight+=diffuseColor.rgb*uSombra*(1.-topo);
+        ${pedra ? PEDRA.luz.replace('vec3(.31,.335,.4)', fosco ? 'vec3(.5,.495,.54)' : 'vec3(.31,.335,.4)').replace('TOPO', fosco ? 'vec3(1.62,1.59,1.53)' : patina ? 'vec3(1.5,1.45,1.36)' : polido ? 'vec3(1.46,1.46,1.44)' : mix ? 'vec3(1.72,1.7,1.55)' : 'vec3(1.95,1.88,1.76)') + (patina ? PATINA.luz : polido ? POLIDO : '') : 'float faixa=floor(clamp(dot(normal,vec3(-.35,.74,.57))*.5+.5,0.,.999)*5.)/4.; outgoingLight*=mix(.66,1.1,faixa);'}
+        outgoingLight+=diffuseColor.rgb*${fosco ? 'vec3(.14,.15,.22)' : 'uSombra'}*(1.-topo);
         #ifdef USE_MAP
         outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);
         if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${mix ? 'smoothstep(.25,.7,vMix.x)' : 'step(.5,vRosto)*step(vRosto,1.5)'});}
         #endif
-        outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${patina ? '.42*topo*(1.-.6*vMix.y)' : polido ? '.3*topo*(1.-.7*vMix.y)' : mix ? '.8*topo*(1.-.7*vMix.y)' : pedra ? '.8*topo' : '(.3+.7*topo)'}; // a carne do Séptico é fosca: quase não pega a luz de contorno
+        outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${fosco ? '.26*topo*(1.-.7*vMix.y)' : patina ? '.42*topo*(1.-.6*vMix.y)' : polido ? '.3*topo*(1.-.7*vMix.y)' : mix ? '.8*topo*(1.-.7*vMix.y)' : pedra ? '.8*topo' : '(.3+.7*topo)'}; // a carne do Séptico é fosca: quase não pega a luz de contorno
         #include <opaque_fragment>`);
   };
-  r.customProgramCacheKey = () => 'tinta' + rosto + pedra + mix + !!patina + !!polido; // o texto do shader muda com `rosto` e com a pedra
+  r.customProgramCacheKey = () => 'tinta' + rosto + pedra + mix + !!patina + !!polido + !!fosco; // o texto do shader muda com `rosto` e com a pedra
   return r;
 }
 /** Contorno a tinta: casca invertida. `forte` fica recuada e só aparece na silhueta; a fina marca a divisão das placas. */
@@ -290,7 +290,7 @@ export class Boneco {
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
     this.pecas = {}; this.brilho = 0; this.carga = 0;
-    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, relevo: { value: modelo.pose ? 1 : 0 }, aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, patina: modelo.patina, polido: modelo.polido, pressao: { value: 0 } };
+    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, relevo: { value: modelo.pose ? 1 : 0 }, aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, patina: modelo.patina, polido: modelo.polido, fosco: modelo.fosco, pressao: { value: 0 } };
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
     const esqueleto = malhas.find((m) => m.userData.slot === 'corpo').skeleton;

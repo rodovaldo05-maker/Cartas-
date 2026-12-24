@@ -23,7 +23,7 @@ const { corpo, equipamento, tracos } = corpoBruto({ J, CX, onde, troca });
 
 limparMalhas(root);
 const { grava, resumo } = await criarGravador({ doc, skin, pai: joints[0].getParentNode() || scene, blocos: ['corpo', 'cinturao', 'tanga', 'placas', 'cravos'] });
-const COR = { principal: '#5c5a5b', junta: '#9a5f46', pano: '#5a504a', sombra: '#141218', tinta: '#0b0c13' };
+const COR = { principal: '#535355', junta: '#85533f', pano: '#5a504a', sombra: '#141218', tinta: '#0b0c13' };
 const zonas = (tris) => Object.fromEntries(Object.keys(COR).map((z) => [z, { tris: tris.filter((t) => t.zona === z), cor: COR[z] }]).filter(([, z]) => z.tris.length));
 const peca = (id, rotulo) => grava('corpo', id, rotulo, zonas(corpo.filter((t) => t.peca === id)));
 peca('cabeca', 'Cabeça'); peca('tronco', 'Tronco'); peca('quadril', 'Quadril');
@@ -35,7 +35,8 @@ grava('tracos', 'corpo', 'Traço', zonas(tracos.filter((t) => t.peca === 'tracos
 const equipa = (slot, opcao, rotulo) => grava(slot, opcao, rotulo, zonas([...equipamento, ...tracos].filter((t) => t.peca === slot)), { pele: true });
 equipa('cinturao', 'pedra', 'Cinturão de pedra'); equipa('tanga', 'dupla', 'Tanga dupla'); equipa('placas', 'duplas', 'Placas duplas'); equipa('cravos', 'piramide', 'Pirâmides');
 
-scene.setExtras({ pose: POSE }); // a pose da folha de referência: parado, no menu
+/** `pose`: parado no menu, como na folha. `fosco`: pedra sem brilho, com sombra neutra. */
+scene.setExtras({ pose: POSE, fosco: true });
 limparDados(root); root.listAnimations()[0].setName('Guarda');
 root.getAsset().copyright = 'Animated Character Base por J-Toastie; esqueleto e animação; corpo Bruto em blocos novo';
 await io.write(path.join(dir, 'personagem-bruto.glb'), doc);

@@ -147,6 +147,24 @@ export function criarKit({ J, CX, troca, COLUNA }) {
     for (const f of new ConvexHull().setFromPoints(pontos).faces) { const l = []; let e = f.edge; do { l.push(v(e.head())); e = e.next; } while (e !== f.edge); for (let i = 2; i < l.length; i++) novos.push([{ ...l[0], uv: [0, 0] }, { ...l[i - 1], uv: [1, 0] }, { ...l[i], uv: [1, 1] }]); }
     guarda(peca, tag, novos, par);
   }
+  /** Bloco traçado face a face, como na folha: `pontos` é { nome: [x, y, z] (com `w` próprio se precisar) } e cada face é um texto com os nomes em volta dela.
+   *  Um número no fim da face ("A B C +.1") clareia ou escurece só aquela faceta, como nas pinceladas da folha, e mantém a quina em volta dela.
+   *  O sentido das faces se acerta sozinho pelas arestas em comum, e as bocas que ficarem abertas são fechadas por dentro. */
+  function malha(peca, tag, pontos, faces, w, { par = true, funda = 0.03 } = {}) {
+    const P = Object.fromEntries(Object.entries(pontos).map(([n, q]) => { const p = V(q.x + CX, q.y, q.z); return [n, { p, w: peso(q.w || w, p) }]; })), tom = faces.map((f) => +(f.match(/ ([+-][\d.]+)$/) || [0, 0])[1]), L = faces.map((f) => f.replace(/ [+-][\d.]+$/, '').split(' ')), arestas = new Map(), nome = (a, b) => (a < b ? a + ' ' + b : b + ' ' + a);
+    L.forEach((f, i) => f.forEach((a, k) => { if (!P[a]) throw new Error(`${tag}: falta o ponto ${a}`); const c = nome(a, f[(k + 1) % f.length]); if (!arestas.has(c)) arestas.set(c, []); arestas.get(c).push(i); }));
+    for (const [c, l] of arestas) if (l.length > 2) throw new Error(`${tag}: aresta ${c} em ${l.length} faces`);
+    const tem = (f, a, b) => f.some((q, k) => q === a && f[(k + 1) % f.length] === b), visto = new Set([0]), fila = [0];
+    while (fila.length) { const i = fila.pop(), f = L[i]; f.forEach((a, k) => { const b = f[(k + 1) % f.length]; for (const o of arestas.get(nome(a, b))) if (!visto.has(o)) { if (tem(L[o], a, b)) L[o].reverse(); visto.add(o); fila.push(o); } }); }
+    if (visto.size !== L.length) throw new Error(`${tag}: ${L.length - visto.size} faces soltas`);
+    const viz = new Map(); for (const [c, l] of arestas) if (l.length === 1) { const [a, b] = c.split(' '), f = L[l[0]]; tem(f, a, b) ? viz.set(b, a) : viz.set(a, b); }
+    const meio = Object.values(P).reduce((o, q) => o.add(q.p), V()).divideScalar(Object.keys(P).length);
+    for (let n = 0; viz.size; n++) { const volta = []; let a = viz.keys().next().value; while (viz.has(a)) { volta.push(a); const b = viz.get(a); viz.delete(a); a = b; } const o = volta.reduce((s, q) => s.add(P[q].p), V()).divideScalar(volta.length); o.add(meio.clone().sub(o).setLength(funda)); P['_' + n] = { p: o, w: P[volta[0]].w }; volta.forEach((q, i) => L.push(['_' + n, q, volta[(i + 1) % volta.length]])); }
+    const pinta = (q, k) => { if (!tom[k] || !estado.mix) return q; const m = q.mix || estado.mix(q.p); return { ...q, ton: tom[k], mix: [m[0], m[1], m[2] + tom[k], m[3]] }; };
+    let novos = L.flatMap((f, k) => f.slice(2).map((c, i) => [{ ...P[f[0]], uv: [0, 0] }, { ...P[f[i + 1]], uv: [1, 0] }, { ...P[c], uv: [1, 1] }].map((q) => pinta(q, k)))), vol = 0;
+    for (const [a, b, c] of novos) vol += a.p.clone().sub(meio).dot(b.p.clone().sub(meio).cross(c.p.clone().sub(meio)));
+    if (vol < 0) novos = novos.map((t) => t.reverse()); guarda(peca, tag, novos.filter(([a, b, c]) => b.p.clone().sub(a.p).cross(c.p.clone().sub(a.p)).lengthSq() > 1e-14), par);
+  }
   /** Encosta um ponto na superfície já desenhada: raio que vem de fora, na direção contrária a `n`. Pontos na pose da folha, com x a partir do eixo do corpo. */
   function pousa(p, n, serve = () => true) {
     const d = n.clone().normalize(), raio = new T.Ray(V(p.x + CX, p.y, p.z).addScaledVector(d, 0.8), d.clone().negate()), hit = V(); let m = Infinity, sai = null;
@@ -154,7 +172,7 @@ export function criarKit({ J, CX, troca, COLUNA }) {
     return sai ? sai.add(V(-CX, 0, 0)) : null;
   }
   const osso = (a, b) => { const d = b.clone().sub(a), n = d.length(); d.normalize(); return (t, x, z) => a.clone().addScaledVector(d, t * n).add(V(x, 0, z)); };
-  return { tris, estado, pesos, coluna, OITO, DEZ, QUATRO, unico, guarda, loft, volume, vert, frente, bloco, placa, moldura, filete, rocha, pousa, osso };
+  return { tris, estado, pesos, coluna, OITO, DEZ, QUATRO, unico, guarda, loft, volume, vert, frente, bloco, placa, moldura, filete, rocha, malha, pousa, osso };
 }
 
 /** Guarda em cada vértice da mão a posição com o punho fechado, usada no cálculo da sombra: é como a mão aparece quase sempre. */
@@ -185,7 +203,7 @@ export function facetar(tris, grau = 15) {
   const grupo = new Map();
   for (const t of [...tris].sort((a, b) => b.area.lengthSq() - a.area.lengthSq())) {
     if (grupo.has(t)) continue; const g = { s: t.area.clone(), n: t.n.clone() }, fila = [t]; grupo.set(t, g);
-    while (fila.length) { const q = fila.pop(); for (let i = 0; i < 3; i++) for (const o of lados.get(nome(q, i))) if (!grupo.has(o) && o.n.dot(g.n) > lim) { grupo.set(o, g); g.n.copy(g.s.add(o.area)).normalize(); fila.push(o); } }
+    while (fila.length) { const q = fila.pop(); for (let i = 0; i < 3; i++) for (const o of lados.get(nome(q, i))) if (!grupo.has(o) && o[0].ton === t[0].ton && o.n.dot(g.n) > lim) { grupo.set(o, g); g.n.copy(g.s.add(o.area)).normalize(); fila.push(o); } }
   }
   for (const t of tris) {
     const g = grupo.get(t), dobra = [0, 1, 2].map((i) => { const v = lados.get(nome(t, i)).filter((q) => q !== t); return !v.length ? 0.5 : v.some((q) => grupo.get(q) !== g) ? Math.min(...v.map((q) => grupo.get(q).n.dot(g.n))) : 2; }), viva = dobra.map((d) => d < 2);
