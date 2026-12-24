@@ -18,7 +18,7 @@ const { corpo, equipamento, tracos } = corpoLord({ J, CX, onde, troca });
 limparMalhas(root);
 const EQUIPA = [['chifres', 'oni', 'Chifres de oni', null], ['flor', 'lotus', 'Lótus acesa', null], ['ombreiras', 'petala', 'Ombreiras de pétala', true], ['cinturao', 'oni', 'Rosto do demônio', true], ['placas', 'tassetas', 'Tassetas', true], ['saiote', 'panos', 'Panos carmesins', 'pano'], ['joelheiras', 'lord', 'Joelheiras em ponta', true], ['katana', 'demoniaca', 'Katana demoníaca', true]];
 const { grava, resumo } = await criarGravador({ doc, skin, pai: joints[0].getParentNode() || scene, blocos: ['corpo', ...EQUIPA.map((e) => e[0])] });
-const COR = { principal: '#8d939c', tinta: '#0b0c13' }, OSSO = '#8b7a76', tudo = [...corpo, ...equipamento];
+const COR = { principal: '#8d939c', tinta: '#0b0c13' }, OSSO = '#7d7270', tudo = [...corpo, ...equipamento];
 const zonas = (tris, cor) => Object.fromEntries(Object.keys(COR).map((z) => [z, { tris: tris.filter((t) => t.zona === z), cor: (z === 'principal' && cor) || COR[z] }]).filter(([, z]) => z.tris.length));
 const peca = (id, rotulo) => grava('corpo', id, rotulo, zonas(corpo.filter((t) => t.peca === id)));
 peca('cabeca', 'Cabeça'); peca('tronco', 'Tronco'); peca('quadril', 'Quadril');

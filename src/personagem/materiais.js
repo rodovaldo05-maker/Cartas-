@@ -78,7 +78,7 @@ const PELO = {
     outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.72+.36*smoothstep(-.2,.8,esp))+vec3(.3)*smoothstep(.9,.93,esp),mAce);`,
 };
 /** Vanguarda Imperial. A mistura do vértice é [força, relevo, tom, matéria]. Matéria: 0 placa (cor da peça), 0,1 ouro na cor da peça, 0,2 ouro do corpo, 0,4 couro do corpo, 0,5 couro na cor da peça, 0,6 pano na cor da peça, 0,7 pano do corpo, 0,8 prata, 1 aceso.
- *  Força: no pano e na prata, o quanto escurece; no aceso, o quanto brilha. Relevo: detalhe miúdo, com contorno mais fino (boneco.js). Metal ganha brilho em degraus; couro e pano são foscos. */
+ *  Força: no pano e na prata, o quanto escurece; no aceso, o quanto brilha (e o tom acima de 0,5 esquenta o miolo). Relevo: detalhe miúdo, com contorno mais fino (boneco.js). Metal ganha brilho em degraus; couro e pano são foscos. */
 const IMPERIO = {
   frag: 'uniform vec3 uPano;',
   base: `float mt=vMix.w,mOu=step(.05,mt)*step(mt,.3),mPa=step(.55,mt)*step(mt,.75),mAc=step(.9,mt),eJunta=max(step(.3,mt)*step(mt,.55),mPa);
@@ -87,7 +87,7 @@ const IMPERIO = {
   luz: `vec3 nW=inverseTransformDirection(normal,viewMatrix);float plano=smoothstep(.12,1.02,.33+.38*normal.z+.62*nW.y-.14*normal.x),metal=1.-eJunta;outgoingLight*=mix(BAIXO,CIMA,plano);
     float quina=smoothstep(.9,1.,li),esp=dot(normal,normalize(vec3(-.28,.4,.87)));outgoingLight=mix(outgoingLight*(1.-.26*quina*(1.-plano)),outgoingLight*1.45+.05,quina*smoothstep(.45,.9,plano)*mix(.12,.3+.5*mOu,metal));
     outgoingLight*=mix(1.,mix(.7,1.08,smoothstep(-.1,.95,esp)),metal);outgoingLight+=diffuseColor.rgb*(.26*smoothstep(.78,.85,esp)+.46*smoothstep(.945,.965,esp))*metal*mix(vec3(1.),vec3(1.2,1.04,.76),mOu);
-    outgoingLight=mix(outgoingLight,mix(vec3(.12,.045,.02),uEnergia*1.05+.08,vMix.x)*(.86+.2*topo),mAc);`,
+    outgoingLight=mix(outgoingLight,mix(vec3(.12,.045,.02),uEnergia*1.05+.08,vMix.x)*(.86+.2*topo)+vec3(.5,.62,.3)*smoothstep(.5,.95,vMix.z),mAc);`,
 };
 /** Pinturas do corpo: desenhos calculados na pose T, por cima da cor das placas. A última acende com a cor da energia. A ordem é a do shader. */
 export const PINTURAS = [['faixas', 'Faixas de corrida'], ['tigre', 'Tigrado'], ['metade', 'Meio a meio'], ['desgaste', 'Pontas gastas'], ['colmeia', 'Colmeia'], ['camuflagem', 'Camuflagem'], ['luvas', 'Luvas e botas'], ['veios', 'Veios de energia']];
