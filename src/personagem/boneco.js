@@ -298,7 +298,7 @@ export class Boneco {
     if (!this.quadroPernas) { const h = O.Hips, base = (this.matsPernas ??= pernas.map(() => new T.Matrix4())), H = MH.multiplyMatrices(B.bones[h].matrixWorld, B.boneInverses[h]); pernas.forEach((c, i) => { const j = O[c.osso]; base[i].multiplyMatrices(B.bones[j].matrixWorld, B.boneInverses[j]).invert().multiply(H); }); this.quadroPernas = base; }
     const M = this.quadroPernas; let a = solto, teto = 0.5;
     pernas.forEach((c, i) => { if (!/UpLeg/.test(c.osso)) return; // a coxa que já subiu não pode ficar do lado de fora da peça
-      v.copy(c.d).transformDirection(MI.copy(M[i]).invert()); const x = Math.abs((c.a.x - o.position.x) * n.z - (c.a.z - o.position.z) * n.x), peso = 1 - Math.min(1, Math.max(0, x - 0.1) / 0.09); if (peso > 0) { const t = Math.atan2(v.dot(n), -v.y) * peso; a = Math.max(a, t - 0.12); teto = Math.max(teto, t + 0.22); } });
+      v.copy(c.d).transformDirection(MI.copy(M[i]).invert()); const x = Math.abs((c.a.x - o.position.x) * n.z - (c.a.z - o.position.z) * n.x), cai = (m, l) => 1 - Math.min(1, Math.max(0, x - m) / l), t = Math.atan2(v.dot(n), -v.y); if (x < 0.19) { a = Math.max(a, t * cai(0.05, 0.08) - 0.12); teto = Math.max(teto, t * cai(0.1, 0.09) + 0.1); } });
     const toca = (g) => { tmp.setFromAxisAngle(eixo, g); for (const p of e.avesso) { v.copy(p).applyQuaternion(tmp).add(o.position); for (let i = 0; i < pernas.length; i++) if (naPerna(pernas[i], v2.copy(v).applyMatrix4(M[i])) > -0.006) return true; } return false; };
     let g = a; for (let i = 0; i < 26 && g < teto && toca(g); i++) g += 0.09; if (g > a) { let b = g - 0.09; for (let i = 0; i < 3; i++) { const m = (g + b) / 2; if (toca(m)) b = m; else g = m; } } return g;
   }

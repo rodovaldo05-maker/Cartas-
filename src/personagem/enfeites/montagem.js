@@ -116,7 +116,7 @@ export function construir(def, m) {
     /** Contorno do corpo em volta de `c`, no plano perpendicular a `d`: `n` pontos, com `folga` para fora (número ou função da direção). `convexo` estica por cima dos vãos. */
     volta(c, d, n, { serve = null, folga = 0.01, giro = 0, convexo = true, R = 0.7 } = {}) {
       const [u, w] = eixos(d), a = Array.from({ length: n }, (_, i) => { const t = (i + giro) / n * PI * 2; return V().addScaledVector(u, Math.cos(t)).addScaledVector(w, Math.sin(t)); });
-      let q = a.map((e) => { const h = raio(m, mais(c, e, R), e.clone().negate(), serve); return h ? R - h.t : null; }); const boa = q.filter((x) => x > 0), meio = boa.reduce((s, x) => s + x, 0) / (boa.length || 1); q = q.map((x) => (x > 0 ? x : meio));
+      let q = a.map((e) => { const h = raio(m, mais(c, e, R), e.clone().negate(), serve); return h ? R - h.t : null; }); const boa = q.filter((x) => x > 0), meio = boa.length ? boa.reduce((s, x) => s + x, 0) / boa.length : R * 0.3; q = q.map((x) => (x > 0 ? x : meio));
       if (convexo) for (let v = 0; v < 6; v++) q = q.map((x, i) => { let y = x; for (let j = 1; j < n / 4; j++) { const p = q[(i + j) % n], o = q[(i - j + n) % n], t = j / n * PI * 2; y = Math.max(y, p * o * Math.sin(2 * t) / ((p + o) * Math.sin(t))); } return y; });
       return a.map((e, i) => mais(c, e, q[i] + (typeof folga === 'function' ? folga(e) : folga)));
     },
