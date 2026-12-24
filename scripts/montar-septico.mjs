@@ -17,13 +17,22 @@ for (const [n, y, z] of [['PanoF', 0.1, 0.27], ['PanoT', 0.08, -0.22]]) {
   const pai = no('mixamorig:Hips'), l = new T.Matrix4().fromArray(pai.getWorldMatrix()).invert().multiply(new T.Matrix4().makeTranslation(CX, quadril.y - y, z)), t = V(), q = new T.Quaternion(); l.decompose(t, q, V());
   const o = doc.createNode(n).setTranslation(t.toArray()).setRotation(q.toArray()); pai.addChild(o); skin.addJoint(o);
 }
+// e três ossos para os espinhos das costas, que eriçam quando ele prepara o ácido
+for (const [n, pai, y, z] of [['Espinhos1', 'Spine2', 2.3, -0.2], ['Espinhos2', 'Spine2', 2.06, -0.28], ['Espinhos3', 'Spine1', 1.78, -0.24]]) {
+  const p = no('mixamorig:' + pai), l = new T.Matrix4().fromArray(p.getWorldMatrix()).invert().multiply(new T.Matrix4().makeTranslation(CX, y, z)), t = V(), q = new T.Quaternion(); l.decompose(t, q, V());
+  const o = doc.createNode(n).setTranslation(t.toArray()).setRotation(q.toArray()); p.addChild(o); skin.addJoint(o);
+}
 const joints = skin.listJoints(), J = Object.fromEntries(joints.map((j, i) => [j.getName().replace('mixamorig:', ''), i])), troca = gravarEsqueleto(skin);
 const onde = (n) => V(...no('mixamorig:Left' + n).getWorldTranslation());
 const { corpo, equipamento, tracos, olhos } = corpoSeptico({ J, CX, onde, troca });
 
+const TRONCO = new Set(['Spine', 'Spine1', 'Spine2', 'Neck'].map((n) => J[n])), doDorso = (t) => t.tag === 'coluna' || (t.peca === 'cravos' && t.every((v) => [...v.w.keys()].every((j) => TRONCO.has(j))));
+let espinhos = 0; for (const t of [...corpo, ...equipamento, ...tracos]) if (doDorso(t)) { const y = (t[0].p.y + t[1].p.y + t[2].p.y) / 3, w = new Map([[J[y > 2.18 ? 'Espinhos1' : y > 1.92 ? 'Espinhos2' : 'Espinhos3'], 1]]); for (let i = 0; i < 3; i++) t[i] = { ...t[i], w }; espinhos++; }
+if (!espinhos) throw new Error('nenhum espinho nas costas');
+
 limparMalhas(root);
 const { grava, resumo } = await criarGravador({ doc, skin, pai: joints[0].getParentNode() || scene, blocos: ['corpo', 'cinturao', 'tanga', 'placas', 'cravos'] });
-const COR = { principal: '#49543f', junta: '#574540', sombra: '#141218', tinta: '#0b0c13', olho: '#f4ff5a' }, ACO = '#2b2c2e';
+const COR = { principal: '#444c3a', junta: '#54413c', sombra: '#141218', tinta: '#0b0c13', olho: '#f4ff5a' }, ACO = '#2b2c2e';
 const zonas = (tris, cor) => Object.fromEntries(Object.keys(COR).map((z) => [z, { tris: tris.filter((t) => t.zona === z), cor: (z === 'principal' && cor) || COR[z] }]).filter(([, z]) => z.tris.length));
 const peca = (id, rotulo) => grava('corpo', id, rotulo, zonas(corpo.filter((t) => t.peca === id)));
 peca('cabeca', 'Cabeça'); peca('tronco', 'Tronco'); peca('quadril', 'Quadril');
@@ -36,7 +45,7 @@ const equipa = (slot, opcao, rotulo, cor, extras) => grava(slot, opcao, rotulo, 
 grava('fendas', 'olhos', 'Olhos', zonas(olhos)); // acesos na cor da energia
 equipa('cinturao', 'aco', 'Cinto de aço', ACO); equipa('tanga', 'tasseta', 'Tasseta em camadas', ACO); equipa('placas', 'saiote', 'Saiote triplo', ACO); equipa('cravos', 'cristais', 'Cristais ácidos', '#898e36', { pele: 'rosto' });
 
-scene.setExtras({ pose: POSE, garra: 'RightHandIndex3' }); // a pose da folha de referência: parado, no menu; e a ponta da garra, que é quem bate
+scene.setExtras({ pose: POSE, fosco: true, garra: 'RightHandIndex3' }); // a pose da folha de referência: parado, no menu; e a ponta da garra, que é quem bate
 limparDados(root); root.listAnimations()[0].setName('Guarda');
 root.getAsset().copyright = 'Animated Character Base por J-Toastie; esqueleto e animação; corpo Séptico em blocos novo';
 await io.write(path.join(dir, 'personagem-septico.glb'), doc);

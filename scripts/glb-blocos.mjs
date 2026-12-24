@@ -55,7 +55,7 @@ export async function criarGravador({ doc, skin, pai, blocos = ['corpo'] }) {
       mesh.addPrimitive(pr
         .setAttribute('POSITION', ac('VEC3', new Float32Array(P))).setAttribute('NORMAL', ac('VEC3', new Float32Array(N)))
         .setAttribute('JOINTS_0', ac('VEC4', new Uint8Array(Q))).setAttribute('WEIGHTS_0', curto('VEC4', W, 65535))
-        .setIndices(ac('SCALAR', new Uint16Array(I))).setMaterial(mt));
+        .setIndices(ac('SCALAR', I.length > 65535 ? new Uint32Array(I) : new Uint16Array(I))).setMaterial(mt));
     }
     const node = doc.createNode(`${slot}_${opcao}`).setMesh(mesh).setSkin(skin).setExtras({ slot, opcao, rotulo, ...extras });
     pai.addChild(node);

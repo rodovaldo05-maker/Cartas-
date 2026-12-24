@@ -71,7 +71,7 @@ export function ajustarOssos(root) {
 }
 
 export function corpoSeptico({ J, CX, onde, troca }) {
-  const { tris, estado, OITO, unico, loft, placa, rocha } = criarKit({ J, CX, troca, COLUNA: [[fy(545), 'Hips'], [fy(500), 'Spine'], [fy(450), 'Spine1'], [fy(395), 'Spine2'], [9, 'Spine2']] });
+  const { tris, estado, OITO, unico, loft, placa, rocha, malha } = criarKit({ J, CX, troca, COLUNA: [[fy(545), 'Hips'], [fy(500), 'Spine'], [fy(450), 'Spine1'], [fy(395), 'Spine2'], [9, 'Spine2']] });
 
   // da pose da folha para a pose T: inverso da mistura das matrizes dos ossos
   const matriz = (n) => {
@@ -133,36 +133,43 @@ export function corpoSeptico({ J, CX, onde, troca }) {
     [[[60, 274, 1256], [62, 304, 1245], [64, 318, 1262], [64, 312, 1330], [60, 280, 1334], [58, 262, 1300]].map(dq), ALTO],
     [[[90, 293, 1264], [92, 308, 1256], [92, 318, 1272], [92, 314, 1326], [92, 296, 1326], [91, 288, 1300]].map(dq), 'Spine2:.55 Shoulder:.45'],
   ]);
+  /** Músculo traçado face a face, com a cor de cada faceta como na folha. */
+  const musculo = (tag, pts, faces, w, op) => malha('tronco', tag, Object.fromEntries(Object.entries(pts).map(([n, k]) => [n, dq(k)])), faces, w, op);
   // clavícula: faixa ácida do ombro ao esterno
-  pinta((d) => [1 - 0.75 * sm(d, 26, 74), 0, 0.5, 0]);
-  placa('tronco', 'clavicula', D([[[0, 353, 1213], [11, 341, 1215], [44, 333, 1222], [70, 323, 1240], [90, 313, 1262]], [[0, 366, 1209], [16, 353, 1208], [46, 344, 1215], [72, 337, 1233], [86, 332, 1254]]]), { meio: true, w: ALTO, esp: 0.05, bisel: 0.008 });
+  pinta((d) => [0.95, 0, 0.5, 0]);
+  musculo('clavicula', {
+    a: [0, 353, 1213], b: [13, 342, 1215], c: [45, 333, 1222], d: [70, 324, 1240], e: [90, 314, 1262], f: [0, 360, 1206], g: [17, 349, 1208], h: [46, 341, 1215], i: [73, 334, 1233], j: [88, 326, 1256], k: [0, 366, 1210], l: [18, 354, 1212], m: [47, 347, 1217], n: [73, 341, 1236], o: [87, 333, 1258],
+  }, ['a b g f @1 +.1', 'b c h g @.85 +.08', 'c d i h @.4 +.06', 'd e j i @.1 +.03', 'f g l k @.9', 'g h m l @.7 -.03', 'h i n m @.3 -.04', 'i j o n @.05 -.05'], ALTO, { funda: -0.05 });
   // ombro por baixo do deltoide
   couro(0.36, 0, 0.45); loft('tronco', 'tronco', [oct(82, 350, 1290, 14, 42, 'Spine2'), oct(100, 350, 1292, 14, 40, 'Spine2:.5 Shoulder:.5'), oct(122, 350, 1294, 14, 36, 'Shoulder:.4 Arm:.6')].map(([, w], i) => [OITO(0.5).map(([u, v]) => dq([[82, 100, 122][i], 352 - u * [36, 38, 32][i], 1291 - v * [44, 42, 36][i]])), w]));
 
-  // peitoral: ácido no meio, couro para fora
+  // peitoral: ácido no meio, rasgado em pontas para o couro de fora
   const peito = (p) => { const k = T.MathUtils.clamp((Math.abs(p.x - CX) - 0.22) / 0.12, 0, 1) * 0.3; return k ? new Map([[J.Spine2, 1 - k], [J.LeftShoulder, k]]) : new Map([[J.Spine2, 1]]); };
-  pinta((d, y) => [1.02 - 0.95 * sm(d + 0.35 * Math.max(0, y - 392), 26, 74), 0, 0.5 - 0.12 * sm(y, 396, 416), 0]);
-  placa('tronco', 'peito', D([
-    [[7, 361, 1208], [22, 352, 1208], [46, 347, 1214], [72, 352, 1236]],
-    [[8, 376, 1202], [28, 373, 1199], [58, 371, 1205], [95, 374, 1250]],
-    [[8, 396, 1202], [30, 400, 1197], [57, 399, 1205], [86, 391, 1246]],
-    [[10, 409, 1208], [30, 414, 1206], [55, 419, 1216], [76, 403, 1246]],
-  ]), { w: peito, esp: 0.12, bisel: 0.011 });
+  pinta(() => [0.5, 0, 0.5, 0]);
+  musculo('peito', {
+    a: [5, 358, 1209], b: [5, 371, 1203], c: [5, 400, 1203], d: [14, 409, 1207], e: [32, 345, 1212], f: [58, 349, 1218], g: [77, 366, 1228], h: [98, 376, 1254], i: [80, 400, 1242], j: [58, 414, 1220], k: [45, 418, 1214], l: [30, 415, 1207],
+    m: [25, 360, 1200], n: [52, 361, 1206], o: [49, 377, 1199], q: [68, 373, 1215], r: [27, 380, 1195], s: [62, 384, 1208], t: [22, 398, 1196], u: [44, 399, 1201], v: [67, 399, 1222], w: [82, 383, 1238], x: [37, 391, 1196],
+  }, ['a e m @1 +.1', 'e f n m @.9 +.05', 'a m b @1 +.02', 'f g n @.45 +.03', 'n g q @.12', 'n q o @.75 -.1', 'm n o r @1 +.08', 'b m r @1 +.03', 'b r t c @1', 'r o x t @1 -.02', 'o q s @.7 +.04', 'o s x @.95 +.02', 'x s u @.85 -.04', 'x u t @.95 -.05', 'g h w q @.05 +.05', 'q w s @.2 +.02', 's w v @.1 -.02', 'h i v w @0 -.04', 's v u @.35 -.03', 'c t d @.85 -.06', 't l d @.75 -.1', 't u k l @.55 -.1', 'u v j k @.15 -.1', 'v i j @0 -.12'], peito, { funda: -0.12 });
   // peitoral de cima, junto do ombro: carne e couro
-  pinta((d) => [0, 0.75, 0.55, 0]); placa('tronco', 'peito', D([[[50, 341, 1218], [70, 334, 1236], [84, 330, 1256]], [[54, 352, 1217], [76, 352, 1238], [92, 368, 1260]]]), { w: peito, esp: 0.06, bisel: 0.006 });
-  // esterno
-  acido(0.52); placa('tronco', 'esterno', D([[[0, 356, 1208], [5, 362, 1209]], [[0, 398, 1206], [5, 398, 1207]], [[0, 412, 1201], [15, 412, 1206]], [[0, 429, 1204], [3, 426, 1205]]]), { meio: true, esp: 0.05, bisel: 0.005 });
-  // costelas
-  acido(0.5); placa('tronco', 'costela', D([[[7, 426, 1207], [16, 416, 1206], [38, 420, 1211], [57, 424, 1224]], [[13, 432, 1209], [26, 431, 1209], [38, 435, 1213], [45, 440, 1220]]]), { esp: 0.07, bisel: 0.006 });
-  pinta((d) => [0.95 - 0.8 * sm(d, 52, 78), 0, 0.5, 0]); placa('tronco', 'costela', D([[[48, 443, 1220], [62, 432, 1229], [80, 428, 1250]], [[45, 453, 1224], [58, 448, 1230], [77, 442, 1252]]]), { esp: 0.07, bisel: 0.006 });
+  pinta(() => [0, 0.75, 0.55, 0]); placa('tronco', 'peito', D([[[50, 341, 1220], [70, 336, 1238], [84, 332, 1258]], [[56, 352, 1221], [78, 354, 1240], [95, 370, 1262]]]), { w: peito, esp: 0.06, bisel: 0.006 });
+  // esterno: filete que abre num losango sobre a boca do estômago
+  acido(0.56); placa('tronco', 'esterno', D([[[0, 354, 1206], [5, 360, 1209]], [[0, 398, 1202], [5, 398, 1206]], [[0, 411, 1198], [15, 410, 1206]], [[0, 429, 1204], [3, 426, 1206]]]), { meio: true, esp: 0.05, bisel: 0.003 });
+  // costelas: leque ácido com as pontas entrando no flanco
+  pinta(() => [0.9, 0, 0.5, 0]);
+  musculo('costela', {
+    a: [7, 426, 1207], b: [16, 415, 1206], c: [38, 421, 1212], d: [58, 424, 1225], e: [13, 433, 1209], f: [27, 429, 1206], g: [41, 433, 1212], h: [52, 445, 1224], i: [40, 441, 1217], j: [27, 439, 1211], k: [74, 430, 1245], l: [62, 436, 1229], m: [66, 446, 1234], n: [46, 452, 1223], o: [56, 456, 1230],
+  }, ['a b f e @1 +.05', 'b c g f @1 +.08', 'c d l g @.85 +.06', 'e f j @.9 -.06', 'f g i j @.8 -.08', 'g l h i @.95 -.02', 'd k l @.4 +.02', 'l k m @.35 -.02', 'l m h @.75 +.03', 'h m o n @.6 -.02', 'i h n @.7 -.09'], coluna, { funda: -0.07 });
   // dorsais vistos de frente e flancos
   couro(0.4); placa('tronco', 'flanco', D([[[60, 420, 1234], [84, 398, 1256], [97, 388, 1290], [96, 386, 1322]], [[70, 432, 1240], [92, 424, 1260], [99, 420, 1292], [97, 418, 1326]], [[62, 452, 1238], [82, 450, 1258], [87, 448, 1292], [86, 446, 1326]], [[54, 470, 1240], [66, 470, 1258], [69, 470, 1292], [68, 468, 1320]]]), { esp: 0.07, bisel: 0.009 });
   pinta((d, y, p) => [0, 0.65 - 0.55 * sm(d, 46, 62) * sm(p, 1320, 1290), 0.44, 0]); placa('tronco', 'flanco', D([[[42, 474, 1230], [60, 472, 1244], [68, 474, 1284], [66, 474, 1322]], [[42, 498, 1232], [58, 502, 1246], [67, 504, 1284], [65, 504, 1322]], [[44, 520, 1232], [58, 528, 1246], [67, 530, 1284], [65, 530, 1322]]]), { esp: 0.05, bisel: 0.007 });
-  // abdômen
-  const gomo = (t, rows) => { pinta((d) => [1 - 0.45 * sm(d, 30, 48), 0, t, 0]); placa('tronco', 'gomo', D(rows), { esp: 0.06, bisel: 0.008 }); };
-  gomo(0.44, [[[2, 437, 1210], [17, 434, 1210], [33, 442, 1217], [45, 458, 1230]], [[2, 452, 1209], [19, 453, 1209], [35, 457, 1216], [43, 464, 1229]], [[2, 467, 1220], [17, 468, 1220], [33, 466, 1225], [39, 468, 1231]]]);
-  gomo(0.54, [[[2, 470, 1220], [17, 471, 1220], [38, 468, 1231]], [[2, 484, 1217], [19, 486, 1217], [39, 486, 1230]], [[2, 499, 1225], [17, 498, 1224], [37, 498, 1231]]]);
-  gomo(0.5, [[[2, 501, 1224], [18, 500, 1223], [36, 500, 1231]], [[2, 516, 1219], [19, 517, 1219], [36, 516, 1231]], [[2, 536, 1220], [18, 540, 1222], [30, 530, 1229]]]);
+  // abdômen: gomos em leque, claros por cima e fechando para os lados
+  const gomo = (pts, faces) => { pinta(() => [0.9, 0, 0.5, 0]); musculo('gomo', pts, faces, coluna, { funda: -0.06 }); };
+  gomo({ a: [2, 436, 1211], b: [16, 433, 1211], c: [31, 440, 1217], d: [43, 453, 1229], e: [3, 443, 1207], f: [17, 443, 1206], g: [32, 451, 1212], h: [47, 463, 1233], i: [3, 461, 1209], j: [20, 463, 1210], k: [35, 465, 1217], l: [38, 469, 1229], m: [2, 467, 1218], n: [18, 469, 1219] },
+    ['a b f e @.95 +.06', 'b c g f @.85 +.04', 'c d g @.6 +.02', 'd h g @.35 -.02', 'e f j i @.95 -.03', 'f g k j @.85 -.05', 'g h k @.5 -.05', 'h l k @.3 -.08', 'i j n m @.8 -.12', 'j k l n @.6 -.13']);
+  gomo({ a: [2, 470, 1220], b: [17, 471, 1219], c: [39, 470, 1231], d: [9, 476, 1213], e: [31, 477, 1218], f: [42, 482, 1234], g: [8, 488, 1213], h: [29, 488, 1218], i: [38, 493, 1231], j: [3, 499, 1224], k: [18, 499, 1223], l: [33, 497, 1229] },
+    ['a b d @1 +.12', 'b c e d @1 +.1', 'c f e @.55 +.02', 'd e h g @1 +.01', 'e f i h @.55 -.05', 'a d g j @.9 -.02', 'g h l k @.85 -.1', 'g k j @.9 -.09', 'h i l @.5 -.12']);
+  gomo({ a: [2, 502, 1223], b: [18, 501, 1222], c: [37, 499, 1231], d: [8, 507, 1215], e: [28, 507, 1219], f: [36, 517, 1232], g: [7, 526, 1215], h: [21, 527, 1218], i: [2, 536, 1221], j: [18, 540, 1223], k: [31, 530, 1230] },
+    ['a b d @1 +.1', 'b c e d @.95 +.07', 'c f e @.5', 'd e h g @1', 'e f k h @.55 -.06', 'a d g i @.9 -.02', 'g h j i @.9 -.08', 'h k j @.6 -.1']);
 
   // ---------- costas curvadas: carapaça de placas grandes ----------
   const costas = (rows, op) => placa('tronco', 'carapaca', D(rows), { esp: 0.09, bisel: 0.012, ...op });
@@ -411,7 +418,7 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   const semPose = (f) => { estado.mix = () => f; };
   estado.zona = 'principal'; estado.corta = facetas(0.06); estado.mix = (v) => { const h = v.y * ESC; return [0.06, 0.85 * sm(h, 48, 62), 0.46 - 0.08 * sm(h, 46, 60), 0]; };
   const arco = (v, a, h0, h1, w, { u = 0, k = 0.6, sobe = 0 } = {}) => [[[-1, 0], [-1.04, k * 0.72], [-0.62, 0.9], [0.1, 1.04], [0.66, 0.82], [1.04, k * 0.62], [1, 0]].map(([x, y]) => pe([u + x * a, h0 + y * (h1 - h0), v + y * sobe])), w];
-  loft('pe', 'pe', [arco(-41, 12, 5, 22, 'Foot', { u: 1 }), arco(-36, 18, 0, 40, 'Foot', { sobe: 3, u: 1 }), arco(-16, 20, 0, 64, 'Foot', { u: 1 }), arco(8, 19, 0, 76, 'Foot', { sobe: -4 }), arco(26, 19, 0, 60, 'Foot'), arco(42, 23, 0, 43, 'Foot:.7 ToeBase:.3', { u: 1 }), arco(60, 28, 0, 32, 'Foot:.3 ToeBase:.7', { u: 2 }), arco(76, 30, 0, 22, 'ToeBase', { u: 4 }), arco(85, 25, 2, 12, 'ToeBase', { u: 5 })]);
+  loft('pe', 'pe', [arco(-40, 8, 5, 20, 'Foot', { u: 2 }), arco(-35, 13, 0, 38, 'Foot', { sobe: 3, u: 2 }), arco(-16, 15, 0, 64, 'Foot', { u: 2 }), arco(8, 15, 0, 76, 'Foot', { sobe: -4, u: 1 }), arco(26, 16, 0, 60, 'Foot', { u: 1 }), arco(42, 20, 0, 43, 'Foot:.7 ToeBase:.3', { u: 2 }), arco(60, 25, 0, 32, 'Foot:.3 ToeBase:.7', { u: 3 }), arco(76, 27, 0, 22, 'ToeBase', { u: 5 }), arco(85, 22, 2, 12, 'ToeBase', { u: 6 })]);
   // cada dedo nasce no peito do pé como um tendão, engrossa no nó e termina numa unha curva: [u, h do alto, v, meia largura]
   for (const [l, r] of [[[[-8, 53, 24], [-14, 41, 46], [-18, 34, 64], [-20, 28, 80], [-21, 21, 92], [-22, 116]], 1], [[[2, 57, 26], [2, 43, 48], [3, 36, 68], [4, 30, 86], [6, 22, 98], [9, 123]], 0.98], [[[10, 50, 22], [16, 38, 42], [22, 32, 58], [27, 27, 73], [31, 20, 84], [38, 107]], 0.9]]) {
     const [T0, T1, T2, T3, T4, P] = l, rumo = (a, b) => { const x = b[0] - a[0], z = b[2] - a[2], n = Math.hypot(x, z); return [x / n, z / n]; }, W = ['Foot', 'Foot:.8 ToeBase:.2', 'Foot:.35 ToeBase:.65', 'ToeBase', 'ToeBase'];
@@ -432,7 +439,7 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   // traço nos encontros de blocos, com os blocos inteiros e na pose da folha
   const inteiros = [...tris, ...equipamento, ...cravos].map((t) => Object.assign([...t], { vol: t.vol, zona: t.zona, peca: t.peca, tag: t.tag, lado: t.reduce((s, v) => s + v.p.x, 0) })); naFolha.marca(inteiros);
   const membro = (t) => (/^(mao|antebraco)/.test(t.peca) ? 'm' + t.peca.at(-1) : t.peca === 'cravos' && Math.abs(t.lado / 3) > 0.62 ? 'm' + (t.lado > 0 ? 'E' : 'D') : ''), braco = (t) => /^braco/.test(t.peca);
-  const tracos = tracar(inteiros, { junto: (a, b) => a.tag !== 'mancha' && b.tag !== 'mancha' && (membro(a) === membro(b) || braco(a) || braco(b)), slot: (t) => (/^(cinturao|tanga|placas|cravos)$/.test(t.peca) ? t.peca : null), largura: (a, b) => (a.tag === 'dedo' && b.tag === 'pe' || a.tag === 'pe' && b.tag === 'dedo' ? 0.4 : a.tag === 'dente' || b.tag === 'dente' ? 0.3 : a.peca === 'cabeca' ? 0.55 : /pescoco|gomo/.test(a.tag + b.tag) ? 0.7 : 1), abreDir: naFolha.abreDir });
+  const tracos = tracar(inteiros, { junto: (a, b) => a.tag !== 'mancha' && b.tag !== 'mancha' && (membro(a) === membro(b) || braco(a) || braco(b)), slot: (t) => (/^(cinturao|tanga|placas|cravos)$/.test(t.peca) ? t.peca : null), largura: (a, b) => (a.tag === 'dedo' && b.tag === 'pe' || a.tag === 'pe' && b.tag === 'dedo' ? 0.4 : a.tag === 'dente' || b.tag === 'dente' ? 0.3 : a.peca === 'cabeca' ? 0.45 : /clavicula|esterno/.test(a.tag + b.tag) ? 0.3 : /pescoco|gomo|costela|peito|flanco/.test(a.tag + b.tag) && !/trapezio|ombro/.test(a.tag + b.tag) ? 0.5 : 0.85), abreDir: naFolha.abreDir });
   esconder(tris);
   const corpo = tris.length; tris.push(...equipamento, ...cravos); facetar(tris, 15); sombrear(tris); pincelar(tris, naFolha); tracos.push(...riscos);
   facetar(olhos, 15);

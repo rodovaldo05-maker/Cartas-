@@ -137,7 +137,7 @@ const tabela = ({ G_D, G_E, BASE }) => ({
     [0.0, monta({ tronco: [-20, 10, 0], R: [30, -10, 0, 40], L: [30, -5, 0, 50], pE: [20, 40], pD: [10, 50] })],
     [0.55, monta({ tronco: [4, 6, 0], R: [10, -25, 0, 20], L: [15, -10, 0, 30], pE: [12, 20, 10], pD: [30, 60, 8] })]] },
   pose: { dur: Infinity, quadros: [ // parado no menu: peito aberto, punhos fechados, pernas afastadas
-    [0.0, monta({ tronco: [-3, 0, 0], cabeca: [2, 12, 0], R: [4, -60, 0, 20], L: [4, -60, 0, 20], pE: [5, 6, 12], pD: [-3, 4, 12] })]] },
+    [0.0, monta({ tronco: [-3, 0, 0], cabeca: [2, 12, 0], R: [4, -60, 0, 20], L: [4, -60, 0, 20], pE: [4, 6, 6.5], pD: [-3, 4, 6.5] })]] },
   vitoria: { dur: Infinity, quadros: [
     [0.0, monta({ tronco: [6, 0, 0], R: [60, -30, -90, 70], L: [40, -60, 0, 60], pE: [6, 12, 8], pD: [6, 12, 8] })],
     [0.45, monta({ tronco: [-8, -8, 0], R: [50, 88, -90, 10, 30], L: [20, -62, 0, 85], pE: [8, 8, 11], pD: [-6, 6, 12] })]] },
@@ -200,6 +200,15 @@ const PEDRA = {
     float quina=smoothstep(.9,1.,li);outgoingLight=mix(outgoingLight*(1.-.3*quina*(1.-plano)),outgoingLight*1.5+.07,quina*smoothstep(.45,.9,plano));
     #endif`,
 };
+/** Cerâmica (Original, roupas e armaduras soltas): sem uv de pintura, as pinceladas vêm da posição na pose de descanso; claro por cima, ardósia por baixo e quina viva. */
+const CERAMICA = {
+  vert: 'varying vec3 vRep;', vertPos: 'vRep=position;', frag: 'varying vec3 vRep;uniform sampler2D uPintura;',
+  cor: `vec3 pin=texture2D(uPintura,vRep.xy*1.15+vRep.z*vec2(.83,.41)).rgb;diffuseColor.rgb*=mix(.74,1.26,pin.r)*mix(vec3(.93,.98,1.07),vec3(1.07,1.,.93),smoothstep(.25,.75,pin.g));`,
+  luz: `vec3 nW=inverseTransformDirection(normal,viewMatrix);float plano=smoothstep(.1,1.02,.33+.36*normal.z+.62*nW.y-.16*normal.x);outgoingLight*=mix(vec3(.4,.44,.52),vec3(1.5,1.52,1.52),plano);
+    #ifdef USE_MAP
+    float quina=smoothstep(.9,1.,li);outgoingLight=mix(outgoingLight*(1.-.22*quina*(1.-plano)),outgoingLight*1.4+.06,quina*smoothstep(.4,.9,plano));
+    #endif`,
+};
 /** Mistura de cores por vértice (Séptico): ácido, carne, tom (0,5 = neutro; abaixo escurece; até 0,75 clareia e daí em diante vira osso) e poros. */
 const MISTURA = {
   vert: 'attribute vec4 _mistura;varying vec4 vMix;', vertPos: 'vMix=_mistura;', frag: 'varying vec4 vMix;',
@@ -245,22 +254,22 @@ function tinta(m, zona, c) {
   if (r.map) r.map.anisotropy = 8;
   const rosto = !!m.geometry.attributes.rosto, pedra = !!c.relevo.value, mix = pedra && !!m.geometry.attributes._mistura, patina = mix && c.patina, polido = mix && c.polido, fosco = mix && c.fosco;
   r.onBeforeCompile = (s) => {
-    s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra; s.uniforms.uJunta = c.junta; s.uniforms.uAceso = c.aceso; s.uniforms.uAcende = c.acende; s.uniforms.uAcendeK = c.acendeK; s.uniforms.uOnda = c.onda; if (pedra) s.uniforms.uPintura = { value: pintura() }; if (patina) { s.uniforms.uPatina = { value: manchas() }; s.uniforms.uPressao = c.pressao; }
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom,vAlt;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;${pedra ? PEDRA.vert : ''}${mix ? MISTURA.vert : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vAlt=position.y;vRosto=${rosto ? 'rosto' : '0.'};${pedra ? PEDRA.vertPos : ''}${mix ? MISTURA.vertPos : ''}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTom,vRosto,vAlt;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda;' + (pedra ? PEDRA.frag : '') + (mix ? MISTURA.frag : '') + (patina ? PATINA.frag : ''))
-      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;${patina ? PATINA.base : mix ? MISTURA.base : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);'}${pedra ? PEDRA.cor + (polido ? PRATA : mix && !patina ? MISTURA.poros : '') : 'diffuseColor.rgb*=mix(.8,1.12,smoothstep(.9,1.,li));'}\n#endif\ndiffuseColor.rgb*=${pedra ? '.86+.28*vTom' : '.9+.18*vTom'};`)
+    s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra; s.uniforms.uJunta = c.junta; s.uniforms.uAceso = c.aceso; s.uniforms.uAcende = c.acende; s.uniforms.uAcendeK = c.acendeK; s.uniforms.uOnda = c.onda; s.uniforms.uPintura = { value: pintura() }; if (patina) { s.uniforms.uPatina = { value: manchas() }; s.uniforms.uPressao = c.pressao; }
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom,vAlt;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;${pedra ? PEDRA.vert : CERAMICA.vert}${mix ? MISTURA.vert : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vAlt=position.y;vRosto=${rosto ? 'rosto' : '0.'};${pedra ? PEDRA.vertPos : CERAMICA.vertPos}${mix ? MISTURA.vertPos : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTom,vRosto,vAlt;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda;' + (pedra ? PEDRA.frag : CERAMICA.frag) + (mix ? MISTURA.frag : '') + (patina ? PATINA.frag : ''))
+      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;${patina ? PATINA.base : mix ? MISTURA.base : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);'}${pedra ? PEDRA.cor + (polido ? PRATA : mix && !patina ? MISTURA.poros : '') : CERAMICA.cor}\n#endif\ndiffuseColor.rgb*=${pedra ? '.86+.28*vTom' : '.9+.18*vTom'};`)
       .replace('#include <opaque_fragment>', `vec3 V0=normalize(vViewPosition);float borda=1.-abs(dot(V0,normal)),topo=clamp(normal.y*.75+.4,0.,1.);
         float lado=0.;
         #if NUM_DIR_LIGHTS > 0
         lado=smoothstep(-.15,.35,dot(normalize(normal.xz+1e-4),normalize(directionalLights[0].direction.xz+1e-4)));
         #endif
-        ${pedra ? PEDRA.luz.replace('vec3(.31,.335,.4)', fosco ? 'vec3(.5,.495,.54)' : 'vec3(.31,.335,.4)').replace('TOPO', fosco ? 'vec3(1.62,1.59,1.53)' : patina ? 'vec3(1.5,1.45,1.36)' : polido ? 'vec3(1.46,1.46,1.44)' : mix ? 'vec3(1.72,1.7,1.55)' : 'vec3(1.95,1.88,1.76)') + (patina ? PATINA.luz : polido ? POLIDO : '') : 'float faixa=floor(clamp(dot(normal,vec3(-.35,.74,.57))*.5+.5,0.,.999)*5.)/4.; outgoingLight*=mix(.66,1.1,faixa);'}
+        ${pedra ? PEDRA.luz.replace('vec3(.31,.335,.4)', fosco ? 'vec3(.5,.495,.54)' : 'vec3(.31,.335,.4)').replace('TOPO', fosco ? 'vec3(1.62,1.59,1.53)' : patina ? 'vec3(1.5,1.45,1.36)' : polido ? 'vec3(1.46,1.46,1.44)' : mix ? 'vec3(1.72,1.7,1.55)' : 'vec3(1.95,1.88,1.76)') + (patina ? PATINA.luz : polido ? POLIDO : '') : CERAMICA.luz}
         outgoingLight+=diffuseColor.rgb*${fosco ? 'vec3(.14,.15,.22)' : 'uSombra'}*(1.-topo);
         #ifdef USE_MAP
         outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);
         if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${mix ? 'smoothstep(.25,.7,vMix.x)' : 'step(.5,vRosto)*step(vRosto,1.5)'});}
         #endif
-        outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${fosco ? '.26*topo*(1.-.7*vMix.y)' : patina ? '.42*topo*(1.-.6*vMix.y)' : polido ? '.3*topo*(1.-.7*vMix.y)' : mix ? '.8*topo*(1.-.7*vMix.y)' : pedra ? '.8*topo' : '(.3+.7*topo)'}; // a carne do Séptico é fosca: quase não pega a luz de contorno
+        outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${fosco ? '.26*topo*(1.-.7*vMix.y)' : patina ? '.42*topo*(1.-.6*vMix.y)' : polido ? '.3*topo*(1.-.7*vMix.y)' : mix ? '.8*topo*(1.-.7*vMix.y)' : pedra ? '.8*topo' : '.55*topo'}; // a carne do Séptico é fosca: quase não pega a luz de contorno
         #include <opaque_fragment>`);
   };
   r.customProgramCacheKey = () => 'tinta' + rosto + pedra + mix + !!patina + !!polido + !!fosco; // o texto do shader muda com `rosto` e com a pedra

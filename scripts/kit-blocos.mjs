@@ -148,21 +148,22 @@ export function criarKit({ J, CX, troca, COLUNA }) {
     guarda(peca, tag, novos, par);
   }
   /** Bloco traçado face a face, como na folha: `pontos` é { nome: [x, y, z] (com `w` próprio se precisar) } e cada face é um texto com os nomes em volta dela.
-   *  Um número no fim da face ("A B C +.1") clareia ou escurece só aquela faceta, como nas pinceladas da folha, e mantém a quina em volta dela.
-   *  O sentido das faces se acerta sozinho pelas arestas em comum, e as bocas que ficarem abertas são fechadas por dentro. */
+   *  Um número no fim da face ("A B C +.1") clareia ou escurece só aquela faceta, como nas pinceladas da folha, e mantém a quina em volta dela; `@.8` troca a primeira cor da mistura (ácido, bronze) só naquela faceta.
+   *  O sentido das faces se acerta sozinho pelas arestas em comum, e as bocas que ficarem abertas são fechadas: `funda` > 0 afunda o fecho para dentro do bloco (membro oco); < 0 leva o fecho para trás (casca encostada no corpo). */
   function malha(peca, tag, pontos, faces, w, { par = true, funda = 0.03 } = {}) {
-    const P = Object.fromEntries(Object.entries(pontos).map(([n, q]) => { const p = V(q.x + CX, q.y, q.z); return [n, { p, w: peso(q.w || w, p) }]; })), tom = faces.map((f) => +(f.match(/ ([+-][\d.]+)$/) || [0, 0])[1]), L = faces.map((f) => f.replace(/ [+-][\d.]+$/, '').split(' ')), arestas = new Map(), nome = (a, b) => (a < b ? a + ' ' + b : b + ' ' + a);
+    const P = Object.fromEntries(Object.entries(pontos).map(([n, q]) => { const p = V(q.x + CX, q.y, q.z); return [n, { p, w: peso(q.w || w, p) }]; })), tom = faces.map((f) => +(f.match(/ ([+-][\d.]+)/) || [0, 0])[1]), cor1 = faces.map((f) => (f.match(/ @([\d.]+)/) || [])[1]), L = faces.map((f) => f.replace(/ [+@-][\d.]+/g, '').split(' ')), arestas = new Map(), nome = (a, b) => (a < b ? a + ' ' + b : b + ' ' + a);
     L.forEach((f, i) => f.forEach((a, k) => { if (!P[a]) throw new Error(`${tag}: falta o ponto ${a}`); const c = nome(a, f[(k + 1) % f.length]); if (!arestas.has(c)) arestas.set(c, []); arestas.get(c).push(i); }));
     for (const [c, l] of arestas) if (l.length > 2) throw new Error(`${tag}: aresta ${c} em ${l.length} faces`);
     const tem = (f, a, b) => f.some((q, k) => q === a && f[(k + 1) % f.length] === b), visto = new Set([0]), fila = [0];
     while (fila.length) { const i = fila.pop(), f = L[i]; f.forEach((a, k) => { const b = f[(k + 1) % f.length]; for (const o of arestas.get(nome(a, b))) if (!visto.has(o)) { if (tem(L[o], a, b)) L[o].reverse(); visto.add(o); fila.push(o); } }); }
     if (visto.size !== L.length) throw new Error(`${tag}: ${L.length - visto.size} faces soltas`);
     const viz = new Map(); for (const [c, l] of arestas) if (l.length === 1) { const [a, b] = c.split(' '), f = L[l[0]]; tem(f, a, b) ? viz.set(b, a) : viz.set(a, b); }
-    const meio = Object.values(P).reduce((o, q) => o.add(q.p), V()).divideScalar(Object.keys(P).length);
-    for (let n = 0; viz.size; n++) { const volta = []; let a = viz.keys().next().value; while (viz.has(a)) { volta.push(a); const b = viz.get(a); viz.delete(a); a = b; } const o = volta.reduce((s, q) => s.add(P[q].p), V()).divideScalar(volta.length); o.add(meio.clone().sub(o).setLength(funda)); P['_' + n] = { p: o, w: P[volta[0]].w }; volta.forEach((q, i) => L.push(['_' + n, q, volta[(i + 1) % volta.length]])); }
-    const pinta = (q, k) => { if (!tom[k] || !estado.mix) return q; const m = q.mix || estado.mix(q.p); return { ...q, ton: tom[k], mix: [m[0], m[1], m[2] + tom[k], m[3]] }; };
+    const meio = Object.values(P).reduce((o, q) => o.add(q.p), V()).divideScalar(Object.keys(P).length), fechos = [];
+    for (let n = 0; viz.size; n++) { const volta = []; let a = viz.keys().next().value; while (viz.has(a)) { volta.push(a); const b = viz.get(a); viz.delete(a); a = b; } const o = volta.reduce((s, q) => s.add(P[q].p), V()).divideScalar(volta.length), fora = V(); volta.forEach((q, i) => fora.add(P[q].p.clone().sub(o).cross(P[volta[(i + 1) % volta.length]].p.clone().sub(o)))); fechos.push([o, fora.normalize()]); P['_' + n] = { p: o, w: P[volta[0]].w }; volta.forEach((q, i) => L.push(['_' + n, q, volta[(i + 1) % volta.length]])); }
+    const pinta = (q, k) => { if (!(tom[k] || cor1[k]) || !estado.mix) return q; const m = q.mix || estado.mix(q.p); return { ...q, ton: tom[k] + 9 * (cor1[k] ?? 0), mix: [cor1[k] === undefined ? m[0] : +cor1[k], m[1], m[2] + tom[k], m[3]] }; };
     let novos = L.flatMap((f, k) => f.slice(2).map((c, i) => [{ ...P[f[0]], uv: [0, 0] }, { ...P[f[i + 1]], uv: [1, 0] }, { ...P[c], uv: [1, 1] }].map((q) => pinta(q, k)))), vol = 0;
     for (const [a, b, c] of novos) vol += a.p.clone().sub(meio).dot(b.p.clone().sub(meio).cross(c.p.clone().sub(meio)));
+    for (const [o, fora] of fechos) o.addScaledVector(fora, vol < 0 ? funda : -funda); // o ponto é o mesmo em todas as faces do fecho
     if (vol < 0) novos = novos.map((t) => t.reverse()); guarda(peca, tag, novos.filter(([a, b, c]) => b.p.clone().sub(a.p).cross(c.p.clone().sub(a.p)).lengthSq() > 1e-14), par);
   }
   /** Encosta um ponto na superfície já desenhada: raio que vem de fora, na direção contrária a `n`. Pontos na pose da folha, com x a partir do eixo do corpo. */

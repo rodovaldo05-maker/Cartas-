@@ -10,11 +10,11 @@ import { COR } from './efeitos.js';
 const vis = (slots, cores) => (o = {}) => ({ ...Object.fromEntries(Object.entries(slots).map(([s, op]) => [s, { op: null, cor: null, ...(o[s] ? { op: o[s][0], cor: o[s][1] || null } : op ? { op } : {}) }])), ...cores, ...Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string')) });
 const QUENTE = ['#8a4660', '#ffb070', '#2a0f1c']; // luz de contorno do adversário
 
-const original = vis({ cabelo: null, elmo: null, peito: null, ombros: null, capa: null, bracos: null, cintura: null, pernas: null, pes: null }, { pele: '#98bdd6', rosto: '#bcd8e8', energia: COR.energia, metal: '#c9d0d8' });
-const septico = vis({ cinturao: 'aco', tanga: 'tasseta', placas: 'saiote', cravos: 'cristais' }, { pele: '#3c473b', rosto: '#787e38', junta: '#56433f', energia: '#f6e01c' });
-const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#535355', rosto: '#616061', junta: '#85533f' });
+const original = vis({ cabelo: null, elmo: null, peito: null, ombros: null, capa: null, bracos: null, cintura: null, pernas: null, pes: null }, { pele: '#7f9fb2', rosto: '#94b2c1', energia: COR.energia, metal: '#aab4be' });
+const septico = vis({ cinturao: 'aco', tanga: 'tasseta', placas: 'saiote', cravos: 'cristais' }, { pele: '#444c3a', rosto: '#7f8436', junta: '#54413c', energia: '#f6e01c' });
+const bruto = vis({ cinturao: 'pedra', tanga: 'dupla', placas: 'duplas', cravos: 'piramide' }, { pele: '#50555c', rosto: '#5f6266', junta: '#85533f' });
 
-const vanguarda = vis({ escudo: 'torre', frisos: 'bronze', cinturao: 'fivelas', placas: 'tassetas', joelheiras: 'facetadas' }, { pele: '#3a557b', rosto: '#756a5e', junta: '#46433f' });
+const vanguarda = vis({ escudo: 'torre', frisos: 'bronze', cinturao: 'fivelas', placas: 'tassetas', joelheiras: 'facetadas' }, { pele: '#435265', rosto: '#715b48', junta: '#34312d' });
 
 const automato = vis({ canos: 'escapamentos', engrenagens: 'dentadas', alcas: 'couro' }, { pele: '#7d6142', rosto: '#647c6c', junta: '#474541', energia: '#ff9d30' });
 

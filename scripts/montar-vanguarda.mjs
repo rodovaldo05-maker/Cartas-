@@ -17,7 +17,7 @@ const { corpo, equipamento, tracos } = corpoVanguarda({ J, CX, onde, troca });
 
 limparMalhas(root);
 const { grava, resumo } = await criarGravador({ doc, skin, pai: joints[0].getParentNode() || scene, blocos: ['corpo', 'escudo', 'cinturao', 'placas', 'frisos', 'joelheiras'] });
-const COR = { principal: '#3a557b', junta: '#46433f', tinta: '#0b0c13' }, BRONZE = '#756a5e';
+const COR = { principal: '#435265', junta: '#34312d', tinta: '#0b0c13' }, BRONZE = '#715b48';
 const zonas = (tris, cores = COR) => Object.fromEntries(Object.keys(COR).map((z) => [z, { tris: tris.filter((t) => t.zona === z), cor: cores[z] }]).filter(([, z]) => z.tris.length));
 const peca = (id, rotulo) => grava('corpo', id, rotulo, zonas(corpo.filter((t) => t.peca === id)));
 peca('cabeca', 'Cabeça'); peca('tronco', 'Tronco'); peca('quadril', 'Quadril');
@@ -34,7 +34,7 @@ const equipa = (slot, opcao, rotulo, bronze = false) => {
 equipa('escudo', 'torre', 'Escudo'); equipa('placas', 'tassetas', 'Tassetas com moldura');
 equipa('frisos', 'bronze', 'Arcos e parafusos', true); equipa('cinturao', 'fivelas', 'Cinto com fivelas', true); equipa('joelheiras', 'facetadas', 'Joelheiras facetadas', true);
 
-scene.setExtras({ pose: POSE }); // a pose da folha de referência: parado, no menu
+scene.setExtras({ pose: POSE, fosco: true }); // a pose da folha de referência: parado, no menu
 limparDados(root); root.listAnimations()[0].setName('Guarda');
 root.getAsset().copyright = 'Animated Character Base por J-Toastie; esqueleto e animação; corpo Vanguarda em blocos novo';
 await io.write(path.join(dir, 'personagem-vanguarda.glb'), doc);
