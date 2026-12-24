@@ -5,7 +5,7 @@ import { fases, cena, braco, bracosDeCorrida, veste, VOADORA, MERGULHO } from '.
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, KAT = { membro: 'Haste', haste: true }, TAU = Math.PI * 2;
-const BASE = { pD: [0.03, 0.3, 2, 2, 4], pE: [0.06, -0.28, 24, 24, 4] }, DUAS = { haste: 0.2, c: 46 };
+const DUAS = { haste: 0.2, c: 46 };
 /** Mão no quadril esquerdo, lâmina deitada para trás: a katana "na bainha". */
 const BAINHA = { q: [0, 0.76, -0.04], qr: [14, 30, 0], t: [18, 22, 0], c: [-6, -10, 0], R: [-74, -40, 0.62, 40, 0], L: [34, -62, 0.6, 66, 20], lan: [152, -12], mL: 0.7 };
 /** A mão esquerda no cinto, onde ficaria a bainha. */
