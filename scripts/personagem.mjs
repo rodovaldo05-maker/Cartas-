@@ -2,10 +2,13 @@
 // Uso: npm run personagem
 import * as esbuild from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), src = path.join(root, 'src/personagem');
-const r = await esbuild.build({ entryPoints: [path.join(src, 'main.js')], bundle: true, format: 'esm', target: ['es2022'], minify: true, legalComments: 'none', write: false, loader: { '.glb': 'binary' } });
+// os modelos vão compactados na página e abrem no navegador (main.js, `abre`)
+const compacta = { name: 'glb-gzip', setup(b) { b.onLoad({ filter: /\.glb$/ }, (a) => ({ contents: gzipSync(readFileSync(a.path), { level: 9 }), loader: 'binary' })); } };
+const r = await esbuild.build({ entryPoints: [path.join(src, 'main.js')], bundle: true, format: 'esm', target: ['es2022'], minify: true, legalComments: 'none', write: false, plugins: [compacta] });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const css = readFileSync(path.join(src, 'style.css'), 'utf8').replace(/url\((fontes\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(path.join(src, f)).toString('base64')})`);
 let html = readFileSync(path.join(src, 'index.html'), 'utf8');

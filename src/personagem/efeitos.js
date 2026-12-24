@@ -1,9 +1,9 @@
 // Efeitos de combate em linguagem geométrica: arcos translúcidos, estilhaços triangulares, anéis poligonais.
-// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico.
+// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico; âmbar para o vapor do Autômato; prata e carmesim para as lâminas do Laminar.
 import * as T from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
-export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753', acido: '#b9cc34', bile: '#e6f27c', lodo: '#66771d' };
+export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753', acido: '#b9cc34', bile: '#e6f27c', lodo: '#66771d', vapor: '#f3e2c2', ambar: '#ffb648', brasa: '#ff8a2a', prata: '#e9edf4', carmesim: '#e0303c', sangue: '#8f1822', aco: '#7fb2ea' };
 const luz = (op) => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, ...op });
 
 const veu = (op) => luz({ blending: T.NormalBlending, ...op }); // translúcido chapado: mantém o laranja também sobre fundo claro
@@ -11,28 +11,57 @@ const veu = (op) => luz({ blending: T.NormalBlending, ...op }); // translúcido 
 export function criarEfeitos(cena, camera) {
   const vivos = [], q = new T.Quaternion(), m4 = new T.Matrix4(), esc = V(), c = new T.Color(), Y = V(0, 1, 0);
 
-  // ---------- estilhaços ----------
-  const N = 240, g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([0, 1, 0, 0.3, -0.25, 0, -0.22, -0.55, 0], 3));
-  const cacos = new T.InstancedMesh(g, new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, fog: false }), N); cacos.frustumCulled = false; cacos.renderOrder = 5;
-  const lista = Array.from({ length: N }, () => ({ p: V(), v: V(), eixo: V(), vida: 0, d: 1, g: 0, t: 0, a: 0, w: 0, alonga: 1 })); m4.makeScale(0, 0, 0);
-  for (let i = 0; i < N; i++) { cacos.setMatrixAt(i, m4); cacos.setColorAt(i, c); } cena.add(cacos); let prox = 0;
-  /** Solta `n` cacos em `p`. `dir` puxa o leque para um lado; `alonga` estica no sentido do voo. */
-  function estilhaca(p, n, cores, { f = 4, g: gr = 7, d = 0.5, t = 0.12, dir = null, cima = 0.5, alonga = 0, raio = 0.12 } = {}) {
+  // ---------- estilhaços: triângulos, lascas tetraédricas de pedra e centelhas retangulares de metal ----------
+  /** Reserva de `N` cacos de uma forma. `solta` joga `n` deles em `p`: `dir` puxa o leque para um lado; `alonga` estica no sentido do voo. */
+  function reserva(g, N, material) {
+    const malha = new T.InstancedMesh(g, material, N), lista = Array.from({ length: N }, () => ({ p: V(), v: V(), eixo: V(), vida: 0, d: 1, g: 0, t: 0, a: 0, w: 0, alonga: 1 })); malha.frustumCulled = false; malha.renderOrder = 5; m4.makeScale(0, 0, 0);
+    for (let i = 0; i < N; i++) { malha.setMatrixAt(i, m4); malha.setColorAt(i, c); } cena.add(malha); let prox = 0;
+    return {
+      lista, get ultimo() { return lista[prox]; },
+      solta(p, n, cores, { f = 4, g: gr = 7, d = 0.5, t = 0.12, dir = null, cima = 0.5, alonga = 0, raio = 0.12, firme = 0.55 } = {}) {
+        for (let k = 0; k < n; k++) {
+          const i = prox = (prox + 1) % N, e = lista[i]; e.v.set(Math.random() - 0.5, Math.random() - 0.5 + cima * 0.5, Math.random() - 0.5).normalize(); if (dir) e.v.lerp(dir, firme).normalize(); e.v.multiplyScalar(f * (0.35 + Math.random()));
+          e.p.copy(p).add(V(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(raio * 2)); e.eixo.randomDirection(); e.a = Math.random() * 6; e.w = (Math.random() - 0.5) * 22; e.vida = e.d = d * (0.55 + Math.random() * 0.9); e.g = gr; e.t = t * (0.45 + Math.random() * 1.1); e.alonga = alonga;
+          malha.setColorAt(i, c.set(cores[Math.floor(Math.random() * cores.length)])); malha.instanceColor.needsUpdate = true;
+        }
+      },
+      passo(dt) {
+        let mexeu = false;
+        lista.forEach((e, i) => {
+          if (e.vida <= 0) return; mexeu = true; e.vida -= dt; e.v.y -= e.g * dt; e.v.multiplyScalar(1 - 1.6 * dt); e.p.addScaledVector(e.v, dt); if (e.p.y < 0.03) { e.p.y = 0.03; e.v.multiplyScalar(0.6); e.v.y = Math.abs(e.v.y) * 0.4; e.w *= 0.7; } e.a += e.w * dt;
+          const k = Math.max(0, e.vida / e.d), s = e.t * Math.min(1, k * 2.2);
+          if (e.alonga) { q.setFromUnitVectors(Y, esc.copy(e.v).normalize()); esc.set(s * 0.5, s * (1 + e.alonga), 1); } else { q.setFromAxisAngle(e.eixo, e.a); esc.set(s, s * 1.5, s); }
+          malha.setMatrixAt(i, m4.compose(e.p, q, esc));
+        });
+        if (mexeu) malha.instanceMatrix.needsUpdate = true;
+      },
+    };
+  }
+  const caco = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0, 1, 0, 0.3, -0.25, 0, -0.22, -0.55, 0], 3)), chapado = (op = {}) => new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, fog: false, ...op });
+  /** Sólido facetado com um tom por face, para ler o volume sem luz. */
+  const facetas = (g, tons = [1.12, 0.8, 0.58]) => { if (g.index) g = g.toNonIndexed(); const P = g.attributes.position, C = new Float32Array(P.count * 3), a = V(), b = V(), d = V(); for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); d.fromBufferAttribute(P, i + 2).sub(a); const y = b.cross(d).normalize().y, t = tons[y > 0.3 ? 0 : y > -0.4 ? 1 : 2] * (0.93 + (i % 9) * 0.018); C.fill(t, i * 3, i * 3 + 9); } g.setAttribute('color', new T.BufferAttribute(C, 3)); return g; };
+  const cacos = reserva(caco, 320, chapado()), pedras = reserva(facetas(new T.TetrahedronGeometry(0.8, 0)), 110, chapado({ vertexColors: true, opacity: 1, depthWrite: true })), centelhas = reserva(new T.PlaneGeometry(0.34, 1), 90, chapado()), estilhaca = cacos.solta;
+
+  // ---------- vapor: flocos facetados, claros em cima e âmbar por baixo, com contorno a tinta ----------
+  const NV = 150, floco = new T.IcosahedronGeometry(1, 0); { const P = floco.attributes.position, C = new Float32Array(P.count * 3), a = V(), b = V(), d = V(), claro = new T.Color('#fff6e2'), meio = new T.Color('#e9c894'), base = new T.Color('#f0a24a'); for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) * 0.84); for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); d.fromBufferAttribute(P, i + 2).sub(a); const y = b.cross(d).normalize().y; c.copy(y > 0.25 ? claro : y > -0.35 ? meio : base); for (let k = 0; k < 3; k++) c.toArray(C, (i + k) * 3); } floco.setAttribute('color', new T.BufferAttribute(C, 3)); }
+  const flocos = new T.InstancedMesh(floco, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.86, fog: false }), NV), bordas = new T.InstancedMesh(floco, new T.MeshBasicMaterial({ color: '#4a3524', side: T.BackSide, transparent: true, opacity: 0.7, fog: false }), NV); flocos.frustumCulled = bordas.frustumCulled = false; flocos.renderOrder = 3; bordas.renderOrder = 2;
+  const nuvens = Array.from({ length: NV }, () => ({ p: V(), v: V(), eixo: V(), vida: 0, d: 1, r: 1, a: 0, w: 0, sobe: 0, atrito: 2 })); m4.makeScale(0, 0, 0); for (let i = 0; i < NV; i++) { flocos.setMatrixAt(i, m4); bordas.setMatrixAt(i, m4); flocos.setColorAt(i, c.set('#fff')); } cena.add(flocos, bordas); let pv = 0;
+  /** Solta `n` flocos em `p`, no sentido `dir`. `quente` (0 a 1) puxa a cor para o âmbar. */
+  function vapor(p, dir, n, { f = 1.2, r = 0.12, d = 0.9, abre = 0.35, sobe = 0.9, atrito = 1.8, quente = 0, raio = 0.02, cor = null } = {}) {
     for (let k = 0; k < n; k++) {
-      const i = prox = (prox + 1) % N, e = lista[i]; e.v.set(Math.random() - 0.5, Math.random() - 0.5 + cima * 0.5, Math.random() - 0.5).normalize(); if (dir) e.v.lerp(dir, 0.55).normalize(); e.v.multiplyScalar(f * (0.35 + Math.random()));
-      e.p.copy(p).add(V(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(raio * 2)); e.eixo.randomDirection(); e.a = Math.random() * 6; e.w = (Math.random() - 0.5) * 22; e.vida = e.d = d * (0.55 + Math.random() * 0.9); e.g = gr; e.t = t * (0.45 + Math.random() * 1.1); e.alonga = alonga;
-      cacos.setColorAt(i, c.set(cores[Math.floor(Math.random() * cores.length)])); cacos.instanceColor.needsUpdate = true;
+      const i = pv = (pv + 1) % NV, e = nuvens[i]; e.v.randomDirection().multiplyScalar(abre).add(dir).multiplyScalar(f * (0.55 + Math.random() * 0.7)); e.p.randomDirection().multiplyScalar(raio * Math.random()).add(p); e.eixo.randomDirection(); e.a = Math.random() * 6; e.w = (Math.random() - 0.5) * 3; e.vida = e.d = d * (0.7 + Math.random() * 0.6); e.r = r * (0.6 + Math.random() * 0.8); e.sobe = sobe; e.atrito = atrito;
+      if (cor) c.set(cor[Math.floor(Math.random() * cor.length)]); else c.set('#ffffff').lerp(AMBAR, quente * (0.5 + Math.random() * 0.5)); flocos.setColorAt(i, c); flocos.instanceColor.needsUpdate = true;
     }
   }
-  function passoCacos(dt) {
+  const AMBAR = new T.Color('#ffa63c');
+  function passoVapor(dt) {
     let mexeu = false;
-    lista.forEach((e, i) => {
-      if (e.vida <= 0) return; mexeu = true; e.vida -= dt; e.v.y -= e.g * dt; e.v.multiplyScalar(1 - 1.6 * dt); e.p.addScaledVector(e.v, dt); if (e.p.y < 0.03) { e.p.y = 0.03; e.v.multiplyScalar(0.6); e.v.y = Math.abs(e.v.y) * 0.4; e.w *= 0.7; } e.a += e.w * dt;
-      const k = Math.max(0, e.vida / e.d), s = e.t * Math.min(1, k * 2.2);
-      if (e.alonga) { q.setFromUnitVectors(Y, esc.copy(e.v).normalize()); esc.set(s * 0.5, s * (1 + e.alonga), 1); } else { q.setFromAxisAngle(e.eixo, e.a); esc.set(s, s * 1.5, s); }
-      cacos.setMatrixAt(i, m4.compose(e.p, q, esc));
+    nuvens.forEach((e, i) => {
+      if (e.vida <= 0) return; mexeu = true; e.vida -= dt; e.v.multiplyScalar(Math.exp(-e.atrito * dt)); e.v.y += e.sobe * dt; e.p.addScaledVector(e.v, dt); if (e.p.y < e.r * 0.5) { e.p.y = e.r * 0.5; e.v.y = Math.abs(e.v.y) * 0.3; } e.a += e.w * dt;
+      const k = 1 - Math.max(0, e.vida / e.d), s = e.vida <= 0 ? 0 : e.r * Math.min(1, 0.35 + k * 3.2) * (k < 0.55 ? 1 + k * 0.7 : 1.385 * Math.sqrt(Math.max(0, 1 - (k - 0.55) / 0.45))); // incha, sobe e some encolhendo
+      q.setFromAxisAngle(e.eixo, e.a); flocos.setMatrixAt(i, m4.compose(e.p, q, esc.setScalar(s))); bordas.setMatrixAt(i, m4.compose(e.p, q, esc.setScalar(s ? s + 0.012 : 0)));
     });
-    if (mexeu) cacos.instanceMatrix.needsUpdate = true;
+    if (mexeu) flocos.instanceMatrix.needsUpdate = bordas.instanceMatrix.needsUpdate = true;
   }
 
   // ---------- peças que nascem, animam e somem ----------
@@ -52,26 +81,34 @@ export function criarEfeitos(cena, camera) {
     nasce(o, 0.17, (k) => { o.quaternion.copy(camera.quaternion); o.rotateZ(gira); o.scale.setScalar(tam * (0.55 + 0.65 * Math.sqrt(k))); a.material.opacity = 1 - k * k; b.material.opacity = 1 - k; });
   }
 
-  // lua crescente para os arcos de corte: cauda laranja transparente → frente clara
-  const lua = (ang, larg, corA = '#ff7420', corB = '#ffe48c') => { const n = 26, P = [], C = [], I = [], cauda = new T.Color(corA), frente = new T.Color(corB); for (let i = 0; i <= n; i++) { const t = i / n, a = t * ang, w = larg * Math.sin(Math.PI * Math.min(1, t * 0.93 + 0.04)) ** 0.8; c.copy(cauda).lerp(frente, t ** 1.8); for (const [r, al] of [[1, 0.95], [1 - w * 0.35, 0.55], [1 - w, 0.03]]) { P.push(Math.cos(a) * r, 0, -Math.sin(a) * r); C.push(c.r, c.g, c.b, Math.min(1, al * 1.15) * t ** 0.75); } if (i) for (const j of [0, 1]) { const o = i * 3 + j; I.push(o - 3, o, o - 2, o, o + 1, o - 2); } } const l = new T.BufferGeometry(); l.setAttribute('position', new T.Float32BufferAttribute(P, 3)); l.setAttribute('color', new T.Float32BufferAttribute(C, 4)); l.setIndex(I); return l; };
-  const LUA = lua(2.6, 0.36), LUA2 = lua(2.2, 0.09), LUA_ACIDO = lua(2.8, 0.42, '#55661a', COR.bile), LUA2_ACIDO = lua(2.4, 0.12, '#55661a', COR.bile);
-  /** Arco que acompanha o golpe num plano inclinado em volta do lutador. Ângulos em radianos: 0 = à frente, positivo = esquerda (ou para cima, quando o plano está em pé). `cor: 'acido'` troca o laranja pelo ácido. */
-  function arco(lut, { incl, de, ate, raio, alto, cor }, forte) {
-    const o = new T.Group(), eixo = new T.Group(), a = new T.Mesh(cor ? LUA_ACIDO : LUA, veu({ vertexColors: true })), b = new T.Mesh(cor ? LUA2_ACIDO : LUA2, veu({ vertexColors: true })), s = Math.sign(ate - de); a.scale.set(1, 1, s); b.scale.set(1.16, 1, 1.16 * s); a.renderOrder = b.renderOrder = 4; eixo.add(a, b); eixo.rotation.x = incl; o.add(eixo);
-    nasce(o, forte ? 0.42 : 0.32, (k) => {
-      const v = 1 - (1 - Math.min(1, k * 1.7)) ** 3, x = de + (ate - de) * v; // x: onde está a frente do arco
-      o.position.set(lut.p.x, lut.p.y + alto, lut.p.z); o.rotation.y = lut.b.raiz.rotation.y - Math.PI / 2; a.rotation.y = x - 2.6 * s; b.rotation.y = x - 2.45 * s;
-      o.scale.setScalar(raio * (forte ? 1.12 : 1) * (0.92 + 0.12 * v)); a.material.opacity = b.material.opacity = 1 - Math.max(0, (k - 0.35) / 0.65) ** 1.3;
-    });
+  // lua crescente para os arcos de corte: cauda transparente → frente clara. `dentes`: borda serrilhada; `fora`: cor do fio de fora
+  const lua = (ang, larg, corA = '#ff7420', corB = '#ffe48c', { dentes = 0, fora = null } = {}) => { const n = 26, P = [], C = [], I = [], cauda = new T.Color(corA), frente = new T.Color(corB), fio = fora && new T.Color(fora); for (let i = 0; i <= n; i++) { const t = i / n, a = t * ang, w = larg * Math.sin(Math.PI * Math.min(1, t * 0.93 + 0.04)) ** 0.8 * (dentes && i % 2 ? 1 - dentes : 1); c.copy(cauda).lerp(frente, t ** 1.8); for (const [r, al] of [[dentes && i % 2 ? 1 + larg * dentes * 0.32 : 1, 0.95], [1 - w * 0.35, fio ? 0.95 : 0.55], [1 - w, 0.03]]) { const o = fio && al === 0.95 && r >= 1 ? fio : c; P.push(Math.cos(a) * r, 0, -Math.sin(a) * r); C.push(o.r, o.g, o.b, Math.min(1, al * 1.15) * t ** 0.75); } if (i) for (const j of [0, 1]) { const o = i * 3 + j; I.push(o - 3, o, o - 2, o, o + 1, o - 2); } } const l = new T.BufferGeometry(); l.setAttribute('position', new T.Float32BufferAttribute(P, 3)); l.setAttribute('color', new T.Float32BufferAttribute(C, 4)); l.setIndex(I); return l; };
+  /** Arco de cada natureza: [lua principal, fio externo]. */
+  const LUAS = {
+    fogo: [lua(2.6, 0.36), lua(2.2, 0.09)], pedra: [lua(2.4, 0.52, '#5a5048', '#ff9a5c'), lua(2.1, 0.16, '#6b625c', '#d8b79c')], acido: [lua(2.8, 0.44, '#55661a', COR.bile, { dentes: 0.5 }), lua(2.4, 0.14, '#55661a', COR.bile, { dentes: 0.6 })],
+    aco: [lua(2.5, 0.3, '#c8702a', '#fff0cf'), lua(2.2, 0.07, '#4f78a8', '#dcecff')], lamina: [lua(2.9, 0.17, '#a9adba', '#ffffff', { fora: COR.carmesim }), lua(2.5, 0.035, COR.sangue, COR.carmesim)], vapor: [lua(2.6, 0.34, '#d9863a', '#fff2d6'), lua(2.2, 0.09, '#b9ada0', '#fff6e2')],
+  };
+  /** Arco que acompanha o golpe num plano inclinado em volta do lutador. Ângulos em radianos: 0 = à frente, positivo = esquerda (ou para cima, quando o plano está em pé). `dobro`: outro arco espelhado, em X. */
+  function arco(lut, { incl, de, ate, raio, alto, dobro }, forte, estilo = 'fogo') {
+    for (const lado of dobro ? [1, -1] : [1]) {
+      const [L1, L2] = LUAS[estilo], o = new T.Group(), eixo = new T.Group(), a = new T.Mesh(L1, veu({ vertexColors: true })), b = new T.Mesh(L2, veu({ vertexColors: true })), s = Math.sign(ate - de) * lado, d0 = de * lado, d1 = ate * lado; a.scale.set(1, 1, s); b.scale.set(1.16, 1, 1.16 * s); a.renderOrder = b.renderOrder = 4; eixo.add(a, b); eixo.rotation.x = incl * lado; o.add(eixo);
+      nasce(o, (forte ? 0.42 : 0.32) * (estilo === 'lamina' ? 0.8 : 1), (k) => {
+        const v = 1 - (1 - Math.min(1, k * 1.7)) ** 3, x = d0 + (d1 - d0) * v; // x: onde está a frente do arco
+        o.position.set(lut.p.x, lut.p.y + alto, lut.p.z); o.rotation.y = lut.dir - Math.PI / 2; a.rotation.y = x - 2.6 * s; b.rotation.y = x - 2.45 * s;
+        o.scale.setScalar(raio * (forte ? 1.12 : 1) * (0.92 + 0.12 * v)); a.material.opacity = b.material.opacity = 1 - Math.max(0, (k - 0.35) / 0.65) ** 1.3;
+      });
+    }
   }
 
   // ---------- rastro do punho e do pé ----------
   class Rastro {
     constructor(cor, claro, n = 16) {
-      this.n = n; this.h = []; const g = this.g = new T.BufferGeometry(), C = new Float32Array(n * 8), I = [], a = new T.Color(cor), b = new T.Color(claro); g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 6), 3));
-      for (let i = 0; i < n; i++) { const t = 1 - i / (n - 1); c.copy(a).lerp(b, t ** 3); C.set([c.r, c.g, c.b, t ** 1.4 * 0.12, c.r, c.g, c.b, t ** 1.2 * 0.8], i * 8); if (i) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1); }
-      g.setAttribute('color', new T.BufferAttribute(C, 4)); g.setIndex(I); this.m = new T.Mesh(g, veu({ vertexColors: true })); this.m.frustumCulled = false; this.m.visible = false; this.m.renderOrder = 4; cena.add(this.m);
+      this.n = n; this.h = []; const g = this.g = new T.BufferGeometry(), I = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 6), 3));
+      for (let i = 1; i < n; i++) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
+      g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 8), 4)); g.setIndex(I); this.tinge(cor, claro); this.m = new T.Mesh(g, veu({ vertexColors: true })); this.m.frustumCulled = false; this.m.visible = false; this.m.renderOrder = 4; cena.add(this.m);
     }
+    /** Da cauda (`cor`) à frente (`claro`). */
+    tinge(cor, claro) { const n = this.n, C = this.g.attributes.color, a = new T.Color(cor), b = new T.Color(claro); for (let i = 0; i < n; i++) { const t = 1 - i / (n - 1); c.copy(a).lerp(b, t ** 3); C.array.set([c.r, c.g, c.b, t ** 1.4 * 0.12, c.r, c.g, c.b, t ** 1.2 * 0.8], i * 8); } C.needsUpdate = true; }
     /** Recebe o trecho [a, b] do membro ou null para apagar. */
     passo(par) {
       const h = this.h; if (par) { if (h.length) h.unshift([h[0][0].clone().lerp(par[0], 0.5), h[0][1].clone().lerp(par[1], 0.5)]); h.unshift(par); } else h.splice(-2); h.length = Math.min(h.length, this.n); this.m.visible = h.length > 2; if (!this.m.visible) return;
@@ -95,8 +132,8 @@ export function criarEfeitos(cena, camera) {
     }
   }
 
-  // ---------- Impacto Terrestre: onda de choque em cone, com rachaduras em brasa e lajes que se erguem do chão ----------
-  const LAJE = new T.CylinderGeometry(0.42, 0.6, 1, 5, 1).toNonIndexed(), TINTA = new T.MeshBasicMaterial({ color: '#0c0e18', side: T.BackSide, fog: false }); LAJE.computeVertexNormals();
+  // ---------- Impacto Terrestre: onda de choque em cone, com rachaduras em brasa e espinhos de pedra que se erguem do chão ----------
+  const LAJE = new T.CylinderGeometry(0.1, 0.6, 1, 5, 1).toNonIndexed(), TINTA = new T.MeshBasicMaterial({ color: '#0c0e18', side: T.BackSide, fog: false }); LAJE.computeVertexNormals();
   const RADIAL = V(), LADO = V(), q2 = new T.Quaternion();
   /** `cone` = { alcance, abertura } (meia abertura em radianos). `aoPassar(frente)` recebe a distância já percorrida e devolve true quando não há mais nada a atingir. */
   function terremoto(de, dir, cone, aoPassar) {
@@ -156,6 +193,16 @@ export function criarEfeitos(cena, camera) {
 
   const limitaK = (x) => Math.min(1, Math.max(0, x));
 
+  // ---------- formas dos efeitos próprios de cada natureza ----------
+  const BOLA = new T.IcosahedronGeometry(1, 1), OCTA = new T.OctahedronGeometry(1, 0), ROCHA = facetas(new T.DodecahedronGeometry(1, 0)), PLACA = facetas(new T.CylinderGeometry(0.95, 1.15, 0.36, 6, 1).rotateX(Math.PI / 2).rotateZ(0.2)), AGULHA = facetas(new T.ConeGeometry(0.09, 0.62, 4, 1)), COLUNA = new T.CylinderGeometry(0.55, 1, 1, 6, 1, true).translate(0, 0.5, 0), BRILHO = new T.OctahedronGeometry(1, 0), SULCO = new T.PlaneGeometry(0.26, 0.5).rotateX(-Math.PI / 2);
+  const VERDES = ['#c4d650', '#93a836', '#6f8428'], CORPO = [['Hips', 'Spine2', 0.3], ['Spine2', 'Head', 0.24], ['Head', null, 0.18], ...['Left', 'Right'].flatMap((l) => [[l + 'Arm', l + 'ForeArm', 0.13], [l + 'ForeArm', l + 'Hand', 0.12], [l + 'UpLeg', l + 'Leg', 0.18], [l + 'Leg', l + 'Foot', 0.14], [l + 'Foot', l + 'ToeBase', 0.1]])];
+  /** Símbolo tóxico: três lâminas em volta de um miolo hexagonal. */
+  const TOXICO = (() => { const fs = []; for (let i = 0; i < 3; i++) { const a = i * 2.094 + 1.571, s = new T.Shape(), em = (r, d) => [Math.cos(a + d) * r, Math.sin(a + d) * r]; s.moveTo(...em(0.34, -0.42)); s.lineTo(...em(1, -0.52)); s.lineTo(...em(1.12, 0)); s.lineTo(...em(1, 0.52)); s.lineTo(...em(0.34, 0.42)); fs.push(s); } const m = new T.Shape(); for (let i = 0; i < 6; i++) m[i ? 'lineTo' : 'moveTo'](Math.cos(i * 1.047) * 0.21, Math.sin(i * 1.047) * 0.21); fs.push(m); return new T.ShapeGeometry(fs); })();
+  /** Rachaduras curtas no chão, em zigue-zague, que abrem do ponto da pancada. */
+  function racha(p, raio, cor) { const P = [], I = [], n = 7; for (let k = 0; k < n; k++) { let a = (k + Math.random() * 0.6) / n * 6.283, r = 0.08; for (let j = 0; j < 5; j++) { const l = 0.1 * (1 - j / 4.4), b = P.length / 3; P.push(Math.sin(a) * r - Math.cos(a) * l, 0, Math.cos(a) * r + Math.sin(a) * l, Math.sin(a) * r + Math.cos(a) * l, 0, Math.cos(a) * r - Math.sin(a) * l); if (j) I.push(b - 2, b - 1, b, b, b - 1, b + 1); r += raio / 4.6 * (0.8 + Math.random() * 0.4); a += (Math.random() - 0.5) * 0.5; } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); const m = new T.Mesh(g, veu({ color: '#1d1714' })), b = new T.Mesh(g, luz({ color: cor })); b.position.y = 0.006; m.add(b); m.position.set(p.x, 0.034, p.z); m.renderOrder = 1; b.renderOrder = 2; m.userData.proprio = true; nasce(m, 1.1, (k) => { const s = Math.min(1, k * 12); m.scale.set(s, 1, s); m.material.opacity = 0.75 * (1 - limitaK((k - 0.5) / 0.5)); b.material.opacity = 0.9 * (1 - limitaK(k / 0.45)); }); }
+  /** Corte limpo no ponto atingido: um losango fino, prata com sombra carmesim. */
+  function talho(p, dir, tam) { const o = new T.Group(), a = new T.Mesh(BRILHO, luz({ color: '#ffffff' })), b = new T.Mesh(BRILHO, veu({ color: COR.carmesim })), g = Math.random() * 3.14; a.renderOrder = 7; b.renderOrder = 6; o.add(a, b); o.position.copy(p); nasce(o, 0.16, (k) => { o.quaternion.copy(camera.quaternion); o.rotateZ(g); const s = tam * (0.5 + 0.7 * Math.sqrt(k)); a.scale.set(0.035 * (1 - k), s, 0.01); b.scale.set(0.09 * (1 - k), s * 0.92, 0.01); a.material.opacity = b.material.opacity = 1 - k * k; }); }
+
   // ---------- presos ao lutador ----------
   /** Escudo hexagonal translúcido. */
   function escudo(pai) {
@@ -176,11 +223,22 @@ export function criarEfeitos(cena, camera) {
   }
 
   return {
-    estilhaca, anel, clarao, arco, Rastro, onda, terremoto, poca, pocas, escudo, sombra,
-    /** Impacto completo de golpe. */
-    impacto(p, dir, forte) {
+    estilhaca, pedras: pedras.solta, centelhas: centelhas.solta, vapor, anel, clarao, arco, Rastro, onda, terremoto, poca, pocas, escudo, sombra,
+    /** Impacto completo de golpe: laranja e dourado, mais o material de quem bateu. */
+    impacto(p, dir, forte, estilo = 'fogo') {
       clarao(p, forte ? COR.forte : COR.golpe, forte ? 0.95 : 0.7); anel(p, forte ? COR.forte : COR.golpe, 0.15, forte ? 1.35 : 0.85, forte ? 0.4 : 0.28); if (forte) anel(p, COR.claro, 0.1, 1.15, 0.3, { lados: 8, fino: true });
-      estilhaca(p, forte ? 26 : 13, [COR.golpe, COR.forte, COR.claro, '#ff6a3c'], { f: forte ? 8 : 6, t: forte ? 0.2 : 0.14, dir, alonga: 1.6, d: 0.45, g: 5 });
+      estilhaca(p, (forte ? 26 : 13) - (estilo === 'fogo' ? 0 : 5), [COR.golpe, COR.forte, COR.claro, '#ff6a3c'], { f: forte ? 8 : 6, t: forte ? 0.2 : 0.14, dir, alonga: 1.6, d: 0.45, g: 5 }); const n = forte ? 1.7 : 1;
+      if (estilo === 'pedra') pedras.solta(p, 7 * n, ['#8a837e', COR.rocha, '#a59a90', COR.argila], { f: 5.5, t: 0.13, dir, d: 0.7, g: 14 });
+      else if (estilo === 'acido') estilhaca(p, 8 * n, [COR.acido, COR.bile, COR.lodo], { f: 4.5, t: 0.13, dir, d: 0.6, g: 10, alonga: 0.8 });
+      else if (estilo === 'aco') centelhas.solta(p, 11 * n, ['#fff3d2', COR.aco, '#d9e6f5', COR.forte], { f: 8.5, t: 0.13, dir, d: 0.35, g: 9, alonga: 1.2 });
+      else if (estilo === 'vapor') vapor(p, dir, 3 * n, { f: 3.4, r: 0.13, d: 0.6, abre: 0.6, atrito: 3.4, quente: 0.35 });
+      else if (estilo === 'lamina') { talho(p, dir, forte ? 1.5 : 1.05); estilhaca(p, 8 * n, [COR.prata, COR.carmesim, '#b9bec9'], { f: 7.5, t: 0.13, dir, d: 0.38, g: 3, alonga: 2.4 }); }
+    },
+    talho,
+    /** Golpe que atinge o chão: anel poligonal, rachaduras curtas e pedras. */
+    pancada(p, raio, estilo = 'fogo') {
+      const pedra = estilo === 'pedra'; anel(p, pedra ? COR.argila : COR.golpe, 0.3, raio, 0.42, { chao: true }); anel(p, COR.claro, 0.2, raio * 0.72, 0.3, { chao: true, lados: 8 }); racha(p, raio * 0.92, pedra ? COR.argila : COR.golpe); pedras.solta(V(p.x, 0.15, p.z), pedra ? 16 : 8, ['#8a837e', COR.rocha, '#a59a90'], { f: 6.5, cima: 2.6, t: 0.16, d: 0.75, g: 15, raio: 0.3 });
+      estilhaca(V(p.x, 0.12, p.z), 14, [COR.poeira, '#8a7a6a', '#c2ad93'], { f: 4.6, g: 2.5, t: 0.16, d: 0.6, cima: 0.8, raio: 0.4 });
     },
     /** Golpe que bate na armadura do Bruto e não o interrompe: lascas de pedra e um hexágono de argila. */
     couraca(p, dir) { anel(p, COR.argila, 0.25, 1.05, 0.3); anel(p, COR.claro, 0.15, 0.7, 0.22, { fino: true }); estilhaca(p, 12, ['#7b746f', COR.rocha, '#8f8780', COR.argila], { f: 5.5, t: 0.15, dir, d: 0.55, g: 9 }); },
@@ -193,7 +251,7 @@ export function criarEfeitos(cena, camera) {
     /** Baluarte: o escudo engole a pancada. O hexágono fecha e os cacos correm para dentro dele. */
     absorve(p, dir, d) {
       const n = 10 + Math.round(d); anel(p, COR.energia, 1.5, 0.3, 0.34); anel(p, COR.gelo, 1.1, 0.2, 0.42, { fino: true });
-      for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * 0.4, r = 0.75 + Math.random() * 0.55, o = V(dir.z * Math.cos(a), Math.sin(a), -dir.x * Math.cos(a)); estilhaca(p.clone().addScaledVector(o, r).addScaledVector(dir, -0.25), 1, [COR.energia, COR.gelo, '#8fd8ff'], { f: 0.1, g: 0, t: 0.13, d: 0.3, raio: 0.02, alonga: 1.6 }); lista[prox].v.copy(o).multiplyScalar(-r * 4.2).addScaledVector(dir, 0.8); }
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * 0.4, r = 0.75 + Math.random() * 0.55, o = V(dir.z * Math.cos(a), Math.sin(a), -dir.x * Math.cos(a)); estilhaca(p.clone().addScaledVector(o, r).addScaledVector(dir, -0.25), 1, [COR.energia, COR.gelo, '#8fd8ff'], { f: 0.1, g: 0, t: 0.13, d: 0.3, raio: 0.02, alonga: 1.6 }); cacos.ultimo.v.copy(o).multiplyScalar(-r * 4.2).addScaledVector(dir, 0.8); }
     },
     /** Proa da investida: cunha de luz à frente do escudo, riscos que ficam para trás e poeira dos pés. Some quando a corrida acaba. */
     proa(lut) {
@@ -217,13 +275,92 @@ export function criarEfeitos(cena, camera) {
         itens.forEach((m, i) => { const a = i / 6 * 6.283 + t * 5.5; m.position.set(Math.cos(a) * 0.46, Math.sin(a * 2 + t * 4) * 0.05, Math.sin(a) * 0.46); m.quaternion.copy(o.quaternion).invert().multiply(camera.quaternion); m.rotateZ(t * 4 + i); m.material.opacity = op; }); o.visible = op > 0;
       });
     },
+    /** Escapamentos do Autômato soltando vapor aos poucos; com pressão, sai mais, mais quente e com fagulhas. */
+    escapa(b, forca, quente) { const p = V(), d = V(); for (const [i, k] of b.bocas.entries()) if (Math.random() < forca * (i ? 0.7 : 1)) { b.boca(k, p, d); vapor(p, d, 1, { f: 0.9 + quente * 0.8, r: i ? 0.07 : 0.1, d: 1.1, abre: 0.25, quente: 0.15 + quente * 0.85 }); if (quente && Math.random() < quente) estilhaca(p, 1, [COR.ambar, COR.brasa], { f: 1.6, g: -1, t: 0.06, d: 0.5, dir: d }); } },
+    /** Pressão Constante: a esquiva deixa uma nuvem no lugar em que ele estava e um anel do vapor para cada carga acumulada. */
+    pressao(lut, onde, n) {
+      vapor(V(onde.x, 0.9, onde.z), V(0, 0.15, 0), 16, { f: 2.4, r: 0.24, d: 1.1, abre: 1, sobe: 0.7, atrito: 2.6, quente: 0.45, raio: 0.5 }); for (let i = 0; i < n; i++) anel(V(lut.p.x, 0, lut.p.z), i % 2 ? COR.vapor : COR.ambar, 0.3, 1.1 + i * 0.4, 0.4 + i * 0.09, { chao: true, fino: i > 0 });
+      const p = V(), d = V(); for (const k of lut.b.bocas) { lut.b.boca(k, p, d); vapor(p, d, 3, { f: 3, r: 0.11, quente: 0.8 }); estilhaca(p, 4, [COR.ambar, COR.vapor, COR.brasa], { f: 4, g: 2, t: 0.09, dir: d, d: 0.45, alonga: 1.6 }); }
+    },
+    /** Caldeira acumulando antes do jato: vapor escapa rente ao chão. */
+    caldeira(b) { const p = V(), d = V(); for (const k of b.bocas) { b.boca(k, p, d); vapor(p, d, 1, { f: 2.2, r: 0.09, d: 0.5, quente: 0.7 }); estilhaca(p, 1, [COR.ambar, COR.brasa], { f: 2.4, g: 0, t: 0.07, d: 0.3, dir: d }); } },
+    /** Jato Propulsor, a partida: explosão de vapor pelos bocais das costas. */
+    jato(lut, dir) {
+      const p = V(), d = V(), tras = dir.clone().negate(); for (const k of lut.b.bocas) { lut.b.boca(k, p, d); clarao(p, COR.ambar, 0.8); d.lerp(tras, 0.35).normalize(); vapor(p, d, 12, { f: 7, r: 0.2, d: 0.9, abre: 0.4, atrito: 4, sobe: 1.4, quente: 0.6 }); estilhaca(p, 9, [COR.ambar, COR.brasa, COR.vapor], { f: 9, g: 1, t: 0.15, dir: d, d: 0.4, alonga: 2.6 }); }
+      anel(lut.p, COR.ambar, 0.4, 2.5, 0.42, { chao: true }); anel(lut.p, COR.vapor, 0.3, 1.8, 0.5, { chao: true, fino: true }); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; vapor(V(lut.p.x + Math.cos(a) * 0.5, 0.15, lut.p.z + Math.sin(a) * 0.5), V(Math.cos(a), 0.1, Math.sin(a)), 1, { f: 4.5, r: 0.2, d: 0.8, abre: 0.15, atrito: 3.4, sobe: 0.5, quente: 0.25 }); }
+    },
+    /** Rastro do jato durante o voo. */
+    voo(lut) { const p = V(), d = V(); for (const k of lut.b.bocas) { lut.b.boca(k, p, d); vapor(p, d, 1, { f: 3.4, r: 0.15, d: 0.7, abre: 0.3, atrito: 3, quente: 0.55 }); estilhaca(p, 1, [COR.ambar, COR.brasa], { f: 5, g: 0, t: 0.12, d: 0.25, dir: d, alonga: 3 }); } },
+    /** O pisão: chão estilhaçado em laranja e uma coroa de vapor que sobe com o inimigo. */
+    pisao(p, raio) {
+      const o = V(p.x, 0.2, p.z); clarao(V(p.x, 0.4, p.z), COR.forte, 1.8); anel(p, COR.golpe, 0.4, raio * 1.15, 0.45, { chao: true }); anel(p, COR.claro, 0.3, raio * 0.85, 0.35, { chao: true, lados: 8 }); anel(p, COR.ambar, 0.2, raio * 1.35, 0.6, { chao: true, fino: true }); estilhaca(o, 34, [COR.golpe, COR.forte, COR.claro, COR.rocha], { f: 8.5, cima: 3, t: 0.2, d: 0.65, g: 13, raio: 0.35, alonga: 1.2 });
+      for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, d = V(Math.cos(a), 0.3, Math.sin(a)); vapor(V(p.x + d.x * 0.7, 0.2, p.z + d.z * 0.7), d, 1, { f: 5, r: 0.24, d: 0.95, abre: 0.12, atrito: 3.2, sobe: 1.8, quente: 0.5 }); } estilhaca(V(p.x, 0.1, p.z), 18, [COR.poeira, '#8a7a6a', '#c2ad93'], { f: 5, g: 2.5, t: 0.16, d: 0.6, cima: 0.8, raio: 0.4 });
+    },
+    // ---- Bruto
+    /** Micro-onda de poeira da Massa Inercial, no ponto em que ele foi atingido. */
+    microonda(p) { const m = new T.Mesh(BOLA, veu({ color: '#9a8f86' })), n = new T.Mesh(BOLA, luz({ color: COR.argila, wireframe: true })); m.add(n); m.position.copy(p); nasce(m, 0.2, (k) => { m.scale.setScalar(0.25 + 1.05 * (1 - (1 - k) ** 2)); m.material.opacity = 0.32 * (1 - k); n.material.opacity = 0.7 * (1 - k); }); },
+    /** Pedras que levitam em volta dele enquanto a habilidade carrega. */
+    levita(lut, dur) { const n = 11, m = new T.InstancedMesh(ROCHA, chapado({ vertexColors: true, opacity: 1, depthWrite: true }), n), b = Array.from({ length: n }, (_, i) => ({ a: i / n * 6.283 + Math.random() * 0.4, r: 0.95 + Math.random() * 0.75, s: 0.09 + Math.random() * 0.13, h: 0.7 + Math.random() * 1.5, w: 2 + Math.random() * 4 })); m.frustumCulled = false; b.forEach((_, i) => m.setColorAt(i, c.set(['#8a837e', COR.rocha, '#a59a90', COR.argila][i % 4]))); nasce(m, dur, (k) => { const sobe = k ** 0.7, cai = Math.max(0, (k - 0.86) / 0.14); b.forEach((e, i) => { q.setFromEuler(new T.Euler(k * e.w, e.a, k * e.w * 0.7)); const s = e.s * Math.min(1, k * 7); m.setMatrixAt(i, m4.compose(V(lut.p.x + Math.sin(e.a + k * 0.6) * e.r, (e.h * sobe) * (1 - cai) + 0.06, lut.p.z + Math.cos(e.a + k * 0.6) * e.r), q, esc.setScalar(s))); }); m.instanceMatrix.needsUpdate = true; }); },
+    /** Erupção de Falha: a laje arrancada do chão voa para a frente e estoura em estilhaços. `aoPassar(frente)` como em `terremoto`. */
+    laje(de, dir, alcance, aoPassar) {
+      const o = new T.Group(), g = new T.Group(), base = Math.atan2(dir.x, dir.z), pedra = new T.Mesh(PLACA, chapado({ vertexColors: true, color: '#8d8883', opacity: 1, depthWrite: true })), traco = new T.Mesh(PLACA, TINTA.clone()), fio = new T.Mesh(PLACA, luz({ color: COR.golpe })); traco.scale.setScalar(1.05); fio.scale.set(1.02, 1.02, 0.4); g.add(pedra, traco, fio); o.add(g); o.rotation.y = base; let passou = false, quebrou = false; racha(de, 1.1, COR.argila); pedras.solta(V(de.x, 0.2, de.z), 14, ['#8a837e', COR.rocha, COR.argila], { f: 6, cima: 2.6, t: 0.15, d: 0.7, g: 14, dir });
+      nasce(o, 0.62, (k) => { const t = k * 0.62, x = Math.min(alcance, t * 14); o.position.set(de.x + dir.x * x, 0, de.z + dir.z * x); g.position.y = 0.95 + Math.sin(Math.min(1, t * 6) * 1.57) * 0.25; g.rotation.set(0.25 + t * 5, 0, 0.12); fio.material.opacity = 0.5; if (!passou && k > 0) passou = aoPassar(x); if (!quebrou && (x >= alcance * 0.98 || passou === 'bateu')) { quebrou = true; o.visible = false; const p = V(o.position.x, 1.1, o.position.z); clarao(p, COR.forte, 1.5); anel(p, COR.golpe, 0.3, 1.9, 0.36); pedras.solta(p, 24, ['#8a837e', COR.rocha, '#a59a90', COR.argila], { f: 9, t: 0.2, d: 0.7, g: 12, dir, raio: 0.4 }); estilhaca(p, 26, [COR.golpe, COR.forte, COR.claro, COR.argila], { f: 10, t: 0.22, dir, alonga: 1.8, d: 0.5, g: 5, raio: 0.35 }); } });
+    },
+    /** Sulcos que os pés dele abrem no chão ao se arrastar. */
+    sulco(b) { for (const l of ['Left', 'Right']) { const p = V(); b.osso(l + 'ToeBase', p); const m = new T.Mesh(SULCO, veu({ color: '#2a2420' })); m.position.set(p.x, 0.03, p.z); m.rotation.y = b.raiz.rotation.y + (Math.random() - 0.5) * 0.3; m.renderOrder = 1; nasce(m, 1.6, (k) => { m.material.opacity = 0.7 * (1 - limitaK((k - 0.5) / 0.5)); }); estilhaca(V(p.x, 0.08, p.z), 1, [COR.poeira, '#c2ad93'], { f: 2, g: 3, t: 0.13, d: 0.45, cima: 1.4 }); } },
+    /** Bateu na borda da arena e voltou. */
+    parede(p, dir) { const o = V(p.x, 1.4, p.z); clarao(o, COR.forte, 1.3); anel(o, COR.golpe, 0.3, 1.8, 0.4); racha(p, 1.5, COR.golpe); pedras.solta(o, 18, ['#a59a90', COR.poeira, COR.rocha], { f: 7, t: 0.16, dir, d: 0.7, g: 13, raio: 0.4 }); },
+    // ---- Séptico
+    /** Agulha dorsal: sobe das costas e mergulha no alvo. `alvo()` devolve a posição dele; `aoChegar(p)` acontece no fim do voo. */
+    agulha(de, alvo, dur, i, aoChegar) { const o = new T.Group(), a = new T.Mesh(AGULHA, chapado({ vertexColors: true, color: COR.acido, opacity: 1, depthWrite: true })), b = new T.Mesh(AGULHA, TINTA.clone()); b.scale.set(1.35, 1.04, 1.35); o.add(a, b); const topo = de.clone().add(V((i - 1) * 0.55, 1.25 + (i === 1 ? 0.3 : 0), 0)), fim = V(), ant = de.clone(), p = V(); let travou = false; nasce(o, dur, (k, dt) => { if (k < 0.6 || !travou) { fim.copy(alvo()); travou = k >= 0.6; } const u = 1 - k; p.copy(de).multiplyScalar(u * u).addScaledVector(topo, 2 * u * k).addScaledVector(fim, k * k); o.position.copy(p); if (p.distanceToSquared(ant) > 1e-6) o.quaternion.setFromUnitVectors(Y, esc.copy(p).sub(ant).normalize()); ant.copy(p); if (dt) estilhaca(p, 1, [COR.acido, COR.bile], { f: 0.7, g: 0, t: 0.1, d: 0.25, raio: 0.04 }); }, () => aoChegar(p)); },
+    /** A agulha detona dentro da poça. */
+    detona(p) { clarao(p, COR.bile, 1.1); anel(p, COR.acido, 0.2, 1.5, 0.36); vapor(p, V(0, 0.4, 0), 7, { f: 3, r: 0.2, d: 0.7, abre: 1, atrito: 3, cor: VERDES }); estilhaca(p, 14, [COR.acido, COR.bile, COR.lodo], { f: 6.5, t: 0.17, d: 0.6, g: 11, cima: 1.4, alonga: 1 }); },
+    /** Ruptura Séptica: coluna de veneno que irrompe do chão. */
+    coluna(p, atraso, aoSubir) { const o = new T.Group(), n = 5, ms = Array.from({ length: n }, (_, i) => { const m = new T.Mesh(COLUNA, veu({ color: [COR.lodo, COR.acido, COR.bile, COR.acido, COR.lodo][i] })); m.rotation.y = i * 0.7; o.add(m); return m; }); o.position.set(p.x, 0, p.z); anel(p, COR.acido, 1.3, 0.5, atraso, { chao: true }); anel(p, COR.bile, 1, 0.3, atraso, { chao: true, fino: true }); let foi = false; nasce(o, atraso + 0.6, (k) => { const t = k * (atraso + 0.6) - atraso, x = limitaK(t / 0.6); o.visible = t > 0; if (t > 0 && !foi) { foi = true; clarao(V(p.x, 0.6, p.z), COR.bile, 1.6); anel(p, COR.acido, 0.4, 2.2, 0.45, { chao: true }); racha(p, 1.4, COR.lodo); for (let y = 0.2; y < 3.2; y += 0.5) estilhaca(V(p.x, y, p.z), 6, [COR.acido, COR.bile, COR.lodo], { f: 5, cima: 3, t: 0.18, d: 0.8, g: 12, raio: 0.4, alonga: 1 }); vapor(V(p.x, 0.8, p.z), V(0, 1, 0), 12, { f: 4, r: 0.26, d: 0.9, abre: 0.6, atrito: 2.6, cor: VERDES }); aoSubir(); } const s = 1 - (1 - Math.min(1, t / 0.12)) ** 2; ms.forEach((m, i) => { const r = (0.95 - i * 0.15) * (1 - x * 0.75); m.scale.set(r, (3.4 - i * 0.35) * s * (1 - x * 0.25), r); m.rotation.y += 0.09 * (i % 2 ? 1 : -1); m.material.opacity = 0.75 * (1 - x) ** 1.2; }); }); },
+    /** Terceira marca: o símbolo tóxico estoura no alvo em nuvem prismática. */
+    ruptura(lut) { const o = new T.Group(), a = new T.Mesh(TOXICO, veu({ color: COR.bile })), b = new T.Mesh(TOXICO, veu({ color: '#2c3417' })), d = V(); b.scale.setScalar(1.16); b.position.z = -0.02; o.add(b, a); a.renderOrder = b.renderOrder = 6; nasce(o, 0.5, (k) => { lut.b.osso('Spine2', d); o.position.copy(d); o.quaternion.copy(camera.quaternion); o.position.addScaledVector(V(0, 0, 1).applyQuaternion(camera.quaternion), 0.9); const s = k < 0.2 ? 0.4 + k * 4 : 1.2 + (k - 0.2) * 0.35; o.scale.setScalar(s * 0.62); o.rotateZ(k * 0.7); a.material.opacity = b.material.opacity = 1 - limitaK((k - 0.4) / 0.6); }); lut.b.osso('Spine2', d); vapor(d, V(0, 0.3, 0), 12, { f: 3.2, r: 0.2, d: 0.85, abre: 1, atrito: 3, cor: VERDES, raio: 0.3 }); estilhaca(d, 18, [COR.acido, COR.bile, COR.lodo], { f: 5, t: 0.15, d: 0.8, g: 11, raio: 0.35, alonga: 0.9 }); anel(d, COR.acido, 0.3, 1.5, 0.4); },
+    /** Preparação ácida: gotas escorrem da garra. */
+    goteja(p, n = 2) { estilhaca(p, n, [COR.acido, COR.bile, COR.lodo], { f: 1.2, g: 9, t: 0.11, d: 0.5, raio: 0.16, cima: 0.1 }); },
+    // ---- Vanguarda
+    /** Escudo carregado: o anel hexagonal salta para a frente da face do escudo. */
+    carrega(p, dir) { for (const [r, d, cor] of [[0.75, 0, COR.aco], [0.55, 0.05, COR.gelo], [0.95, 0.1, COR.energia]]) { const m = new T.Mesh(HEXF, luz({ color: cor })); m.renderOrder = 5; nasce(m, 0.34 + d, (k) => { m.position.copy(p).addScaledVector(dir, 0.12 + k * 0.5); m.rotation.y = Math.atan2(dir.x, dir.z); m.scale.setScalar(r * (0.7 + 0.5 * k)); m.material.opacity = (1 - k) ** 1.2; }); } centelhas.solta(p, 14, [COR.aco, COR.gelo, '#fff3d2'], { f: 6, t: 0.12, dir, d: 0.4, g: 4, alonga: 1.2 }); },
+    /** Contra-Pulso: ondas hexagonais que saem da face do escudo. */
+    pulso(p, dir, alcance) { for (let i = 0; i < 4; i++) { const m = new T.Mesh(i % 2 ? HEXF : HEX, luz({ color: [COR.energia, COR.gelo, COR.aco, COR.energia][i] })), at = i * 0.035; m.renderOrder = 5; nasce(m, 0.4 + at, (k) => { const t = Math.max(0, k * (0.4 + at) - at) / 0.4; m.visible = t > 0; m.position.copy(p).addScaledVector(dir, t * alcance * 0.85); m.rotation.y = Math.atan2(dir.x, dir.z); m.scale.setScalar(0.5 + t * 1.55); m.material.opacity = (1 - t) ** 1.1; }); } clarao(p, COR.gelo, 1.3); anel(p, COR.energia, 0.5, alcance, 0.45, { chao: true }); centelhas.solta(p, 22, [COR.aco, COR.gelo, COR.energia], { f: 11, t: 0.15, dir, d: 0.42, g: 1, alonga: 1.8 }); },
+    /** Guarda rompida: o hexágono estilhaça. */
+    quebraGuarda(p, dir) { anel(p, COR.energia, 0.5, 1.6, 0.4, { fino: true }); clarao(p, COR.gelo, 1.4); estilhaca(p, 26, [COR.energia, COR.gelo, '#8fd8ff', '#ffffff'], { f: 8, t: 0.24, dir, d: 0.7, g: 8, raio: 0.6 }); },
+    /** Aparo: a estrela no ponto do contato e o hexágono que abre. */
+    apara(p, dir, cor = COR.energia) { clarao(p, cor, 1.35); anel(p, cor, 0.2, 1.7, 0.4); anel(p, COR.claro, 0.15, 1.15, 0.3, { fino: true }); centelhas.solta(p, 16, [cor, '#ffffff', COR.gelo], { f: 9, t: 0.13, dir, d: 0.4, g: 5, alonga: 1.8 }); },
+    // ---- Laminar
+    /** Pós-imagem geométrica: o corpo em octaedros, parado onde estava. */
+    fantasma(b, cores = [COR.carmesim, '#6d707c'], dur = 0.34, op = 0.55) { const n = CORPO.length, m = new T.InstancedMesh(OCTA, veu({ color: '#ffffff' }), n), x = V(), y = V(), v = V(); CORPO.forEach(([de, ate, r], i) => { b.osso(de, x); if (ate) b.osso(ate, y); else y.copy(x).add(V(0, 0.34, 0)); v.copy(y).sub(x); const L = v.length() || 0.1; q.setFromUnitVectors(Y, v.divideScalar(L)); m.setMatrixAt(i, m4.compose(x.lerp(y, 0.5), q, esc.set(r, L * 0.62, r))); m.setColorAt(i, c.set(cores[i % cores.length])); }); m.frustumCulled = false; m.renderOrder = 2; nasce(m, dur, (k) => { m.material.opacity = op * (1 - k) ** 1.3; }); },
+    /** Clarão carmesim que corre pelo fio das lâminas, do punho à ponta. */
+    fio(b) { const o = new T.Group(), a = V(), d = V(), par = ['Left', 'Right'].map((l) => { const f = new T.Mesh(BRILHO, luz({ color: '#ff5a62' })), r = new T.Mesh(BRILHO, luz({ color: COR.carmesim })); o.add(f, r); return [l, f, r]; }); nasce(o, 0.3, (k) => { const v = Math.min(1, k / 0.35); for (const [l, f, r] of par) { b.gume(l, a, d); const L = a.distanceTo(d), dir = d.clone().sub(a).normalize(); q.setFromUnitVectors(Y, dir); f.position.copy(a).lerp(d, v); f.quaternion.copy(q); f.scale.set(0.13, 0.26, 0.13); f.material.opacity = 1 - limitaK((k - 0.3) / 0.4); r.position.copy(a).lerp(d, v * 0.5); r.quaternion.copy(q); r.scale.set(0.05, L * v * 0.52 + 0.01, 0.05); r.material.opacity = 0.9 * (1 - k); } }); },
+    /** Passos com o Fio de Navalha: triângulos que ficam no chão. */
+    pegada(p, dir) { for (let i = 0; i < 2; i++) { const m = new T.Mesh(LASCA, veu({ color: i ? '#7b7e8a' : COR.carmesim })); m.rotation.set(-Math.PI / 2, 0, Math.atan2(-dir.x, -dir.z) + (Math.random() - 0.5) * 0.7); m.position.set(p.x + (Math.random() - 0.5) * 0.25, 0.035 + i * 0.004, p.z + (Math.random() - 0.5) * 0.25); const s = 0.1 + Math.random() * 0.09; m.renderOrder = 2; nasce(m, 0.5, (k) => { m.scale.setScalar(s * (1 + k * 0.4)); m.material.opacity = 0.85 * (1 - k); }); } },
+    /** Sangramento metálico: lascas de prata e carmesim que caem. */
+    sangra(p) { const o = V(p.x, p.y + 1.1 + Math.random() * 0.6, p.z); estilhaca(o, 4, [COR.carmesim, COR.sangue, COR.prata], { f: 1.8, g: 9, t: 0.1, d: 0.5, raio: 0.28, cima: 0.3, alonga: 1 }); },
+    /** Marca da Execução Carmesim: um X aberto no chão, que espera alguns quadros. */
+    marcaX(p, dir, raio, espera) { const b = Math.atan2(dir.x, dir.z); for (const s of [1, -1]) { const m = new T.Mesh(BRILHO, luz({ color: COR.carmesim })), n = new T.Mesh(BRILHO, luz({ color: '#ffffff' })); n.scale.set(0.4, 1, 0.4); m.add(n); m.position.set(p.x, 0.06, p.z); m.rotation.set(Math.PI / 2, 0, -(b + s * 0.75)); m.renderOrder = 4; nasce(m, espera + 0.25, (k) => { const t = k * (espera + 0.25), v = Math.min(1, t / 0.05); m.scale.set(0.12, raio * v, 0.12); m.material.opacity = n.material.opacity = t < espera ? 1 : 1 - (t - espera) / 0.25; }); } estilhaca(V(p.x, 0.15, p.z), 14, [COR.prata, '#b9bec9', COR.carmesim], { f: 6, cima: 1.6, t: 0.14, d: 0.4, g: 9, alonga: 2 }); },
+    /** O dano da Execução: triângulos vermelhos que explodem do corte. */
+    execucao(p, raio) { const o = new T.Group(), n = 18, ts = Array.from({ length: n }, (_, i) => { const m = new T.Mesh(LASCA, luz({ color: i % 3 ? COR.carmesim : '#ff7a7f' })), a = i / n * 6.283, r = 0.5 + Math.random() * 0.5; m.userData = { a, r, h: 0.4 + Math.random() * 1.7, s: 0.16 + Math.random() * 0.2, g: Math.random() * 6 }; o.add(m); return m; }); o.position.set(p.x, 0, p.z); nasce(o, 0.5, (k) => { const v = 1 - (1 - k) ** 3; for (const m of ts) { const u = m.userData; m.position.set(Math.sin(u.a) * u.r * raio * v, u.h * v + 0.15, Math.cos(u.a) * u.r * raio * v); m.quaternion.copy(camera.quaternion); m.rotateZ(u.g + k * 3); m.scale.setScalar(u.s * (1 - k * 0.6)); m.material.opacity = 1 - k * k; } }); clarao(V(p.x, 0.9, p.z), COR.carmesim, 2.1); anel(p, COR.carmesim, 0.4, raio * 1.1, 0.42, { chao: true }); anel(p, COR.prata, 0.3, raio * 0.8, 0.32, { chao: true, fino: true }); estilhaca(V(p.x, 0.5, p.z), 34, [COR.carmesim, '#ff7a7f', COR.sangue, COR.prata], { f: 11, cima: 1.8, t: 0.24, d: 0.55, g: 7, alonga: 0.8, raio: 0.3 }); },
+    // ---- Autômato
+    /** Cortina de vapor das válvulas do antebraço, na guarda. */
+    cortina(b, dir) { const p = V(); for (const l of ['Left', 'Right']) { b.osso(l + 'ForeArm', p); p.addScaledVector(dir, 0.3); vapor(p, V(dir.x * 0.3, 0.7, dir.z * 0.3), 1, { f: 1.5, r: 0.13, d: 0.6, abre: 0.7, atrito: 2, quente: 0.1, raio: 0.2 }); } },
+    /** Sopro curto por uma junta: cotovelo ou calcanhar. */
+    sopro(p, dir, n = 5) { vapor(p, dir, n, { f: 4.5, r: 0.11, d: 0.45, abre: 0.3, atrito: 4, quente: 0.45 }); estilhaca(p, 3, [COR.ambar, COR.brasa, COR.vapor], { f: 5, g: 0, t: 0.09, d: 0.25, dir, alonga: 2 }); },
+    /** Alívio Térmico: a caldeira solta vapor escaldante em todas as direções. */
+    alivio(p, raio) { clarao(V(p.x, 1.5, p.z), COR.ambar, 1.7); for (const [r, cor, f] of [[raio * 1.1, COR.ambar, false], [raio * 0.85, COR.vapor, true], [raio * 1.3, COR.brasa, true]]) anel(p, cor, 0.4, r, 0.5, { chao: true, fino: f }); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, d = V(Math.cos(a), 0.12 + (i % 3) * 0.28, Math.sin(a)); vapor(V(p.x + d.x * 0.5, 0.5 + (i % 3) * 0.55, p.z + d.z * 0.5), d, 1, { f: 8.5, r: 0.27, d: 0.85, abre: 0.12, atrito: 3.6, sobe: 0.9, quente: 0.5 }); } estilhaca(V(p.x, 1.2, p.z), 22, [COR.ambar, COR.brasa, COR.vapor], { f: 9, t: 0.14, d: 0.45, g: 2, alonga: 2 }); },
+    /** Vapor do peito à queima-roupa, no agarrão. */
+    descarga(p, dir) { clarao(p, COR.ambar, 1.4); anel(p, COR.golpe, 0.3, 1.6, 0.36); vapor(p, dir, 18, { f: 9, r: 0.22, d: 0.8, abre: 0.4, atrito: 4, quente: 0.5 }); estilhaca(p, 18, [COR.ambar, COR.brasa, COR.vapor], { f: 10, t: 0.15, dir, d: 0.4, g: 2, alonga: 2.4 }); },
+    /** Queda do Pisão de Caldeira: riscos verticais acima dele. */
+    mergulho(p) { estilhaca(V(p.x, p.y + 2, p.z), 2, [COR.ambar, COR.claro, COR.vapor], { f: 0.6, g: -14, t: 0.12, d: 0.22, raio: 0.45, alonga: 5, cima: 3 }); },
     bloqueio(p, dir) { anel(p, COR.energia, 0.2, 1.15, 0.32); anel(p, COR.gelo, 0.1, 0.7, 0.24, { fino: true }); estilhaca(p, 12, [COR.energia, COR.gelo, '#8fd8ff'], { f: 5, t: 0.12, dir, alonga: 1, d: 0.35 }); },
     esquiva(p, dir) { anel(p, COR.energia, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [COR.energia, COR.gelo], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },
-    limpa() { ondas.length = pocas.length = 0; for (const v of vivos.splice(0)) cena.remove(v.o); },
+    limpa() { ondas.length = pocas.length = 0; for (const r of [cacos, pedras, centelhas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) cena.remove(v.o); for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); },
     passo(dt, limite) {
-      passoCacos(dt); passoOndas(dt, limite); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
-      for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); cena.remove(v.o); v.o.traverse((o) => { o.material?.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
+      for (const r of [cacos, pedras, centelhas]) r.passo(dt); passoVapor(dt); passoOndas(dt, limite); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
+      for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); cena.remove(v.o); v.o.traverse((o) => { o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
     },
   };
 }

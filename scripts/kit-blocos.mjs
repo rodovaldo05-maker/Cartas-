@@ -1,5 +1,5 @@
 // Ferramentas para modelar corpos em blocos: volumes facetados fechados, com pesos por osso e cópia espelhada.
-// Usado por corpo-blocos.mjs (lutador original), corpo-bruto.mjs, corpo-septico.mjs e corpo-vanguarda.mjs (variantes).
+// Usado por corpo-blocos.mjs (lutador original), corpo-bruto.mjs, corpo-septico.mjs, corpo-vanguarda.mjs, corpo-automato.mjs e corpo-laminar.mjs (variantes).
 import * as T from 'three';
 import { ConvexHull } from 'three/examples/jsm/math/ConvexHull.js';
 export const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -75,9 +75,9 @@ export function criarKit({ J, CX, troca, COLUNA }) {
 
   /** Guarda um volume fechado e, se for par, a cópia espelhada. */
   function guarda(peca, tag, novos, par) {
-    volumes++; if (estado.mix) novos = novos.map((t) => t.map((v) => (v.mix ? v : { ...v, mix: estado.mix(v.p) }))); if (estado.corta) novos = estado.corta(novos); if (estado.folha) novos = novos.map((t) => t.map((v) => ({ ...v, p: estado.folha(v.p, v.w) })));
+    volumes++; if (estado.mix) novos = novos.map((t) => t.map((v) => (v.mix ? v : { ...v, mix: estado.mix(v.p) }))); if (estado.corta) novos = estado.corta(novos, tag, peca); if (estado.folha) novos = novos.map((t) => t.map((v) => ({ ...v, s: v.p, p: estado.folha(v.p, v.w) })));
     for (const t of novos) { t.vol = volumes; t.osso = principal(t[0].w); t.peca = peca + (par ? 'E' : ''); t.tag = tag; t.zona = estado.zona; tris.push(t); }
-    if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos|frisos|joelheiras)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
+    if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos|frisos|joelheiras|engrenagens|canos|alcas|laminas|ombreiras|aletas)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
   }
   /** Volume entre anéis de pontos livres (x a partir do eixo do corpo). `uv` marca as arestas para a textura de linhas; `u` é a coluna do anel, usada nos recortes. */
   function loft(peca, tag, aneis, { par = true } = {}) {
@@ -147,8 +147,14 @@ export function criarKit({ J, CX, troca, COLUNA }) {
     for (const f of new ConvexHull().setFromPoints(pontos).faces) { const l = []; let e = f.edge; do { l.push(v(e.head())); e = e.next; } while (e !== f.edge); for (let i = 2; i < l.length; i++) novos.push([{ ...l[0], uv: [0, 0] }, { ...l[i - 1], uv: [1, 0] }, { ...l[i], uv: [1, 1] }]); }
     guarda(peca, tag, novos, par);
   }
+  /** Encosta um ponto na superfície já desenhada: raio que vem de fora, na direção contrária a `n`. Pontos na pose da folha, com x a partir do eixo do corpo. */
+  function pousa(p, n, serve = () => true) {
+    const d = n.clone().normalize(), raio = new T.Ray(V(p.x + CX, p.y, p.z).addScaledVector(d, 0.8), d.clone().negate()), hit = V(); let m = Infinity, sai = null;
+    for (const t of tris) if (serve(t)) { const [a, b, c] = t.map((v) => v.s || v.p); if (raio.intersectTriangle(a, b, c, false, hit)) { const q = hit.distanceTo(raio.origin); if (q < m && q < 1.4) { m = q; sai = hit.clone(); } } }
+    return sai ? sai.add(V(-CX, 0, 0)) : null;
+  }
   const osso = (a, b) => { const d = b.clone().sub(a), n = d.length(); d.normalize(); return (t, x, z) => a.clone().addScaledVector(d, t * n).add(V(x, 0, z)); };
-  return { tris, estado, pesos, coluna, OITO, DEZ, QUATRO, unico, guarda, loft, volume, vert, frente, bloco, placa, moldura, filete, rocha, osso };
+  return { tris, estado, pesos, coluna, OITO, DEZ, QUATRO, unico, guarda, loft, volume, vert, frente, bloco, placa, moldura, filete, rocha, pousa, osso };
 }
 
 /** Guarda em cada vértice da mão a posição com o punho fechado, usada no cálculo da sombra: é como a mão aparece quase sempre. */
@@ -159,6 +165,16 @@ export function fecharMaos(tris, { J, onde, MAO }) {
     qs.forEach((a, i) => { giro.set(J[`LeftHand${n}${i + 1}`], [q[i], a, c]); c = q[i + 1].clone().sub(q[i]).applyQuaternion(a).add(c); });
   }
   for (const t of tris) if (t.peca === 'maoE') t.forEach((v, i) => { const f = V(); for (const [j, x] of v.w) { const g = giro.get(j); f.addScaledVector(g ? v.p.clone().sub(g[0]).applyQuaternion(g[1]).add(g[2]) : v.p, x); } t[i] = { ...v, f }; });
+}
+
+/** Faces em números corridos, para testar raios depressa: [a, b - a, c - a] por face. */
+const soltas = (faces) => { const F = new Float64Array(faces.length * 9); faces.forEach(([a, b, c], i) => F.set([a.x, a.y, a.z, b.x - a.x, b.y - a.y, b.z - a.z, c.x - a.x, c.y - a.y, c.z - a.z], i * 9)); return F; };
+/** Distância do raio até a face `i` de `F`, ou -1 quando não acerta. */
+function raioFace(F, i, ox, oy, oz, x, y, z) {
+  const k = i * 9, e1 = F[k + 3], e2 = F[k + 4], e3 = F[k + 5], f1 = F[k + 6], f2 = F[k + 7], f3 = F[k + 8], p1 = y * f3 - z * f2, p2 = z * f1 - x * f3, p3 = x * f2 - y * f1, det = e1 * p1 + e2 * p2 + e3 * p3; if (det > -1e-14 && det < 1e-14) return -1;
+  const s1 = ox - F[k], s2 = oy - F[k + 1], s3 = oz - F[k + 2], u = (s1 * p1 + s2 * p2 + s3 * p3) / det; if (u < 0 || u > 1) return -1;
+  const q1 = s2 * e3 - s3 * e2, q2 = s3 * e1 - s1 * e3, q3 = s1 * e2 - s2 * e1, v = (x * q1 + y * q2 + z * q3) / det; if (v < 0 || u + v > 1) return -1;
+  const t = (f1 * q1 + f2 * q2 + f3 * q3) / det; return t < 0 ? -1 : t;
 }
 
 /** Junta as faces quase no mesmo plano numa faceta só (uma normal, um tom) e marca na textura de linhas apenas as quinas entre facetas. */
@@ -178,6 +194,20 @@ export function facetar(tris, grau = 15) {
     if (q === 1) { const i = viva.indexOf(true); uv[i] = [0, 0]; uv[(i + 1) % 3] = [1, 0]; } else if (q === 2) { const i = (viva.indexOf(false) + 2) % 3; uv[i] = [0, 0]; uv[(i + 1) % 3] = [1, 0]; uv[(i + 2) % 3] = [0, 1]; }
     for (let i = 0; i < 3; i++) t[i] = { ...t[i], uv: uv[i] }; t.nf = g.n;
   }
+}
+
+/** Superfícies torneadas (cúpulas, canos, discos): a normal de cada vértice vira a média das faces vizinhas até `grau`, e só as quinas mais vivas que isso levam risco. Vem depois de `facetar`.
+ *  `serve(face)`: falso deixa a face chapada; um texto separa grupos do mesmo bloco, e entre dois grupos a quina fica viva. */
+export function alisar(tris, serve, grau = 38) {
+  const lim = Math.cos(grau * Math.PI / 180), k = (t, i) => { const p = t[i].p; return `${t.vol}|${serve(t)}|${Math.round(p.x * 4e3)},${Math.round(p.y * 4e3)},${Math.round(p.z * 4e3)}`; }, cantos = new Map(), lisas = tris.filter(serve);
+  for (const t of lisas) { t.ar = t[1].p.clone().sub(t[0].p).cross(t[2].p.clone().sub(t[0].p)); t.nl = t.ar.clone().normalize(); for (let i = 0; i < 3; i++) { const c = k(t, i); if (!cantos.has(c)) cantos.set(c, []); cantos.get(c).push(t); } }
+  for (const t of lisas) {
+    const ks = [0, 1, 2].map((i) => k(t, i)), viva = [0, 1, 2].map((i) => { const v = cantos.get(ks[i]).filter((q) => q !== t && cantos.get(ks[(i + 1) % 3]).includes(q)); return !v.length || v.some((q) => q.nl.dot(t.nl) < lim); });
+    if (viva.every(Boolean)) viva[0] = false; const uv = [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5]], n = viva.filter(Boolean).length;
+    if (n === 1) { const i = viva.indexOf(true); uv[i] = [0, 0]; uv[(i + 1) % 3] = [1, 0]; } else if (n === 2) { const i = (viva.indexOf(false) + 2) % 3; uv[i] = [0, 0]; uv[(i + 1) % 3] = [1, 0]; uv[(i + 2) % 3] = [0, 1]; }
+    t.novo = [0, 1, 2].map((i) => { const m = V(); for (const q of cantos.get(ks[i])) if (q.nl.dot(t.nl) >= lim) m.add(q.ar); return { nt: m.normalize(), uv: uv[i] }; });
+  }
+  for (const t of lisas) for (let i = 0; i < 3; i++) t[i] = { ...t[i], ...t.novo[i] };
 }
 
 /** Punho fechado: a matriz que leva cada osso dos dedos da mão aberta (pose T) para o punho, nos dois lados. */
@@ -208,7 +238,8 @@ export function criarPose(M) {
 export function tracar(tris, { slot = () => null, junto = () => true, largura = () => 1, abreDir = (d) => d.clone() } = {}) {
   const em = (v) => v.f || v.p, raio = new T.Ray(), hit = V(), D = V(0.577, 0.601, 0.553).normalize(), vols = new Map();
   const L = tris.map((t) => { const ps = t.map(em), b = new T.Box3().setFromPoints(ps), n = ps[1].clone().sub(ps[0]).cross(ps[2].clone().sub(ps[0])).normalize(); if (!vols.has(t.vol)) vols.set(t.vol, { b: new T.Box3(), t: [] }); const q = vols.get(t.vol); q.b.union(b); q.t.push(ps); return { t, ps, b, n }; }).filter((q) => q.n.lengthSq() > 0.5).sort((a, b) => a.b.min.x - b.b.min.x);
-  const dentro = (p) => { for (const q of vols.values()) { if (!q.b.containsPoint(p)) continue; raio.set(p, D); let n = 0; for (const [a, b, c] of q.t) if (raio.intersectTriangle(a, b, c, false, hit)) n++; if (n % 2) return true; } return false; };
+  for (const q of vols.values()) q.F = soltas(q.t);
+  const dentro = (p) => { for (const q of vols.values()) { if (!q.b.containsPoint(p)) continue; let n = 0; for (let i = 0; i < q.t.length; i++) if (raioFace(q.F, i, p.x, p.y, p.z, D.x, D.y, D.z) >= 0) n++; if (n % 2) return true; } return false; };
   const fura = (a, b, [p, q, r], l) => { const d = b.clone().sub(a), n = d.length(); raio.set(a, d.divideScalar(n)); if (raio.intersectTriangle(p, q, r, false, hit) && hit.distanceTo(a) <= n) l.push(hit.clone()); };
   const ordem = (t) => (t.zona === 'principal' ? 0 : 1e6) + Math.abs(t.vol) + (t.vol < 0 ? 0.5 : 0), segs = [], pontas = new Map();
   for (let i = 0; i < L.length; i++) for (let k = i + 1; k < L.length && L[k].b.min.x <= L[i].b.max.x; k++) {
@@ -220,7 +251,7 @@ export function tracar(tris, { slot = () => null, junto = () => true, largura = 
     const alto = dA.clone().add(dB).normalize(); if (![0.2, 0.5, 0.8].some((x) => !dentro(a.clone().lerp(b, x).addScaledVector(alto, 0.004)))) continue;
     // pontas em comum dividem a mesma direção: o traço sai contínuo nas quinas
     const chave = (p) => `${A.t.vol}|${B.t.vol}|${Math.round(p.x * 1500)},${Math.round(p.y * 1500)},${Math.round(p.z * 1500)}`, ka = chave(a), kb = chave(b); if (ka === kb && m < 0.002) continue;
-    for (const [c, p] of [[ka, a], [kb, b]]) { if (!pontas.has(c)) pontas.set(c, { p, dA: V(), dB: V() }); const q = pontas.get(c); q.dA.add(dA); q.dB.add(dB); }
+    for (const [c, p] of [[ka, a], [kb, b]]) { if (!pontas.has(c)) pontas.set(c, { p, A, dA: V(), dB: V() }); const q = pontas.get(c); q.dA.add(dA); q.dB.add(dB); }
     segs.push({ A, B, ka, kb, m });
   }
   // risco solto e curto não é divisão de bloco: sai
@@ -228,20 +259,31 @@ export function tracar(tris, { slot = () => null, junto = () => true, largura = 
   for (const { ka, kb } of segs) { const a = raiz(ka), b = raiz(kb); if (a !== b) pai.set(a, b); }
   for (const { ka, m } of segs) { const r = raiz(ka); soma.set(r, (soma.get(r) || 0) + m); }
   for (const q of pontas.values()) { q.dA.normalize(); q.dB.normalize(); }
+  // trechos seguidos quase em linha reta viram um só: a malha do traço fica bem mais leve sem mudar o desenho
+  { const liga = new Map(), par = (q) => `${q.A.t.vol}|${q.B.t.vol}`; for (const q of segs) for (const k of [q.ka, q.kb]) { if (!liga.has(k)) liga.set(k, new Set()); liga.get(k).add(q); }
+    let mudou = true; while (mudou) { mudou = false; for (const [k, l] of liga) { if (l.size !== 2) continue; const [a, b] = [...l]; if (par(a) !== par(b)) continue; const p = pontas.get(k), ea = a.ka === k ? a.kb : a.ka, eb = b.ka === k ? b.kb : b.ka; if (ea === eb) continue; const pa = pontas.get(ea), pb = pontas.get(eb), u = pb.p.clone().sub(pa.p), n = u.length(); if (n < 1e-6) continue; u.divideScalar(n);
+      const v = p.p.clone().sub(pa.p), alt = v.addScaledVector(u, -v.dot(u)).length(); if (alt > 0.0009 || pa.dA.dot(p.dA) < 0.93 || pb.dA.dot(p.dA) < 0.93 || pa.dB.dot(p.dB) < 0.93 || pb.dB.dot(p.dB) < 0.93) continue;
+      const c = a.m > b.m ? a : b, o = c === a ? b : a; c.ka = ea; c.kb = eb; c.m = a.m + b.m; o.some = true; liga.delete(k); liga.get(ea).delete(o); liga.get(eb).delete(o); liga.get(ea).add(c); liga.get(eb).add(c); mudou = true; } } }
   const bari = V(), sai = [];
-  for (const { A, B, ka, kb } of segs) {
-    if (soma.get(raiz(ka)) < 0.035) continue; const lg = largura(A.t, B.t);
-    const vert = (p, d) => { T.Triangle.getBarycoord(p, ...A.ps, bari); const w = new Map(), q = V(); [bari.x, bari.y, bari.z].forEach((x, j) => { q.addScaledVector(A.t[j].p, x); for (const [o, y] of A.t[j].w) w.set(o, (w.get(o) || 0) + Math.max(0, x) * y); }); return { p: q, w, nt: abreDir(d, w).multiplyScalar(lg), uv: [0.5, 0.5], ao: 1 }; };
-    const a = pontas.get(ka), b = pontas.get(kb), q = [vert(a.p, a.dA), vert(b.p, b.dA), vert(b.p, b.dB), vert(a.p, a.dB)], s = slot(A.t) || slot(B.t);
+  for (const { A, B, ka, kb, some } of segs) {
+    if (some || soma.get(raiz(ka)) < 0.035) continue; const lg = largura(A.t, B.t);
+    const vert = ({ p, A: { t, ps } }, d) => { T.Triangle.getBarycoord(p, ...ps, bari); const w = new Map(), q = V(); [bari.x, bari.y, bari.z].forEach((x, j) => { q.addScaledVector(t[j].p, x); for (const [o, y] of t[j].w) w.set(o, (w.get(o) || 0) + Math.max(0, x) * y); }); return { p: q, w, nt: abreDir(d, w).multiplyScalar(lg), uv: [0.5, 0.5], ao: 1 }; };
+    const a = pontas.get(ka), b = pontas.get(kb), q = [vert(a, a.dA), vert(b, b.dA), vert(b, b.dB), vert(a, a.dB)], s = slot(A.t) || slot(B.t);
     for (const f of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { f.zona = 'tinta'; f.peca = s || 'tracos'; sai.push(f); }
   }
   return sai;
 }
 
-/** Coordenada das pinceladas (textura que se repete): cada faceta é projetada de frente, na pose da folha, e pega um trecho diferente. 1 = um metro. */
-export function pincelar(tris, pose) {
+/** Coordenada das pinceladas (textura que se repete): cada faceta é projetada de frente, na pose da folha, e pega um trecho diferente. 1 = um metro.
+ *  `enrola(face)`: blocos em que a textura dá a volta como um rótulo, sem mudar de trecho a cada faceta. */
+export function pincelar(tris, pose, enrola = () => false) {
   const trecho = new Map(); let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, copia = tris.map((t) => Object.assign([...t], { peca: t.peca })); pose.marca(copia);
+  const volumes = new Map(); tris.forEach((t, i) => { if (!enrola(t)) return; if (!volumes.has(t.vol)) volumes.set(t.vol, { b: new T.Box3(), x: R(), y: R() }); copia[i].forEach((v) => volumes.get(t.vol).b.expandByPoint(v.f)); });
   tris.forEach((t, i) => {
+    const g0 = volumes.get(t.vol); if (g0 && enrola(t)) { // rótulo: ângulo em volta do eixo vertical do bloco, com a emenda atrás
+      const c = g0.b.getCenter(V()), s = g0.b.getSize(V()), raio = (s.x + s.z) / 4, a0 = Math.atan2(copia[i][0].f.x - c.x, copia[i][0].f.z - c.z);
+      copia[i].forEach(({ f }, k) => { let a = Math.atan2(f.x - c.x, f.z - c.z); if (a - a0 > Math.PI) a -= 2 * Math.PI; if (a - a0 < -Math.PI) a += 2 * Math.PI; t[k] = { ...t[k], tinta: [a * raio + g0.x, f.y + g0.y] }; }); return;
+    }
     const p = copia[i].map((v) => v.f), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])); if (!trecho.has(t.nf)) trecho.set(t.nf, { x: R(), y: R(), n: V(), e: null }); const g = trecho.get(t.nf);
     if (!g.e) { const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)]; g.e = a[0] >= a[1] && a[0] >= a[2] ? ['z', 'y'] : a[1] >= a[2] ? ['x', 'z'] : ['x', 'y']; }
     p.forEach((q, k) => { t[k] = { ...t[k], tinta: [q[g.e[0]] + g.x, q[g.e[1]] + g.y] }; });
@@ -251,8 +293,8 @@ export function pincelar(tris, pose) {
 /** Tira as faces totalmente dentro de outro bloco do mesmo osso: nunca aparecem. */
 export function esconder(tris) {
   const g = new Map(); for (const t of tris) { if (!g.has(t.vol)) g.set(t.vol, { t: [], b: new T.Box3() }); const q = g.get(t.vol); q.t.push(t); t.forEach((v) => q.b.expandByPoint(v.p)); }
-  const raio = new T.Ray(), hit = V(), D = V(0.577, 0.601, 0.553).normalize();
-  const dentro = (p, q) => { if (!q.b.containsPoint(p)) return false; raio.set(p, D); let n = 0; for (const t of q.t) if (raio.intersectTriangle(t[0].p, t[1].p, t[2].p, false, hit)) n++; return n % 2 === 1; };
+  for (const q of g.values()) q.F = soltas(q.t.map((t) => t.map((v) => v.p))); const D = V(0.577, 0.601, 0.553).normalize();
+  const dentro = (p, q) => { if (!q.b.containsPoint(p)) return false; let n = 0; for (let i = 0; i < q.t.length; i++) if (raioFace(q.F, i, p.x, p.y, p.z, D.x, D.y, D.z) >= 0) n++; return n % 2 === 1; };
   const some = tris.filter((t) => { const ps = [...t.map((v) => v.p), t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3)]; for (const [k, q] of g) if (k !== t.vol && q.t[0].osso === t.osso && t.every((v) => (v.w.get(t.osso) || 0) > 0.6) && ps.every((p) => dentro(p, q))) return true; return false; });
   const fora = new Set(some); tris.splice(0, tris.length, ...tris.filter((t) => !fora.has(t)));
 }
@@ -260,17 +302,17 @@ export function esconder(tris) {
 /** Sombra de contato: escurece os vértices perto (ou dentro) de outros blocos. Vai para a cor de vértice do GLB. */
 export function sombrear(tris) {
   const cache = new Map(), em = (v) => v.f || v.p;
-  const caixas = []; for (let i = 0; i < tris.length; i += 12) { const g = tris.slice(i, i + 12), b = new T.Box3(); g.forEach((t) => t.forEach((v) => b.expandByPoint(em(v)))); caixas.push({ g, b }); }
-  const dirs = []; for (let i = 0; i < 40; i++) { const y = 1 - (i + 0.5) / 20, r = Math.sqrt(1 - y * y), a = i * 2.39996; dirs.push(V(Math.cos(a) * r, y, Math.sin(a) * r)); }
-  const ALC = 0.11, raio = new T.Ray(), hit = V();
+  const caixas = []; for (let i = 0; i < tris.length; i += 12) { const g = tris.slice(i, i + 12).map((t) => { const p = t.map(em); return { F: soltas([p]), b: new T.Box3().setFromPoints(p) }; }), b = new T.Box3(); g.forEach((q) => b.union(q.b)); caixas.push({ g, b }); }
+  const dirs = [], RAIOS = +process.env.RAIOS || 40; for (let i = 0; i < RAIOS; i++) { const y = 1 - (i + 0.5) / RAIOS * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; dirs.push(V(Math.cos(a) * r, y, Math.sin(a) * r)); }
+  const ALC = 0.11;
   for (const t of tris) {
     const normal = (p) => p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(), r0 = normal(t.map((v) => v.p)), ps = t.map(em), n = normal(ps), m = ps[0].clone().add(ps[1]).add(ps[2]).divideScalar(3);
     for (let i = 0; i < 3; i++) {
       const v = t[i], k = [Math.abs(v.p.x - 0.01), v.p.y, v.p.z, Math.abs(r0.x), r0.y, r0.z].map((q) => Math.round(q * 400)).join();
       if (!cache.has(k)) {
-        const o = ps[i].clone().lerp(m, 0.12).addScaledVector(n, 0.003), perto = new T.Box3(o.clone().subScalar(ALC), o.clone().addScalar(ALC)), alvo = caixas.filter((c) => c.b.intersectsBox(perto)).flatMap((c) => c.g);
+        const o = ps[i].clone().lerp(m, 0.12).addScaledVector(n, 0.003), perto = new T.Box3(o.clone().subScalar(ALC), o.clone().addScalar(ALC)), alvo = caixas.filter((c) => c.b.intersectsBox(perto)).flatMap((c) => c.g.filter((q) => q.b.intersectsBox(perto))), F = new Float64Array(alvo.length * 9); alvo.forEach((q, j) => F.set(q.F, j * 9));
         let s = 0, w = 0;
-        for (const d of dirs) { const c = d.dot(n); if (c <= 0.05) continue; w += c; raio.set(o, d); let menor = ALC; for (const q of alvo) { if (raio.intersectTriangle(em(q[0]), em(q[1]), em(q[2]), false, hit)) menor = Math.min(menor, hit.distanceTo(o)); } s += c * (1 - menor / ALC); }
+        for (const d of dirs) { const c = d.dot(n); if (c <= 0.05) continue; w += c; let menor = ALC; for (let j = 0; j < alvo.length; j++) { const l = raioFace(F, j, o.x, o.y, o.z, d.x, d.y, d.z); if (l >= 0 && l < menor) menor = l; } s += c * (1 - menor / ALC); }
         cache.set(k, 1 - 0.62 * Math.min(1, s / w * 1.2));
       }
       t[i] = { ...v, ao: cache.get(k) };
