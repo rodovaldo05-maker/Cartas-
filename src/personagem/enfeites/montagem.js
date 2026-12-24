@@ -106,9 +106,9 @@ export function construir(def, m) {
   const k = {
     m, r: m.r, cx: m.cx,
     /** Grupo preso a um osso. Com `anima(objeto, t, boneco, dt)` ou `pai`, ele se mexe; `em`: onde fica o centro dele. */
-    em(osso, { em: onde = null, pai = null, anima = null, cola = null, serve = null, ancora = null } = {}) { const g = zonas({ preso: osso, onde, pai, anima, cola, serve, ancora, partes: {} }); grupos.push(g); return g; },
-    /** Grupo preso à pele em vez de a um osso só: acompanha juntas que dobram (cintura, pé, pescoço). `mole`: cada ponto segue a pele embaixo dele. `ancora`: o grupo todo segue a pele perto desse ponto, sem se desmontar. */
-    naPele(serve = null, mole = false, ancora = null) { return this.em('Hips', { cola: mole ? 'mole' : 'dura', serve, ancora }); },
+    em(osso, { em: onde = null, pai = null, anima = null, cola = null, serve = null, ancora = null, gira = 0 } = {}) { const g = zonas({ preso: osso, onde, pai, anima, cola, serve, ancora, gira, partes: {} }); grupos.push(g); return g; },
+    /** Grupo preso à pele em vez de a um osso só: acompanha juntas que dobram (cintura, pé, pescoço). `mole`: cada ponto segue a pele embaixo dele. `ancora`: o grupo todo segue a pele perto desse ponto, sem se desmontar. `gira`: inclinação de nascença em torno da âncora, para a peça ficar de pé quando o braço desce da pose em T. */
+    naPele(serve = null, mole = false, ancora = null, gira = 0) { return this.em('Hips', { cola: mole ? 'mole' : 'dura', serve, ancora, gira }); },
     /** Ponto da pele mais perto de `p`. */
     perto(p, serve) { return pele(m, p, serve)?.p || p.clone(); },
     /** Ponto da superfície do corpo visto de fora: a partir de `p`, olhando contra `d`. `de`: de que distância se olha. */
@@ -122,6 +122,8 @@ export function construir(def, m) {
     },
     /** Capa colada ao corpo: cópia das faces que `serve(p, n, osso)` aceita, `esp` para fora. Dobra junto com ele. `esp` pode ser função do ponto. */
     casca(zona, serve, esp = 0.02) { (cascas[zona] ??= []).push(copiaPele(m, serve, esp)); },
+    /** Quanto uma peça pendurada em `p`, virada para `e`, precisa abrir (tangente) para passar por fora do que há embaixo dela até `L`. */
+    rampa(p, e, L, serve = /^(Hips|Spine)/, folga = 0.012) { let r = 0; for (let i = 1; i <= 6; i++) { const y = L * i / 6, h = raio(m, V(p.x + e.x * 0.7, p.y - y, p.z + e.z * 0.7), e.clone().negate(), serve); if (h) r = Math.max(r, (h.p.clone().sub(p).setY(0).dot(e) + folga) / y); } return Math.min(0.7, r); },
     /** Triângulos do corpo (de quem passa em `serve`), para `pinta` desenhar direto na pele. */
     tela(serve) { const q = m.malha.geometry, I = q.index, A = q.attributes.position, l = []; for (let i = 0, j = 0; i < I.count; i += 3, j++) if (serve.test(m.nomes[m.dono[j]])) l.push([0, 1, 2].map((e) => V().fromBufferAttribute(A, I.getX(i + e)))); return l; },
     /** Meio de um osso (0 = junta de cima, 1 = de baixo). */
@@ -130,7 +132,7 @@ export function construir(def, m) {
   def.faz(k);
   const zs = {}, vivas = grupos.filter((g) => g.anima || g.pai), prende = (q, i) => { const n = q.P.length / 3; q.J = new Uint8Array(n * 4); q.W = new Float32Array(n * 4); for (let j = 0; j < n; j++) { q.J[j * 4] = i; q.W[j * 4] = 1; } return q; }; // em `vivas`, a ordem garante que o pai vem antes
   for (const [z, l] of Object.entries(cascas)) (zs[z] ??= []).push(...l);
-  for (const g of grupos) { const w = vivas.indexOf(g), i = w < 0 ? m.nomes.indexOf(g.preso) : m.nomes.length + w; for (const [z, gs] of Object.entries(g.partes)) (zs[z] ??= []).push(...gs.map((x) => { const q = solta(x, w < 0 ? g.onde : null); return g.cola && cola(m, q, g.cola === 'mole', g.serve, g.ancora) ? q : prende(q, i); })); }
+  for (const g of grupos) { const w = vivas.indexOf(g), i = w < 0 ? m.nomes.indexOf(g.preso) : m.nomes.length + w; for (const [z, gs] of Object.entries(g.partes)) (zs[z] ??= []).push(...gs.map((x) => { if (g.gira) { const c = g.ancora; x.translate(-c.x, -c.y, -c.z).rotateZ(g.gira).translate(c.x, c.y, c.z); } const q = solta(x, w < 0 ? g.onde : null); return g.cola && cola(m, q, g.cola === 'mole', g.serve, g.ancora) ? q : prende(q, i); })); }
   return { zonas: Object.entries(zs).map(([zona, l]) => ({ zona, g: junta(l) })), vivas: vivas.map((g) => ({ osso: g.preso, onde: g.onde, pai: g.pai ? vivas.indexOf(g.pai) : -1, anima: g.anima, avesso: g.anima?.cai && !g.pai ? avesso(g) : null })) };
 }
 
