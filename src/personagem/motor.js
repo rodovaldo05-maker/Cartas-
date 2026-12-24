@@ -185,8 +185,10 @@ const qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(),
 
 // ---------- passada ----------
 /** Escreve em `c` a corrida ou a caminhada na direção `ang` (em relação à frente). O pé apoiado anda para trás exatamente na velocidade do corpo: não escorrega.
- *  e = { curta, longa (passada, em pernas), apoio (parte do ciclo no chão), alto (altura do pé), joelho, base (largura), agacha, tronco (inclinação), quica, rebola, gira } */
+ *  e = { curta, longa (passada, em pernas), apoio (parte do ciclo no chão), alto (altura do pé), joelho, base (largura), agacha, tronco (inclinação), quica, rebola, gira }
+ *  e.ronda = { base, agacha, joelho, inclina }: como esses mesmos valores ficam andando devagar, em guarda; sem ela, valem os da corrida. */
 export function passada(c, sk, e, { passo, ang, fase, corre, guarda }) {
+  const ro = e.ronda || {}, noPasso = (n, v) => mistura(ro[n] ?? v, v, corre), larga = noPasso('base', e.base ?? 0.02), dobra = noPasso('joelho', e.joelho ?? 4);
   const fr = Math.cos(ang), la = Math.sin(ang), lado = Math.abs(la), giroB = limita(Math.atan2(la, Math.abs(fr) + 0.55) / RAD * 0.62 * (2 * suave((fr + 0.6) / 0.7) - 1), -46, 46) * (0.35 + 0.65 * corre);
   const apoio = mistura(0.62, e.apoio ?? 0.4, corre) * (1 - 0.12 * lado), anda = passo * apoio; // quanto o pé apoiado percorre
   const dx = la, dz = fr, tras = 2 * Math.PI, ph = fase / tras, sobe = (e.quica ?? 0.05) * mistura(0.45, 1, corre);
@@ -194,13 +196,13 @@ export function passada(c, sk, e, { passo, ang, fase, corre, guarda }) {
     const u = (ph + d + (lado > 0.6 ? (s * la > 0 ? 0.06 : -0.06) : 0) + 1) % 1; let p, y = 0, i;
     if (u < apoio) { const x = u / apoio; p = 0.5 - x; i = x < 0.16 ? -(e.calcanhar ?? 14) * (1 - x / 0.16) * Math.max(0, fr) : x > 0.62 ? 46 * ((x - 0.62) / 0.38) ** 1.4 * mistura(0.7, 1, corre) : 0; }
     else { const x = (u - apoio) / (1 - apoio), q = suave(x); p = -0.5 + q * 1.06 - 0.06 * suave((x - 0.8) / 0.2); y = (e.alto ?? 0.3) * mistura(0.36, 1, corre) * Math.sin(Math.PI * x ** 0.8) * (fr < -0.2 ? 0.6 : 1); i = mistura(46 * mistura(0.7, 1, corre), -(e.calcanhar ?? 14) * Math.max(0, fr), suave(x * 1.25)) + 18 * corre * Math.sin(Math.PI * x) * Math.max(0, fr); }
-    const lx = p * anda * dx, lz = p * anda * dz; c[I[k + 'w']] = 0; c[I[k + 'x']] = (e.base ?? 0.02) * (1 + 0.6 * lado) + s * lx; c[I[k + 'z']] = lz - 0.02; c[I[k + 'y']] = y; c[I[k + 'p']] = i; c[I[k + 'a']] = s * giroB + 8 * (1 - corre); c[I[k + 'j']] = e.joelho ?? 4;
+    const lx = p * anda * dx, lz = p * anda * dz; c[I[k + 'w']] = 0; c[I[k + 'x']] = larga * (1 + (ro.base ? 0 : 0.6) * lado) + s * lx; c[I[k + 'z']] = lz - 0.02; c[I[k + 'y']] = y; c[I[k + 'p']] = i; c[I[k + 'a']] = s * giroB + 8 * (1 - corre); c[I[k + 'j']] = dobra;
   }
   // bacia: baixa no apoio, sobe no impulso; balança para o pé que pisa e gira com a perna que avança
   const onda = Math.cos(ph * 2 * tras - apoio * tras), sw = Math.sin(ph * tras + apoio * Math.PI * 0.5);
-  c[I.qy] = (e.agacha ?? 0.9) - 0.03 * corre - sobe * onda * 0.5; c[I.qx] = sw * (e.rebola ?? 0.02); c[I.qz] = 0.03 * corre * fr;
+  c[I.qy] = noPasso('agacha', e.agacha ?? 0.9) - 0.03 * corre - sobe * onda * 0.5; c[I.qx] = sw * (e.rebola ?? 0.02); c[I.qz] = 0.03 * corre * fr;
   const g = Math.cos(ph * tras) * mistura(6, e.gira ?? 13, corre) * fr;
-  c[I.qi] = mistura(2, (e.tronco ?? 16) * 0.35, corre) * fr; c[I.qg] = giroB - g; c[I.qt] = -la * 5 * corre + sw * (e.quadril ?? 3);
+  c[I.qi] = mistura(ro.inclina ?? 2 * fr, (e.tronco ?? 16) * 0.35 * fr, corre); c[I.qg] = giroB - g; c[I.qt] = -la * 5 * corre + sw * (e.quadril ?? 3);
   const ti = mistura(3, (e.tronco ?? 16) * 0.65, corre) * fr; c[I.ti] = mistura(ti, guarda[I.ti] + ti * 0.6, 1 - corre); c[I.tg] = -giroB * (1 - corre * 0.35 * Math.max(0, fr)) + g * 1.9; c[I.tt] = -la * 5 * corre - sw * (e.quadril ?? 3) * 0.8;
   return { g, sw, ph };
 }
