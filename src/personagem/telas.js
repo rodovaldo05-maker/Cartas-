@@ -17,7 +17,7 @@ import imperial from '../../assets/personagem/retratos/imperial.webp';
 import lord from '../../assets/personagem/retratos/lord.webp';
 import trovao from '../../assets/personagem/retratos/trovao.webp';
 
-const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord, trovao }, IDS = Object.keys(NATUREZAS);
+const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord, trovao, sombra: trovao }, IDS = Object.keys(NATUREZAS);
 const $ = (s) => document.querySelector(s), copia = (o) => JSON.parse(JSON.stringify(o)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 /** Cria um elemento. Chaves com hífen e `role` viram atributos; o resto, propriedades. */
 const el = (nome, p = {}, ...filhos) => { const e = document.createElement(nome); for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) { if (k === 'class') e.className = v; else if (/-|role/.test(k)) e.setAttribute(k, v); else e[k] = v; } e.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false)); return e; };

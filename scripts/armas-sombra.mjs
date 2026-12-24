@@ -1,0 +1,101 @@
+// Armas do GUERREIRO DAS SOMBRAS, moldadas na névoa: espada serrilhada, machado de guerra e escudo em quilha, em aço escuro com prata, veios e pedras roxas acesas.
+// Traçadas sobre as folhas de cada arma, em pixels (395 = 1 m), e desenhadas na pose T: a espada e o machado atravessam o punho direito com a ponta para a frente; o escudo fica por fora do antebraço esquerdo.
+import * as T from 'three';
+import { ACESO, COURO, OURO, PLACA } from './kit-armadura.mjs';
+import { V } from './kit-blocos.mjs';
+const ESC = 395, FRISO = OURO, lerp = T.MathUtils.lerp;
+/** Medidas, em metros a partir do meio da mão (+ para a ponta). `mao`: a que segura; `outra`: onde vai a segunda mão no cabo do machado. */
+export const armas = {
+  espada: { mao: 'Right', ponta: 512 / ESC, guarda: 44 / ESC, fim: -104 / ESC, pega: [-58 / ESC, -20 / ESC, 0], raio: 9 / ESC },
+  machado: { mao: 'Right', ponta: 386 / ESC, guarda: 60 / ESC, fim: -600 / ESC, pega: [-58 / ESC, -20 / ESC, 0], raio: 11 / ESC, outra: -250 / ESC },
+};
+
+/** `noAntebraco`: leva um ponto da pose da folha para a pose T, preso ao antebraço esquerdo. */
+export function armasSombra({ estado, loft, rocha, malha }, { px, cor, mecha, onde, PEGA, CX, noAntebraco }) {
+  const so = { par: false }, Y = V(0, 1, 0), ROXO = (k = 1) => ACESO(k);
+  // tom das facetas igual nos dois lados da lâmina: claro onde a face olha para o lado, escuro nas quinas de baixo
+  const tons = (eixo, cima) => (l) => l.map((t) => { const n = t[1].p.clone().sub(t[0].p).cross(t[2].p.clone().sub(t[0].p)).normalize(), x = 0.1 * (Math.abs(n.dot(eixo)) - 0.55) + 0.09 * n.dot(cima); return t.map((v) => ({ ...v, mix: v.mix.map((m, i) => (i === 2 && v.mix[3] < 0.95 ? T.MathUtils.clamp(m + x, 0.06, 0.88) : m)) })); });
+  const H = onde('Hand'); H.x -= CX; const HK = H.clone().add(PEGA); HK.x *= -1; const hz = (g, h, s) => HK.clone().add(V(-px(g), px(h), px(s)));
+  /** Ferramentas de uma arma: `P(g, h, s)` leva [para o fio, grossura, ao longo] ao espaço; `W`: osso. */
+  const oficina = (peca, P, W) => {
+    const roda = (s, a, b = a, n = 8, giro = 0.5) => [Array.from({ length: n }, (_, i) => { const t = (i + giro) / n * Math.PI * 2; return P(Math.cos(t) * a, Math.sin(t) * b, s); }), W];
+    const recuo2 = (C, k) => { const n = C.length; let A = 0; C.forEach((p, i) => { const q = C[(i + 1) % n]; A += p[0] * q[1] - q[0] * p[1]; }); const s = Math.sign(A); return C.map((p, i) => { const a = C[(i + n - 1) % n], b = C[(i + 1) % n], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1, na = [-u[1] / lu * s, u[0] / lu * s], nb = [-v[1] / lv * s, v[0] / lv * s], m = [na[0] + nb[0], na[1] + nb[1]], lm = Math.hypot(...m) || 1, c = Math.max(0.55, (m[0] * na[0] + m[1] * na[1]) / lm); return [p[0] + m[0] / lm * k / c, p[1] + m[1] / lm * k / c]; }); };
+    /** Chapa recortada: contorno [g, s], borda em `h0`, miolo em `h1` recuado `k` px, igual dos dois lados. */
+    const chata = (tag, C, { h0 = 3, h1 = 6, k = 5, mesa = 0, dentro = null } = {}) => {
+      const I = dentro || recuo2(C, k), n = C.length, o = {}, f = [], tri = T.ShapeUtils.triangulateShape(I.map(([a, b]) => new T.Vector2(a, b)), []); C.forEach(([g, s], i) => { o['a' + i] = P(g, mesa + h0, s); o['b' + i] = P(I[i][0], mesa + h1, I[i][1]); o['c' + i] = P(g, mesa ? mesa - 1 : -h0, s); if (!mesa) o['d' + i] = P(I[i][0], -h1, I[i][1]); });
+      C.forEach((_, i) => { const j = (i + 1) % n; f.push(`a${i} a${j} b${j} b${i} +.03`, `a${i} c${i} c${j} a${j} -.06`); if (!mesa) f.push(`c${i} d${i} d${j} c${j} +.03`); }); for (const [a, b, c] of tri) { f.push(`b${a} b${b} b${c}`); if (!mesa) f.push(`d${a} d${b} d${c}`); } if (mesa) for (const [a, b, c] of tri) f.push(`c${a} c${b} c${c} -.1`);
+      malha(peca, tag, o, f, W, so);
+    };
+    /** Fio: tira de seção triangular entre a borda viva `E` e a linha de dentro `I`, ponto a ponto. */
+    const fio = (tag, E, I, h) => loft(peca, tag, E.map(([g, s], i) => [[P(g, 0, s), P(...[I[i][0], h, I[i][1]]), P(I[i][0] - Math.sign(g - I[i][0] || 1) * 2, 0, I[i][1]), P(I[i][0], -h, I[i][1])], W]), so);
+    /** Veio aceso dos dois lados: linha de [g, s, meia largura]. */
+    const veio = (l, h) => { for (const f of [1, -1]) loft(peca, 'veio', l.map(([g, s, r]) => [[P(g - r, f * h, s), P(g, f * (h + 1.6 + r * 0.25), s), P(g + r, f * h, s), P(g, f * (h - 3), s)], W]), so); };
+    const pedra = (l, h, alto) => { for (const f of [1, -1]) { const c = l.reduce((s, q) => [s[0] + q[0] / l.length, s[1] + q[1] / l.length], [0, 0]); rocha(peca, 'veio', [...l.map(([g, s]) => P(g, f * h, s)), ...l.map(([g, s]) => P(lerp(g, c[0], 0.15), f * (h - 4), lerp(s, c[1], 0.15))), P(c[0], f * (h + alto), c[1])], W, so); } };
+    const ponta = (tag, l, r, grosso = 0.6) => mecha(peca, tag, l.map(([g, h, s]) => P(g, h, s)), r, P(0, 1, 0).sub(P(0, 0, 0)), W, { par: false, grosso, fina: true });
+    return { roda, chata, fio, veio, pedra, ponta, recuo2 };
+  };
+  const tubo = (peca, tag, l) => loft(peca, tag, l, so);
+
+  // ---------- machado: lua larga com a borda clara, dente de trás, estrela com a pedra no meio e o cabo comprido ----------
+  { const A = ([x, y]) => [(x - 867) * -0.9978 + (y - 475) * 0.0664, (x - 867) * -0.0664 + (y - 475) * -0.9978], m = (l) => l.map(A), { roda, chata, fio, veio, pedra, ponta } = oficina('machado', hz, 'Lanca'); estado.corta = tons(Y, V(-1, 0, 0));
+    const E = [[817, 88], [798, 105], [778, 123], [762, 149], [748, 177], [740, 206], [734, 237], [732, 280], [735, 304], [740, 327], [747, 349], [756, 371], [772, 405], [790, 439], [826, 481]], I = [[816, 92], [805, 110], [796, 126], [778, 150], [760, 180], [756, 208], [754, 240], [757, 280], [761, 300], [764, 327], [766, 350], [777, 372], [790, 402], [808, 436], [825, 477]];
+    cor(PLACA(0.36)); chata('lua', [...m([[816, 92], [809, 118], [805, 137], [806, 159], [799, 164], [803, 178], [817, 186], [838, 191], [850, 212], [846, 246], [841, 288], [837, 272], [827, 262], [817, 263], [808, 274], [803, 296], [804, 318], [811, 336], [823, 344], [816, 372], [814, 410], [825, 477]]), ...m(I.slice(1, -1).reverse().map(([x, y]) => [x - 3, y]))], { h0: 4, h1: 8, k: 6 });
+    cor(FRISO(0.62)); fio('fio', m(E), m(I), 6.5);
+    cor(FRISO(0.42)); for (const [l, h] of [[[[800, 193], [820, 204], [838, 207], [828, 216], [812, 218], [799, 209], [783, 226], [781, 219]], 9], [[[842, 246], [838, 262], [826, 247], [811, 244], [797, 262], [792, 290], [793, 318], [800, 334], [811, 341], [804, 322], [803, 296], [808, 274], [818, 262], [828, 262], [838, 276]], 7]]) chata('ornato', m(l), { h0: h, h1: h + 3, k: 3 });
+    cor(PLACA(0.12)); chata('ornato', m([[802, 219], [806, 230], [797, 246], [789, 268], [785, 300], [789, 330], [797, 362], [786, 345], [778, 310], [776, 280], [779, 254], [787, 234]]), { h0: 7, h1: 9.4, k: 2 });
+    cor(ROXO(1)); veio([...[[801, 222, 1], [798, 232, 4.4], [791, 248, 5.6], [785, 268, 4.6], [781, 288, 2.6], [780, 306, 1.2]].map(([x, y, r]) => [...A([x, y]), r])], 9); veio([[780, 314, 0.6], [782, 328, 2], [786, 342, 2.4], [793, 361, 0.4]].map(([x, y, r]) => [...A([x, y]), r]), 9);
+    // dente de trás
+    cor(FRISO(0.44)); chata('dente', m([[900, 118], [911, 137], [921, 161], [929, 184], [937, 202], [934, 236], [926, 271], [917, 248], [912, 236], [905, 231], [896, 233], [888, 246], [884, 262], [886, 276], [876, 296], [866, 296], [864, 200], [880, 188], [893, 187], [899, 173], [895, 165], [899, 150]]), { h0: 4, h1: 9, k: 6 });
+    // estrela do meio com a pedra
+    cor(FRISO(0.5)); chata('ornato', m([[853, 169], [863, 194], [886, 208], [867, 230], [860, 258], [857, 298], [851, 262], [843, 232], [820, 220], [841, 200]]), { h0: 11, h1: 15, k: 5 }); cor(PLACA(0.1)); chata('ornato', m([[852, 184], [865, 214], [854, 250], [839, 219]]), { h0: 14, h1: 15.6, k: 2 }); cor(ROXO(1)); pedra(m([[852, 188], [862.5, 215], [853.5, 246], [841, 219]]), 15, 5);
+    cor(FRISO(0.46)); for (const [a, b, c, r] of [[[853, 196], [853, 172], [854, 148], 11], [[836, 198], [828, 184], [821, 169], 8], [[872, 196], [880, 184], [884, 169], 8]]) ponta('espinho', [[...A(a).slice(0, 1), 0, A(a)[1]], [A(b)[0], 0, A(b)[1]], [A(c)[0], 0, A(c)[1]]], [r, r * 0.8, 0.4], 1);
+    // pescoço em anéis e espinhos
+    cor(PLACA(0.4)); tubo('machado', 'pescoco', [roda(214, 9, 9), roda(200, 13, 12), roda(184, 12, 12), roda(170, 15, 14), roda(158, 11, 11), roda(150, 14, 13), roda(138, 11, 11), roda(130, 14, 13), roda(118, 11, 11), roda(110, 14.5, 13.5), roda(98, 14, 13), roda(94, 11, 11)]);
+    cor(FRISO(0.46)); for (const [g, h, s, k] of [[1, 0, 172, 36], [-1, 0, 174, 32], [0, 1, 172, 24], [0, -1, 172, 24]]) mecha('machado', 'espinho', [hz(g * 8, h * 8, s + 6), hz(g * 20, h * 16, s), hz(g * k, h * k, s + 3)], [9, 7, 0.4], V(0, 0, 1), 'Lanca', { par: false, grosso: 0.9, fina: true });
+    // cabo, punho de couro e a ponta de baixo
+    cor(PLACA(0.26)); tubo('machado', 'cabo', [roda(212, 10.5), roda(-222, 11.5)]); tubo('machado', 'cabo', [roda(-386, 11.5), roda(-464, 12.5)]);
+    cor(FRISO(0.42)); tubo('machado', 'anel', [roda(-214, 11), roda(-216, 14.6), roda(-230, 14.8), roda(-232, 11)]); tubo('machado', 'anel', [roda(-460, 12), roda(-463, 17), roda(-473, 17), roda(-477, 13)]);
+    cor(COURO(0.62)); tubo('machado', 'couro', [roda(-230, 12.6), roda(-388, 13.8)]); tubo('machado', 'couro', [roda(-380, 13), roda(-381, 15), roda(-394, 15), roda(-396, 12)]); cor(COURO(0.44)); for (let i = 0; i < 8; i++) { const s = -244 - i * 17, r = 13.6 + i * 0.12; loft('machado', 'tranca', [[-2.2, 1], [0, 1.08], [2.2, 1]].map(([q, k]) => [Array.from({ length: 8 }, (_, j) => { const t = (j + 0.5) / 8 * Math.PI * 2; return hz(Math.cos(t) * r * k, Math.sin(t) * r * k, s + q + Math.cos(t + i * 1.7) * 5); }), 'Lanca']), so); }
+    cor(PLACA(0.36)); tubo('machado', 'pescoco', [roda(-476, 13), roda(-492, 11), roda(-506, 12), roda(-512, 14)]); cor(FRISO(0.44)); for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2, c = Math.cos(t), q = Math.sin(t); mecha('machado', 'espinho', [hz(c * 7, q * 7, -492), hz(c * 17, q * 17, -494), hz(c * 33, q * 33, -499)], [10, 7, 0.4], V(0, 0, 1), 'Lanca', { par: false, grosso: 0.9, fina: true }); }
+    tubo('machado', 'pescoco', [roda(-510, 11), roda(-516, 14), roda(-526, 17.6), roda(-530, 16)]); cor(FRISO(0.36)); tubo('machado', 'espinho', [roda(-528, 16, 16, 6), roda(-606, 0.6, 0.6, 6)]); }
+
+  // ---------- espada: lâmina larga e serrilhada, de fio claro, guarda em espinhos com a pedra e o veio aceso no meio ----------
+  { const A = ([x, y]) => [(x - 238) * -0.931 + (y - 612) * -0.365, (x - 238) * -0.365 + (y - 612) * 0.931], m = (l) => l.map(A), { roda, chata, fio, veio, pedra, ponta } = oficina('espada', hz, 'Lanca'); estado.corta = tons(Y, V(-1, 0, 0));
+    const E = [[163, 670], [176, 683], [170, 705], [150, 712], [152, 736], [146, 766], [134, 790], [121, 808], [117, 832], [104, 856], [103, 880], [90, 922], [78, 945], [66, 965], [62, 1002], [58, 1042], [52, 1088]], I = [[180, 676], [184, 690], [178, 710], [164, 724], [163, 744], [158, 768], [147, 794], [133, 814], [129, 838], [118, 863], [116, 886], [103, 926], [92, 948], [81, 969], [78, 1004], [74, 1040], [53, 1086]];
+    const E2 = [[238, 716], [218, 741], [223, 747], [205, 761], [210, 776], [195, 793], [181, 826], [168, 860], [168, 881], [155, 905], [138, 946], [120, 985], [119, 996], [95, 1026], [73, 1053], [52, 1088]], I2 = [[225, 712], [209, 737], [210, 745], [197, 758], [199, 773], [187, 790], [173, 823], [160, 858], [159, 878], [147, 902], [130, 942], [112, 981], [111, 991], [89, 1020], [73, 1042], [53, 1086]];
+    { // miolo escuro, com quina no meio
+      const L1 = m(I), L2 = m(I2), em = (L, s) => { let i = 1; while (i < L.length - 1 && s > L[i][1]) i++; const a = L[i - 1], b = L[i], k = T.MathUtils.clamp((s - a[1]) / ((b[1] - a[1]) || 1), 0, 1); return lerp(a[0], b[0], k); }; cor(PLACA(0.3)); loft('espada', 'miolo', [84, 104, 126, 150, 180, 214, 250, 290, 336, 376, 410, 440, 470, 500, 508].map((s) => { const a = em(L1, s) + 2, b = em(L2, s) - 2, c = (a + b) / 2, h = s > 470 ? lerp(5.4, 1, (s - 470) / 38) : 5.4; return [[hz(a, h * 0.7, s), hz(c, h + 1.6, s), hz(b, h * 0.7, s), hz(b, -h * 0.7, s), hz(c, -h - 1.6, s), hz(a, -h * 0.7, s)], 'Lanca']; }), so); }
+    cor(FRISO(0.62)); fio('fio', m(E), m(I), 4.6); cor(FRISO(0.4)); fio('fio', m(E2), m(I2), 4.2);
+    cor(ROXO(1)); veio([[177, 768, 0.6], [171, 782, 3.4], [160, 806, 3.2], [144, 846, 2.9], [128, 888, 2.4], [113, 928, 1.8], [100, 962, 0.4]].map(([x, y, r]) => [...A([x, y]), r]), 6.4);
+    // punho
+    cor(COURO(0.2)); tubo('espada', 'cabo', [roda(-72, 8.4, 8), roda(-30, 9.6, 8.6), roda(10, 9.6, 8.6), roda(40, 9, 8.4)]); cor(COURO(0.36)); for (let i = 0; i < 6; i++) { const s = -62 + i * 15; loft('espada', 'tranca', [[-2, 1], [0, 1.1], [2, 1]].map(([q, k]) => [Array.from({ length: 8 }, (_, j) => { const t = (j + 0.5) / 8 * Math.PI * 2; return hz(Math.cos(t) * 9.4 * k, Math.sin(t) * 8.8 * k, s + q + Math.cos(t + i * 2) * 3); }), 'Lanca']), so); }
+    cor(FRISO(0.44)); tubo('espada', 'pomo', [roda(-68, 9, 9), roda(-70, 12.6, 12), roda(-76, 13, 12), roda(-79, 9.6, 9)]); cor(FRISO(0.5)); tubo('espada', 'pomo', [roda(-77, 8, 8, 4), roda(-88, 15, 14, 4), roda(-108, 0.6, 0.6, 4)]);
+    // guarda: estrela com a pedra e quatro pontas curvas
+    cor(PLACA(0.36)); chata('guarda', m([[205, 632], [232, 634], [240, 668], [226, 706], [214, 736], [196, 762], [186, 742], [178, 706], [180, 672], [196, 654]]), { h0: 7, h1: 10, k: 5 });
+    cor(FRISO(0.48)); chata('ornato', m([[232, 638], [237, 681], [208, 702], [203, 656]]), { h0: 11, h1: 14, k: 4 }); cor(PLACA(0.1)); chata('ornato', m([[227, 648], [229, 678], [209, 692], [207, 661]]), { h0: 13.4, h1: 14.6, k: 1.6 }); cor(ROXO(1)); pedra(m([[225.5, 652], [226.5, 676], [210, 688], [209, 663]]), 14, 5);
+    cor(FRISO(0.5)); chata('ornato', m([[204, 698], [214, 712], [204, 736], [190, 758], [176, 779], [178, 744], [190, 716]]), { h0: 9, h1: 12, k: 3.5 });
+    const curva = (l, r, tag = 'espinho') => { for (const h of [0]) ponta(tag, m(l).map(([g, s]) => [g, h, s]), r, 0.9); }; cor(FRISO(0.5)); curva([[214, 640], [190, 641], [172, 646], [157, 667]], [12, 10, 9, 0.4]); curva([[196, 643], [184, 634], [189, 622]], [8, 7, 0.4]); curva([[176, 646], [169, 641], [166, 633]], [7, 5, 0.4]); curva([[230, 656], [243, 672], [251, 692], [245, 727]], [12, 10, 9, 0.4]); curva([[245, 686], [253, 682], [253, 671]], [7, 5, 0.4]); curva([[222, 700], [234, 704], [238, 718]], [8, 6, 0.4]); curva([[208, 640], [206, 632], [204, 621]], [8, 6, 0.4]); curva([[186, 690], [176, 682], [162, 670]], [9, 7, 0.4]); }
+
+  // ---------- escudo: quilha no meio, moldura quebrada de prata, traves que cruzam o campo escuro e a pedra na frente ----------
+  { const FI = 46 * Math.PI / 180, n = V(Math.sin(FI), 0, Math.cos(FI)), u = V(Math.cos(FI), 0, -Math.sin(FI)), quilha = (v) => (v < -90 ? lerp(-30, 0, (v + 278) / 188) : v < 120 ? 0 : lerp(0, -26, (v - 120) / 163)), O0 = V(190 / ESC, 0, 0); void O0;
+    /** `a`: para o lado (0 = quilha), `v`: para baixo do meio, `h`: para fora da face. */
+    const P = (a, h, v) => noAntebraco(a, h - Math.abs(a) * 0.44 - 0.0004 * a * a + quilha(v) * (1 - Math.min(1, Math.abs(a) / 170)), v, n, u), W = 'Escudo', op = so; estado.corta = tons(noAntebraco(0, 1, 0, n, u).sub(noAntebraco(0, 0, 0, n, u)).normalize(), noAntebraco(0, 0, -1, n, u).sub(noAntebraco(0, 0, 0, n, u)).normalize());
+    const C = [[0, -278], [34, -228], [62, -172], [104, -180], [122, -192], [133, -140], [158, -142], [151, -117], [172, -90], [152, -30], [128, 42], [98, 116], [55, 202], [0, 283]], D = [[0, -212], [16, -200], [52, -142], [88, -152], [98, -158], [104, -134], [122, -124], [126, -104], [140, -88], [124, -30], [102, 34], [74, 104], [36, 184], [0, 236]];
+    for (const s of [1, -1]) { const S1 = C.map(([a, v]) => [s * a, v]), S2 = D.map(([a, v]) => [s * a, v]), nn = S1.length;
+      cor(FRISO(0.5)); loft('escudo', 'moldura', S1.map(([a, v], i) => { const [b, w] = S2[i]; return [[P(a, -6, v), P(a, 3, v), P(lerp(a, b, 0.3), 8, lerp(v, w, 0.3)), P(lerp(a, b, 0.92), 7, lerp(v, w, 0.92)), P(b, 0, w), P(b, -6, w)], W]; }), op);
+      { const o = {}, f = [], esp = [-196, -140, -84, -20, 50, 120, 190, 236], q = (i, j) => `c${i}_${j}`; esp.forEach((v, i) => { o['k' + i] = P(0, 1.6, v); }); S2.forEach(([a, v], i) => { if (i && i < nn - 1) o['d' + i] = P(a, 0, v); }); void q; // campo: leques da quilha até a moldura
+        const dono = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 6, 7, 7]; for (let i = 1; i < nn - 2; i++) { const a = dono[i], b = dono[i + 1], t = [0.03, -0.03, 0.05, -0.05][i % 4]; f.push(`d${i} d${i + 1} k${a} ${t < 0 ? '' : '+'}${t}`); if (b !== a) f.push(`d${i + 1} k${b} k${a} ${-t < 0 ? '' : '+'}${-t}`); } f.push('d12 k7 k6 +.02'.replace('k6', 'k' + dono[12])); cor(PLACA(0.32)); malha('escudo', 'campo', o, f.filter((x) => new Set(x.replace(/ [+-][\d.]+/, '').split(' ')).size > 2 && !/k7 k7/.test(x)), W, { par: false, frente: P(s * 60, 1, 0).sub(P(s * 60, 0, 0)).toArray(), funda: px(9) }); }
+      // traves de prata: a asa em ponta que cruza em cima, a quebrada do meio e o V de baixo
+      const trave = (l, r, h = 4, tag = 'trave') => { const pt = l.map(([a, v]) => [s * a, v]); loft('escudo', tag, pt.map(([a, v], i) => { const p0 = pt[Math.max(0, i - 1)], p1 = pt[Math.min(pt.length - 1, i + 1)], t = [p1[0] - p0[0], p1[1] - p0[1]], q = Math.hypot(...t), N = [-t[1] / q, t[0] / q], k = Array.isArray(r) ? r[i] : r; return [[P(a - N[0] * k, -1, v - N[1] * k), P(a - N[0] * k * 0.6, h, v - N[1] * k * 0.6), P(a + N[0] * k * 0.6, h, v + N[1] * k * 0.6), P(a + N[0] * k, -1, v + N[1] * k)], W]; }), op); };
+      cor(FRISO(0.48)); trave([[158, -140], [118, -126], [60, -104], [36, -66], [22, -52]], [2, 8, 7, 6, 0.5], 9); trave([[148, -114], [110, -98], [70, -74], [40, -56], [26, -40]], [3, 8, 7, 6, 0.5], 8);
+      cor(FRISO(0.42)); trave([[72, -72], [72, -24], [54, 8], [56, 28], [92, 20]], [5, 6, 6, 6, 5], 5); trave([[58, 26], [40, 44], [32, 92], [26, 140], [30, 156]], [6, 6, 6, 5, 3], 5); trave([[30, 96], [14, 108], [0, 64]], [4, 8, 0.6], 6); trave([[34, 150], [16, 176], [0, 190]], [3, 9, 5], 6);
+      cor(FRISO(0.52)); trave([[0, -182], [16, -148], [38, -132], [46, -104], [74, -98]], [2, 7, 7, 6, 2], 10); trave([[60, -98], [30, -88], [12, -62], [0, -20]], [4, 7, 8, 3], 10); }
+    // estrela com a pedra, na quilha
+    const est = (l, h0, h1, k, tag, c) => { cor(c); const pt = {}, f = [], m = l.length; l.forEach(([a, v], i) => { pt['a' + i] = P(a, h0, v); const g = Math.hypot(a, v + 100); pt['b' + i] = P(a * (1 - k / g), h1 + Math.abs(a) * 0.2, -100 + (v + 100) * (1 - k / g)); pt['c' + i] = P(a, h0 - 12, v); }); pt.m = P(0, h1, -100); l.forEach((_, i) => { const j = (i + 1) % m; f.push(`a${i} a${j} b${j} b${i} +.04`, `b${i} b${j} m`, `a${i} c${i} c${j} a${j} -.06`); }); malha('escudo', tag, pt, f, W, { par: false, funda: 0 }); };
+    est([[0, -156], [14, -126], [30, -100], [14, -74], [8, -44], [0, -6], [-8, -44], [-14, -74], [-30, -100], [-14, -126]], 11, 16, 5, 'ornato', FRISO(0.54)); est([[0, -138], [18, -100], [0, -62], [-18, -100]], 16, 18, 2, 'ornato', PLACA(0.1));
+    cor(ROXO(1)); rocha('escudo', 'veio', [[0, -132], [14.5, -100], [0, -67], [-14.5, -100]].flatMap(([a, v]) => [P(a, 17, v), P(a * 0.8, 10, -100 + (v + 100) * 0.8)]).concat([P(0, 27, -100)]), W, so);
+    // por trás: chapa de fundo, braçadeira de couro e a alça da mão
+    cor(PLACA(0.16)); for (const s of [1, -1]) { const o = {}, l = C.slice(1, -1); l.forEach(([a, v], i) => { o['e' + i] = P(s * a * 0.96, -8, v * 0.97); }); o.k0 = P(0, -8, -262); o.k1 = P(0, -8, 268); o.m0 = P(0, -8, -100); o.m1 = P(0, -8, 60); const f = ['k0 e0 m0', 'e0 e1 m0', 'e1 e2 m0', 'e2 e3 m0', 'e3 e4 m0', 'e4 e5 m0', 'e5 e6 m0', 'e6 e7 m0', 'e7 e8 m0', 'e8 e9 m1', 'e8 m0 m1', 'e9 e10 m1', 'e10 e11 m1', 'e11 k1 m1']; malha('escudo', 'fundo', o, f, W, { par: false, frente: P(s * 60, 0, 0).sub(P(s * 60, 1, 0)).toArray(), funda: px(1) }); }
+    cor(COURO(0.4)); for (const v of [-66, 20]) for (const s of [1, -1]) rocha('escudo', 'alca', [[s * 34, -22, v - 9], [s * 34, -22, v + 9], [s * 44, -22, v - 9], [s * 44, -22, v + 9], [s * 26, -58, v - 8], [s * 26, -58, v + 8], [s * 34, -58, v - 8], [s * 34, -58, v + 8]].map(([a, h, w]) => P(a, h, w)), W, so);
+  }
+}

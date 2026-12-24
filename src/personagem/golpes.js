@@ -144,6 +144,7 @@ export const SEQUENCIAS = {
   trovao: [['SSS', 'Três Trovões'], ['SSC', 'Encontrão da Caveira'], ['CSS', 'Quebra-Postura'], ['H', 'Punho do Trovão Negro'], ['SF', 'Punho Reverso'], ['SSF', 'Tempestade de Punhos'], ['CF', 'Sobremão'], ['SCF', 'Martelada Dupla'], ['CSF', 'Chifrada'], ['F', 'Martelo da Tempestade'], ['DF', 'Punho Cadente'], ['EF', 'Troco Relâmpago'], ['PF', 'Queda do Raio']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor'], ['SF', 'Morsa a Vapor'], ['SSF', 'Rebitadeira'], ['CF', 'Volante'], ['SCF', 'Virabrequim'], ['F', 'Canhão de Caldeira'], ['DF', 'Trem das Seis'], ['EF', 'Freio de Mão'], ['PF', 'Bate-Estaca']],
 };
+KITS.sombra = KITS.trovao; SEQUENCIAS.sombra = SEQUENCIAS.trovao;
 /** Dano somado de uma sequência inteira. */
 export const danoDe = (id, via) => { const k = KITS[id]; let s = 0; for (let i = 1; i <= via.length; i++) s += via[0] === 'H' ? k.H[i - 1].dano : k[via.slice(0, i)]?.dano || 0; return s; };
 /** Nome da ação de um caminho: 'SSC' → 'chute_SSC'. */
