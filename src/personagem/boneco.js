@@ -21,12 +21,12 @@ export async function carregarModelo(buffer) {
   g.scene.traverse((o) => { const u = o.userData; if (u.slot) { (catalogo[u.slot] ??= []).push(u); if (u.slot === 'corpo') corpo.push(o); } if (o.isSkinnedMesh) malhas.push(o); });
   for (const m of malhas) prepara(m.geometry, g.scene.userData.imperio);
   // as 15 peças do corpo viram uma malha só no jogo: menos trabalho para o celular. `rosto` guarda a zona de cor: 0 placas, 1 rosto, 2 juntas
-  const { pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca } = g.scene.userData;
+  const { pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits } = g.scene.userData;
   const pele = malhas.filter((m) => corpo.some((n) => { let q = m; while (q && q !== n) q = q.parent; return q; }));
   for (const m of pele) { let n = m; while (!n.userData.slot) n = n.parent; const G = m.geometry, N = G.attributes.normal, P = G.attributes.position, rosto = new Float32Array(N.count).fill({ junta: 2, sombra: 3 }[m.material.name] || 0); if (n.userData.opcao === 'cabeca' && !pose) for (let i = 0; i < N.count; i++) rosto[i] = P.getZ(i) > 0.12 && Math.abs(P.getX(i)) < 0.15 ? 1 : 0; G.setAttribute('rosto', new T.BufferAttribute(rosto, 1)); }
   const tudo = new T.SkinnedMesh(mergeGeometries(pele.map((m) => m.geometry)), pele[0].material); tudo.name = 'corpo_inteiro'; tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo' };
   const pai = corpo[0].parent; pai.add(tudo); tudo.bind(pele[0].skeleton, pele[0].bindMatrix); corpo.forEach((n) => n.removeFromParent());
-  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca };
+  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits };
 }
 /** Atributos do traço: `suave` (normal média de cada bloco, para o contorno sair fechado) e `tom` (pequena variação de cor por face). */
 function prepara(g, relevo) { // `relevo`: detalhe miúdo (segundo canal da mistura) leva contorno fino
@@ -46,6 +46,7 @@ const GESTOS = {
   escudo: { dur: 16 / 60, f(k, s) { const q = pico(k, 0.28, 0.34, 0.8); s('RightArm', 0, -26 * q, 0); s('RightForeArm', 0, 24 * q, 0); s('Spine1', 2 * q, -5 * q, 0); } }, // bate o punho na parte de dentro do escudo
   navalha: { dur: 26 / 60, f(k, s) { s('Head', 0, 0, 10 * pico(k, 0.18, 0.6, 1)); } }, // o capacete inclina para o lado
   descarga: { dur: 22 / 60, f(k, s, b) { const q = pico(k, 0.2, 0.5, 1), t = Math.sin(k * 90) * q; s('LeftShoulder', 0, 0, 9 * q); s('RightShoulder', 0, 0, -9 * q); s('Spine2', -5 * q, 0, 1.6 * t); s('Head', -8 * q, 0, 2 * t); b.incha = Math.max(b.incha, 0.05 * q); } }, // as três cargas entram de uma vez: ele enche o peito e treme
+  troca: { dur: 20 / 60, f(k, s, b) { const q = pico(k, 0.22, 0.45, 1); s('Head', -11 * q, 0, 0); s('Spine2', -5 * q, 0, 0); s('LeftShoulder', 0, 0, 8 * q); s('RightShoulder', 0, 0, -8 * q); b.incha = Math.max(b.incha, 0.035 * q); } }, // ergue a cabeça e abre os ombros: a sombra troca de forma
   alivio: { dur: 14 / 60, f(k, s) { const q = Math.sin(Math.min(1, k * 1.4) * Math.PI); s('LeftShoulder', 0, 0, 7 * q); s('RightShoulder', 0, 0, -7 * q); s('Spine2', -3 * q, 0, 0); } }, // tranco de alívio da caldeira
   uivo: { dur: 26 / 60, f(k, s, b) { const q = pico(k, 0.2, 0.55, 1), t = k < 0.7 ? Math.sin(k * 70) * (0.7 - k) : 0; s('Head', -26 * q, 0, 2 * t); s('Neck', -10 * q, 0, 0); s('Spine2', -7 * q, 0, 3 * t); s('LeftShoulder', 0, 0, 13 * q); s('RightShoulder', 0, 0, -13 * q); b.abreBoca = Math.max(b.abreBoca, 38 * q); b.ourica = Math.max(b.ourica, q); b.lobo?.corrente.sacode(5 * q); } }, // Frenesi cheio: joga a cabeça para trás com um tranco dos ombros, e a corrente treme
   rosna: { dur: 16 / 60, f(k, s, b) { const q = pico(k, 0.25, 0.6, 1); s('Head', 5 * q, 0, Math.sin(k * 60) * 1.6 * q); b.abreBoca = Math.max(b.abreBoca, 18 * q); b.ourica = Math.max(b.ourica, q); } }, // arreganha os dentes antes do bote
@@ -54,7 +55,7 @@ const GESTOS = {
 
 export class Boneco {
   constructor(modelo, visual, acoes) {
-    this.modelo = modelo; this.acoes = acoes; this.armadura = 0;
+    this.modelo = modelo; this.armadura = 0;
     this.raiz = new T.Group();       // posição e direção no mundo
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
@@ -69,13 +70,14 @@ export class Boneco {
       const { slot, opcao } = no.userData, zona = m.material.name, padrao = m.material.color.clone();
       const filha = (mat, ordem = 0) => { const c = new T.SkinnedMesh(m.geometry, mat); c.frustumCulled = false; c.renderOrder = ordem; c.bind(esqueleto, m.bindMatrix); m.add(c); return c; };
       m.frustumCulled = false;
-      if (slot === 'fendas') { m.material = new T.MeshBasicMaterial({ fog: false }); filha(halo(this.cor, modelo.lanca?.mao ? '.0035' : modelo.patina || modelo.imperio ? '.009' : '.02'), 2); }
+      if (slot === 'fendas') { m.material = new T.MeshBasicMaterial({ fog: false }); filha(halo(this.cor, modelo.lanca?.mao || modelo.kits ? '.0035' : modelo.patina || modelo.imperio ? '.009' : '.02'), 2); }
       else if (zona === 'tinta') m.material = TINTA;
       else { m.material = tinta(m, zona, this.cor); m.castShadow = m.receiveShadow = true; filha(TRACO_FINO); filha(TRACO_FORTE); }
       const peca = ((this.pecas[slot] ??= {})[opcao] ??= { nos: [], zonas: {}, info: no.userData });
       peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao };
     }
-    if (modelo.pose && !acoes.pose?.propria) this.acoes = { ...acoes, pose: { dur: Infinity, folha: Object.fromEntries(Object.entries(modelo.pose).map(([n, q]) => [n, new T.Quaternion(...q)])) } }; // parado no menu: a pose da folha de referência
+    const folha = modelo.pose && { dur: Infinity, folha: Object.fromEntries(Object.entries(modelo.pose).map(([n, q]) => [n, new T.Quaternion(...q)])) }; // parado no menu: a pose da folha de referência
+    this.posturas = (acoes.posturas || [acoes]).map((a) => (folha && !a.pose?.propria ? { ...a, pose: folha } : a)); this.postura = this.armado = 0; this.acoes = this.posturas[0]; // quem troca de arma no meio da luta tem um conjunto de ações por postura
     // ossos: guarda a pose T e as conversões para girar cada osso nos eixos do personagem
     this.ossos = {}; this.corpo.updateMatrixWorld(true);
     this.corpo.traverse((o) => {
@@ -98,9 +100,9 @@ export class Boneco {
       const solta = malhas.filter((m) => { let n = m; while (n && !n.userData.slot) n = n.parent; return SOLTA.test(n?.userData.slot) && m.material !== TINTA; }), so = (g) => { const q = new T.BufferGeometry(); for (const n of ['position', 'suave', 'skinIndex', 'skinWeight']) { const a = g.attributes[n], t = a.itemSize, l = new Float32Array(a.count * t); for (let i = 0; i < l.length; i++) l[i] = a.getComponent((i / t) | 0, i % t); q.setAttribute(n, new T.BufferAttribute(l, t)); } return q.setIndex(g.index); };
       modelo.medidas = medir(solta.length ? { geometry: mergeGeometries([this.corpoInteiro, ...solta].map((m) => so(m.geometry))) } : this.corpoInteiro, esqueleto, this.sk); // os enfeites se medem pelo corpo todo, com a cara, as orelhas e a juba
     }
-    if (modelo.lanca) this.montaLanca(modelo.lanca);
+    if (modelo.lanca) this.montaLanca(modelo.lanca); if (modelo.kits) this.montaArmas(modelo.kits);
     this.vivos = [];
-    this.estilo = this.acoes.estilo; this.sk.fixo = this.estilo.fixo; this.sk.escudo = this.estilo.escudo; this.sk.palma = this.estilo.palma; this.canais = new Float32Array(N); this.gait = new Float32Array(N); this.emenda = new Emenda(); this.molas = new Molas(); this.pes = new Pes(); this.quer = { Left: {}, Right: {} }; this.miras = {}; this.lider = 0; this.raio = 0.64; this.nLargo = 1;
+    this.estilo = this.acoes.estilo; this.firma(this.estilo); this.canais = new Float32Array(N); this.gait = new Float32Array(N); this.emenda = new Emenda(); this.molas = new Molas(); this.pes = new Pes(); this.quer = { Left: {}, Right: {} }; this.miras = {}; this.lider = 0; this.raio = 0.64; this.nLargo = 1;
     const trilhas = modelo.clipe.tracks.filter((t) => t.name.endsWith('.quaternion')).map((t) => ({ osso: this.ossos[t.name.split('.')[0].replace(/^mixamorig:?/, '')], f: t.createInterpolant() })).filter((t) => t.osso);
     for (const { osso, f } of trilhas) osso.fechado = new T.Quaternion().fromArray(f.evaluate(0)); // da animação do arquivo só interessam os dedos: o punho fechado
     this.solas = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) || modelo.pose ? 0 : 0.02) }; });
@@ -132,7 +134,7 @@ export class Boneco {
     const tapa = new Set(); for (const [slot, ops] of Object.entries(this.pecas)) for (const t of ops[visual[slot]?.op]?.info?.tapa || []) tapa.add(t); // a máscara cobre a cara; o elmo, também as orelhas
     for (const [slot, ops] of Object.entries(this.pecas)) for (const [id, p] of Object.entries(ops)) {
       const v = visual[slot] || {}, mostra = slot === 'corpo' || slot === 'tracos' || slot === 'fendas' || (SOLTA.test(slot) ? !tapa.has(slot) : v.op === id && !tapa.has(slot));
-      p.nos.forEach((n) => { n.visible = mostra; }); p.mostra = mostra;
+      p.quer = mostra; p.nos.forEach((n) => { n.visible = mostra; }); p.mostra = mostra;
       for (const [zona, z] of Object.entries(p.zonas)) {
         if (zona === 'tinta') continue;
         if (p.def) { z.mat.color.set(corDe(p.def, zona, visual, v.cor)); if (zona === 'energia') z.mat.color.lerp(CLARO, 0.16); continue; }
@@ -141,6 +143,7 @@ export class Boneco {
         if (slot === 'fendas') this.miolo = { mat: z.mat, base: z.mat.color.clone() };
       }
     }
+    if (this.armas) this.mostraArmas();
   }
 
   /** Monta um enfeite na primeira vez em que ele é usado; daí em diante é uma peça como as outras. A forma é calculada uma vez por corpo e dividida entre os dois lutadores. */
@@ -172,7 +175,7 @@ export class Boneco {
   /** Acende a zona de destaque (bronze, ácido, carmesim) por um instante. `onda`: o brilho sobe da lombar à nuca. */
   acender(cor, k = 1, onda = false) { this.cor.acende.value.set(cor); this.cor.acendeK.value = k; this.ondaT = onda ? 0 : null; this.cor.onda.value = onda ? 1.2 : -1; }
   /** Volta ao zero sem emenda: usado quando o lutador aparece em outro lugar. */
-  zera() { Object.assign(this, { medo: 0, acao: null, nomeAcao: null, pesoAcao: 0, saindo: false, brilho: 0, carga: 0, tique: null, incha: 0, erica: 0, tombo: 0, acendeFixo: false, lado: 0, trava: 0, segura: null, vel: 0, pesoAr: 0, noAr: false, freou: false, andaP: 0, curva: 0, arranca: 0, ryAntes: undefined, trocou: 0, volta: 0, cambota: 0 }); this.emenda.zera(); this.molas.zera(); this.pes.zera(); this.cor.acendeK.value = 0; if (this.lobo) { this.abreBoca = this.ourica = 0; this.lobo.cauda.solta = this.lobo.corrente.solta = true; } if (this.capa) for (const q of this.capa.cordas) q.solta = true; }
+  zera() { Object.assign(this, { medo: 0, acao: null, nomeAcao: null, pesoAcao: 0, saindo: false, brilho: 0, inteiras: false, carga: 0, tique: null, incha: 0, erica: 0, tombo: 0, acendeFixo: false, lado: 0, trava: 0, segura: null, vel: 0, pesoAr: 0, noAr: false, freou: false, andaP: 0, curva: 0, arranca: 0, ryAntes: undefined, trocou: 0, volta: 0, cambota: 0 }); this.emenda.zera(); this.molas.zera(); this.pes.zera(); this.cor.acendeK.value = 0; if (this.lobo) { this.abreBoca = this.ourica = 0; this.lobo.cauda.solta = this.lobo.corrente.solta = true; } if (this.capa) for (const q of this.capa.cordas) q.solta = true; }
   /** Já caiu: o tombo recomeça do instante em que as costas batem no chão. */
   deita() { this.tAcao = Math.max(this.tAcao, this.acao?.bate || 0); this.molas.chuta('qy', -1.1); this.molas.chuta('hi', 90); }
 
@@ -215,6 +218,7 @@ export class Boneco {
     s.pesoLuta += (s.luta - s.pesoLuta) * Math.min(1, dt * 7);
 
     if (s.acao) { s.tAcao = s.trava ? Math.max(s.tAcao, Math.min(s.trava, s.tAcao + dt * s.ritmo)) : s.tAcao + dt * s.ritmo; if (s.tAcao >= s.acao.dur && !s.saindo) { s.saindo = true; s.trocou = 13; } } // antes de tudo: a emenda precisa saber para qual pose vai
+    if (s.armas) { const i = s.armaDaVez(); if (i !== s.armado) { s.aoDesarmar?.(); s.armar(i); s.aoArmar?.(i); } if (!(/^habilidade/.test(s.nomeAcao || '') && s.acao && !s.saindo)) s.gigante = 1; const G = s.armado === 2 ? s.gigante : 1; if (s.forja < 1 || !s.inteiras || s.tam !== 1 || G !== 1) { s.tam += (G - s.tam) * Math.min(1, dt * 14); if (Math.abs(s.tam - G) < 0.004) s.tam = G; s.forja = Math.min(1, s.forja + dt / 0.17); s.inteiras = s.forja >= 1; const k = s.forja, q = Math.max(0.02, 1 - (1 - k) ** 3 + 0.16 * Math.sin(k * Math.PI) * k); for (const o of [s.ossos.Lanca.o, s.broquel]) o.scale.copy(o.userData.escala).multiplyScalar(q * s.tam); } }
     // 1. parado: entre a postura relaxada e a guarda, respirando
     for (let i = 0; i < N; i++) c[i] = mistura(A.parado[i], A.guarda[i], s.pesoLuta);
     // a ação só ocupa o corpo todo se não puder andar junto com ela
@@ -354,6 +358,24 @@ export class Boneco {
     L.cauda.passo(h, (i, v) => { v.x += Math.sin(f - i * 1.15) * amp * i; v.y += Math.sin(f * 2 - i * 0.9) * amp * 0.22 * i + ergue * i + alto * i * (6 + i); }, menu);
     L.corrente.passo(h, null, menu);
   }
+
+  // ---------- posturas: três jeitos de lutar no mesmo corpo ----------
+  /** O que cada postura muda no esqueleto: quanto os punhos ficam firmes, o braço do escudo e as palmas. */
+  firma(e) { this.sk.fixo = e.fixo; this.sk.escudo = e.escudo; this.sk.palma = e.palma; }
+  /** Prepara as armas de quem as molda de sombra. `kits`: medidas de cada uma, a partir da mão, gravadas no modelo. Postura 0 = mãos livres. */
+  montaArmas(kits) {
+    this.armas = [null]; for (const m of [kits.espada, kits.machado]) { this.montaLanca(m); this.armas.push({ sk: this.sk.lanca, lanca: this.lanca }); } this.sk.lanca = this.lanca = null; this.forja = this.tam = this.gigante = 1; this.broquel = this.corpo.getObjectByName('Escudo'); for (const o of [this.ossos.Lanca.o, this.broquel]) o.userData.escala = o.scale.clone();
+  }
+  /** Só a arma da vez aparece, e cresce da mão enquanto se materializa. */
+  mostraArmas() { for (const [slot, i] of [['espada', 1], ['escudo', 1], ['machado', 2]]) for (const p of Object.values(this.pecas[slot] || {})) { const v = p.quer && this.armado === i; p.mostra = v; for (const n of p.nos) n.visible = v; } }
+  /** Põe a arma `i` nas mãos sem mudar de postura: usado no meio de uma ação que passa pelas três. */
+  armar(i, ja = false) {
+    if (i === this.armado && !ja) return; this.armado = i; const a = this.armas[i]; this.sk.lanca = a?.sk || null; this.lanca = a?.lanca || null; if (a) { a.sk.antes = null; a.sk.pressa = a.sk.foge = a.sk.km = 0; } this.firma(this.posturas[i].estilo); this.forja = ja ? 1 : 0; this.trocou = Math.max(this.trocou, 24); this.mostraArmas();
+  }
+  /** Assume uma postura: outras ações, outro passo, outra arma. */
+  empunhar(i, ja = false) { this.postura = i; this.acoes = this.posturas[i]; this.estilo = this.acoes.estilo; this.armar(i, ja); }
+  /** Arma que a ação do momento pede: `arma` fixa ou `armas` [[fase, arma]…]; sem nada, a da postura. */
+  armaDaVez() { const a = this.acao && !this.saindo ? this.acao : null; if (a?.armas) { const [t0, t1] = a.acerto, t = this.tAcao, f = t < t0 ? t / t0 : t < t1 ? 1 + (t - t0) / (t1 - t0) : 2 + (t - t1) / (a.dur - t1); let i = this.postura; for (const [q, x] of a.armas) if (f >= q) i = x < 0 ? this.postura : x; return i; } return a?.arma ?? this.postura; }
 
   // ---------- lança ----------
   montaLanca(m) {

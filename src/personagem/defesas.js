@@ -1,4 +1,4 @@
-// Como cada lutador se defende. Quem usa magia ergue um escudo feito da matéria dele: o Cerne tece raízes, o Séptico sopra uma bolha de ácido.
+// Como cada lutador se defende. Quem usa magia ergue um escudo feito da matéria dele: o Cerne tece raízes, o Séptico sopra uma bolha de ácido, o Guerreiro das Sombras puxa o próprio manto para a frente.
 // Quem luta corpo a corpo recebe a pancada no próprio corpo (pedra, latão, braceletes) ou na arma (escudo, lâminas, haste da lança): aí o efeito nasce onde o golpe bate.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -89,6 +89,39 @@ export function criarDefesas(fx, COR) {
     };
   }
 
+  /** Barreira de Sombra: a massa do manto sai das costas, dá a volta pelos dois lados e se fecha na frente dele num escudo vivo de barra rasgada. Duas gavinhas o prendem aos ombros. */
+  function veu(b) {
+    const C = 8, L = 7, base = [], T3 = [], cores = [], c = new T.Color(), sorte = (i) => { const h = Math.sin(i * 73.1 + 1.7) * 517.3; return h - Math.floor(h); }, meia = [0.4, 0.68, 0.88, 0.95, 0.92, 0.84, 0.76, 0.7], alto = [2.18, 2.02, 1.74, 1.42, 1.08, 0.74, 0.42, 0.12];
+    // cada ponto guarda o ângulo em volta dele (0 = à frente), a altura e a distância; fechado, o véu fica todo nas costas
+    for (let i = 0; i <= L; i++) for (let j = 0; j <= C; j++) { const u = j / C * 2 - 1, dente = i === L ? (j % 2 ? 0.3 : -0.03) * (0.55 + 0.9 * sorte(j)) : i === 0 ? (j % 2 ? -0.07 : 0.05 + (j === 4 ? 0.2 : 0)) : 0; base.push({ a: u * meia[i] * 1.02, y: alto[i] + dente + 0.07 * Math.cos(u * 2.6), r: 1.04 + ((i + j) % 2) * 0.045 - 0.1 * u * u, u, i }); }
+    const id = (i, j) => i * (C + 1) + j; for (let i = 0; i < L; i++) for (let j = 0; j < C; j++) for (const F of (i + j) % 2 ? [[id(i, j), id(i + 1, j), id(i + 1, j + 1)], [id(i, j), id(i + 1, j + 1), id(i, j + 1)]] : [[id(i, j), id(i + 1, j), id(i, j + 1)], [id(i, j + 1), id(i + 1, j), id(i + 1, j + 1)]]) {
+      T3.push(...F); const u = F.reduce((n, x) => n + Math.abs(base[x].u), 0) / 3, v = F.reduce((n, x) => n + base[x].i, 0) / 3 / L, meio = Math.hypot(u, (v - 0.42) * 1.7), tom = 0.55 + 0.9 * sorte(T3.length); c.setRGB(0.02, 0.012, 0.045).multiplyScalar(tom); for (let n = 0; n < 3; n++) cores.push(c.r, c.g, c.b, 0.46 + 0.48 * suave((meio - 0.12) / 0.7)); // no meio dá para ver a máscara por trás
+    }
+    const o = new T.Group(), P1 = new T.BufferAttribute(new Float32Array(T3.length * 3), 3), g1 = new T.BufferGeometry().setAttribute('position', P1).setAttribute('color', new T.Float32BufferAttribute(cores, 4)), pano = new T.Mesh(g1, luz({ vertexColors: true, blending: T.NormalBlending })), energia = b.cor.energia.value; pano.renderOrder = 4; pano.frustumCulled = false; o.add(pano);
+    // a beirada acesa e as veias: tubos finos por cima do pano
+    const volta = []; for (let j = 0; j <= C; j++) volta.push(id(0, j)); for (let i = 1; i <= L; i++) volta.push(id(i, C)); for (let j = C - 1; j >= 0; j--) volta.push(id(L, j)); for (let i = L - 1; i >= 0; i--) volta.push(id(i, 0)); const veias = [[id(1, 4), id(2, 3), id(3, 4), id(4, 5), id(5, 4)], [id(3, 4), id(3, 2), id(4, 1)], [id(3, 4), id(2, 6), id(3, 7)]];
+    const fios = [volta, ...veias].map((l, k) => { const m = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array((l.length - 1) * 18), 3)), luz({ color: energia, opacity: 0.9 })); m.renderOrder = 5; m.frustumCulled = false; o.add(m); return { l, m, larg: k ? 0.011 : 0.02 }; });
+    const cristal = new T.Mesh(new T.OctahedronGeometry(1, 0), luz({ color: energia })), nucleo = new T.Mesh(cristal.geometry, new T.MeshBasicMaterial({ color: '#efe2ff', fog: false })); nucleo.scale.setScalar(0.5); cristal.add(nucleo); cristal.renderOrder = 6; o.add(cristal);
+    const tiras = [1, -1].map((s) => ({ s, x: fx.tentaculo(energia, 10, 5), pts: Array.from({ length: 11 }, () => V()) })); for (const f of tiras) o.add(f.x.o); o.visible = false; b.raiz.add(o);
+    const pts = base.map(() => V()); let k = 0, pulso = 0, on = false, solta = 0; const onde = (y = 1.35) => b.raiz.localToWorld(p.set(0, y, 1.08)), tinta = () => ['#241a3d', '#' + energia.getHexString(), '#efe2ff'];
+    return {
+      passo(liga, dt) {
+        if (liga && !on && dt) { for (const l of ['LeftArm', 'RightArm']) { b.osso(l, q); fx.nevoa(q.addScaledVector(frente(b), -0.25), 3, { f: 1, r: 0.2, d: 0.4, cor: tinta()[1] }); } } on = liga;
+        k = liga ? Math.min(1, k + dt / 0.2) : Math.max(0, k - dt / 0.16); pulso *= Math.exp(-6 * dt); o.visible = k > 0.01; if (!o.visible) return; const t = b.t, h = 1 - (1 - k) ** 2;
+        base.forEach((x, n) => { const abre = suave(h * 1.5 - Math.abs(x.u) * 0.5), lado = x.u === 0 ? (x.i % 2 ? 1 : -1) * 0.02 : x.u, a = x.a * abre + Math.sign(lado) * (Math.PI - Math.abs(x.a) * 0.6) * (1 - abre), on2 = Math.sin(t * 2.3 + n * 0.9) * 0.018 + Math.sin(t * 4.1 - x.i * 1.1) * 0.02 * (x.i / L), soco = pulso * Math.sin(x.i * 1.3 + Math.abs(x.u) * 4 - (1 - pulso) * 14) * 0.09, r = (x.r + on2 + soco - pulso * 0.12 * (1 - Math.abs(x.u))) * (0.42 + 0.58 * abre), y = x.y + (x.i > 4 ? 0.05 * Math.sin(t * 3 + n * 2.1) : 0.012 * Math.sin(t * 2 + n)); pts[n].set(Math.sin(a) * r, y * (0.75 + 0.25 * abre) + 0.3 * (1 - abre), Math.cos(a) * r - 0.02); });
+        T3.forEach((i, n) => P1.setXYZ(n, pts[i].x, pts[i].y, pts[i].z)); P1.needsUpdate = true; pano.material.opacity = Math.min(1, h * 1.1); pano.material.color.setScalar(1 + pulso * 2.4);
+        for (const { l, m, larg } of fios) { const P = m.geometry.attributes.position; let n = 0; const w = larg * (1 + pulso * 1.6); for (let i = 0; i < l.length - 1; i++) { const a = pts[l[i]], d = pts[l[i + 1]], x = r.copy(d).sub(a), L2 = Math.hypot(x.x, x.y) || 1, nx = -x.y / L2 * w, ny = x.x / L2 * w, z = 0.012; P.setXYZ(n++, a.x + nx, a.y + ny, a.z + z); P.setXYZ(n++, a.x - nx, a.y - ny, a.z + z); P.setXYZ(n++, d.x + nx, d.y + ny, d.z + z); P.setXYZ(n++, d.x + nx, d.y + ny, d.z + z); P.setXYZ(n++, a.x - nx, a.y - ny, a.z + z); P.setXYZ(n++, d.x - nx, d.y - ny, d.z + z); } P.needsUpdate = true; m.material.opacity = (0.72 + 0.2 * Math.sin(t * 5) + pulso) * h; m.material.color.copy(energia).lerp(BRANCO, Math.min(0.8, pulso * 0.6)); }
+        cristal.position.copy(pts[id(3, 4)]); cristal.position.z += 0.05; const s = h * (1 + 0.08 * Math.sin(t * 6) + pulso * 0.5); cristal.scale.set(0.055 * s + 1e-4, 0.12 * s + 1e-4, 0.05 * s + 1e-4); cristal.material.color.copy(energia);
+        for (const f of tiras) { b.osso(f.s > 0 ? 'LeftShoulder' : 'RightShoulder', q); b.raiz.worldToLocal(q); q.y += 0.1; q.z -= 0.2; const fim = pts[id(2, f.s > 0 ? C : 0)]; for (let i = 0; i <= 10; i++) { const u = i / 10, v = f.pts[i].copy(q).lerp(fim, u), arco = Math.sin(u * Math.PI); v.x += f.s * arco * 0.3; v.y += arco * 0.16 + Math.sin(t * 5 + i + f.s) * 0.02; v.z -= arco * 0.1; } f.x.poe(f.pts, (u) => (0.075 - 0.045 * u) * h); f.x.op(h); }
+        if (dt && (solta -= dt) <= 0) { solta = 0.12; const n = id(L, Math.floor(Math.random() * (C + 1))); b.raiz.localToWorld(q.copy(pts[n])); fx.nevoa(q, 1, { f: 0.4, r: 0.12, d: 0.5, cor: tinta()[1], sobe: 0.2 }); }
+      },
+      bate(P, dir, d, forte) { pulso = 1; const e = onde(), T_ = tinta(); fx.anel(e, T_[1], 0.2, forte ? 1.35 : 1, 0.32, { fino: true }); fx.cristais(e, forte ? 9 : 5, T_, { dir: q.copy(dir).negate(), f: 5, raio: 0.25 }); fx.nevoa(e, forte ? 6 : 3, { f: 2, r: 0.2, d: 0.45, dir: q, cor: T_[1], atrito: 3 }); },
+      // o aparo: a sombra engole a pancada e devolve um clarão
+      apara(P, dir) { pulso = 2; const e = onde(), T_ = tinta(); fx.veu({ b, dir: b.raiz.rotation.y }, 'implode', { membro: 'Ambos' }); fx.clarao(e, T_[1], 2); fx.anel(e, T_[1], 1.8, 0.2, 0.24); fx.cristais(e, 14, T_, { dir: q.copy(dir).negate(), f: 8 }); },
+      quebra(P, dir) { k = 0; const e = onde(), T_ = tinta(); fx.nevoa(e, 18, { f: 3.4, r: 0.32, d: 0.8, raio: 0.6, dir, cor: T_[1], atrito: 2.4 }); fx.cristais(e, 26, T_, { dir, f: 7.5, raio: 0.6, firme: 0.3 }); fx.anel(e, T_[1], 0.4, 1.8, 0.4); },
+    };
+  }
+
   // ---------- corpo e arma: nada na frente dele; quem fala é o material que recebe a pancada ----------
   /** Entre os dois antebraços, um pouco à frente: é ali que o golpe bate. */
   const nosBracos = (b, dir, t = 0.55) => { p.set(0, 0, 0); for (const l of ['Left', 'Right']) { b.osso(l + 'ForeArm', q); b.osso(l + 'Hand', r); p.add(q.lerp(r, t)); } return p.multiplyScalar(0.5).addScaledVector(dir, -0.2); };
@@ -98,7 +131,7 @@ export function criarDefesas(fx, COR) {
   const frente = (b) => V(Math.sin(b.raiz.rotation.y), 0, Math.cos(b.raiz.rotation.y));
 
   const TIPOS = {
-    raizes, membrana,
+    raizes, membrana, veu,
     /** Bruto: os antebraços de pedra fechados na frente do rosto. */
     pedra: (b) => ({
       passo: arma(() => { const c = nosBracos(b, frente(b).negate()); fx.pedras(c, 5, ['#8a837e', COR.rocha], { f: 2.2, t: 0.07, d: 0.5, g: 12, raio: 0.35 }); fx.poeira(b.raiz.position, 6, 2); b.acender(COR.argila, 0.8); }),

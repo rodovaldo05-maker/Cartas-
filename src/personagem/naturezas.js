@@ -14,6 +14,9 @@ import laminar_ from './animacoes/laminar.js';
 import lord_ from './animacoes/lord.js';
 import lobisomem_ from './animacoes/lobisomem.js';
 import trovao_ from './animacoes/trovao.js';
+import sombra_ from './animacoes/sombra.js';
+import sombraEspada_ from './animacoes/sombra-espada.js';
+import sombraMachado_ from './animacoes/sombra-machado.js';
 import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
 
@@ -335,28 +338,42 @@ export const NATUREZAS = {
     },
   },
   sombra: {
-    nome: 'Sombra', apelido: 'Punho Negro', tipo: 'Impacto · Raio', resumo: 'Punhos pesados, pressão sem descanso e um raio negro guardado em cada manopla.',
-    passiva: ['Condutor do Abismo', 'soco pesado ou emendado guarda uma Carga do Trovão nas manoplas, até 3. Com as três, o próximo soco ou a habilidade solta o raio negro: 18% mais dano, e o rival trava por mais tempo.'],
-    ativa: ['Punho do Trovão Negro', 'junta a energia nas duas manoplas, atravessa a arena e crava um soco colossal: um pilar de raio negro sobe e se espalha pelo chão. Depois que arma o golpe, nada o interrompe. Custa 60 de energia.'],
-    efeitos: ['trovoada'], icone: 'trovao', carga: [COR.cobalto, COR.raio], brilho: [COR.cobalto, COR.raio, '#ffffff'], vida: 10600, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'esquiva' }, velocidade: 1.02, armadura: false, raio: 0.7, alcance: 0.05,
-    condutor: { max: 3, dura: 12, dano: 0.18, trava: 6 }, // cargas; segundos até se perderem; dano a mais da descarga; quadros a mais que o rival fica travado
-    trovoada: { alcance: 5, corre: 10, soco: 11, pilar: 17, raio: 3.4, parte: 0.45, cheio: 1920 }, // até onde o avanço chega (m); quadros da corrida, do punho e do pilar; raio da onda; parte do dano no punho (o resto é do pilar); dano com as três cargas
-    terror: { nome: 'Caveira da Tempestade', figura: 'caveira', sons: ['manoplas', 'subgrave'], crava: 0.4, cresce: 0.62, abre: 1.56, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
-    estilo: 'trovao', guarda: { com: 'manoplas', reduz: 0.93, sobe: 6, aparo: 6, folga: 11, cor: COR.raio, choca: 6.5 }, esquiva: { quadros: 17, dist: 4.1, livre: 10, efeito: 'raio' }, agarra: 'choque', // `choca`: o aparo solta a estática e empurra quem bateu
-    acoes: criarAcoes({ ...trovao_, acoes: Object.fromEntries(Object.entries(trovao_.acoes).filter(([n]) => n !== 'pose')) }, KITS.trovao),
+    nome: 'Sombra', apelido: 'Guerreiro das Sombras', tipo: 'Versátil · Sombra', resumo: 'Um manto vivo que vira arma. Punhos e magia, espada e escudo ou machado: troca no meio do combo.',
+    passiva: ['Arsenal das Sombras', 'a tecla E (ou o botão Troca) muda de arma na hora, até no fim de um golpe, e a sequência continua com a arma nova. Trocar no meio de um combo deixa o próximo golpe 10% mais rápido.'],
+    ativa: ['Arsenal do Abismo', 'dois socos e um estouro de magia, investida de escudo com corte que sobe, e o machado gigante que racha o chão: as três armas em um golpe só. Depois que arma, nada o interrompe. Custa 60 de energia.'],
+    efeitos: ['arsenal'], icone: 'arsenal', carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10400, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.32], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
+    // As três posturas do manto. O que está aqui passa por cima do que vale para ele inteiro. `haste`: o quanto a arma chega além do punho; `voz`: o som dos golpes com a arma e com o corpo
+    posturas: [
+      { postura: 'Punhos', kit: 'sombra', velocidade: 1.18, alcance: 0, voz: { corpo: 'punhoVeu' } },
+      { postura: 'Espada', kit: 'sombra_espada', velocidade: 1.02, alcance: 0.1, haste: 0.55, mitiga: 0.17, voz: { haste: 'espada', corpo: 'chute' }, guarda: { reduz: 0.955, folga: 14, sobe: 5 } },
+      { postura: 'Machado', kit: 'sombra_machado', velocidade: 0.9, alcance: 0.1, haste: 1.05, voz: { haste: 'machado', corpo: 'chute' } },
+    ],
+    troca: { espera: 18, embalo: 0.1, janela: 0.5, brinde: 10 }, // quadros até poder trocar de novo; velocidade a mais do primeiro golpe quando a troca é no combo; segundos depois do aparo em que a troca é de graça, e os quadros de vantagem que ela rende
+    arsenal: { socos: [0, 9], estouro: 20, escudo: 37, corte: 48, machado: 76, alcance: 5.2, raio: 3, parte: [0.09, 0.09, 0.18, 0.16, 0.18, 0.3], gigante: 1.75 }, // quadros de cada impacto, contados do fim da preparação; até onde ele persegue (m); raio das rachaduras; parte do dano de cada um; tamanho do machado
+    terror: { nome: 'Ceifador do Véu', figura: 'ceifador', sons: ['nevoa', 'subgrave'], crava: 0.42, cresce: 0.6, abre: 1.6, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    estilo: 'sombra', velocidade: 1.18, alcance: 0, guarda: { com: 'veu', reduz: 0.944, sobe: 6, aparo: 6, folga: 11, cor: COR.eter, rende: 10 }, esquiva: { quadros: 17, dist: 4.2, livre: 11, efeito: 'veu' }, agarra: 'veu', braco: 0.5, // `rende`: energia que o aparo devolve
+    acoes: Object.assign(criarAcoes(sombra_, KITS.sombra), { posturas: [null, criarAcoes(sombraEspada_, KITS.sombra_espada), criarAcoes(sombraMachado_, KITS.sombra_machado)] }),
     conjuntos: {
       Sombra: sombra(),
+      Obsidiana: sombra({ pele: '#23262e', rosto: '#4d5566', junta: '#1c1e26', energia: '#7a5cff', pano: '#15171f', carne: '#8f9db4', acabamento: 'polido' }),
+      Marfim: sombra({ pele: '#a29c92', rosto: '#7d7466', junta: '#4a443c', energia: '#ffb648', pano: '#6b5a48', carne: '#f2ead8' }),
+      Carmesim: sombra({ pele: '#3a2a30', rosto: '#8f7076', junta: '#241a1f', energia: '#ff3f5a', pano: '#4a1420', carne: '#f0d8d4' }),
+      Abissal: sombra({ pele: '#24404a', rosto: '#7fa0a6', junta: '#18272e', energia: '#3fe6d0', pano: '#123038', carne: '#c8f0ea' }),
+      Ouro: sombra({ pele: '#3b352c', rosto: '#b8924e', junta: '#29231c', energia: '#ffd24a', pano: '#2a2418', carne: '#f4dfae' }),
+      Espectro: sombra({ pele: '#5a6580', rosto: '#b4c0d8', junta: '#3a4258', energia: '#7ac8ff', pano: '#3a4766', carne: '#eaf4ff', acabamento: 'perolado' }),
     },
-    rival: { ...sombra({ pele: '#584038', rosto: '#7d5a40', junta: '#33262a', energia: '#ff9a3a', pano: '#6a2a1a', provoca: 'peito' }), contra: QUENTE },
-    abas: { pele: 'Aço', rosto: 'Bordas', junta: 'Couro', energia: 'Raio', pano: 'Pano', carne: 'Pele', crina: 'Crista', ombreira: 'Ombreira', capa: 'Capa', tabardo: 'Tabardo', cinturao: 'Cinto', placas: 'Tassetas', joelheiras: 'Joelhos' },
+    rival: { ...sombra({ pele: '#4a3834', rosto: '#a07a54', junta: '#2c2220', energia: '#ff8a3a', pano: '#4a2018', carne: '#f0dcc0' }), contra: QUENTE },
+    abas: { pele: 'Aço', rosto: 'Bordas', junta: 'Couro', energia: 'Sombra', pano: 'Pano', carne: 'Máscara', capuz: 'Capuz', ombreiras: 'Ombreiras', tabardo: 'Tabardo', saiote: 'Saiote', cinturao: 'Cinto', placas: 'Tassetas', joelheiras: 'Joelhos', espada: 'Espada', escudo: 'Escudo', machado: 'Machado' },
     paletas: {
-      pele: ['#505967', '#3c4250', '#2a2833', '#4a4038', '#a49f95', '#33343a', '#46534e', '#584038'], rosto: ['#566070', '#7d8798', '#9a7244', '#453f58', '#8d8778', '#5a3a3a', '#6f8a72', '#33353c'], junta: ['#312f2f', '#262a33', '#33281f', '#4a4038', '#241f1f', '#2a302c'],
-      energia: ['#4aa0ff', '#7ac8ff', '#a45cff', '#ff4a4a', '#ffb648', '#5cffb0', '#ff5cc8', '#ffffff'], carne: ['#e6b496', '#f0c8ac', '#c98f6a', '#a06a48', '#7a4c34', '#54362a', '#8f9aa8', '#7a8a6a'],
-      ...Object.fromEntries(['pano', 'capa', 'crina', 'tabardo'].map((s) => [s, ['#28467e', '#1c2a4a', '#5c1a20', '#33205a', '#1f4a3a', '#5a2a1c', '#d8d2c4', '#26262c']])),
-      '': ['#505967', '#7d8798', '#9a7244', '#33343a', '#a49f95', '#5a3a3a', '#28467e'],
+      pele: ['#343d4b', '#23262e', '#3a2a30', '#24404a', '#3b352c', '#5a6580', '#a29c92', '#4a3834'], rosto: ['#8494a8', '#4d5566', '#b8924e', '#8f7076', '#7fa0a6', '#b4c0d8', '#a07a54', '#7d7466'], junta: ['#282c37', '#1c1e26', '#241a1f', '#18272e', '#29231c', '#4a443c'],
+      energia: ['#a850ff', '#7a5cff', '#ff4ad8', '#ff3f5a', '#ffb648', '#3fe6d0', '#7ac8ff', '#ffffff'], carne: ['#c6d8ec', '#f2ead8', '#8f9db4', '#f0d8d4', '#f4dfae', '#c8f0ea', '#3a3f4c', '#a08ac0'],
+      ...Object.fromEntries(['pano', 'capuz', 'tabardo', 'saiote'].map((s) => [s, ['#1e2631', '#15171f', '#4a1420', '#123038', '#2a2418', '#3a4766', '#6b5a48', '#3a2060']])),
+      '': ['#343d4b', '#8494a8', '#23262e', '#b8924e', '#a29c92', '#8f7076', '#3a2060'],
     },
   },
 };
+// Quem luta com mais de uma arma: cada postura é a natureza inteira com o que ela muda por cima
+for (const n of Object.values(NATUREZAS)) if (n.posturas) { n.acoes.posturas[0] = n.acoes; n.posturas = n.posturas.map((p, i) => ({ ...n, ...p, guarda: { ...n.guarda, ...p.guarda }, acoes: n.acoes.posturas[i] })); }
 /** Corpos do elenco. Uma skin (`skinDe`) é o mesmo lutador com outra armadura e outra arma: tem golpes próprios e aparece como traje do corpo dela. */
 export const CORPOS = Object.keys(NATUREZAS).filter((id) => !NATUREZAS[id].skinDe);
 export const corpoDe = (id) => NATUREZAS[id].skinDe || id;

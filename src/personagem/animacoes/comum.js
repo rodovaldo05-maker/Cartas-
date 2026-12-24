@@ -189,7 +189,7 @@ const cadeia = (a) => { const k = Math.min(1, a.acerto[0] / 0.16), m = a.membro,
 
 /** Prepara todas as ações de um lutador. `e` é o arquivo dele nesta pasta; `kit`, as sequências em ../golpes.js. */
 export function criarAcoes(e, kit) {
-  const pose = (p) => ler(p, e.katana ? 'R' : 'L'), G = { ...pose({ c: [0, 0, 0], olho: 1, fL: 0, fR: 0, sL: 0, sR: 0, mL: 1, mR: 1 }), ...pose(e.guarda) }, comuns = { ...basicas(), ...GESTOS_, vitoria: VITORIA, gesto_punho: { ...VITORIA, dur: 1.6 } }, lib = { ...comuns, ...e.acoes }, a = {};
+  const pose = (p) => ler(p, e.katana || e.mao === 'R' ? 'R' : 'L'), G = { ...pose({ c: [0, 0, 0], olho: 1, fL: 0, fR: 0, sL: 0, sR: 0, mL: 1, mR: 1 }), ...pose(e.guarda) }, comuns = { ...basicas(), ...GESTOS_, vitoria: VITORIA, gesto_punho: { ...VITORIA, dur: 1.6 } }, lib = { ...comuns, ...e.acoes }, a = {};
   // quem luta com o pé direito à frente cai, tropeça e salta espelhado; `dano` e `dano2` trocam de nome porque são o mesmo golpe vindo de cada lado
   if (e.canhoto) { const m = Object.fromEntries(Object.entries(basicas()).map(([n, q]) => [n, { ...q, ...(q.apoio && { apoio: { ...q.apoio, mao: q.apoio.mao === 'L' ? 'R' : 'L' } }), quadros: q.quadros.map(([t, p, s]) => [t, espelha(p), s]) }])); [m.dano, m.dano2] = [m.dano2, m.dano]; for (const n in m) if (lib[n] === comuns[n]) lib[n] = m[n]; }
   // quem tem uma garra no braço direito gesticula com o esquerdo
