@@ -82,7 +82,7 @@ export const engrenagem = (o, u, v, r, dentes = 8, esp = 0.03) => chapa(o, u, v,
 
 // ---------- conjuntos de formas ----------
 /** Folha solta: chapa fina com a ponta caída. */
-export const folha = (p, d, n, L, l, esp = 0.008) => { const w = d.clone().normalize(), u = w.clone().cross(n).normalize(); return chapa(p, u, w, FOLHA(L, l), esp, 0.003); };
+export const folha = (p, d, n, L, l, esp = 0.008) => { const w = d.clone().normalize(), u = w.clone().cross(n).normalize(); return chapa(p, u, w, FOLHA(L, l * 1.06), esp + 0.005, 0); };
 /** Galho com ramos: devolve a lista de tubos e chama `naPonta(p, d)` em cada ponta. */
 export function galho(p, d, L, r, { ramos = 2, abre = 0.7, s = 1, naPonta = null, curva = 0.18, n = 5 } = {}) {
   const R = sorte(s), saida = [], cresce = (a, w, c, g, k) => {

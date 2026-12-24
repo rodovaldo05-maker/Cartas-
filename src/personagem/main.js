@@ -351,7 +351,7 @@ for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = m
 /** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
 function atualiza(id, v) {
   const base = Object.values(NATUREZAS[id].conjuntos)[0], c = modelos[id].catalogo, antigo = id === 'original' && ('elmo' in v || 'metal' in v);
-  for (const k of Object.keys(v)) { if (!(k in base)) { delete v[k]; continue; } const p = v[k]; if (!p || typeof p !== 'object') continue; if (antigo && k !== 'aura' && k !== 'pintura') p.cor = null; if (c[k] && p.op && !c[k].some((o) => o.opcao === p.op)) Object.assign(p, copia(base[k])); }
+  for (const k of Object.keys(v)) { if (!(k in base)) { delete v[k]; continue; } const p = v[k]; if (!p || typeof p !== 'object') continue; if (k === 'aura' || k === 'pintura') continue; if (antigo) p.cor = null; if (p.op && !c[k]?.some((o) => o.opcao === p.op)) Object.assign(p, copia(base[k])); }
   if (antigo) for (const k of ['pele', 'rosto', 'junta']) v[k] = base[k]; return Object.assign(v, { ...copia(base), ...v });
 }
 for (const id in visuais) atualiza(id, visuais[id]);

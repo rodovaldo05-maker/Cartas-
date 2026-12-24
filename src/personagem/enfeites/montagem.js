@@ -49,7 +49,7 @@ function raio(m, o, d, serve) {
   if (q < 0) return null; const n = V(F[q + 3] - F[q], F[q + 4] - F[q + 1], F[q + 5] - F[q + 2]).cross(V(F[q + 6] - F[q], F[q + 7] - F[q + 1], F[q + 8] - F[q + 2])).normalize(); return { t, p: mais(o, d, t), n: n.dot(d) > 0 ? n.negate() : n };
 }
 
-/** Constrói um enfeite. Devolve { fixas: [{ zona, g }], vivas: [{ osso, onde, pai, anima, partes }] }: as fixas já estão presas aos ossos pela pele. */
+/** Constrói um enfeite. Devolve { zonas: [{ zona, g }], vivas: [{ osso, onde, pai, anima }] }: uma malha por zona, presa pela pele aos ossos do corpo e, depois deles na lista, às partes que se mexem. */
 export function construir(def, m) {
   const grupos = [], cascas = {};
   const zonas = (api) => { for (const z of ZONAS) api[z] = (...gs) => { (api.partes[z] ??= []).push(...gs.flat(9)); return api; }; return api; };
@@ -72,10 +72,10 @@ export function construir(def, m) {
     entre(a, b, t) { return m.r[a].clone().lerp(m.r[b], t); },
   };
   def.faz(k);
-  const fixas = {}; for (const [z, l] of Object.entries(cascas)) (fixas[z] ??= []).push(...l);
-  for (const g of grupos) if (!g.anima && !g.pai) { const i = m.nomes.indexOf(g.preso); for (const [z, gs] of Object.entries(g.partes)) (fixas[z] ??= []).push(...gs.map((x) => { const q = solta(x, g.onde), n = q.P.length / 3; q.J = new Uint8Array(n * 4); q.W = new Float32Array(n * 4); for (let j = 0; j < n; j++) { q.J[j * 4] = i; q.W[j * 4] = 1; } return q; })); }
-  const vivas = grupos.filter((g) => g.anima || g.pai); // a ordem garante que o pai vem antes
-  return { fixas: Object.entries(fixas).map(([zona, l]) => ({ zona, g: junta(l) })), vivas: vivas.map((g) => ({ osso: g.preso, onde: g.onde, pai: g.pai ? vivas.indexOf(g.pai) : -1, anima: g.anima, partes: Object.entries(g.partes).map(([zona, gs]) => ({ zona, g: junta(gs.map((x) => solta(x))) })) })) };
+  const zs = {}, vivas = grupos.filter((g) => g.anima || g.pai), prende = (q, i) => { const n = q.P.length / 3; q.J = new Uint8Array(n * 4); q.W = new Float32Array(n * 4); for (let j = 0; j < n; j++) { q.J[j * 4] = i; q.W[j * 4] = 1; } return q; }; // em `vivas`, a ordem garante que o pai vem antes
+  for (const [z, l] of Object.entries(cascas)) (zs[z] ??= []).push(...l);
+  for (const g of grupos) { const w = vivas.indexOf(g), i = w < 0 ? m.nomes.indexOf(g.preso) : m.nomes.length + w; for (const [z, gs] of Object.entries(g.partes)) (zs[z] ??= []).push(...gs.map((x) => prende(solta(x, w < 0 ? g.onde : null), i))); }
+  return { zonas: Object.entries(zs).map(([zona, l]) => ({ zona, g: junta(l) })), vivas: vivas.map((g) => ({ osso: g.preso, onde: g.onde, pai: g.pai ? vivas.indexOf(g.pai) : -1, anima: g.anima })) };
 }
 
 const a = V(), b = V(), c = V();
