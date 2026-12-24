@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { tubo } from './enfeites/formas.js';
 import { criarDefesas } from './defesas.js';
+import { criarFlorada } from './florada.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
 export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753', acido: '#b9cc34', bile: '#e6f27c', lodo: '#66771d', vapor: '#f3e2c2', ambar: '#ffb648', brasa: '#ff8a2a', prata: '#e9edf4', carmesim: '#e0303c', sangue: '#8f1822', aco: '#7fb2ea', eter: '#a94cff', magenta: '#ff52e0', abismo: '#3b2466', nucleo: '#48e6ec' };
@@ -453,7 +454,7 @@ export function criarEfeitos(cena, camera) {
     alivio(p, raio) { clarao(V(p.x, 1.5, p.z), COR.ambar, 1.7); for (const [r, cor, f] of [[raio * 1.1, COR.ambar, false], [raio * 0.85, COR.vapor, true], [raio * 1.3, COR.brasa, true]]) anel(p, cor, 0.4, r, 0.5, { chao: true, fino: f }); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, d = V(Math.cos(a), 0.12 + (i % 3) * 0.28, Math.sin(a)); vapor(V(p.x + d.x * 0.5, 0.5 + (i % 3) * 0.55, p.z + d.z * 0.5), d, 1, { f: 8.5, r: 0.27, d: 0.85, abre: 0.12, atrito: 3.6, sobe: 0.9, quente: 0.5 }); } estilhaca(V(p.x, 1.2, p.z), 22, [COR.ambar, COR.brasa, COR.vapor], { f: 9, t: 0.14, d: 0.45, g: 2, alonga: 2 }); },
     /** Vapor do peito à queima-roupa, no agarrão. */
     descarga(p, dir) { clarao(p, COR.ambar, 1.4); anel(p, COR.golpe, 0.3, 1.6, 0.36); vapor(p, dir, 18, { f: 9, r: 0.22, d: 0.8, abre: 0.4, atrito: 4, quente: 0.5 }); estilhaca(p, 18, [COR.ambar, COR.brasa, COR.vapor], { f: 10, t: 0.15, dir, d: 0.4, g: 2, alonga: 2.4 }); },
-    petalas,
+    petalas, racha,
     // ---------- Laminar Lord: pétalas, dissolver e o jardim ----------
     /** Uma Pétala Maldita gruda no peito do alvo. */
     semeia(b, p, n) { const o = V(), a = n * 1.257 + 0.4, m = new T.Mesh(PETALA, veu({ color: n >= 4 ? '#ff5a4a' : COR.carmesim })); m.renderOrder = 6; petalas(p, 4, { f: 2.6 }); nasce(m, 0.75, (k) => { b.osso('Spine2', o); m.position.set(o.x + Math.cos(a) * 0.4, o.y + 0.12 + Math.sin(a) * 0.4, o.z + Math.sin(a) * 0.15); m.quaternion.copy(camera.quaternion); m.rotateZ(a - Math.PI / 2); m.scale.setScalar((k < 0.15 ? 2 - k * 6.6 : 1) * 0.15); m.material.opacity = 1 - k ** 4; }); },
@@ -487,5 +488,6 @@ export function criarEfeitos(cena, camera) {
       for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); cena.remove(v.o); v.o.traverse((o) => { o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
     },
   };
-  fx.defesa = criarDefesas(fx, COR); return fx; // a defesa própria de cada lutador: escudo de magia, corpo ou arma
+  fx.defesa = criarDefesas(fx, COR); // a defesa própria de cada lutador: escudo de magia, corpo ou arma
+  fx.florada = criarFlorada({ cena, vivos, veu, luz, petalas, anel, clarao, estilhaca, racha }); return fx; // a flor gigante da provocação do Laminar Lord
 }

@@ -170,7 +170,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | Vanguarda Imperial | 12.200 | 10% | haste da lança atravessada |
 | Autômato | 9.500 | 12% | braçadeiras de latão |
 | Laminar | 7.600 | 8% | lâminas cruzadas em X |
-| Laminar Lord | 8.100 | 8% | katana em pé; no aparo, desfaz-se em pétalas e reaparece atrás do atacante |
+| Laminar Lord | 8.100 | 8% | a katana atravessada diante do rosto, com a palma firmando a lâmina; no aparo, desfaz-se em pétalas e reaparece atrás do atacante |
 | Lobisomem | 9.100 | 10% | braceletes de jade cruzados |
 
 Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os dois trajes têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
@@ -185,7 +185,7 @@ Soco, chute e golpe forte formam sequências com nome e final próprios (lista e
 | Logo depois da esquiva (0,3 s) | contra-ataque rápido |
 | No pulo | mergulho com onda de choque. O chute no pulo é a voadora, e ela emenda no golpe forte ao pousar |
 
-Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
+Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. O Laminar Lord faz diferente: na **Florada do Terror** ele crava a katana, junta 34 de energia aos poucos e, depois de 1,4 s, uma flor gigante abre nas costas dele. O rival que estiver a menos de 9 m leva um susto e, por 4,5 s, anda 28% mais devagar e bate 15% mais fraco; a IA recua. Se ele andar ou apanhar antes disso, a flor murcha sem assustar ninguém. Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
 
 Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e volta), esquiva 18, entrada na defesa 6. Cancelamentos principais: S2 → C e H1 → H2 → H3.
 
@@ -208,6 +208,7 @@ Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chave
 - **Lutador:** gere um GLB com o mesmo esqueleto, acrescente uma entrada em `naturezas.js`, as sequências em `golpes.js`, as animações em `animacoes/` e inclua o GLB em `modelos`, em `main.js`. O que a ativa faz fica em `lutador.js`.
 - **Enfeite:** uma entrada `{ op, rotulo, de, cor, faz(k) }` no arquivo do corpo, em `enfeites/`; ele aparece sozinho no guarda-roupa. `k.em('Osso')` devolve um grupo com um método por matéria (`g.metal(…)`, `g.pano(…)`, `g.energia(…)`), as formas estão em `formas.js`, e `k.sobre()` e `k.volta()` acham a superfície do corpo, para a peça encostar nela em vez de flutuar. Peça que fica sobre uma junta usa `k.naPele(…)`, que a prende à pele e a faz dobrar com o corpo (no braço, `gira` a deixa de pé quando ele desce da pose em T); saiote usa `pendura(…)`, que sente a coxa, e `k.rampa(…)`, que mede quanto ele precisa abrir. Para esculpir, `esculpe(…)` monta uma casca facetada espelhada e `pinta(…)` desenha seguindo as facetas. Um grupo com `anima` se mexe com o vento, o passo e o pulo.
 - **Traje:** um lutador com `skinDe: 'id do corpo'` e `traje: 'Nome'` em `naturezas.js` aparece como segundo traje daquele corpo, com golpes, passiva e ativa próprios. Arma comprida é um osso chamado `Lanca`; `lanca.mao`, no modelo, diz em que mão ela fica.
+- **Provocação própria:** `gesto_propria` no arquivo de animação do corpo troca a dele, que senão é a comemoração encurtada. Com `aura: true` e um bloco `terror` em `naturezas.js`, ela rende energia aos poucos e assusta, como a do Laminar Lord. `pose`, com `propria: true`, troca a pose do menu.
 - **Matéria:** `MATERIAS`, em `materiais.js` (madeira, casca, metal, pedra, cristal, lava, folha, musgo, corda, pano, couro, osso, membrana…). **Pintura ou acabamento:** `PINTURAS` e `ACABAMENTOS`, no mesmo arquivo. **Aura:** `TIPOS`, em `auras.js`.
 
 ### Direção de arte
@@ -241,6 +242,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/defesas.js` | a defesa de cada lutador: o que aparece ao erguer, segurar um golpe, aparar e quebrar |
 | `src/personagem/auras.js` | auras |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia |
+| `src/personagem/florada.js` | a flor gigante da provocação do Laminar Lord: botão, pétalas, estames, cipós e a redoma que escurece o fundo; as cores saem da energia do conjunto |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato |
 | `src/personagem/main.js` | cena, comandos, rival, partida, torre, treino e câmera |
 | `src/personagem/telas.js`, `index.html`, `style.css` | telas, HUD e guarda-roupa |

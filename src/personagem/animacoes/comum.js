@@ -167,6 +167,10 @@ const GESTOS_ = {
     [0.54, { q: [0, 0.92, 0], qr: [0, -16, 0], t: [-1, 2, 0], c: [-4, 6, 0], L: CINTURA, R: [-44, -30, 0.38, 60, 70] }, 1], [0.8, { q: [0, 0.92, 0.04], qr: [2, 6, 0], t: [4, 16, 0], c: [-6, 0, 0], L: CINTURA, R: [8, -12, 0.99, 20, 60] }, 1], [1.05, { ...DE_PE, q: [0, 0.92, 0.04], qr: [2, 6, 0], t: [3, 16, 0], c: [-8, 0, 0], L: CINTURA, R: [8, -10, 0.98, 20, 60] }], [1.35, {}]),
   gesto_gargalhada: cena(1.9, {}, // mãos na cintura, o corpo todo sacode
     ...[0.26, 0.42, 0.58, 0.74, 0.9, 1.06, 1.22, 1.38].map((t, i) => [t, { ...DE_PE, q: [0, i % 2 ? 0.925 : 0.95, -0.02], qr: [-3, 0, 0], t: [i % 2 ? -5 : -13, 0, 0], c: [i % 2 ? -14 : -24, 0, 4], olho: 0, L: CINTURA, R: CINTURA, sL: i % 2 ? 0 : 10, sR: i % 2 ? 0 : 10 }]), [1.9, {}]),
+  gesto_susto: cena(1.15, { anda: true, rapido: 60 }, // leva um susto, cobre o rosto e se encolhe; as pernas continuam livres para recuar
+    [0.1, { q: [0, 0.86, -0.16], qr: [-10, -14, 0], t: [-14, -6, 0], c: [-8, 6, 4], olho: 0.8, L: [6, 14, 0.66, 60, 20], R: [30, -34, 0.6, 50, 40], mL: 0, mR: 0.2, sL: 12, sR: 12 }, 1],
+    [0.4, { q: [0, 0.76, -0.14], qr: [4, -26, 0], t: [16, -16, 0], c: [14, 16, 8], olho: 0.25, L: [-8, 24, 0.5, 66, 30], R: [-10, -26, 0.46, 50, 40], mL: 0.15, mR: 0.7, sL: 16, sR: 12 }],
+    [0.8, { q: [0, 0.77, -0.13], qr: [4, -26, 0], t: [15, -16, 0], c: [10, 14, 6], olho: 0.35, L: [-6, 22, 0.52, 66, 30], R: [-10, -26, 0.46, 50, 40], mL: 0.15, mR: 0.7, sL: 14, sR: 10 }], [1.15, {}]),
   gesto_pescoco: cena(1.7, {}, // estala o pescoço para um lado e para o outro
     [0.26, { ...DE_PE, q: [0, 0.94, 0], qr: [0, -8, 0], t: [2, 0, 4], c: [6, 0, 30], olho: 0, L: [16, -72, 0.86, 30, 10], R: [16, -72, 0.86, 30, 10], sL: 12 }], [0.5, { q: [0, 0.94, 0], qr: [0, -8, 0], t: [2, 0, 5], c: [8, 0, 36], olho: 0, L: [16, -72, 0.86, 30, 10], R: [16, -72, 0.86, 30, 10], sL: 14 }, 1],
     [0.86, { q: [0, 0.94, 0], qr: [0, -8, 0], t: [2, 0, -4], c: [6, 0, -30], olho: 0, L: [16, -72, 0.86, 30, 10], R: [16, -72, 0.86, 30, 10], sR: 12 }], [1.1, { ...DE_PE, q: [0, 0.94, 0], qr: [0, -8, 0], t: [2, 0, -5], c: [8, 0, -36], olho: 0, L: [16, -72, 0.86, 30, 10], R: [16, -72, 0.86, 30, 10], sR: 14 }, 1], [1.7, {}]),
@@ -203,7 +207,7 @@ export function criarAcoes(e, kit) {
     const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, pose(p), s]), G), atraso: q.cronometrado ? cadeia(q) : null };
   };
   for (const [n, q] of Object.entries(lib)) if (!q.fases) a[n] = pronta(q);
-  a.gesto_propria = { ...a.vitoria, dur: Math.min(2.2, a.vitoria.laco?.[1] ?? 1.7), laco: null };
+  a.gesto_vitoria = { ...a.vitoria, dur: Math.min(2.6, a.vitoria.laco?.[1] ?? 2.2), laco: null }; a.gesto_propria ??= { ...a.vitoria, dur: Math.min(2.2, a.vitoria.laco?.[1] ?? 1.7), laco: null };
   const faz = (m, extra = {}) => { const base = lib[m.anim]; if (!base) throw new Error('sem animação: ' + m.anim); return pronta({ ...cronometra(base, m.saq), ...m, ...extra, forte: !!(m.derruba || m.lanca || m.parede || m.quebra || m.tonteia || base.forte) }); };
   for (const [via, m] of Object.entries(kit)) if (/^[DEP]?[SCF]+$/.test(via)) a[nomeDe(via)] = faz(m, { via });
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));

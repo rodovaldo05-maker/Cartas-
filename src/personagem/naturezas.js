@@ -247,6 +247,7 @@ export const NATUREZAS = {
     ativa: ['Jardim do Lord Demônio', 'crava a katana, e uma tempestade de pétalas fecha o alvo. Cinco cortes que ninguém vê, e a flor carmesim desabrocha e explode embaixo dele. Custa 60 de energia.'],
     efeitos: ['jardim'], icone: 'katana', carga: [COR.carmesim, '#ffd9d2'], brilho: [COR.carmesim, '#ff5a52', '#ffe9e4'], vida: 8100, mitiga: 0.08, custoH: 60, escala: [1, 0.88, 0.76, 0.65, 0.52, 0.42, 0.3], velocidade: 1.28, armadura: false, raio: 0.62, alcance: 0,
     haste: 0.24, // alcance a mais dos golpes com a katana
+    terror: { crava: 0.46, cresce: 0.5, abre: 1.36, solta: 3.2, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação: quando a katana crava, o botão nasce, a flor abre e solta as pétalas (s); energia que rende até o fim; até onde assusta; por quanto tempo, quanto o rival anda e quanto do golpe dele sobra
     petala: { max: 5, avisa: 4, dura: 9, dano: 0.05, trava: 16 }, // quantas explodem; a partir de quantas a flor do peito pulsa; segundos até caírem; parte da vida do alvo; quadros em que ele fica preso
     jardim: { raio: 4.2, fecha: 9, saca: 20, passo: 6, guarda: 46, abre: 58, corte: 0.1, final: 0.45, flor: 2.6 }, // raio da tempestade; quadros de cada momento; parte do dano em cada corte e na flor
     estilo: 'flor', guarda: { com: 'katana', reduz: 0.92, sobe: 6, aparo: 7, folga: 12, some: 6, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4.5, livre: 12, cancela: true, efeito: 'petalas' }, agarra: 'lotus', braco: 0.55, // `some`: quadros desfeito em pétalas depois do aparo
@@ -259,9 +260,9 @@ export const NATUREZAS = {
       Lírio: lord({ pele: '#b9b7ad', rosto: '#9a7a35', junta: '#4a3b2e', energia: '#ffc24a', pano: '#d8d0c0', acabamento: 'polido' }),
       Glicínia: lord({ pele: '#7c7a92', rosto: '#4f3a86', junta: '#2f2a3a', energia: '#b06aff', pano: '#3a2a66' }),
       'Lótus Azul': lord({ pele: '#8a98a6', rosto: '#2a4f7a', junta: '#2a3038', energia: '#4ac8ff', pano: '#1f3658', acabamento: 'perolado' }),
-      Outono: lord({ pele: '#8a7a68', rosto: '#a0481f', junta: '#3f2f26', energia: '#ffa024', pano: '#6a2c18', provoca: 'peito' }),
+      Outono: lord({ pele: '#8a7a68', rosto: '#a0481f', junta: '#3f2f26', energia: '#ffa024', pano: '#6a2c18' }),
     },
-    rival: { ...lord({ pele: '#5a3c3a', rosto: '#a8632e', junta: '#33262a', energia: '#ff8a2a', pano: '#231a26', provoca: 'pescoco' }), contra: QUENTE },
+    rival: { ...lord({ pele: '#5a3c3a', rosto: '#a8632e', junta: '#33262a', energia: '#ff8a2a', pano: '#231a26' }), contra: QUENTE },
     abas: { pele: 'Armadura', rosto: 'Laca', junta: 'Couro', energia: 'Flor', pano: 'Pano', chifres: 'Chifres', katana: 'Katana', ombreiras: 'Ombreiras', cinturao: 'Cinto', saiote: 'Panos', placas: 'Tassetas', joelheiras: 'Joelhos' },
     paletas: {
       pele: ['#8d939c', '#b9b7ad', '#24252c', '#5a3c3a', '#8a98a6', '#a59a9f', '#8a7a68', '#7c7a92'], rosto: ['#7a2422', '#a8486a', '#9a7a35', '#4f3a86', '#2a4f7a', '#a0481f', '#2f5a48', '#33323a'], junta: ['#3f2f2a', '#1d1a1b', '#4a3b2e', '#2f2a3a', '#33262a', '#2a3038'],

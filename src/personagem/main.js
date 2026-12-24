@@ -100,6 +100,9 @@ function som(tipo) {
   else if (tipo === 'ruptura') { env(0.45, 0.5); ruido(800, 0.45, 1.6); tom(240, 60, 0.4, 'sine'); }
   else if (tipo === 'coluna') { env(0.65, 0.8); ruido(420, 0.75, 1.2); tom(90, 210, 0.5, 'sawtooth'); }
   else if (tipo === 'provoca') { env(0.14, 0.3); tom(300, 520, 0.12, 'triangle'); tom(520, 780, 0.28, 'sine'); }
+  else if (tipo === 'aura') { env(0.26, 1.5); tom(46, 118, 1.4, 'sawtooth'); tom(92, 238, 1.4, 'triangle'); ruido(240, 1.3, 1.4); }
+  else if (tipo === 'terror') { env(0.75, 1.7); ruido(300, 1, 0.8); tom(74, 31, 1.5, 'sawtooth'); tom(196, 185, 1.6, 'triangle'); tom(277, 262, 1.5, 'sine'); }
+  else if (tipo === 'susto') { env(0.16, 0.4); tom(720, 330, 0.3, 'triangle'); tom(1040, 500, 0.26, 'sine'); }
   else if (tipo === 'toque') { env(0.07, 0.09); tom(880, 1180, 0.08, 'triangle'); }
   else if (tipo === 'abre') { env(0.09, 0.2); tom(420, 840, 0.18, 'triangle'); ruido(2600, 0.12, 1); }
   else if (tipo === 'estrela') { env(0.22, 0.7); tom(660, 990, 0.3, 'triangle'); tom(1320, 1980, 0.6, 'sine'); }
@@ -177,6 +180,8 @@ function pensar(dt) {
   const d = h.p.clone().sub(e.p).setY(0), L = d.length(); d.normalize(); ia.t -= dt; if (h.acao === 'tombo') ia.caiu = true; if (h.acao === 'tombo' && L < 3.6 && /^gesto/.test(e.acao || '')) e.b.soltar(); const longa = (e.nat.haste || 0) * 0.85, ameaca = GOLPE.test(h.acao || '') && h.b.tAcao > 0.06 && L < 3 + e.folga + (h.nat.haste || 0) * 0.9; // `longa`: quanto a lâmina dele alcança além do punho
   // quem apanha fica mais arisco por um tempo; cada golpe do herói é uma ameaça nova
   if (e.hp < ia.hp) ia.medo = Math.min(1, ia.medo + (ia.hp - e.hp) / e.nat.vida * 2.8); ia.hp = e.hp; ia.medo *= Math.exp(-0.16 * dt); ia.guardou += ((h.defende ? 1 : 0) - ia.guardou) * amort(1.2, dt); if (h.b.tAcao < ia.visto) ia.viu = false; ia.visto = h.b.tAcao;
+  // diante da flor gigante do Laminar Lord ele recua, e só volta quando a coragem volta
+  if (e.medo > 0) { if (!ia.temeu) { ia.temeu = true; ia.medo = 1; ia.faz = 'recua'; ia.t = 2.6 - 0.8 * N.reage; ia.avanca = ia.pula = false; ia.plano = ''; } } else ia.temeu = false;
   const arisco = N.reage * (1 + ia.medo), livre = !e.ocupado, perto = L < 2.7 + e.folga + longa;
   if (livre && !ia.livre && perto) { const s = Math.random(), k = Math.min(0.75, arisco * 0.3); if (s < k * 0.5) e.esquivar(ia.lado > 0 ? V(-d.z, 0, d.x) : d.clone().negate()); else if (s < k) { ia.faz = 'defende'; ia.t = 0.55; } else ia.t = Math.min(ia.t, 0.12 * N.ritmo); } ia.livre = livre; // acabou de se soltar
   if (e.tBloq > 0) ia.barrou = true; else if (ia.barrou) { ia.barrou = false; if (perto && livre && Math.random() < troco * N.reage) { ia.faz = 'bate'; ia.plano = sorteiaPlano(e.id, h, d); ia.passo = 0; ia.t = 1.2; } } // bloqueou: contra-ataca
@@ -190,7 +195,7 @@ function pensar(dt) {
     if (L > 4.6) { ia.faz = s < 0.28 && pode && !poca && (!cone || L < cone.alcance - 0.4) && L < reta ? 'habilidade' : 'chega'; ia.t = 0.8; } else if (L > 2.3 + e.folga + longa) { ia.faz = (cone || cacada || jardim || investida || jato || vulto || bote || (poca && L < 3.6)) && pode && s < 0.24 ? 'habilidade' : s < 0.55 + 0.33 * N.impeto ? 'chega' : 'rodeia'; ia.t = 0.4 + Math.random() * 0.5; }
     else { ia.faz = (poca || cacada || jardim) && pode && Math.random() < 0.2 ? 'habilidade' : h.defende && s < 0.45 ? 'agarra' : s < 0.55 + 0.2 * N.impeto ? 'bate' : s < 0.68 + 0.16 * N.impeto ? 'agarra' : s < 0.8 + 0.09 * N.impeto ? 'recua' : s < 0.93 ? 'rodeia' : 'defende'; ia.t = ia.faz === 'bate' ? 1 + Math.random() * 0.7 : 0.6; if (ia.faz === 'bate') { ia.plano = sorteiaPlano(e.id, h, d); ia.passo = 0; } }
     ia.avanca = ia.faz === 'chega' && L > 3 + e.folga && L < 7 && Math.random() < 0.12 + 0.3 * N.impeto; ia.pula = ia.faz === 'chega' && !ia.avanca && L < 4.6 && Math.random() < 0.05 + 0.1 * N.impeto; // às vezes chega correndo com o golpe forte, ou pulando
-    ia.t *= N.ritmo * calma; if (L > 3.4 && ia.caiu && Math.random() < 0.5) { ia.faz = 'para'; ia.t = 1.3; e.provocar(); } ia.caiu = false; // depois de derrubar, às vezes provoca
+    ia.t *= N.ritmo * calma; if (L > 3.4 && ia.caiu && Math.random() < 0.5) { ia.faz = 'para'; ia.t = 1.3; e.provocar(); if (e.golpe?.aura) ia.t = e.golpe.dur + 0.1; } ia.caiu = false; // depois de derrubar, às vezes provoca
     if (ia.faz === 'habilidade') e.habilidade(); if (ia.faz === 'agarra') e.agarrar();
   }
   e.defende = ia.faz === 'defende' && !e.ocupado;
@@ -317,13 +322,14 @@ function cutuca(lado = 1, alto = 0.7) {
 }
 
 // ---------- câmera ----------
-let desvia = 0, zoom = 0; const posCam = V(0, 2, 8), olho = V(0, 1.4, 0);
+let desvia = 0, zoom = 0, mostra = 0; const posCam = V(0, 2, 8), olho = V(0, 1.4, 0);
 function filmar(dt) {
   const retrato = camera.aspect < 1, W = innerWidth, H = innerHeight; let p, o, k = 9, dx = 0, dy = 0;
+  { const a = estado in PALCOS ? (estado === 'vs' ? null : ator()) : heroi, T_ = a?.nat.terror, sim = a?.golpe?.aura && a.b.tAcao > 0.2 && a.b.tAcao < T_.solta + 0.42; mostra += ((sim ? 1 : 0) - mostra) * amort(sim ? 3.4 : 6, dt); if (mostra < 0.002) mostra = 0; } // a flor gigante abre: a câmera dá a volta para mostrar
   if (estado in PALCOS) {
     // enquadra pelo espaço livre entre os painéis da tela
     const r = $(PALCOS[estado]).getBoundingClientRect(), A = ator(), dupla = estado === 'vs' || ensaio, q = palco, larg = dupla ? 4.4 : 2.15, alt = dupla ? 3.1 : 2.95; if (q.gira) q.roda += dt * 0.7; q.vroda *= Math.exp(-3.2 * dt); if (!arrasta) q.roda += q.vroda * dt; if (q.alvo !== null) q.roda += Math.atan2(Math.sin(-q.alvo - q.roda), Math.cos(-q.alvo - q.roda)) * amort(5, dt);
-    q.py += (q.y - q.py) * amort(6, dt); q.pz += (q.z - q.pz) * amort(6, dt); const z = dupla ? 1 : q.pz, y = dupla ? 1.35 : q.py, d = Math.max(alt * H / (0.9326 * Math.max(60, r.height) * 0.92), larg * H / (0.9326 * Math.max(60, r.width))) * z, a = dupla ? 0 : A.dir - q.roda + (estado === 'menu' ? 0.45 : 0);
+    q.py += (q.y - q.py) * amort(6, dt); q.pz += (q.z - q.pz) * amort(6, dt); const z = dupla ? 1 : q.pz, y = (dupla ? 1.35 : q.py) + 0.75 * mostra, d = Math.max(alt * H / (0.9326 * Math.max(60, r.height) * 0.92), larg * H / (0.9326 * Math.max(60, r.width))) * z * (1 + 0.62 * mostra), a = dupla ? 0 : A.dir - q.roda + (estado === 'menu' ? 0.45 : 0);
     const c = estado === 'vs' ? V(0, 0, 0) : ensaio ? V((heroi.p.x + rival.p.x) / 2, 0, -0.8) : V(A.p.x, 0, A.p.z); p = c.clone().add(V(Math.sin(a) * d, y + 0.05, Math.cos(a) * d)); o = c.setY(y); k = 7; dx = 0.5 - (r.left + r.width / 2) / W; dy = 0.5 - (r.top + r.height / 2) / H;
   } else {
     const r = rival, vivo = !r.morto, L = Math.hypot(r.p.x - heroi.p.x, r.p.z - heroi.p.z);
@@ -333,6 +339,7 @@ function filmar(dt) {
     desvia += ((vivo ? (retrato ? 0.16 : 0.36 + 0.26 * (1 - limita((L - 1.4) / 3, 0, 1))) : 0.1) - desvia) * amort(4, dt);
     const f = dirDe(giro + desvia), lado = V(-f.z, 0, f.x), D = (retrato ? 6.8 : 4.05) + zoom * (retrato ? 1.2 : 1);
     o = heroi.p.clone().add(V(0, 1.42 - heroi.p.y * 0.4, 0)).addScaledVector(lado, retrato ? 0.35 : 0.95); p = o.clone().addScaledVector(f, -D); p.y += 0.62; o.addScaledVector(f, 3);
+    if (mostra) { const w = mostra * mostra * (3 - 2 * mostra), g = giro + desvia + (retrato ? 2.5 : 2.16) * w, x = dirDe(g), R = D + ((retrato ? 9.4 : 7.8) - D) * w, a = heroi.p.clone().addScaledVector(lado, (retrato ? 0.35 : 0.95) * (1 - w)).addScaledVector(x, -R); a.y = p.y + (0.85 - p.y) * w; p.lerp(a, Math.min(1, w * 6)); o.lerp(heroi.p.clone().addScaledVector(dirDe(heroi.dir), retrato || r.morto ? 0 : limita(L * 0.32, 0, 1.9)).setY(1.95), w); k = 9 + 14 * Math.min(1, w * 6); }
     const q = Math.hypot(p.x, p.z); if (q > RAIO + 1.6) { p.x *= (RAIO + 1.6) / q; p.z *= (RAIO + 1.6) / q; }
   }
   posCam.lerp(p, amort(k, dt)); olho.lerp(o, amort(k + 3, dt)); camera.position.copy(posCam); palco.dx += (dx - palco.dx) * amort(9, dt); palco.dy += (dy - palco.dy) * amort(9, dt);

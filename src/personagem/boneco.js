@@ -74,7 +74,7 @@ export class Boneco {
       const peca = ((this.pecas[slot] ??= {})[opcao] ??= { nos: [], zonas: {}, info: no.userData });
       peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao };
     }
-    if (modelo.pose) this.acoes = { ...acoes, pose: { dur: Infinity, folha: Object.fromEntries(Object.entries(modelo.pose).map(([n, q]) => [n, new T.Quaternion(...q)])) } }; // parado no menu: a pose da folha de referência
+    if (modelo.pose && !acoes.pose?.propria) this.acoes = { ...acoes, pose: { dur: Infinity, folha: Object.fromEntries(Object.entries(modelo.pose).map(([n, q]) => [n, new T.Quaternion(...q)])) } }; // parado no menu: a pose da folha de referência
     // ossos: guarda a pose T e as conversões para girar cada osso nos eixos do personagem
     this.ossos = {}; this.corpo.updateMatrixWorld(true);
     this.corpo.traverse((o) => {
@@ -171,7 +171,7 @@ export class Boneco {
   /** Acende a zona de destaque (bronze, ácido, carmesim) por um instante. `onda`: o brilho sobe da lombar à nuca. */
   acender(cor, k = 1, onda = false) { this.cor.acende.value.set(cor); this.cor.acendeK.value = k; this.ondaT = onda ? 0 : null; this.cor.onda.value = onda ? 1.2 : -1; }
   /** Volta ao zero sem emenda: usado quando o lutador aparece em outro lugar. */
-  zera() { Object.assign(this, { acao: null, nomeAcao: null, pesoAcao: 0, saindo: false, brilho: 0, carga: 0, tique: null, incha: 0, erica: 0, tombo: 0, acendeFixo: false, lado: 0, trava: 0, segura: null, vel: 0, pesoAr: 0, noAr: false, freou: false, andaP: 0, curva: 0, arranca: 0, ryAntes: undefined, trocou: 0, volta: 0, cambota: 0 }); this.emenda.zera(); this.molas.zera(); this.pes.zera(); this.cor.acendeK.value = 0; if (this.lobo) { this.abreBoca = this.ourica = 0; this.lobo.cauda.solta = this.lobo.corrente.solta = true; } if (this.capa) for (const q of this.capa.cordas) q.solta = true; }
+  zera() { Object.assign(this, { medo: 0, acao: null, nomeAcao: null, pesoAcao: 0, saindo: false, brilho: 0, carga: 0, tique: null, incha: 0, erica: 0, tombo: 0, acendeFixo: false, lado: 0, trava: 0, segura: null, vel: 0, pesoAr: 0, noAr: false, freou: false, andaP: 0, curva: 0, arranca: 0, ryAntes: undefined, trocou: 0, volta: 0, cambota: 0 }); this.emenda.zera(); this.molas.zera(); this.pes.zera(); this.cor.acendeK.value = 0; if (this.lobo) { this.abreBoca = this.ourica = 0; this.lobo.cauda.solta = this.lobo.corrente.solta = true; } if (this.capa) for (const q of this.capa.cordas) q.solta = true; }
   /** Já caiu: o tombo recomeça do instante em que as costas batem no chão. */
   deita() { this.tAcao = Math.max(this.tAcao, this.acao?.bate || 0); this.molas.chuta('qy', -1.1); this.molas.chuta('hi', 90); }
 
@@ -243,6 +243,7 @@ export class Boneco {
     // 5. emenda com a pose anterior e molas
     if (!inteira) { const w = dt > 1e-5 ? Math.atan2(Math.sin(s.raiz.rotation.y - (s.ryAntes ?? s.raiz.rotation.y)), Math.cos(s.raiz.rotation.y - (s.ryAntes ?? s.raiz.rotation.y))) / dt : 0; s.curva += (limita(w * s.vel * 0.34, -13, 13) * anda - s.curva) * Math.min(1, dt * 9); s.arranca += (limita((e.vel - s.vel) * 7 * Math.cos(s.angulo), -15, 13) - s.arranca) * Math.min(1, dt * 12); } else { s.curva *= Math.exp(-12 * dt); s.arranca *= Math.exp(-12 * dt); } s.ryAntes = s.raiz.rotation.y; // deita para dentro da curva, mergulha na arrancada e senta na freada
     c[I.qt] -= s.curva * 0.6; c[I.tt] -= s.curva * 0.4; c[I.ti] += s.arranca * 0.6; c[I.qi] += s.arranca * 0.4;
+    if (s.medo > 0) { const q = Math.min(1, s.medo), a = Math.sin(s.t * 47) * q, b = Math.sin(s.t * 59 + 1) * q; c[I.tt] += a * 1.3; c[I.hg] += b * 2.6; c[I.hi] += a * 1.6; c[I.Lel] += b * 2.4; c[I.Rel] -= a * 2.2; c[I.Ls] += 5 * q; c[I.Rs] += 5 * q; } // amedrontado: treme e encolhe os ombros
     if (s.trocou) { s.emenda.troca(c, s.trocou); s.trocou = 0; } s.emenda.passo(dt, c); s.molas.passo(dt, c, E.mola?.[0], E.mola?.[1]); c[I.qt] += (s.lado || 0) * 40; c[I.tt] += (s.lado || 0) * 26;
 
     // 6. pés: cada um fica onde pisou

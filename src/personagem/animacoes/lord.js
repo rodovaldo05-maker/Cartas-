@@ -8,20 +8,30 @@ const PE = { membro: 'Pe', lado: 'Right' }, KAT = { membro: 'Haste', haste: true
 const BASE = { pD: [0.03, 0.3, 2, 2, 4], pE: [0.06, -0.28, 24, 24, 4] }, DUAS = { haste: 0.2, c: 46 };
 /** Mão no quadril esquerdo, lâmina deitada para trás: a katana "na bainha". */
 const BAINHA = { q: [0, 0.76, -0.04], qr: [14, 30, 0], t: [18, 22, 0], c: [-6, -10, 0], R: [-74, -40, 0.62, 40, 0], L: [34, -62, 0.6, 66, 20], lan: [152, -12], mL: 0.7 };
+/** A mão esquerda no cinto, onde ficaria a bainha. */
+const CINTO = [44, -62, 0.6, 74, 30];
+/** Hassō: as duas mãos ao lado do ombro direito e a lâmina em pé, inclinada para trás. */
+const HASSO = { R: [26, 2, 0.46, 62, 0], L: DUAS, lan: [-150, 72], sR: 4 };
 /** O braço livre marca o passo. */
 const balanco = bracosDeCorrida({ lados: 'L', anda: [{ a: -19, f: 10, o: 10, i: 6, m: 0.4 }, { a: 21, f: 26, o: 8, i: 14, m: 0.4 }], corre: [{ a: -46, f: 62, o: 20, i: 4, m: 0.6 }, { a: 28, f: 84, o: 13, i: 32, g: 20, s: 4, m: 0.6 }] });
 export default {
   katana: true, canhoto: true, massa: 0.8, sobra: 0.65, mola: [4.4, 0.32], passoT: 0.12, passoAlto: 0.1,
-  guarda: { q: [0, 0.88, 0], qr: [5, 24, 0], t: [7, -8, 0], c: [3, 0, 0], R: [-20, -34, 0.62, 44, 0], L: DUAS, lan: [-2, 30], ...BASE },
-  parado: { q: [0, 0.97, 0], qr: [0, 10, 0], t: [0, -2, 0], c: [4, 0, 0], R: [22, -72, 0.9, 24, 10], L: [20, -74, 0.93, 26, 14], mL: 0.35, lan: [-26, -27], pD: [0.05, 0.05, 14, 0, 4], pE: [0.06, -0.05, 26, 0, 4] },
+  // chūdan: base larga, bacia baixa, as mãos na frente do umbigo e a ponta na garganta do rival
+  guarda: { q: [0, 0.8, -0.02], qr: [9, 30, 0], t: [6, -14, 0], c: [2, 0, 0], R: [-26, -40, 0.74, 34, 0], L: DUAS, lan: [-2, 20], pD: [0.04, 0.42, 2, 0, 8], pE: [0.1, -0.36, 36, 20, 8] },
+  // fora da luta: pés em T, a mão esquerda no cinto e a katana baixa, com a ponta para fora
+  parado: { q: [0, 0.95, 0], qr: [-1, 20, 0], t: [2, -12, 0], c: [6, -4, 0], R: [45, -73, 0.9, 4, 0], L: CINTO, mL: 0.6, lan: [-42, -38], pD: [0.05, 0.17, 4, 0, 5], pE: [0.08, -0.13, 40, 0, 7] },
   // a ponta sobe e desce com o fôlego, sem sair da linha do rival
   respira(c, t, k) { const f = t / 1.7 * TAU, o = Math.sin(f), q = Math.cos(f); c[I.ti] -= 1.4 * o * k; c[I.hi] += o * k; c[I.Ls] += 1.4 * o * k; c[I.Rs] += 1.4 * o * k; c[I.qy] += 0.008 * o * k; c[I.qz] += 0.012 * q * k; c[I.Ep] += 3 * q * k; if (c[I.lR] > 0.5) { c[I.le] += 2.2 * o * k; c[I.la] += 1.4 * q * k; c[I.Rel] += 1.2 * o * k; } },
   // corre deslizando, quase sem subir nem descer, com o braço da espada aberto e a lâmina deitada no vento atrás dele; andando, a katana pende baixa ao lado do corpo
   passada: { curta: 1.42, longa: 3.25, apoio: 0.3, alto: 0.32, quica: 0.035, voo: 0.035, rebola: 0.01, tronco: 32, agacha: 0.88, base: 0, calcanhar: 2, joelho: 2, anda: { base: 0, joelho: 3, agacha: 0.955, rebola: 0.022 }, ronda: { base: 0.02, agacha: 0.86, joelho: 4 },
     bracos(c, gd, op) {
-      balanco(c, gd, op); const k = Math.cos((gd.ph - 0.03) * TAU), w = op.solta * op.corre, v = op.vontade; braco(c, 'R', { a: -26 + 6 * k, o: 34, f: 34 - 4 * k, i: 78, g: 0, s: 3, t: 0.35 }, w);
-      const p = { la: -166 - 3 * k, le: -2 + 3 * gd.onda, lg: 0, lp: 0, lR: 0 }; for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * w; c[I.lw] = Math.max(c[I.lw], w); c[I.Raz] += 6 * k * v; c[I.le] += 4 * k * v; } },
-  sobe: { q: [0, 0.94, 0], qr: [8, 14, 0], R: [104, -6, 0.9, 50, 40], L: [80, -10, 0.86, 50, 60], lan: [-140, 10], pD: { ar: [4, -20, 0.5], ponta: 34 }, pE: { ar: [172, -70, 0.8], ponta: 44 } }, desce: { R: [70, 44, 0.9, 60, 40], L: [90, 30, 0.9, 60, 60], lan: [-120, 50], pD: { ar: [4, -56, 0.8], ponta: 34 }, pE: { ar: [176, -80, 0.76], ponta: 34 } },
+      const k = Math.cos((gd.ph - 0.03) * TAU), w = op.solta * op.corre, v = op.vontade, vai = (p, x) => { for (const n in p) c[I[n]] += (p[n] - c[I[n]]) * x; }; vai({ Lg: 12, Lc: 24, Lp: 0 }, Math.max(v, w)); balanco(c, gd, op);
+      // andando, o braço da espada fica para trás e a katana quase risca o chão; correndo, ela abre para o lado, deitada no vento. Nos dois casos a lâmina segue a linha do antebraço, e o pulso não torce
+      if (v > 0.004) { vai({ Raz: 170, Rel: -71 + 5 * k, Rr: 0.94, Rc: 40, Rg: 0, Rp: 0, Rf: 0.6, Rs: 0, la: -156 - 3 * k, le: -37 + 3 * k, lg: 0, lp: 0, lR: 0 }, v); c[I.lw] = Math.max(c[I.lw], v); }
+      if (w > 0.004) { vai({ Raz: 146 + 4 * k, Rel: -57 + 4 * k, Rr: 0.92, Rc: 42, Rg: 0, Rp: 0, Rf: 0.5, Rs: 3, la: -142 - 3 * k, le: -11 + 3 * gd.onda, lg: 0, lp: 0, lR: 0 }, w); c[I.lw] = Math.max(c[I.lw], w); }
+    } },
+  // no pulo, a lâmina arma no alto com as duas mãos e desce pronta para cortar
+  sobe: { q: [0, 0.94, 0], qr: [6, 16, 0], t: [2, -10, 0], R: [20, 10, 0.6, 60, 0], L: DUAS, lan: [-160, 50], pD: { ar: [4, -24, 0.54], ponta: 34 }, pE: { ar: [172, -66, 0.8], ponta: 44 } }, desce: { qr: [-4, 14, 0], t: [-8, -6, 0], R: [-8, 66, 0.74, 54, 0], L: DUAS, lan: [178, 34], sL: 10, sR: 10, pD: { ar: [4, -54, 0.8], ponta: 34 }, pE: { ar: [174, -76, 0.76], ponta: 34 } },
   acoes: {
     // >>> golpes novos
     // iai: a lâmina some atrás do quadril, ele espera, e o corte atravessa a arena de um lado ao outro
@@ -129,18 +139,50 @@ export default {
       [1.82, { ...BAINHA, q: [0, 0.8, 0], qr: [4, 16, 0], t: [9, 14, 0], c: [12, 0, 0], R: [-56, -28, 0.74, 44, 0], lan: [138, -8], pD: [0.05, 0.24, 8, 0, 6], pE: [0.07, -0.2, 28, 10, 6] }],
       [1.9, { ...BAINHA, q: [0, 0.82, 0], qr: [3, 18, 0], t: [8, 14, 0], c: [16, 0, 0], pD: [0.05, 0.22, 8, 0, 6], pE: [0.07, -0.18, 28, 6, 4] }],
       [2.45, { ...BAINHA, q: [0, 0.84, 0], qr: [3, 18, 0], t: [6, 12, 0], c: [10, 0, 0], pD: [0.05, 0.22, 8, 0, 6], pE: [0.07, -0.18, 28, 6, 4] }], [3, {}]),
-    // Desvio de Pétalas: lâmina em pé na frente do rosto, as duas mãos no cabo
-    defesa: cena(Infinity, { anda: true, rapido: 50 }, [0, { q: [0, 0.83, -0.08], qr: [3, 20, 0], t: [8, -4, 0], c: [4, 0, 0], R: [-24, -20, 0.66, 40, 0], L: DUAS, lan: [0, 87], sL: 4, sR: 4, pD: [0.05, 0.28, 6, 4, 8], pE: [0.08, -0.28, 28, 14, 10] }]),
+    // Desvio de Pétalas: a lâmina atravessada na frente do rosto, a palma esquerda firmando as costas dela
+    defesa: cena(Infinity, { anda: true, rapido: 50 }, [0, { q: [0, 0.78, -0.08], qr: [4, 22, 0], t: [8, -10, 0], c: [4, 0, 0], R: [16, 8, 0.62, 66, 0], L: { haste: -0.56, c: 60 }, mL: 0.15, lan: [84, 16], sL: 4, sR: 4, pD: [0.06, 0.36, 6, 0, 10], pE: [0.1, -0.32, 34, 14, 10] }]),
     // Passo das Flores: some para a frente com a lâmina deitada atrás
     esquiva: cena(0.3, { solto: true, rapido: 55 }, [0, { q: [0, 0.6, 0.12], qr: [48, 0, 0], t: [24, 0, 0], c: [-20, 0, 0], R: [150, -6, 0.95, 40, 0], L: [146, -10, 0.94, 40, 60], lan: [-170, -2], mL: 0.4, pD: { ar: [4, -34, 0.6], ponta: 30 }, pE: { ar: [176, -20, 0.98], ponta: 50 } }],
       [0.2, { q: [0, 0.68, 0.04], qr: [28, 8, 0], t: [20, 0, 0], c: [-10, 0, 0], R: [120, -20, 0.92, 40, 0], L: [100, -30, 0.9, 40, 50], lan: [-150, 0], mL: 0.4, pD: [0.03, 0.38, 0, 0, 10], pE: { ar: [176, -40, 0.95], ponta: 50 } }], [0.3, { q: [0, 0.82, 0], qr: [12, 20, 0] }]),
     esquivaTras: cena(0.3, { solto: true, rapido: 55 }, [0, { q: [0, 0.78, -0.12], qr: [-8, 14, 0], t: [26, -4, 0], R: [-10, -10, 0.72, 50, 0], L: [70, -10, 0.86, 50, 50], lan: [-10, 24], mL: 0.5, pD: { ar: [2, -44, 0.92], ponta: 40 }, pE: { ar: [172, -66, 0.7], ponta: 40 } }],
       [0.2, { q: [0, 0.7, -0.08], qr: [8, 26, 0], t: [20, -6, 0], R: [-14, -30, 0.7, 50, 0], L: [60, -30, 0.8, 50, 50], lan: [0, 26], mL: 0.5, pD: [0.03, 0.34, -4, 10, 8], pE: [0.07, -0.28, 40, 30, 14] }], [0.3, { q: [0, 0.82, -0.05] }]),
-    // sacode a lâmina, guarda no ombro e abre a mão esquerda para uma pétala que cai
-    vitoria: cena(Infinity, {}, [0, { q: [0, 0.84, 0], qr: [8, 14, 0], t: [14, 10, 0], c: [6, 0, 0], olho: 0, R: [-50, 10, 0.7, 70, 0], L: [24, -60, 0.8, 40, 30], lan: [84, 30], mL: 0.6, pD: [0.03, 0.22, 4, 0, 6], pE: [0.06, -0.2, 28, 14, 6] }],
-      [0.34, { q: [0, 0.9, 0.04], qr: [2, -6, 0], t: [-2, -16, 0], c: [4, 0, 0], olho: 0, R: [70, -36, 0.97, 60, 0], L: [30, -60, 0.8, 40, 30], lan: [-72, -34], mL: 0.6, pD: [0.03, 0.2, 4, 0, 4], pE: [0.06, -0.18, 28, 12, 4] }, 1],
-      [0.7, { q: [0, 0.93, 0], qr: [0, 4, 0], t: [-2, -8, 0], c: [6, 0, 0], olho: 0, R: [66, -40, 0.96, 50, 0], L: [24, -66, 0.86, 30, 20], lan: [-66, -40], mL: 0.5, pD: [0.04, 0.12, 10, 0, 4], pE: [0.06, -0.12, 28, 4, 4] }],
-      [1.25, { q: [0, 0.96, 0], qr: [-2, 14, 2], t: [-4, 2, 0], c: [-4, 12, 4], olho: 0, R: [40, -4, 0.5, 70, 0], L: [4, -14, 0.8, 26, -40], lan: [-164, 40], mL: 0.05, pD: [0.05, 0.1, 14, 0, 4], pE: [0.06, -0.1, 28, 0, 4] }],
-      [1.8, { q: [0, 0.96, 0], qr: [-2, 14, 2], t: [-4, 2, 0], c: [2, 16, 4], olho: 0, R: [40, -4, 0.5, 70, 0], L: [2, -10, 0.82, 26, -46], lan: [-164, 40], mL: 0.25, pD: [0.05, 0.1, 14, 0, 4], pE: [0.06, -0.1, 28, 0, 4] }]),
+    // parado no menu: hassō-no-kamae, respirando. A lótus do peito e o rosto ficam à vista
+    pose: cena(Infinity, { propria: true, laco: [0, 3.6] }, ...[0, 1.8, 3.6].map((t, i) => [t, { q: [0, i % 2 ? 0.846 : 0.855, -0.02], qr: [4, 24, 0], t: [i % 2 ? 3 : 1, -10, 0], c: [4, -8, 0], olho: 0, ...HASSO, lan: [-150, i % 2 ? 70 : 73], sL: i % 2 ? 0 : 2, sR: i % 2 ? 2 : 5, pD: [0.05, 0.34, 4, 0, 8], pE: [0.12, -0.3, 44, 0, 10] }])),
+    // chiburi: risca o ar para o lado, a lâmina limpa sobe em pé diante do rosto e descansa no ombro
+    vitoria: cena(Infinity, {},
+      [0.22, { q: [0, 0.84, 0], qr: [6, 20, 0], t: [8, 14, 0], c: [4, 0, 0], olho: 0.4, R: [-40, 26, 0.66, 66, 0], L: CINTO, lan: [96, 40], mL: 0.6, pD: [0.05, 0.3, 4, 0, 8], pE: [0.1, -0.26, 40, 8, 8] }],
+      [0.4, { q: [0, 0.82, 0.02], qr: [8, 6, 0], t: [8, -20, 0], c: [8, -10, 0], olho: 0.3, R: [64, -36, 0.96, 40, 0], L: CINTO, lan: [-70, -30], mL: 0.6, pD: [0.05, 0.32, 4, 0, 10], pE: [0.1, -0.26, 40, 8, 8] }, 1],
+      [0.95, { q: [0, 0.82, 0.02], qr: [8, 4, 0], t: [8, -22, 0], c: [10, -12, 0], olho: 0.2, R: [66, -38, 0.95, 40, 0], L: CINTO, lan: [-74, -34], mL: 0.6, pD: [0.05, 0.32, 4, 0, 10], pE: [0.1, -0.26, 40, 8, 8] }],
+      [1.35, { q: [0, 0.94, 0], qr: [0, 16, 0], t: [0, -10, 0], c: [2, 0, 0], olho: 0.3, R: [-10, 4, 0.56, 50, 0], L: CINTO, lan: [0, 88], mL: 0.6, pD: [0.05, 0.18, 4, 0, 5], pE: [0.08, -0.14, 40, 0, 7] }],
+      [1.75, { q: [0, 0.94, 0], qr: [0, 16, 0], t: [0, -10, 0], c: [2, 0, 0], olho: 0.3, R: [-10, 4, 0.56, 50, 0], L: CINTO, lan: [0, 88], mL: 0.6 }],
+      [2.2, { q: [0, 0.95, 0], qr: [-2, 22, 0], t: [-4, -14, 0], c: [-6, -6, 0], olho: 0.2, R: [16, -20, 0.5, 40, 0], L: CINTO, lan: [-166, 38], mL: 0.6, pD: [0.05, 0.18, 4, 0, 5], pE: [0.08, -0.14, 40, 0, 7] }]),
+    // provocação dele: ergue a katana, crava-a no chão e baixa a cabeça; quando levanta os olhos, a flor gigante abre atrás dele. No fim, aponta a lâmina para o rival. A flor está em `passoAura` (../lutador.js)
+    gesto_propria: cena(3.9, { aura: true },
+      [0.24, { q: [0, 0.94, -0.02], qr: [-3, 12, 0], t: [-5, -6, 0], c: [-4, 0, 0], olho: 0.3, R: [-14, 30, 0.7, 56, 0], L: DUAS, lan: [0, 86], sL: 6, sR: 6, pD: [0.08, 0.16, 8, 6, 6], pE: [0.1, -0.12, 30, 6, 8] }],
+      [0.46, { q: [0, 0.72, 0], qr: [12, 4, 0], t: [16, -2, 0], c: [18, 0, 0], olho: 0, R: [-22, -44, 0.76, 60, 0], L: DUAS, lan: [0, -88], pD: [0.2, 0.14, 22, 0, 18], pE: [0.2, -0.1, 30, 0, 18] }, 1],
+      [0.62, { q: [0, 0.73, 0], qr: [11, 4, 0], t: [16, -2, 0], c: [26, 0, 0], olho: 0, R: [-22, -44, 0.76, 60, 0], L: DUAS, lan: [0, -88], pD: [0.2, 0.14, 22, 0, 18], pE: [0.2, -0.1, 30, 0, 18] }],
+      [1.1, { q: [0, 0.71, 0], qr: [12, 4, 0], t: [18, -2, 0], c: [28, 0, 0], olho: 0, R: [-22, -44, 0.76, 60, 0], L: DUAS, lan: [0, -88], sL: 3, sR: 3 }],
+      [1.36, { q: [0, 0.95, -0.02], qr: [-5, 6, 0], t: [-12, -4, 0], c: [-10, 0, 0], olho: 0.4, R: [72, -26, 0.95, 40, 0], L: [70, -20, 0.95, 40, -50], lan: [-64, -30], mL: 0, sL: 8, sR: 8, pD: [0.16, 0.12, 18, 0, 10], pE: [0.16, -0.1, 26, 0, 10] }, 1],
+      ...[1.9, 2.4, 2.9].map((t, i) => [t, { q: [0, i % 2 ? 0.945 : 0.96, -0.02], qr: [-4, 6, 0], t: [i % 2 ? -9 : -12, -4, 0], c: [i % 2 ? -5 : -8, 0, 0], olho: 0.7, R: [70, i % 2 ? -30 : -26, 0.95, 40, 0], L: [68, i % 2 ? -24 : -18, 0.95, 40, -50], lan: [-62, -32], mL: 0, sL: i % 2 ? 4 : 8, sR: i % 2 ? 4 : 8, pD: [0.16, 0.12, 18, 0, 10], pE: [0.16, -0.1, 26, 0, 10] }]),
+      [3.22, { q: [0, 0.86, 0.06], qr: [6, 26, 0], t: [4, 18, 0], c: [2, 0, 0], olho: 1, R: [-2, 0, 0.98, 60, 0], L: CINTO, lan: [0, 2], mL: 0.6, sR: 6, pD: [0.05, 0.36, 2, 0, 8], pE: [0.1, -0.3, 40, 12, 8] }, 1],
+      [3.6, { q: [0, 0.86, 0.06], qr: [6, 26, 0], t: [4, 18, 0], c: [0, 0, 0], olho: 1, R: [-2, 1, 0.98, 60, 0], L: CINTO, lan: [0, 3], mL: 0.6, sR: 6, pD: [0.05, 0.36, 2, 0, 8], pE: [0.1, -0.3, 40, 12, 8] }], [3.9, {}]),
+    // aponta a katana e chama com dois dedos da mão livre
+    gesto_chamar: cena(1.9, {},
+      [0.26, { q: [0, 0.88, 0.02], qr: [2, 30, 0], t: [2, 10, 0], c: [-2, 0, -4], R: [4, -4, 0.97, 60, 0], L: CINTO, lan: [0, 2], mL: 0.6, pD: [0.05, 0.32, 2, 0, 7], pE: [0.1, -0.24, 42, 4, 8] }, 1],
+      [0.62, { q: [0, 0.88, 0.02], qr: [2, 30, 0], t: [2, 10, 0], c: [-4, 0, -6], R: [4, -3, 0.96, 60, 0], L: CINTO, lan: [0, 3], mL: 0.6 }],
+      ...[0.92, 1.12, 1.32, 1.52].map((t, i) => [t, { q: [0, 0.9, 0], qr: [0, -14, 0], t: [0, 4, 0], c: [i % 2 ? -8 : -4, 8, -6], R: [34, -62, 0.88, 24, 0], lan: [-60, -40], L: i % 2 ? [10, -10, 0.72, 34, -58, -24] : [12, -20, 0.86, 30, -58], mL: i % 2 ? 0.85 : 0, pD: [0.05, 0.3, 2, 0, 7], pE: [0.1, -0.22, 42, 4, 8] }]), [1.9, {}]),
+    // rei: pés juntos, a lâmina recolhida atrás do braço, e o tronco se inclina
+    gesto_reverencia: cena(1.9, {},
+      ...[[0.32, 0, 0, 0], [0.55, 0, 0, 0], [0.88, 24, 22, 14], [1.2, 24, 23, 14], [1.52, 0, 0, -2]].map(([t, a, b, d]) => [t, { q: [0, a ? 0.92 : 0.95, a ? -0.06 : 0], qr: [a, 0, 0], t: [b, 0, 0], c: [d, 0, 0], olho: 0, R: [24, -72, 0.9, 20, 0], lan: [-172, 58], L: [-6, -56, 0.72, 40, 60], mL: 0.2, pD: [0.03, 0.03, 12, 0, 4], pE: [0.03, -0.02, 12, 0, 4] }]), [1.9, {}]),
+    // bate o cabo duas vezes no peito, em cima da lótus, e abre a lâmina para o lado
+    gesto_peito: cena(1.6, {},
+      ...[[0.18, 0.5, -20], [0.3, 0.38, -34], [0.46, 0.5, -20], [0.58, 0.38, -34]].map(([t, r, e], i) => [t, { q: [0, 0.92, 0], qr: [0, 16, 0], t: [i % 2 ? 0 : -4, -8, 0], c: [-4, 0, 0], R: [-34, e, r, 62, 0], lan: [30, 80], L: CINTO, mL: 0.6, pD: [0.08, 0.22, 6, 0, 7], pE: [0.1, -0.18, 38, 0, 8] }, ...(i % 2 ? [1] : [])]),
+      [0.86, { q: [0, 0.88, 0], qr: [2, 6, 0], t: [2, -16, 0], c: [-6, 0, 0], R: [76, -10, 0.97, 50, 0], lan: [-76, -4], L: CINTO, mL: 0.6, pD: [0.08, 0.28, 6, 0, 8], pE: [0.1, -0.22, 38, 0, 8] }, 1], [1.2, { q: [0, 0.88, 0], qr: [2, 6, 0], t: [2, -16, 0], c: [-8, 0, 0], R: [78, -11, 0.97, 50, 0], lan: [-78, -6], L: CINTO, mL: 0.6 }], [1.6, {}]),
+    // a katana no ombro, a mão no cinto, e o corpo sacode de rir
+    gesto_gargalhada: cena(1.9, {}, ...[0.3, 0.46, 0.62, 0.78, 0.94, 1.1, 1.26, 1.42].map((t, i) => [t, { q: [0, i % 2 ? 0.93 : 0.95, -0.02], qr: [-3, 18, 0], t: [i % 2 ? -5 : -12, -10, 0], c: [i % 2 ? -14 : -24, 0, 4], olho: 0, R: [16, -20, 0.5, 40, 0], lan: [-166, 38], L: CINTO, mL: 0.6, sL: i % 2 ? 0 : 8, sR: i % 2 ? 0 : 6, pD: [0.05, 0.18, 4, 0, 5], pE: [0.08, -0.14, 40, 0, 7] }]), [1.9, {}]),
+    // a katana em pé no alto
+    gesto_punho: cena(1.7, {},
+      [0.2, { q: [0, 0.84, 0], qr: [8, 14, 0], t: [10, -14, 0], c: [4, 0, 0], R: [40, -60, 0.84, 40, 0], lan: [-150, -20], L: CINTO, mL: 0.6, pD: [0.06, 0.28, 4, 0, 8], pE: [0.1, -0.22, 40, 0, 8] }],
+      [0.48, { q: [0, 0.97, 0], qr: [-4, 20, 0], t: [-8, -4, 0], c: [-10, 0, 0], olho: 0, R: [8, 76, 0.95, 20, 0], lan: [-20, 82], L: CINTO, mL: 0.6, sR: 14, pD: [0.06, 0.2, 4, 0, 5], pE: [0.1, -0.16, 40, 0, 7] }, 1], [1.25, { q: [0, 0.97, 0], qr: [-4, 20, 0], t: [-8, -4, 0], c: [-12, 0, 0], olho: 0, R: [8, 77, 0.95, 20, 0], lan: [-20, 84], L: CINTO, mL: 0.6, sR: 14 }], [1.7, {}]),
   },
 };
