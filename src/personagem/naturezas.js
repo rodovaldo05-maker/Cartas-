@@ -3,7 +3,14 @@
 // Campos: `estilo` = material dos arcos e impactos; `guarda` = { reduz (parte do dano barrada), aparo (quadros em que aparar é possível), folga (quadros de vantagem ao aparar) };
 // `esquiva` = { quadros, dist (m), livre (quadros invulnerável), encara (não vira as costas), cancela (corta o retorno dos golpes) }; `agarra` = tipo de agarrão;
 // `efeitos` = etapas da habilidade em cadeia; `abre` = etapas que liberam a seguinte sozinhas (as outras dependem de acertar).
-import { criarAcoes } from './boneco.js';
+import { criarAcoes } from './animacoes/comum.js';
+import original_ from './animacoes/original.js';
+import bruto_ from './animacoes/bruto.js';
+import septico_ from './animacoes/septico.js';
+import vanguarda_ from './animacoes/vanguarda.js';
+import automato_ from './animacoes/automato.js';
+import laminar_ from './animacoes/laminar.js';
+import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
 
 /** Monta um visual: cada slot vira { op, cor }; as cores soltas (pele, junta…) ficam na raiz. */
@@ -26,7 +33,7 @@ export const NATUREZAS = {
     passiva: null, ativa: ['Onda de Energia', 'soca o chão e dispara uma linha de espigões de energia.'],
     efeitos: ['onda'], icone: 'habilidade', carga: [COR.energia, COR.gelo], velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
     estilo: 'fogo', guarda: { reduz: 0.88, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'erguer',
-    acoes: criarAcoes(),
+    acoes: criarAcoes(original_, KITS.original),
     conjuntos: {
       'Azul-aço': original(),
       Cerâmica: original({ pele: '#d3d5d2', rosto: '#e6e6e0', energia: '#58d9ff' }),
@@ -48,22 +55,7 @@ export const NATUREZAS = {
     efeitos: ['impacto', 'laje'], abre: [0], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
     cone: { alcance: 6.4, abertura: 0.62, empurra: 6, lanca: 9 },
     estilo: 'pedra', guarda: { reduz: 0.85, aparo: 6, folga: 12, cor: COR.argila }, esquiva: { quadros: 28, dist: 2.7, livre: 6, encara: true, efeito: 'arrasta' }, agarra: 'giro',
-    acoes: criarAcoes({
-      kit: 'bruto',
-      // guarda baixa e aberta: os antebraços são largos demais para fechar na frente do rosto
-      jeito: { G_D: [34, -46, -62, 96], G_E: [56, -38, -64, 88], BASE: { pE: [28, 46, 16], pD: [-18, 38, 18] }, tronco: [13, -12, 0], cabeca: [-7, 10, 0], folego: [90, 'pesado'], corrida: { ciclo: 44, tronco: 20 } },
-      proprias: (monta, { G_D, G_E, BASE }) => ({
-        defesa: { dur: Infinity, quadros: [ // antebraços em pé, como um muro
-          [0.0, monta({ tronco: [16, 0, 0], cabeca: [6, 0, 0], R: [74, -20, -88, 112, -8], L: [78, -14, -88, 112, -8], pE: [32, 50, 15], pD: [-14, 44, 17] })]] },
-        habilidade: { dur: 1.2, acerto: [0.6, 0.66], encadeia: 1.1, membro: 'Right', forte: true, arco: { incl: 1.5, de: 2.3, ate: -0.9, raio: 2.1, alto: 1.35 }, quadros: [ // ergue o punho como uma marreta e desce no chão
-          [0.0, monta({ tronco: [10, -14, 0], R: [30, -30, -60, 90], L: G_E, pE: [30, 48, 15], pD: [4, 44, 17] })],
-          [0.24, monta({ tronco: [-10, -34, 4], cabeca: [2, 26, 0], R: [40, 70, -84, 62], L: [84, -14, -70, 34], pE: [34, 40, 14], pD: [-8, 36, 17] })],
-          [0.48, monta({ tronco: [-18, -40, 6], cabeca: [4, 32, 0], R: [34, 84, -86, 74], L: [88, -10, -70, 26], pE: [52, 58, 14], pD: [-14, 34, 17] })],
-          [0.61, monta({ tronco: [66, 18, 0], cabeca: [-40, -12, 0], R: [94, 5, -20, 5], L: [-20, -20, 0, 40], quadril: [8, 0, 0], pE: [116, 132, 20], pD: [-36, 74, 20] })],
-          [0.9, monta({ tronco: [64, 16, 0], cabeca: [-40, -10, 0], R: [94, 4, -20, 6], L: [-18, -24, 0, 42], quadril: [8, 0, 0], pE: [115, 131, 20], pD: [-35, 74, 20] })],
-          [1.16, monta({ tronco: [14, -8, 0], R: G_D, L: G_E, ...BASE })]] },
-      }),
-    }),
+    acoes: criarAcoes(bruto_, KITS.bruto),
     conjuntos: {
       Rocha: bruto(),
       Basalto: bruto({ pele: '#45464f', junta: '#c2542c' }),
@@ -87,34 +79,7 @@ export const NATUREZAS = {
     varredura: { alcance: 3, abertura: 1.25 },
     poca: { dist: 2.2, raio: 1.6, dura: 4, dano: 1.2, ritmo: 0.5, lento: 0.75 },
     estilo: 'acido', guarda: { reduz: 0.82, aparo: 5, folga: 10, reflete: 0.05 }, esquiva: { quadros: 22, dist: 3.5, livre: 18, efeito: 'desliza' }, agarra: 'injeta',
-    acoes: criarAcoes({
-      kit: 'septico',
-      // tronco caído para a frente, garra pendurada ao lado e pronta para rasgar
-      jeito: { G_D: [26, -60, -46, 44], G_E: [66, -30, -72, 100], BASE: { pE: [26, 40, 13], pD: [-18, 32, 15] }, tronco: [18, -20, -5], cabeca: [-10, 16, 4], folego: [60, 'curto'], corrida: { ciclo: 32, tronco: 30, bracos: 'garra' } },
-      proprias: (monta, { G_D, G_E, BASE }) => ({
-        soco2: { dur: 0.5, acerto: [0.12, 0.24], encadeia: 0.3, membro: 'Right', arco: { incl: 0.16, de: -1.7, ate: 1.1, raio: 1.85, alto: 1.6 }, quadros: [ // a garra rasga de fora para dentro
-          [0.0, monta({ tronco: [12, -40, -4], cabeca: [-6, 34, 0], R: [-6, 4, -70, 46], L: G_E, pE: [18, 32, 13], pD: [-14, 32, 15] })],
-          [0.13, monta({ tronco: [20, 26, -6], cabeca: [-12, -18, 0], R: [84, 6, -84, 8], L: [54, -44, -72, 118], pE: [40, 48, 12], pD: [-34, 24, 14] })],
-          [0.25, monta({ tronco: [22, 54, -8], cabeca: [-14, -42, 0], R: [124, -10, -84, 24], L: [46, -48, -72, 118], pE: [42, 50, 12], pD: [-36, 22, 14] })],
-          [0.44, monta({ tronco: [15, -10, 0], R: G_D, L: G_E, ...BASE })]] },
-        soco3: { dur: 0.8, acerto: [0.26, 0.37], encadeia: 0.6, membro: 'Right', forte: true, arco: { incl: 1.45, de: 2.0, ate: -0.7, raio: 1.95, alto: 1.5 }, quadros: [ // ergue a garra e rasga de cima para baixo
-          [0.0, monta({ tronco: [2, -30, 6], cabeca: [-2, 26, 0], R: [40, 40, -40, 70], L: G_E, pE: [30, 44, 12], pD: [-6, 36, 14] })],
-          [0.19, monta({ tronco: [-14, -36, 8], cabeca: [4, 32, 0], R: [58, 84, -30, 58], L: [76, -18, -70, 60], pE: [34, 36, 12], pD: [-10, 30, 14] })],
-          [0.3, monta({ tronco: [34, 20, -6], cabeca: [-22, -14, 0], R: [94, 24, -16, 6], L: [30, -50, -60, 90], pE: [64, 70, 12], pD: [-34, 36, 15] })],
-          [0.42, monta({ tronco: [46, 32, -8], cabeca: [-30, -22, 0], R: [102, -12, -16, 8], L: [24, -52, -60, 90], pE: [70, 78, 12], pD: [-36, 40, 15] })],
-          [0.72, monta({ tronco: [15, -10, 0], R: G_D, L: G_E, ...BASE })]] },
-        defesa: { dur: Infinity, quadros: [ // a garra dobrada na frente do corpo, como um escudo de espinhos
-          [0.0, monta({ tronco: [20, 6, 0], cabeca: [-2, 0, 0], R: [86, -34, -88, 104, 10], L: [84, -12, -86, 118, -10], pE: [32, 48, 13], pD: [-14, 42, 15] })]] },
-        habilidade: { dur: 1.15, acerto: [0.5, 0.64], encadeia: 1.05, membro: 'Right', forte: true, arco: { incl: 0.1, de: -1.9, ate: 1.2, raio: 2.35, alto: 0.8 }, quadros: [ // recolhe a garra atrás do corpo e varre rente ao chão
-          [0.0, monta({ tronco: [16, -30, 0], R: [16, -44, -60, 40], L: G_E, pE: [30, 46, 14], pD: [0, 44, 16] })],
-          [0.24, monta({ tronco: [26, -48, 8], cabeca: [-14, 42, 0], R: [-22, -44, -70, 30], L: [92, -10, -70, 40], quadril: [0, -10, 0], pE: [50, 66, 15], pD: [2, 62, 18] })],
-          [0.44, monta({ tronco: [28, -56, 10], cabeca: [-16, 48, 0], R: [-30, -40, -70, 34], L: [96, -4, -70, 34], quadril: [0, -14, 0], pE: [54, 72, 15], pD: [4, 68, 18] })],
-          [0.56, monta({ tronco: [48, 8, -4], cabeca: [-34, -6, 0], R: [74, 10, -80, 4], L: [20, -30, -40, 70], quadril: [4, 4, 0], pE: [80, 92, 16], pD: [-22, 66, 18] })],
-          [0.68, monta({ tronco: [44, 44, -10], cabeca: [-30, -34, 0], R: [104, 6, -84, 8], L: [-14, -34, -30, 60], quadril: [4, 10, 0], pE: [78, 90, 16], pD: [-26, 62, 18] })],
-          [0.88, monta({ tronco: [38, 42, -10], cabeca: [-26, -32, 0], R: [108, -4, -84, 14], L: [-10, -36, -30, 62], quadril: [4, 8, 0], pE: [70, 82, 16], pD: [-24, 58, 18] })],
-          [1.1, monta({ tronco: [16, -8, 0], R: G_D, L: G_E, ...BASE })]] },
-      }),
-    }),
+    acoes: criarAcoes(septico_, KITS.septico),
     conjuntos: {
       Tóxico: septico(),
       Pântano: septico({ pele: '#2f3f39', rosto: '#617f33', junta: '#4a3a48', energia: '#b8ff4a' }),
@@ -138,29 +103,7 @@ export const NATUREZAS = {
     pulso: { alcance: 3.4, atordoa: 30 }, // `atordoa`: quadros livres depois que ele mesmo se recupera
     estilo: 'aco', guarda: { reduz: 0.92, aparo: 8, folga: 12, cor: COR.aco }, esquiva: { quadros: 24, dist: 2.6, livre: 13, encara: true }, agarra: 'prensa',
     fixos: ['escudo'], // faz parte do braço: dá para mudar a cor, não para tirar
-    acoes: criarAcoes({
-      kit: 'vanguarda',
-      // escudo à frente do corpo, punho direito armado atrás dele. O último número do braço vira o antebraço para o escudo encarar o rival
-      jeito: { G_D: [52, -48, -70, 112], G_E: [62, -26, 70, 56, 0, -58], BASE: { pE: [26, 38, 13], pD: [-18, 32, 15] }, tronco: [8, -18, 0], cabeca: [-4, 15, 0], folego: [75, 'firme'], corrida: { ciclo: 38, tronco: 12, bracos: 'escudo' } },
-      proprias: (monta, { G_D, G_E, BASE }) => ({
-        soco1: { dur: 0.4, acerto: [0.09, 0.19], encadeia: 0.23, membro: 'Left', quadros: [ // empurrão com a face do escudo
-          [0.0, monta({ tronco: [10, 4, 0], cabeca: [-4, -2, 0], R: G_D, L: [60, -40, 50, 74, 0, -52], ...BASE })],
-          [0.11, monta({ tronco: [17, -46, 0], cabeca: [-7, 40, 0], R: [56, -46, -74, 116], L: [52, -32, 32, 14, 0, -51], pE: [44, 46, 12], pD: [-32, 16, 14] })],
-          [0.2, monta({ tronco: [17, -48, 0], cabeca: [-7, 42, 0], R: [56, -46, -74, 116], L: [52, -30, 32, 14, 0, -51], pE: [44, 46, 12], pD: [-32, 16, 14] })],
-          [0.36, monta({ tronco: [10, -22, 0], R: G_D, L: G_E, ...BASE })]] },
-        defesa: { dur: Infinity, quadros: [ // agachado, com o escudo inteiro entre ele e o rival
-          [0.0, monta({ tronco: [14, -38, 0], cabeca: [2, 34, 0], R: [66, -46, -78, 116], L: [67, -21, 45, 32, 0, -75], pE: [42, 62, 13], pD: [-16, 52, 16] })]] },
-        habilidade: { dur: 1.1, acerto: [0.34, 0.86], encadeia: 1.05, membro: 'Left', forte: true, quadros: [ // recolhe atrás do escudo e dispara, com ele como aríete
-          [0.0, monta({ tronco: [16, -20, 0], cabeca: [-8, 18, 0], R: G_D, L: [74, -36, 10, 20, 0, -20], pE: [32, 52, 13], pD: [-6, 48, 16] })],
-          [0.2, monta({ tronco: [27, -8, 0], cabeca: [-15, 8, 0], R: [-24, -40, -40, 70], L: [85, -40, -20, 8, 0, 0], quadril: [4, 0, 0], pE: [40, 76, 13], pD: [2, 76, 16] })],
-          [0.33, monta({ tronco: [34, -34, 0], cabeca: [-22, 30, 0], R: [-30, -50, -40, 76], L: [62, -2, 47, 34, 0, -73], quadril: [8, 0, 0], pE: [72, 62, 9], pD: [-48, 34, 10] })],
-          ...[0.46, 0.59, 0.72, 0.85].map((t, i) => [t, monta({ tronco: [35, -34 + (i % 2 ? -3 : 3), 0], cabeca: [-23, 30, 0], R: [i % 2 ? -34 : 6, -50, -40, 76], L: [62, -2, 47, 34, 0, -73], quadril: [8, 0, 0], ...(i % 2 ? { pE: [72, 62, 9], pD: [-48, 34, 10] } : { pE: [-46, 36, 9], pD: [72, 64, 10] }) })])] },
-        trombada: { dur: 0.52, quadros: [ // o tranco do escudo e a freada
-          [0.0, monta({ tronco: [34, -46, 0], cabeca: [-22, 42, 0], R: [-34, -46, -40, 66], L: [40, 11, 52, 47, 0, -78], quadril: [6, 0, 0], pE: [66, 58, 12], pD: [-44, 26, 14] })],
-          [0.18, monta({ tronco: [25, -42, 0], cabeca: [-14, 38, 0], R: [-14, -48, -40, 70], L: [44, 4, 50, 44, 0, -76], pE: [54, 64, 13], pD: [-34, 38, 16] })],
-          [0.48, monta({ tronco: [10, -24, 0], R: G_D, L: G_E, ...BASE })]] },
-      }),
-    }),
+    acoes: criarAcoes(vanguarda_, KITS.vanguarda),
     conjuntos: {
       Sentinela: vanguarda(),
       Legião: vanguarda({ pele: '#363e4c', rosto: '#a37f45', junta: '#33312f' }),
@@ -183,38 +126,7 @@ export const NATUREZAS = {
     jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 14, lanca: 9.4 }, // `dano`: queda simples; `lanca`: impulso para cima de quem é atingido
     alivio: { raio: 3.1 },
     estilo: 'vapor', guarda: { reduz: 0.84, aparo: 5, folga: 10 }, esquiva: { quadros: 20, dist: 3.7, livre: 16, encara: true, efeito: 'vapor' }, agarra: 'descarga',
-    acoes: criarAcoes({
-      kit: 'automato',
-      // baixo e de lado, garras abertas: uma adiantada, a outra recolhida para rasgar
-      jeito: { G_D: [30, -34, -58, 88, -12], G_E: [72, -24, -66, 72, -16], BASE: { pE: [30, 48, 13], pD: [-22, 40, 16] }, tronco: [15, -26, 0], cabeca: [-9, 23, 0], mao: 0.24, folego: [64, 'motor'], corrida: { ciclo: 34, tronco: 18 } },
-      proprias: (monta, { G_D, G_E, BASE }) => ({
-        soco1: { dur: 0.36, acerto: [0.08, 0.17], encadeia: 0.2, membro: 'Left', quadros: [ // estocada com as pontas dos dedos
-          [0.0, monta({ tronco: [10, 8, 0], R: G_D, L: [52, -26, -70, 112, -10], ...BASE })],
-          [0.1, monta({ tronco: [18, -42, 0], cabeca: [-9, 37, 0], R: [22, -36, -58, 96, -12], L: [96, 9, -84, 3, -8], pE: [44, 46, 10], pD: [-30, 16, 12] })],
-          [0.18, monta({ tronco: [18, -44, 0], cabeca: [-9, 39, 0], R: [22, -36, -58, 96, -12], L: [97, 8, -84, 4, -8], pE: [44, 46, 10], pD: [-30, 16, 12] })],
-          [0.32, monta({ tronco: [15, -24, 0], R: G_D, L: G_E, ...BASE })]] },
-        soco2: { dur: 0.46, acerto: [0.1, 0.21], encadeia: 0.27, membro: 'Right', arco: { incl: -0.55, de: -1.5, ate: 1.1, raio: 1.65, alto: 1.6 }, quadros: [ // rasgo de cima para baixo, da direita para a esquerda
-          [0.0, monta({ tronco: [2, -46, -8], cabeca: [0, 42, 0], R: [2, 46, -70, 62, -18], L: G_E, pE: [20, 34, 11], pD: [-14, 34, 13] })],
-          [0.11, monta({ tronco: [18, 14, -4], cabeca: [-10, -8, 0], R: [78, 22, -74, 10, -14], L: [48, -40, -66, 96], pE: [42, 48, 10], pD: [-34, 18, 12] })],
-          [0.22, monta({ tronco: [28, 54, 0], cabeca: [-18, -42, 0], R: [122, -26, -64, 18, 10], L: [30, -46, -60, 90], pE: [46, 54, 10], pD: [-38, 20, 12] })],
-          [0.4, monta({ tronco: [15, -12, 0], R: G_D, L: G_E, ...BASE })]] },
-        soco3: { dur: 0.66, acerto: [0.16, 0.29], encadeia: 0.48, membro: 'Right', forte: true, arco: { incl: 1.25, de: -1.7, ate: 1.2, raio: 1.7, alto: 1.5 }, quadros: [ // as duas garras cruzadas embaixo se abrem para cima
-          [0.0, monta({ tronco: [32, -10, 0], cabeca: [-20, 8, 0], R: [104, -56, -60, 44], L: [100, -46, -60, 52], pE: [56, 80, 12], pD: [6, 66, 14] })],
-          [0.12, monta({ tronco: [34, -8, 0], cabeca: [-22, 6, 0], R: [108, -58, -60, 46], L: [104, -48, -60, 54], pE: [58, 82, 12], pD: [6, 66, 14] })],
-          [0.23, monta({ tronco: [2, 14, 0], cabeca: [-4, -10, 0], R: [84, 26, -84, 6, -14], L: [70, 22, -84, 14, -14], pE: [34, 26, 10], pD: [-26, 10, 12] })],
-          [0.36, monta({ tronco: [-10, 22, 0], cabeca: [8, -18, 0], R: [48, 48, -84, 14, -20], L: [40, 40, -84, 20, -20], pE: [28, 20, 10], pD: [-26, 8, 12] })],
-          [0.56, monta({ tronco: [14, -12, 0], R: G_D, L: G_E, ...BASE })]] },
-        habilidade: { dur: 1.16, acerto: [0.22, 0.68], encadeia: 1.05, membro: 'Pe', lado: 'Right', forte: true, quadros: [ // agacha, dispara para o alto e cai pisando
-          [0.0, monta({ tronco: [26, 0, 0], cabeca: [-18, 0, 0], R: [-20, -44, -40, 44], L: [-20, -44, -40, 44], pE: [60, 92, 14], pD: [30, 86, 16] })],
-          [0.2, monta({ tronco: [42, 0, 0], cabeca: [-30, 0, 0], R: [-46, -40, -40, 30], L: [-46, -40, -40, 30], pE: [82, 122, 15], pD: [50, 116, 17] })],
-          [0.3, monta({ tronco: [20, 0, 0], cabeca: [-20, 0, 0], R: [-34, -62, -20, 10], L: [-34, -62, -20, 10], quadril: [16, 0, 0], pE: [14, 22, 8], pD: [-26, 14, 8] })],
-          [0.46, monta({ tronco: [-6, 0, 0], cabeca: [-10, 0, 0], R: [16, 40, -40, 46, -20], L: [16, 40, -40, 46, -20], quadril: [-6, 0, 0], pE: [34, 74, 12], pD: [116, 112, 10] })],
-          [0.6, monta({ tronco: [16, 0, 0], cabeca: [-22, 0, 0], R: [-14, 52, -40, 30, -20], L: [-14, 52, -40, 30, -20], quadril: [-4, 0, 0], pE: [6, 84, 13], pD: [62, 14, 8] })],
-          [0.69, monta({ tronco: [50, 6, 0], cabeca: [-36, -4, 0], R: [36, -46, -50, 30, -10], L: [-24, 14, -40, 30, -10], pE: [-8, 92, 17], pD: [86, 100, 15] })],
-          [0.88, monta({ tronco: [48, 6, 0], cabeca: [-34, -4, 0], R: [36, -48, -50, 32, -10], L: [-24, 8, -40, 34, -10], pE: [-8, 94, 17], pD: [84, 100, 15] })],
-          [1.1, monta({ tronco: [16, -20, 0], R: G_D, L: G_E, ...BASE })]] },
-      }),
-    }),
+    acoes: criarAcoes(automato_, KITS.automato),
     conjuntos: {
       Latão: automato(),
       Cobre: automato({ pele: '#7d4a33', rosto: '#5f8a80', junta: '#3f3b3a' }),
@@ -237,11 +149,7 @@ export const NATUREZAS = {
     navalha: { cada: 4, max: 2, ritmo: 0.15, sangra: 3, ritmoSangra: 0.5, danoSangra: 0.8 }, // a cada `cada` golpes seguidos soma `ritmo` à velocidade; `sangra`: segundos de sangramento
     vulto: { alcance: 4.6 }, execucao: { raio: 2.3, espera: 8 }, // `espera`: quadros entre a queda e a explosão
     estilo: 'lamina', guarda: { reduz: 0.8, aparo: 6, folga: 14, cor: COR.carmesim }, esquiva: { quadros: 18, dist: 4, livre: 14, cancela: true, efeito: 'sombras' }, agarra: 'volta',
-    acoes: criarAcoes({
-      kit: 'laminar',
-      // de perfil, cotovelos colados às costelas: uma lâmina baixa à frente, a outra recolhida para subir cortando
-      jeito: { G_D: [38, -58, -66, 78], G_E: [70, -46, -70, 62], BASE: { pE: [28, 40, 9], pD: [-22, 32, 12] }, tronco: [12, -35, 0], cabeca: [-6, 32, 0], folego: [50, 'alerta'], corrida: { ciclo: 26, tronco: 24, bracos: 'tras' } },
-    }),
+    acoes: criarAcoes(laminar_, KITS.laminar),
     fixos: ['laminas'], // fazem parte do antebraço: dá para mudar a cor, não para tirar
     conjuntos: {
       Carmesim: laminar(),

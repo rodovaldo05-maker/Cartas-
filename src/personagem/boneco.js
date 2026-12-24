@@ -1,15 +1,15 @@
 // Boneco: monta o personagem a partir das peças do GLB e anima o esqueleto.
-// O arquivo só traz a animação "Guarda"; todo o resto (andar, correr, pular, golpes…) é calculado aqui.
+// O movimento é todo calculado: as poses de cada lutador ficam em animacoes/, e o motor (motor.js) resolve as juntas no corpo dele.
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as clonar } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { biblioteca, PROPRIAS, KITS, montarKit } from './golpes.js';
+import { Esqueleto, Emenda, Molas, Pes, RESOLVIDOS, I, N, ehBaixo, le, passada } from './motor.js';
 
 const RAD = Math.PI / 180;
 const Q = (x = 0, y = 0, z = 0, ordem = 'XYZ') => new T.Quaternion().setFromEuler(new T.Euler(x * RAD, y * RAD, z * RAD, ordem));
-const limita = T.MathUtils.clamp;
-const EIXO_X = new T.Vector3(1, 0, 0), EIXO_Z = new T.Vector3(0, 0, 1);
+const limita = T.MathUtils.clamp, mistura = T.MathUtils.lerp, suave = (x) => { x = limita(x, 0, 1); return x * x * (3 - 2 * x); };
+const EIXO_Y = new T.Vector3(0, 1, 0), EIXO_Z = new T.Vector3(0, 0, 1);
 
 export async function carregarModelo(buffer) {
   const g = await new GLTFLoader().parseAsync(buffer, ''), catalogo = {}, malhas = [], corpo = [];
@@ -33,130 +33,7 @@ function prepara(g) {
   g.setAttribute('suave', new T.BufferAttribute(s, 3)); g.setAttribute('tom', new T.BufferAttribute(t, 1));
 }
 
-// ---------- poses ----------
-// Ângulos em graus. Braço: [azimute (0 lado, 90 frente), elevação (+ cima), giro, cotovelo, mão, giro do antebraço].
-// Perna: [coxa à frente, joelho, abertura]. Tronco e cabeça: [inclina à frente, gira p/ esquerda, tomba].
-function monta({ tronco = [0, 0, 0], cabeca, R, L, pD, pE, quadril = [0, 0, 0] }) {
-  const p = {};
-  const t = Q(tronco[0] / 3, tronco[1] / 3, tronco[2] / 3);
-  p.Spine = t; p.Spine1 = t; p.Spine2 = t;
-  p.Hips = Q(...quadril);
-  p.Head = cabeca ? Q(...cabeca) : Q(-tronco[0] * 0.5, -tronco[1] * 0.75, 0);
-  const braco = (a, lado, l) => {
-    if (!a) return;
-    p[lado + 'Shoulder'] = Q(0, l * -a[0] * 0.08, l * a[1] * 0.12);
-    p[lado + 'Arm'] = Q(a[2], -l * a[0], l * a[1], 'YZX');
-    p[lado + 'ForeArm'] = Q(0, -l * a[3], 0); if (a[5]) p[lado + 'ForeArm'].multiply(Q(a[5]));
-    p[lado + 'Hand'] = Q(0, -l * (a[4] || 0), 0);
-  };
-  braco(L, 'Left', 1); braco(R, 'Right', -1);
-  const perna = (a, lado, l) => {
-    if (!a) return;
-    p[lado + 'UpLeg'] = Q(-a[0], 0, l * (a[2] || 4));
-    p[lado + 'Leg'] = Q(a[1], 0, 0);
-    p[lado + 'Foot'] = Q((a[0] - a[1]) * 0.9, 0, -l * ((a[2] || 4) - 4));
-  };
-  perna(pE, 'Left', 1); perna(pD, 'Right', -1);
-  return p;
-}
-/** Cada ação: quadros [tempo, pose], janela de acerto, quando já aceita encadear, membro que bate e arco do efeito.
- *  G_D e G_E são os braços em guarda; BASE, as pernas da postura de luta. */
-const tabela = ({ G_D, G_E, BASE }) => ({
-  soco1: { dur: 0.36, acerto: [0.08, 0.17], encadeia: 0.2, membro: 'Left', quadros: [ // direto de esquerda
-    [0.0, monta({ tronco: [8, 10, 0], R: G_D, L: [56, -34, -70, 118], ...BASE })],
-    [0.1, monta({ tronco: [13, -34, 0], cabeca: [-6, 30, 0], R: [46, -44, -72, 122], L: [96, 10, -84, 3], pE: [36, 40, 8], pD: [-24, 14, 10] })],
-    [0.18, monta({ tronco: [13, -36, 0], cabeca: [-6, 32, 0], R: [46, -44, -72, 122], L: [97, 9, -84, 5], pE: [36, 40, 8], pD: [-24, 14, 10] })],
-    [0.32, monta({ tronco: [9, -12, 0], R: G_D, L: G_E, ...BASE })]] },
-  soco2: { dur: 0.46, acerto: [0.1, 0.2], encadeia: 0.27, membro: 'Right', arco: { incl: 0.2, de: -1.5, ate: 0.9, raio: 1.5, alto: 1.75 }, quadros: [ // cruzado de direita
-    [0.0, monta({ tronco: [8, -38, -4], cabeca: [-4, 34, 0], R: [14, -26, -72, 116], L: G_E, pE: [16, 28, 9], pD: [-12, 28, 11] })],
-    [0.12, monta({ tronco: [17, 44, -5], cabeca: [-10, -36, 0], R: [104, 11, -84, 3], L: [54, -44, -72, 122], pE: [40, 46, 8], pD: [-34, 18, 10] })],
-    [0.22, monta({ tronco: [19, 52, -5], cabeca: [-12, -42, 0], R: [112, 6, -84, 8], L: [52, -44, -72, 122], pE: [42, 48, 8], pD: [-36, 18, 10] })],
-    [0.4, monta({ tronco: [9, -6, 0], R: G_D, L: G_E, ...BASE })]] },
-  soco3: { dur: 0.68, acerto: [0.17, 0.3], encadeia: 0.5, membro: 'Right', forte: true, arco: { incl: 1.35, de: -1.7, ate: 1.1, raio: 1.55, alto: 1.5 }, quadros: [ // gancho de baixo para cima
-    [0.0, monta({ tronco: [24, -40, -10], cabeca: [-14, 36, 0], R: [22, -66, -40, 74], L: G_E, pE: [58, 78, 10], pD: [10, 60, 12] })],
-    [0.12, monta({ tronco: [22, -30, -10], cabeca: [-14, 28, 0], R: [40, -62, -50, 80], L: G_E, pE: [56, 76, 10], pD: [8, 58, 12] })],
-    [0.24, monta({ tronco: [-10, 40, 8], cabeca: [8, -34, 0], R: [94, 12, -90, 82], L: [40, -50, -60, 116], pE: [26, 20, 8], pD: [-24, 8, 10] })],
-    [0.36, monta({ tronco: [-14, 50, 10], cabeca: [10, -42, 0], R: [100, 44, -90, 74], L: [36, -52, -60, 116], pE: [22, 14, 8], pD: [-26, 6, 10] })],
-    [0.58, monta({ tronco: [8, -8, 0], R: G_D, L: G_E, ...BASE })]] },
-  chute1: { dur: 0.62, acerto: [0.16, 0.29], encadeia: 0.42, membro: 'Pe', lado: 'Right', arco: { incl: 0.32, de: -2.1, ate: 1.1, raio: 1.75, alto: 1.35 }, quadros: [ // chute giratório de direita
-    [0.0, monta({ tronco: [4, -14, 0], R: G_D, L: G_E, quadril: [0, 6, 0], pE: [8, 18, 6], pD: [30, 80, 14] })],
-    [0.1, monta({ tronco: [-6, -18, 6], cabeca: [4, -14, 0], R: [20, -50, -40, 60], L: [70, -20, -70, 100], quadril: [-4, 38, -6], pE: [2, 14, 4], pD: [86, 104, 26] })],
-    [0.21, monta({ tronco: [-10, -30, 14], cabeca: [6, -30, 0], R: [-20, -56, -20, 30], L: [66, -14, -70, 96], quadril: [-8, 76, -14], pE: [0, 10, 2], pD: [84, 5, 50] })],
-    [0.32, monta({ tronco: [-8, -26, 12], cabeca: [6, -50, 0], R: [-24, -56, -20, 30], L: [62, -18, -70, 96], quadril: [-8, 98, -12], pE: [0, 12, 2], pD: [74, 14, 44] })],
-    [0.52, monta({ tronco: [8, -14, 0], R: G_D, L: G_E, ...BASE })]] },
-  chute2: { dur: 0.66, acerto: [0.17, 0.29], encadeia: 0.6, membro: 'Pe', lado: 'Left', forte: true, arco: { incl: 1.45, de: -1.8, ate: 0.4, raio: 1.7, alto: 1.2 }, quadros: [ // chute frontal de empurrar
-    [0.0, monta({ tronco: [10, 10, 0], R: G_D, L: G_E, pE: [40, 80, 6], pD: [6, 26, 8] })],
-    [0.12, monta({ tronco: [2, 14, 0], cabeca: [4, -8, 0], R: G_D, L: [50, -44, -60, 90], pE: [104, 122, 6], pD: [4, 22, 8] })],
-    [0.21, monta({ tronco: [-24, 6, 0], cabeca: [22, -4, 0], R: [20, -48, -40, 70], L: [10, -46, -30, 50], quadril: [-10, 0, 0], pE: [92, 4, 4], pD: [-8, 14, 8] })],
-    [0.34, monta({ tronco: [-20, 4, 0], cabeca: [18, -4, 0], R: [22, -48, -40, 72], L: [14, -46, -30, 54], quadril: [-8, 0, 0], pE: [86, 16, 4], pD: [-6, 16, 8] })],
-    [0.56, monta({ tronco: [9, -14, 0], R: G_D, L: G_E, ...BASE })]] },
-  defesa: { dur: Infinity, quadros: [ // antebraços fechados na frente do rosto
-    [0.0, monta({ tronco: [14, 0, 0], cabeca: [4, 0, 0], R: [88, -14, -86, 122, -10], L: [92, -8, -86, 122, -10], pE: [30, 46, 9], pD: [-14, 40, 11] })]] },
-  habilidade: { dur: 1.0, acerto: [0.5, 0.56], encadeia: 0.9, membro: 'Right', forte: true, arco: { incl: 1.5, de: 2.1, ate: -0.8, raio: 1.9, alto: 1.3 }, quadros: [ // carrega e soca o chão
-    [0.0, monta({ tronco: [6, -20, 0], R: [20, -20, -60, 90], L: G_E, pE: [30, 50, 10], pD: [4, 46, 12] })],
-    [0.22, monta({ tronco: [-14, -36, 0], cabeca: [4, 26, 0], R: [20, 74, -80, 74], L: [84, 4, -80, 50], pE: [6, 24, 10], pD: [6, 30, 12] })],
-    [0.42, monta({ tronco: [-18, -40, 0], cabeca: [6, 30, 0], R: [16, 84, -80, 80], L: [86, 8, -80, 46], pE: [10, 20, 10], pD: [2, 26, 12] })],
-    [0.52, monta({ tronco: [64, 22, 0], cabeca: [-34, -14, 0], R: [92, -52, -90, 4], L: [-10, -20, 0, 50], quadril: [10, 0, 0], pE: [92, 112, 12], pD: [-6, 96, 12] })],
-    [0.76, monta({ tronco: [62, 20, 0], cabeca: [-34, -12, 0], R: [92, -54, -90, 6], L: [-10, -24, 0, 50], quadril: [10, 0, 0], pE: [90, 112, 12], pD: [-6, 98, 12] })],
-    [0.96, monta({ tronco: [12, -10, 0], R: G_D, L: G_E, ...BASE })]] },
-  agarrar: { dur: 0.5, acerto: [0.12, 0.24], encadeia: 0.45, aberta: true, quadros: [
-    [0.0, monta({ tronco: [10, 0, 0], R: [56, -6, -60, 70], L: [56, -6, -60, 70], ...BASE })],
-    [0.14, monta({ tronco: [24, 0, 0], cabeca: [-14, 0, 0], R: [94, -2, -80, 14], L: [94, -2, -80, 14], pE: [48, 52, 8], pD: [-34, 18, 10] })],
-    [0.26, monta({ tronco: [25, 0, 0], cabeca: [-14, 0, 0], R: [97, -4, -80, 18], L: [97, -4, -80, 18], pE: [48, 52, 8], pD: [-34, 18, 10] })],
-    [0.46, monta({ tronco: [9, -10, 0], R: G_D, L: G_E, ...BASE })]] },
-  arremessar: { dur: 0.98, solta: 0.56, aberta: true, quadros: [ // ergue o rival acima da cabeça e lança para a frente
-    [0.0, monta({ tronco: [22, 0, 0], R: [97, -4, -80, 22], L: [97, -4, -80, 22], pE: [48, 52, 8], pD: [-34, 18, 10] })],
-    [0.2, monta({ tronco: [-6, 0, 0], cabeca: [-8, 0, 0], R: [84, 74, -80, 14], L: [84, 74, -80, 14], pE: [22, 34, 12], pD: [-10, 26, 14] })],
-    [0.36, monta({ tronco: [-15, 0, 0], cabeca: [4, 0, 0], R: [84, 80, -80, 26], L: [84, 80, -80, 26], pE: [14, 24, 12], pD: [-6, 30, 14] })],
-    [0.54, monta({ tronco: [38, 0, 0], cabeca: [-20, 0, 0], R: [96, 6, -80, 6], L: [96, 6, -80, 6], pE: [54, 62, 9], pD: [-36, 18, 11] })],
-    [0.7, monta({ tronco: [42, 0, 0], cabeca: [-22, 0, 0], R: [92, -26, -80, 12], L: [92, -26, -80, 12], pE: [54, 62, 9], pD: [-36, 18, 11] })],
-    [0.96, monta({ tronco: [9, -12, 0], R: G_D, L: G_E, ...BASE })]] },
-  preso: { dur: 1.2, aberta: true, quadros: [
-    [0.0, monta({ tronco: [-14, 0, 0], cabeca: [16, 0, 0], R: [30, 10, -40, 50], L: [30, 10, -40, 50], pE: [16, 40, 10], pD: [4, 36, 10] })],
-    [0.3, monta({ tronco: [-24, 14, 0], cabeca: [20, 0, 0], R: [10, 34, -40, 40], L: [20, 30, -40, 50], pE: [44, 60, 14], pD: [20, 70, 14] })]] },
-  esquiva: { dur: 0.32, quadros: [
-    [0.0, monta({ tronco: [40, 0, 0], R: [-50, -50, -40, 30], L: [-50, -50, -40, 30], pE: [60, 62], pD: [-42, 40] })]] },
-  dano: { dur: 0.36, quadros: [
-    [0.0, monta({ tronco: [-22, 24, 8], cabeca: [-12, 20, 8], R: [40, -34, -40, 80], L: [40, -20, -40, 80], pE: [16, 26, 8], pD: [-18, 30, 10] })]] },
-  dano2: { dur: 0.36, quadros: [
-    [0.0, monta({ tronco: [-16, -28, -8], cabeca: [-10, -24, -8], R: [44, -24, -40, 80], L: [36, -34, -40, 80], pE: [10, 24, 8], pD: [-14, 28, 10] })]] },
-  atordoado: { dur: Infinity, laco: [0.22, 1.02], quadros: [ // cambaleia de cabeça baixa até passar
-    [0.0, monta({ tronco: [-26, 14, 6], cabeca: [18, 10, 0], R: [30, 10, -30, 40], L: [30, 14, -30, 40], pE: [26, 30, 10], pD: [-20, 40, 12] })],
-    [0.22, monta({ tronco: [24, 12, 10], cabeca: [16, -8, 12], R: [14, -64, -10, 26], L: [20, -58, -10, 30], pE: [30, 52, 13], pD: [4, 46, 14] })],
-    [0.62, monta({ tronco: [29, -12, -10], cabeca: [18, 10, -12], R: [20, -58, -10, 30], L: [14, -64, -10, 26], pE: [14, 46, 13], pD: [20, 56, 14] })],
-    [1.02, monta({ tronco: [24, 12, 10], cabeca: [16, -8, 12], R: [14, -64, -10, 26], L: [20, -58, -10, 30], pE: [30, 52, 13], pD: [4, 46, 14] })]] },
-  voo: { dur: Infinity, aberta: true, laco: [0.2, 0.8], quadros: [ // lançado para o alto: de costas, braços e pernas soltos
-    [0.0, monta({ tronco: [18, 0, 0], cabeca: [20, 0, 0], R: [40, 20, -30, 30], L: [40, 20, -30, 30], pE: [60, 60, 12], pD: [44, 70, 14] })],
-    [0.2, monta({ tronco: [-20, 12, 6], cabeca: [-16, 0, 0], R: [30, 34, -30, 24], L: [64, 10, -30, 40], pE: [44, 40, 16], pD: [10, 60, 18] })],
-    [0.5, monta({ tronco: [-16, -12, -6], cabeca: [-10, 0, 0], R: [64, 8, -30, 40], L: [26, 36, -30, 24], pE: [8, 56, 18], pD: [46, 42, 16] })],
-    [0.8, monta({ tronco: [-20, 12, 6], cabeca: [-16, 0, 0], R: [30, 34, -30, 24], L: [64, 10, -30, 40], pE: [44, 40, 16], pD: [10, 60, 18] })]] },
-  tombo: { dur: 0.95, quadros: [
-    [0.0, monta({ tronco: [-20, 10, 0], cabeca: [14, 0, 0], R: [30, -10, 0, 40], L: [30, -5, 0, 50], pE: [40, 50, 8], pD: [24, 60, 10] })],
-    [0.6, monta({ tronco: [8, 6, 0], cabeca: [16, 0, 0], R: [10, -25, 0, 30], L: [15, -10, 0, 40], pE: [30, 60, 10], pD: [40, 80, 10] })]] },
-  queda: { dur: Infinity, quadros: [
-    [0.0, monta({ tronco: [-20, 10, 0], R: [30, -10, 0, 40], L: [30, -5, 0, 50], pE: [20, 40], pD: [10, 50] })],
-    [0.55, monta({ tronco: [4, 6, 0], R: [10, -25, 0, 20], L: [15, -10, 0, 30], pE: [12, 20, 10], pD: [30, 60, 8] })]] },
-  pose: { dur: Infinity, quadros: [ // parado no menu: peito aberto, punhos fechados, pernas afastadas
-    [0.0, monta({ tronco: [-3, 0, 0], cabeca: [2, 12, 0], R: [4, -60, 0, 20], L: [4, -60, 0, 20], pE: [4, 6, 6.5], pD: [-3, 4, 6.5] })]] },
-  vitoria: { dur: Infinity, quadros: [
-    [0.0, monta({ tronco: [6, 0, 0], R: [60, -30, -90, 70], L: [40, -60, 0, 60], pE: [6, 12, 8], pD: [6, 12, 8] })],
-    [0.45, monta({ tronco: [-8, -8, 0], R: [50, 88, -90, 10, 30], L: [20, -62, 0, 85], pE: [8, 8, 11], pD: [-6, 6, 12] })]] },
-});
-const JEITO = { G_D: [52, -42, -72, 116], G_E: [74, -26, -74, 102], BASE: { pE: [20, 30, 9], pD: [-16, 24, 11] }, tronco: [9, -16, 0], cabeca: [-4, 14, 0] }; // punhos na frente do rosto
-/** Ações e postura de luta (joelhos dobrados, corpo de lado e punhos altos) de cada natureza. `kit`: sequências em golpes.js. `jeito.mao`: o quanto a mão fica fechada (1 = punho). `proprias` troca ou acrescenta ações.
- *  `jeito.folego` = [quadros do ciclo, tipo] da respiração; `jeito.corrida` = { ciclo (quadros), tronco (graus à frente), bracos: 'tras' | 'escudo' | 'garra' }. */
-export function criarAcoes({ jeito = {}, proprias, kit = 'original' } = {}) {
-  const j = { ...JEITO, ...jeito }, lib = { ...tabela(j), ...biblioteca(monta, j), ...PROPRIAS[kit]?.(monta, j), ...proprias?.(monta, j) }, a = { ...lib, ...montarKit(lib, KITS[kit]) };
-  a.postura = monta({ tronco: j.tronco, cabeca: j.cabeca, R: j.G_D, L: j.G_E, ...j.BASE }); a.mao = j.mao ?? 1; a.folego = j.folego || [72, 'calmo']; a.corrida = { ciclo: 48, tronco: 16, ...j.corrida }; return a;
-}
-const INTEIRA = /chute|esquiva|habilidade|trombada|agarrar|arremessar|preso|atordoado|voo|tombo|queda/; // nestas ações as pernas não seguem os passos
-const AR_SOBE = monta({ tronco: [6, 0, 0], R: [10, -30, -30, 45], L: [20, 0, -30, 50], pE: [70, 85, 8], pD: [-6, 40, 8] });
-const AR_DESCE = monta({ tronco: [14, 0, 0], R: [5, 10, -20, 30], L: [5, 12, -20, 30], pE: [32, 38, 10], pD: [6, 34, 10] });
-const PERNAS = new Set(['LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'Hips']);
-const suave = (x) => x * x * (3 - 2 * x);
-const golpe = (x) => 1 - (1 - x) ** 3;
-/** Cadeia cinética: em quadros, quanto cada parte se adianta (−) ou se atrasa (+) em relação ao membro que bate. O quadril puxa; a cabeça e o braço oposto chegam depois. */
-const ATRASO = (n, lado) => (n === 'Hips' || /UpLeg|Leg|Foot/.test(n) ? -1.5 : n === 'Spine' ? -1 : n === 'Spine1' ? -0.5 : n === 'Head' ? 3 : lado && lado !== 'Ambos' && /Shoulder|Arm|Hand/.test(n) && !n.startsWith(lado) ? 2.5 : 0);
+// ---------- gestos ----------
 /** Gestos curtos somados à pose, sem interromper o golpe: a ativação de cada passiva. `s(osso, x, y, z)` gira o osso em graus, nos eixos do personagem; `k` vai de 0 a 1. */
 const pico = (k, a, b, c) => (k < a ? k / a : k < b ? 1 : Math.max(0, 1 - (k - b) / (c - b)));
 const GESTOS = {
@@ -315,7 +192,7 @@ export class Boneco {
       const peca = ((this.pecas[slot] ??= {})[opcao] ??= { nos: [], zonas: {}, info: no.userData });
       peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao };
     }
-    if (modelo.pose) this.acoes = { ...acoes, pose: { dur: Infinity, quadros: [[0, Object.fromEntries(Object.entries(modelo.pose).map(([n, q]) => [n, new T.Quaternion(...q)]))]] } }; // parado no menu: a pose da folha de referência
+    if (modelo.pose) this.acoes = { ...acoes, pose: { dur: Infinity, folha: Object.fromEntries(Object.entries(modelo.pose).map(([n, q]) => [n, new T.Quaternion(...q)])) } }; // parado no menu: a pose da folha de referência
     // ossos: guarda a pose T e as conversões para girar cada osso nos eixos do personagem
     this.ossos = {}; this.corpo.updateMatrixWorld(true);
     this.corpo.traverse((o) => {
@@ -326,18 +203,22 @@ export class Boneco {
     this.lista = Object.entries(this.ossos); this.pressao = 0;
     this.rodas = Object.entries(modelo.rodas || {}).map(([n, [x, y, z, v]]) => { const o = this.corpo.getObjectByName(n); return { o, eixo: new T.Vector3(x, y, z), v, a: Math.random() * 6, aberto: o.quaternion.clone() }; }); this.giroRodas = 0; // engrenagens das juntas
     const agulha = this.corpo.getObjectByName('Ponteiro'); this.agulha = agulha && { o: agulha, aberto: agulha.quaternion.clone() };
-    this.trilhas = modelo.clipe.tracks.filter((t) => t.name.endsWith('.quaternion')).map((t) => ({ osso: this.ossos[t.name.split('.')[0].replace(/^mixamorig:?/, '')], f: t.createInterpolant() })).filter((t) => t.osso);
-    this.pes = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) || modelo.pose ? 0 : 0.02) }; });
-    this.dedos = this.lista.filter(([n]) => /Hand(Index|Middle|Ring|Pinky|Thumb)[123]$/.test(n)).map(([n, o]) => [o, n.startsWith('Left') ? 'Left' : 'Right']); // o punho fechado vem na animação do GLB
-    this.mao = { Left: 1, Right: 1 }; this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
+    this.sk = new Esqueleto(Object.fromEntries(['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', ...['Left', 'Right'].flatMap((l) => ['Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase'].map((n) => l + n))].map((n) => [n, this.ossos[n].o.getWorldPosition(new T.Vector3())])), modelo.volume ??= volumes(malhas.find((m) => m.userData.slot === 'corpo'), esqueleto));
+    modelo.dedos ??= alcances(malhas.find((m) => m.userData.slot === 'corpo'), esqueleto, this.sk); for (const l of ['Left', 'Right']) this.sk.braco[l].ponta = modelo.dedos[l];
+    this.estilo = this.acoes.estilo; this.sk.fixo = this.estilo.fixo; this.sk.escudo = this.estilo.escudo; this.canais = new Float32Array(N); this.gait = new Float32Array(N); this.emenda = new Emenda(); this.molas = new Molas(); this.pes = new Pes(); this.quer = { Left: {}, Right: {} }; this.miras = {}; this.lider = 0; this.raio = 0.64; this.nLargo = 1;
+    const trilhas = modelo.clipe.tracks.filter((t) => t.name.endsWith('.quaternion')).map((t) => ({ osso: this.ossos[t.name.split('.')[0].replace(/^mixamorig:?/, '')], f: t.createInterpolant() })).filter((t) => t.osso);
+    for (const { osso, f } of trilhas) osso.fechado = new T.Quaternion().fromArray(f.evaluate(0)); // da animação do arquivo só interessam os dedos: o punho fechado
+    this.solas = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) || modelo.pose ? 0 : 0.02) }; });
+    this.dedos = this.lista.filter(([n]) => /Hand(Index|Middle|Ring|Pinky|Thumb)[123]$/.test(n)).map(([n, o]) => [o, n.startsWith('Left') ? 'Left' : 'Right']); for (const [o] of this.dedos) o.fechado ??= o.aberto;
+    this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
     this.tique = null; this.incha = 0; this.erica = 0; this.giroCorpo = 0; this.recuo = 0;
     const solto = (n) => { const o = this.corpo.getObjectByName(n); return o && { o, aberto: o.quaternion.clone(), eixo: new T.Vector3(1, 0, 0).applyQuaternion(o.getWorldQuaternion(new T.Quaternion()).invert()) }; }; // osso que balança em volta do eixo lateral do personagem
     this.tassetas = ['Left', 'Right'].map((l) => { const t = solto(l + 'Tasseta'); return t && { ...t, l, a: 0 }; }).filter(Boolean); this.espinhos = ['Espinhos1', 'Espinhos2', 'Espinhos3'].map(solto).filter(Boolean);
     this.fio = modelo.fio && Object.fromEntries(['Left', 'Right'].map((l) => { const o = this.corpo.getObjectByName(l + 'Lamina'), m = o.matrixWorld.clone().invert(); return [l, { o, p: modelo.fio[l].map((k) => new T.Vector3(...k).applyMatrix4(m)) }]; })); // o fio de cada lâmina: base, meio e ponta
     this.canos = ['Left', 'Right'].map((l) => this.corpo.getObjectByName(l + 'Cano')).filter(Boolean).map((o, i) => ({ l: i ? -1 : 1, ...solto(o.name) })); this.tombo = 0; // escapamentos: inclinam para trás no impulso
     this.bocas = modelo.bocas && modelo.bocas.canos.map(([x, y, z, a, b, c], i) => { const o = this.canos[i].o, m = o.matrixWorld.clone().invert(); return { o, p: new T.Vector3(x, y, z).applyMatrix4(m), d: new T.Vector3(a, b, c).transformDirection(m) }; }); // por onde sai o vapor
-    this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0;
-    this.acao = null; this.tAcao = 0; this.ritmo = 1; this.apoio = 0; this.tomba = 0; this.luta = 0; this.pesoLuta = 0;
+    this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0; this.andaP = 0; this.trocou = 0; this.volta = 0; this.cambota = 0;
+    this.acao = null; this.tAcao = 0; this.ritmo = 1; this.luta = 0; this.pesoLuta = 0;
     this.vestir(visual);
   }
 
@@ -362,87 +243,104 @@ export class Boneco {
   }
 
   fazer(nome, ritmo = 1) {
-    this.antes = this.acao && this.pesoAcao > 0.05 ? this.poseAcao() : null;
-    this.acao = this.acoes[nome]; this.nomeAcao = nome; this.tAcao = 0; this.ritmo = ritmo; this.saindo = false;
+    const a = this.acoes[nome]; if (!a) throw new Error('sem ação: ' + nome);
+    this.acao = a; this.nomeAcao = nome; this.tAcao = a.comeca || 0; this.ritmo = ritmo; this.saindo = false; this.freou = false; this.salpico = false;
+    this.trocou = a.rapido || (a.cronometrado ? limita(3 / a.acerto[0], 15, 55) : 22);
   }
-  soltar() { this.saindo = true; }
+  soltar() { if (!this.saindo) this.trocou = 12; this.saindo = true; }
   /** Gesto curto somado ao que ele estiver fazendo. */
   gesto(nome) { this.tique = { ...GESTOS[nome], t: 0 }; }
   /** Acende a zona de destaque (bronze, ácido, carmesim) por um instante. `onda`: o brilho sobe da lombar à nuca. */
   acender(cor, k = 1, onda = false) { this.cor.acende.value.set(cor); this.cor.acendeK.value = k; this.ondaT = onda ? 0 : null; this.cor.onda.value = onda ? 1.2 : -1; }
+  /** Volta ao zero sem emenda: usado quando o lutador aparece em outro lugar. */
+  zera() { Object.assign(this, { acao: null, nomeAcao: null, pesoAcao: 0, saindo: false, brilho: 0, carga: 0, tique: null, incha: 0, erica: 0, tombo: 0, acendeFixo: false, lado: 0, segura: null, vel: 0, pesoAr: 0, noAr: false, freou: false, andaP: 0, trocou: 0, volta: 0, cambota: 0 }); this.emenda.zera(); this.molas.zera(); this.pes.zera(); this.cor.acendeK.value = 0; }
+  /** Já caiu: o tombo recomeça do instante em que as costas batem no chão. */
+  deita() { this.tAcao = Math.max(this.tAcao, this.acao?.bate || 0); this.molas.chuta('qy', -1.1); this.molas.chuta('hi', 90); }
 
-  poseAcao() {
-    if (this.acao.cronometrado) return this.poseGolpe();
-    const { quadros: k, laco } = this.acao, t = laco && this.tAcao > laco[1] ? laco[0] + (this.tAcao - laco[0]) % (laco[1] - laco[0]) : this.tAcao; // `laco`: trecho que se repete
-    let i = 0; while (i < k.length - 1 && t >= k[i + 1][0]) i++;
-    const a = k[i], b = k[Math.min(i + 1, k.length - 1)], x = b === a ? 0 : golpe(limita((t - a[0]) / (b[0] - a[0]), 0, 1));
-    const r = {};
-    for (const n in a[1]) {
-      r[n] = a[1][n].clone().slerp(b[1][n] || a[1][n], x);
-      if (this.antes?.[n] && t < 0.1) r[n].slerp(this.antes[n], 1 - suave(t / 0.1));
-    }
-    return r;
+  /** O corpo sente a pancada. `x`, `z`: sentido dela nos eixos do personagem (−1 a 1); `f`: força; `alto`: 'cabeca' | 'barriga' | 'perna'. */
+  sente(x, z, f, alto) {
+    const m = this.molas, k = f / (this.estilo.massa || 1);
+    if (alto === 'perna') { m.chuta('qt', x * 90 * k); m.chuta('qy', -0.9 * k); m.chuta('tt', -x * 120 * k); m.chuta('ti', 60 * k); }
+    else if (alto === 'barriga') { m.chuta('ti', 170 * k * (z < 0 ? 1 : -1)); m.chuta('hi', 120 * k); m.chuta('qz', z * 0.7 * k); m.chuta('tg', x * 110 * k); m.chuta('Lel', -160 * k); m.chuta('Rel', -160 * k); }
+    else { m.chuta('hi', (z < 0 ? -230 : 200) * k); m.chuta('hg', x * 260 * k); m.chuta('ht', -x * 190 * k); m.chuta('ti', z * 110 * k); m.chuta('tg', x * 120 * k); m.chuta('Lel', 120 * k); m.chuta('Rel', 90 * k); }
   }
 
-  /** Pose de um golpe em quadros: a preparação acelera (t²), o impacto é seco e o retorno desacelera. Cada parte do corpo lê a linha do tempo no próprio atraso. */
-  poseGolpe() {
-    const { quadros: k, acerto: [s, i], dur, membro, lado } = this.acao, r = {}, ritmo = Math.min(1, s / 0.15), m = Math.min(0.1, s * 0.7), quem = membro === 'Pe' || membro === 'Joelho' ? null : membro, cache = new Map();
-    const em = (t) => { t = limita(t, 0, dur); const w = t < s ? s * (t / s) ** 2 : t < i ? t : i + (dur - i) * golpe((t - i) / (dur - i)); let j = 0; while (j < k.length - 1 && w >= k[j + 1][0]) j++; const b = Math.min(j + 1, k.length - 1); return [k[j][1], k[b][1], b === j ? 0 : limita((w - k[j][0]) / (k[b][0] - k[j][0]), 0, 1)]; };
-    for (const n in k[0][1]) {
-      const at = ATRASO(n, quem) / 60 * ritmo; if (!cache.has(at)) cache.set(at, em(this.tAcao - at)); const [a, b, x] = cache.get(at); r[n] = a[n].clone().slerp(b[n] || a[n], x);
-      if (this.antes?.[n] && this.tAcao < m) r[n].slerp(this.antes[n], 1 - suave(this.tAcao / m));
-    }
-    return r;
+  /** Voltas completas do corpo: `giro` em volta de si mesmo e `mortal` por cima da cabeça. Terminam de frente para o alvo; se o golpe é interrompido no meio, o que faltava se desfaz. */
+  voltas(dt) {
+    const a = this.acao && !this.saindo ? this.acao : null, t = this.tAcao, TAU = Math.PI * 2, resto = (x) => { x = Math.atan2(Math.sin(x), Math.cos(x)) * Math.exp(-15 * dt); return Math.abs(x) < 0.01 ? 0 : x; };
+    if (a?.giro && a.cronometrado) { const x = limita(t / (a.acerto[0] * 1.04), 0, 1), k = x < 0.2 ? 0 : (x - 0.2) / 0.8; this.volta = TAU * k * k * (3 - 2 * k) * Math.sign(a.giro); } else if (a?.girando) this.volta = TAU * suave((t - a.girando[0]) / (a.girando[1] - a.girando[0])); else this.volta = resto(this.volta);
+    if (a?.mortal) this.cambota = TAU * suave((t - a.janela[0]) / (a.janela[1] - a.janela[0])) * Math.sign(a.mortal); else this.cambota = resto(this.cambota);
+    if (Math.abs(this.volta) > TAU - 1e-4) this.volta = 0; if (Math.abs(this.cambota) > TAU - 1e-4) this.cambota = 0;
   }
-  /** Volta completa do corpo em alguns golpes: termina de frente para o alvo no instante do impacto. */
-  voltaDoGolpe() { const a = this.acao; if (!a?.giro || this.saindo || !a.cronometrado) return 0; const x = limita(this.tAcao / (a.acerto[0] * 1.08), 0, 1); return Math.PI * 2 * x * x * (3 - 2 * x) * Math.sign(a.giro); }
 
-  /** e = { vel, angulo (direção do passo em relação à frente), noChao, vy } */
+  /** e = { vel, angulo (direção do passo em relação à frente), noChao, vy, vmax, alvo (boneco do rival), chao } */
   atualizar(dt, e) {
-    this.t += dt;
-    const s = this;
-    s.vel += (e.vel - s.vel) * Math.min(1, dt * 12);
-    let da = e.angulo - s.angulo; da = Math.atan2(Math.sin(da), Math.cos(da)); s.angulo += da * Math.min(1, dt * 14);
-    s.pesoAr += ((e.noChao ? 0 : 1) - s.pesoAr) * Math.min(1, dt * (e.noChao ? 14 : 18));
+    this.t += dt; const s = this, c = s.canais, E = s.estilo, A = s.acoes, sk = s.sk;
+    s.vel += (e.vel - s.vel) * Math.min(1, dt * 14);
+    let da = e.angulo - s.angulo; da = Math.atan2(Math.sin(da), Math.cos(da)); s.angulo += da * Math.min(1, dt * 13);
+    if (s.noAr && e.noChao) { const q = limita(-(s.vyAntes || 0) / 9, 0, 1.4); s.molas.chuta('qy', -2.6 * q); s.molas.chuta('ti', 130 * q); s.trocou ||= 18; } s.noAr = !e.noChao; s.vyAntes = e.vy;
+    s.pesoAr += ((e.noChao ? 0 : 1) - s.pesoAr) * Math.min(1, dt * (e.noChao ? 22 : 18)); if (s.pesoAr < 0.004) s.pesoAr = 0;
+    s.pesoLuta += (s.luta - s.pesoLuta) * Math.min(1, dt * 7);
 
-    // 1. base: animação original do arquivo
-    const dur = s.modelo.clipe.duration;
-    for (const { osso, f } of s.trilhas) osso.alvo.fromArray(f.evaluate(s.t % dur));
-    const aplica = (pose, peso, filtro) => {
-      if (peso < 0.002) return;
-      for (const n in pose) {
-        const o = s.ossos[n]; if (!o) continue;
-        const w = filtro ? filtro(n) * peso : peso;
-        if (w > 0.001) o.alvo.slerp(tmp.copy(o.pre).multiply(pose[n]).multiply(o.pos), w);
-      }
-    };
-
+    if (s.acao) { s.tAcao += dt * s.ritmo; if (s.tAcao >= s.acao.dur && !s.saindo) { s.saindo = true; s.trocou = 13; } } // antes de tudo: a emenda precisa saber para qual pose vai
+    // 1. parado: entre a postura relaxada e a guarda, respirando
+    for (let i = 0; i < N; i++) c[i] = mistura(A.parado[i], A.guarda[i], s.pesoLuta);
+    // a ação só ocupa o corpo todo se não puder andar junto com ela
+    const ativa = s.acao && !s.saindo ? s.acao : null, inteira = ativa && !ativa.anda;
     // 2. passos
-    const andar = limita(s.vel / 1.6, 0, 1), corre = limita((s.vel - 2) / ((e.vmax || 6) * 0.96 - 2), 0, 1);
-    const passo = T.MathUtils.lerp(2.3, Math.max(2.4, s.vel * s.acoes.corrida.ciclo / 60), corre); s.corre = corre * andar;
-    s.fase = (s.fase + dt * s.vel / passo * Math.PI * 2) % (Math.PI * 2);
-    // em luta: postura de guarda, que se desfaz na corrida
-    s.pesoLuta += (s.luta - s.pesoLuta) * Math.min(1, dt * 6);
-    if (s.pesoLuta > 0.002) aplica(s.acoes.postura, s.pesoLuta * 0.92);
-    s.respirar(1 - Math.max(andar, s.pesoAcao, s.pesoAr) * 0.8);
-    if (andar > 0.002) { const solto = 1 - s.pesoLuta * (1 - corre) * 0.9; aplica(s.poseCorrida(corre, andar), suave(andar), (n) => (/Arm|Hand|Shoulder/.test(n) ? solto : 1)); }
-
-    // 3. ar
-    const cai = limita(0.5 - e.vy / 8, 0, 1);
-    aplica(AR_SOBE, s.pesoAr * (1 - cai)); aplica(AR_DESCE, s.pesoAr * cai);
-
-    // 4. ação por cima; andando, as pernas continuam com os passos
-    if (s.acao) {
-      s.tAcao += dt * s.ritmo;
-      if (s.tAcao >= s.acao.dur) s.saindo = true;
-      s.pesoAcao += ((s.saindo ? 0 : 1) - s.pesoAcao) * Math.min(1, dt * (s.saindo ? 10 : s.acao.cronometrado ? 40 : 26));
-      if (s.saindo && s.pesoAcao < 0.01) { s.acao = null; s.pesoAcao = 0; }
-      else { const livre = s.acao.cronometrado || INTEIRA.test(s.nomeAcao) ? 1 : 1 - Math.max(andar, s.pesoAr); aplica(s.poseAcao(), s.pesoAcao, (n) => (PERNAS.has(n) ? livre : 1)); }
+    const quer = inteira && !ativa.corre ? 0 : suave((s.vel - 0.25) / 0.7) * (1 - s.pesoAr); s.andaP += (quer - s.andaP) * Math.min(1, dt * 15); const anda = s.andaP < 0.01 ? 0 : s.andaP, corre = limita((s.vel - 1.9) / ((e.vmax || 6) * 0.94 - 1.9), 0, 1); s.corre = corre * anda;
+    E.respira?.(c, s.t, (1 - anda * 0.85) * (inteira ? 0.25 : 1), s);
+    const P = E.passada, passo = sk.L * mistura(P.curta, P.longa, corre) * (1 - 0.3 * Math.abs(Math.sin(s.angulo)) - (Math.cos(s.angulo) < -0.2 ? 0.14 : 0)); if (anda) { s.fase = (s.fase + dt * Math.max(s.vel, 0.5) / passo * Math.PI * 2) % (Math.PI * 2); } else s.fase = s.lider || 0;
+    let gd = null; if (anda) {
+      const g = s.gait; g.set(c); gd = passada(g, sk, P, { passo: passo / sk.L, ang: s.angulo, fase: s.fase, corre, guarda: c }); const fr = Math.max(0, Math.cos(s.angulo)), solta = corre * fr * (ativa?.anda ? 0 : 1);
+      P.bracos(g, gd, { corre, fr, solta, guarda: c, t: s.t }); for (let i = 0; i < N; i++) if (!ativa || ehBaixo(i) || ativa.corre) c[i] = mistura(c[i], g[i], anda);
     }
-    // dedos: punho fechado; a mão abre para agarrar e na queda
-    const abre = s.acao && !s.saindo && (s.acao.aberta || s.nomeAcao === 'queda'), solta = abre ? 0.12 : s.acoes.mao ?? 1, alvoMao = { Left: solta, Right: solta };
-    for (const l in alvoMao) s.mao[l] += (alvoMao[l] - s.mao[l]) * Math.min(1, dt * 16);
-    for (const [o, l] of s.dedos) o.alvo.slerp(o.aberto, limita(1 - s.mao[l] + (l === 'Right' ? s.garra || 0 : 0) * 0.5, 0, 1)); s.garra = 0;
+    // 3. ar
+    if (s.pesoAr > 0 && !inteira) { const cai = limita(0.5 - e.vy / 8, 0, 1); for (let i = 0; i < N; i++) if (!ativa || ehBaixo(i)) c[i] = mistura(c[i], mistura(A.sobe[i], A.desce[i], cai), s.pesoAr); }
+    // 4. ação
+    if (s.acao) {
+      s.pesoAcao += ((s.saindo ? 0 : 1) - s.pesoAcao) * Math.min(1, dt * (s.saindo ? 10 : 30)); if (s.saindo && s.pesoAcao < 0.02) { s.acao = null; s.pesoAcao = 0; }
+      else if (!s.saindo && s.acao.curva) {
+        const a = s.acao, l = a.laco, t = l && s.tAcao > l[1] ? l[0] + (s.tAcao - l[0]) % (l[1] - l[0]) : s.tAcao, g = le(a.curva, t, a.atraso, s.gait), livre = a.anda ? 1 - Math.max(anda, s.pesoAr) : 1;
+        for (let i = 0; i < N; i++) c[i] = ehBaixo(i) ? mistura(c[i], g[i], a.corre ? 1 - anda : livre) : g[i];
+        if (a.anda && anda) c[I.qy] -= Math.max(0, A.guarda[I.qy] - g[I.qy]) * anda;
+        // golpe pesado: a sobra do movimento balança o corpo quando ele freia
+        if (a.cronometrado && !s.freou && s.tAcao >= a.acerto[0]) { s.freou = true; const f = (a.forte ? 1 : 0.45) * (E.sobra ?? 1); s.molas.chuta('qy', -0.5 * f); s.molas.chuta('ti', 34 * f); s.molas.chuta('hi', -40 * f); }
+      }
+    }
+    // 5. emenda com a pose anterior e molas
+    if (s.trocou) { s.emenda.troca(c, s.trocou); s.trocou = 0; } s.emenda.passo(dt, c); s.molas.passo(dt, c, E.mola?.[0], E.mola?.[1]); c[I.qt] += (s.lado || 0) * 40; c[I.tt] += (s.lado || 0) * 26;
+
+    // 6. pés: cada um fica onde pisou
+    s.voltas(dt); const volta = s.volta, ry = s.raiz.rotation.y + volta, co = Math.cos(ry), si = Math.sin(ry), px = s.raiz.position.x, pz = s.raiz.position.z, solo = -s.raiz.position.y, solta = s.pesoAr > 0.02 || anda > 0.35 || !!volta || !!s.cambota || (inteira && s.acao.solto) || s.raiz.position.y > 0.02;
+    for (const [l, k, sg] of [['Left', 'E', 1], ['Right', 'D', -1]]) { const p = sk.pisa(c, l, v), q = s.quer[l]; q.x = px + p.x * co + p.z * si; q.z = pz - p.x * si + p.z * co; q.a = ry / RAD + sg * c[I[k + 'a']]; q.livre = solta || c[I[k + 'w']] > 0.03 || c[I[k + 'y']] > 0.03; }
+    const bate = inteira && s.acao.cronometrado; s.pes.passo(dt, s.quer, { limite: (bate || inteira ? 0.07 : 0.13) * sk.L, T: bate ? 0.085 / Math.max(1, s.ritmo) : E.passoT || 0.17, alto: bate ? 0.07 : E.passoAlto || 0.12 }); if (s.pes.pisou) s.lider = s.pes.pisou === 'Left' ? 0 : Math.PI;
+    const plantado = {}; for (const l of ['Left', 'Right']) { const f = s.pes.p[l]; if (f.livre > 0.99) continue; const q = s.quer[l], x = mistura(f.x, q.x, f.livre) - px, z = mistura(f.z, q.z, f.livre) - pz; plantado[l] = { x: x * co - z * si, z: x * si + z * co, y: f.y, a: f.a - ry / RAD }; }
+
+    // 7. olhos no rival; o golpe vai até o corpo dele
+    let olhar = null; const r = e.alvo, membros = [sk.braco.Left, sk.braco.Right, sk.perna.Left, sk.perna.Right]; for (const m of membros) m.quer = 0;
+    if (r) {
+      const b = r.sk.P.Head, dest = pa.copy(b).applyQuaternion(r.raiz.quaternion).add(r.raiz.position), eu = pb.copy(sk.P.Head).applyAxisAngle(EIXO_Y, ry).add(s.raiz.position); olhar = pc.copy(dest).sub(eu).applyAxisAngle(EIXO_Y, -ry); if (olhar.lengthSq() < 0.04) olhar = null;
+      if (bate && s.acao.alvo && s.acao.membro && s.acao.mira !== false) {
+        const a = s.acao, [t0, t1] = a.acerto, t = s.tAcao, km = t < t0 ? suave((t - t0 * 0.62) / (t0 * 0.38)) : t < t1 ? 1 : 1 - suave((t - t1) / 0.12);
+        if (km > 0.01) for (const l of a.membro === 'Ambos' ? ['Left', 'Right'] : a.membro === 'Pe' ? [a.lado] : /Left|Right/.test(a.membro) ? [a.membro] : []) {
+          const pe = a.membro === 'Pe', lim = pe ? sk.perna[l] : sk.braco[l], de = sk.P[l + (pe ? 'UpLeg' : 'Arm')], m = (s.miras[l] ??= new T.Vector3()); m.copy(r.sk.P[{ cabeca: 'Head', peito: 'Spine2', barriga: 'Spine', perna: 'LeftLeg', ombros: l === 'Left' ? 'RightArm' : 'LeftArm' }[a.alvo]]).applyQuaternion(r.raiz.quaternion).add(r.raiz.position).sub(s.raiz.position).applyAxisAngle(EIXO_Y, -ry);
+          if (a.alvo === 'cabeca') m.y += 0.06; const d = Math.hypot(m.x - de.x, m.z - de.z) || 1, para = r.raio * (a.alvo === 'cabeca' ? 0.62 : 0.8) + (!pe && E.ponta?.[l] || 0); if (d > lim.L * 1.55 || m.z < 0.1) continue;
+          const alcance = Math.min(d - para, lim.L * 0.97) / d; m.x = de.x + (m.x - de.x) * alcance; m.z = de.z + (m.z - de.z) * alcance; if (Math.abs(m.y - de.y) > lim.L * 0.75) m.y = de.y + Math.sign(m.y - de.y) * lim.L * 0.75;
+          if (a.arco && !a.reto) { const at = pe ? sk.pes[l] : sk.maos[l]; m.x = at.x; m.z = at.z; } // golpe em arco: só acerta a altura
+          lim.mira = m; lim.quer = km * (a.arco && !a.reto ? 0.7 : 0.85);
+        }
+      }
+      if (s.segura) for (const l of s.acao?.maos ? [s.acao.maos === 'L' ? 'Left' : 'Right'] : ['Left', 'Right']) { const m = (s.miras[l] ??= new T.Vector3()); m.copy(r.sk.P[l === 'Left' ? 'RightArm' : 'LeftArm']); m.y += s.segura.y || 0; m.applyQuaternion(r.raiz.quaternion).add(r.raiz.position).sub(s.raiz.position).applyAxisAngle(EIXO_Y, -ry); sk.braco[l].mira = m; sk.braco[l].quer = s.segura.k ?? 0.8; } // agarrão: as mãos ficam nos ombros dele
+    }
+    for (const m of membros) { m.km = (m.km || 0) + (m.quer - (m.km || 0)) * Math.min(1, dt * (m.quer > (m.km || 0) ? 45 : 22)); if (m.km < 0.01) m.km = 0; if (!m.km) m.mira = null; } // solta aos poucos: a mão não salta do ombro dele
+    sk.resolve(c, { olhar, plantado, chao: s.cambota ? -9 : solo });
+    for (const n of RESOLVIDOS) { const o = s.ossos[n]; if (o) o.alvo.copy(o.pre).multiply(sk.local(n, tmp)).multiply(o.pos); }
+
+    // 8. por cima: pose da folha de referência (no menu), dedos, gestos e o que balança
+    const folha = ativa?.folha; s.pesoFolha = folha ? (s.pesoFolha ?? 1) + (1 - (s.pesoFolha ?? 1)) * Math.min(1, dt * 9) : Math.max(0, (s.pesoFolha || 0) - dt * 7); if (folha) s.folha = folha;
+    if (s.pesoFolha > 0.002) { const w = suave(s.pesoFolha); for (const n in s.folha) { const o = s.ossos[n]; if (o && !/Hand.+\d$/.test(n)) o.alvo.slerp(q2.copy(o.pre).multiply(s.folha[n]).multiply(o.pos), w); } const o = Math.sin(s.t * 1.7); s.soma('Spine1', Q(-0.9 * o * w)); s.soma('Head', Q(0.7 * o * w)); s.soma('LeftShoulder', Q(0, 0, 1.1 * o * w)); s.soma('RightShoulder', Q(0, 0, -1.1 * o * w)); }
+    for (const [o, l] of s.dedos) o.alvo.copy(o.fechado).slerp(o.aberto, limita(1 - c[I[(l === 'Left' ? 'L' : 'R') + 'm']] + (l === 'Right' ? s.garra || 0 : 0) * 0.5, 0, 1)); s.garra = 0;
     s.incha = Math.max(0, s.incha - dt * 0.4); if (s.tique) { s.tique.t += dt; const k = s.tique.t / s.tique.dur; if (k >= 1) s.tique = null; else s.tique.f(k, (n, x, y, z) => s.soma(n, Q(x, y, z)), s); }
     s.balancar(dt, e);
     for (const [, o] of s.lista) o.o.quaternion.copy(o.alvo);
@@ -457,56 +355,21 @@ export class Boneco {
     if (s.rodas.length) { s.giroRodas += (0.7 + s.vel * 0.55 + s.pesoAcao * (s.nomeAcao === 'pose' ? 0 : 5) + s.pressao * 1.6 - s.giroRodas) * Math.min(1, dt * 7); for (const q of s.rodas) { q.a += dt * q.v * s.giroRodas; q.o.quaternion.copy(q.aberto).multiply(tmp.setFromAxisAngle(q.eixo, q.a)); } }
     if (s.agulha) { const c = s.cor.pressao; c.value += (s.pressao / 3 - c.value) * Math.min(1, dt * 8); s.agulha.o.quaternion.copy(s.agulha.aberto).multiply(tmp.setFromAxisAngle(EIXO_Z, -c.value * 2.6 - Math.sin(s.t * (9 + c.value * 30)) * (0.02 + c.value * 0.07))); } // o ponteiro sobe com a pressão e treme
 
-    // 5. queda e apoio: o pé (ou o corpo) mais baixo sempre encosta no chão
-    const deitado = s.acao && (/^(queda|voo)$/.test(s.nomeAcao) || (s.nomeAcao === 'tombo' && s.tAcao < 0.62)) ? 1 : 0;
-    s.tomba += (deitado - s.tomba) * Math.min(1, dt * (deitado ? 5.5 : 9));
-    s.corpo.rotation.set(-s.tomba * 86 * RAD - (s.gira || 0), s.giroCorpo = s.voltaDoGolpe(), s.deita = (s.deita || 0) + ((s.lado || 0) - (s.deita || 0)) * Math.min(1, dt * 16)); s.corpo.position.set(0, 0, 0);
-    s.raiz.updateMatrixWorld(true); s.fincar(dt, (1 - andar) * (1 - s.pesoAr) * (1 - s.tomba));
-    const chao = s.raiz.position.y; let baixo = Infinity;
-    for (const p of s.pes) baixo = Math.min(baixo, v.setFromMatrixPosition(p.o.matrixWorld).y - chao - p.y);
-    const salto = corre * andar * Math.abs(Math.sin(s.fase)) * 0.07;
-    const alvo = T.MathUtils.lerp(T.MathUtils.lerp(-baixo, 0, s.pesoAr * 0.6) + salto, 0.17, s.tomba);
-    s.apoio = alvo; s.corpo.position.y = alvo;
-    s.corpo.position.z = s.tomba * 1.1;
+    // 9. a bacia vai para o lugar dela; na pose da folha, o pé mais baixo encosta no chão
+    s.corpo.rotation.set(s.cambota, volta, 0, 'YXZ'); s.corpo.position.copy(sk.P.Hips).applyAxisAngle(EIXO_Y, volta).sub(v.copy(sk.r.Hips).applyEuler(s.corpo.rotation)); if (s.pesoFolha > 0.002) s.corpo.position.lerp(v.set(0, s.yFolha || 0, 0), suave(s.pesoFolha));
+    s.raiz.updateMatrixWorld(true);
+    if (s.pesoFolha > 0.99) { let baixo = Infinity; for (const p of s.solas) baixo = Math.min(baixo, v.setFromMatrixPosition(p.o.matrixWorld).y - s.raiz.position.y - p.y); s.yFolha = (s.yFolha || 0) - baixo; s.corpo.position.y -= baixo; s.raiz.updateMatrixWorld(true); }
 
     // clarão ao levar dano; as fendas pulsam e acendem com a carga
     s.brilho = Math.max(0, s.brilho - dt * 9); s.carga = Math.max(0, s.carga - dt * 2.2);
-    const c = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = forca;
+    const clarao = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = forca;
     s.cor.aceso.value += (s.armadura - s.cor.aceso.value) * Math.min(1, dt * 14);
     if (s.miolo) s.miolo.mat.color.copy(s.miolo.base).lerp(CLARO, (s.modelo.pose ? 0.12 : 0.45) + Math.min(0.45, s.carga * 0.45));
-    if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(c).multiplyScalar(s.brilho * 0.2); }
-  }
-
-  /** Planta os dois pés: a perna que sobrou no ar estica até o chão e, se não chega, a outra dobra e o corpo desce. A perna que chuta fica livre. */
-  fincar(dt, peso) {
-    const a = this.acao, n = this.saindo ? '' : this.nomeAcao || '', chuta = !a || this.saindo ? '' : /^(esquiva|voo|tombo|queda|preso)$/.test(n) || a.desliza || a.salta ? 'LeftRight' : a.membro === 'Pe' || a.membro === 'Joelho' ? a.lado : a.peSolto || '', alto = this.raiz.position.y; this.finca ??= { Left: 1, Right: 1 };
-    const P = ['Left', 'Right'].map((l, i) => { this.finca[l] += ((chuta.includes(l) ? 0 : 1) - this.finca[l]) * Math.min(1, dt * 18); let y = Infinity; for (const p of this.pes.slice(i * 3, i * 3 + 3)) y = Math.min(y, v.setFromMatrixPosition(p.o.matrixWorld).y - alto - p.y); return { l, y, w: this.finca[l] * peso }; });
-    const [baixa, alta] = P[0].y <= P[1].y ? P : [P[1], P[0]], falta = (alta.y - baixa.y) * alta.w; if (falta < 0.012) return;
-    const resta = this.perna(alta.l, -falta); if (resta > 0.004) this.perna(baixa.l, resta * baixa.w); this.raiz.updateMatrixWorld(true);
-  }
-  /** Move o tornozelo `dy` na vertical, com o joelho no mesmo plano e o pé na mesma inclinação. Devolve o quanto faltou alcançar. */
-  perna(l, dy) {
-    const [A, B, C] = [l + 'UpLeg', l + 'Leg', l + 'Foot'].map((n) => this.ossos[n].o), a = pa.setFromMatrixPosition(A.matrixWorld), b = pb.setFromMatrixPosition(B.matrixWorld), c = pc.setFromMatrixPosition(C.matrixWorld), t = pt.copy(c); t.y += dy;
-    const ab = a.distanceTo(b), bc = b.distanceTo(c), max = (ab + bc) * 0.992; let falta = 0; if (t.distanceTo(a) > max) { const h2 = max * max - (t.x - a.x) ** 2 - (t.z - a.z) ** 2, y = h2 > 0 ? a.y - Math.sqrt(h2) : c.y; falta = Math.max(0, y - t.y); t.y = y; }
-    const at = Math.max(Math.abs(ab - bc) + 0.01, t.distanceTo(a)), ang = (x, y) => Math.acos(limita(x.dot(y) / (x.length() * y.length() || 1), -1, 1)), aco = (x) => Math.acos(limita(x, -1, 1)), AC = c.clone().sub(a), AB = b.clone().sub(a), eixo = AC.clone().cross(AB); if (eixo.lengthSq() < 1e-8) return falta; eixo.normalize();
-    const qa = A.getWorldQuaternion(new T.Quaternion()), qb = B.getWorldQuaternion(new T.Quaternion()), qc = C.getWorldQuaternion(new T.Quaternion()), r0 = aco((ab * ab + at * at - bc * bc) / (2 * ab * at)) - ang(AC, AB), r1 = aco((ab * ab + bc * bc - at * at) / (2 * ab * bc)) - ang(a.clone().sub(b), c.clone().sub(b)), AT = t.clone().sub(a), e1 = AC.clone().cross(AT), r2 = ang(AC, AT);
-    const mundo = (q, e, x) => new T.Quaternion().setFromAxisAngle(e, x).multiply(q), na = e1.lengthSq() < 1e-10 ? mundo(qa, eixo, r0) : mundo(mundo(qa, eixo, r0), e1.normalize(), r2), delta = na.clone().multiply(qa.clone().invert()), nb = delta.clone().multiply(mundo(qb, eixo, r1));
-    A.quaternion.copy(A.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(na)); B.quaternion.copy(na.clone().invert().multiply(nb)); C.quaternion.copy(nb.clone().invert().multiply(qc)); return falta;
+    if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(clarao).multiplyScalar(s.brilho * 0.2); }
   }
 
   /** Soma uma rotação, nos eixos do personagem, ao que o osso já ia fazer. */
   soma(n, q) { const o = this.ossos[n]; if (o) o.alvo.premultiply(q2.copy(o.pre).multiply(q).multiply(tmp.copy(o.pre).invert())); }
-  /** Respiração parada de cada natureza. [quadros do ciclo, tipo] */
-  respirar(peso) {
-    if (peso < 0.02) return; const [quadros, tipo] = this.acoes.folego, k = (this.t * 60 / quadros) % 1, o = Math.sin(k * Math.PI * 2), s = (n, x, y = 0, z = 0) => this.soma(n, Q(x * peso, y * peso, z * peso));
-    if (tipo === 'pesado') { const cai = pico((k - 0.5 + 1) % 1, 0.1, 0.17, 0.4); s('Spine1', -2.2 * o); s('Spine2', -1.6 * o); s('LeftShoulder', 0, 0, 3 * o - 5 * cai); s('RightShoulder', 0, 0, -3 * o + 5 * cai); } // os ombros caem no meio do ciclo
-    else if (tipo === 'curto') { const r = o + 0.45 * Math.sin(k * 14.2 + 1); s('Spine1', -1.7 * r); s('Spine2', -1.3 * r, 0, 1.2 * o); s('Head', 1.6 * r, 2.4 * Math.sin(k * 6.28 + 2)); this.garra = pico((k - 0.33 + 1) % 1, 0.12, 0.2, 0.34); } // irregular; a garra abre e fecha
-    else if (tipo === 'firme') { s('Spine1', -1.1 * o); s('LeftArm', 0, 0, 1.4 * o); }
-    else if (tipo === 'alerta') { s('Spine1', -1.2 * o, 1.6 * o); s('LeftForeArm', 0, 3 * o); s('RightForeArm', 0, 3 * o); }
-    else if (tipo === 'motor') { const b = (k * 4) % 1, t = Math.exp(-b * 7) * Math.cos(b * 26); s('Spine', -1.5 * t); s('Spine2', 1.1 * t); s('LeftShoulder', 0, 0, 2.4 * t); s('RightShoulder', 0, 0, -2.4 * t); s('Head', 1.4 * t); } // um tranco a cada 16 quadros
-    else { s('Spine1', -1.1 * o); s('LeftShoulder', 0, 0, 1.5 * o); s('RightShoulder', 0, 0, -1.5 * o); }
-  }
-
   /** Capa e rabo de cavalo: molas que ficam para trás no movimento, abrem no giro e sobem na queda. */
   balancar(dt, e) {
     const p = this.pano, h = Math.min(dt, 0.033), ry = this.raiz.rotation.y, g = Math.atan2(Math.sin(ry - this.giroAntes), Math.cos(ry - this.giroAntes)) / Math.max(dt, 0.001); this.giroAntes = ry;
@@ -526,35 +389,6 @@ export class Boneco {
     PanoF.alvo.copy(PanoF.pre).multiply(Q(-p.f - onda * 0.5, 0, p.z * 0.3)).multiply(PanoF.pos); PanoT.alvo.copy(PanoT.pre).multiply(Q(p.t + onda * 0.5, 0, p.z * 0.3)).multiply(PanoT.pos);
   }
 
-  poseCorrida(corre, andar) {
-    const L = T.MathUtils.lerp, f = this.fase, a = this.angulo;
-    const lateral = Math.abs(Math.sin(a)), frente = Math.cos(a);
-    const amp = L(25, 50, corre) * (1 - lateral * 0.62) * L(0.5, 1, andar), dobra = L(42, 92, corre);
-    const eixo = new T.Vector3(Math.cos(a), 0, -Math.sin(a));
-    const p = {}, giro = Math.sin(f) * L(6, 14, corre) * frente;
-    p.Hips = Q(0, -giro * 0.5, Math.cos(f) * 3);
-    const { tronco: cai, bracos } = this.acoes.corrida, sp = Q(L(3, cai, corre) / 3 * frente, giro / 2.2, -Math.sin(a) * 2 * corre);
-    p.Spine = p.Spine1 = p.Spine2 = sp;
-    p.Head = Q(-L(2, cai * 0.6, corre) * frente, -giro * 0.8, 0);
-    for (const [lado, l, d] of [['Left', 1, 0], ['Right', -1, Math.PI]]) {
-      const g = f + d, vai = Math.sin(g);
-      const joelho = L(7, 14, corre) + dobra * Math.max(0, Math.cos(g + 0.35 * Math.sign(frente || 1))) ** 1.4 * (1 - lateral * 0.35);
-      const coxa = vai * amp + L(5, 12, corre);
-      p[lado + 'UpLeg'] = new T.Quaternion().setFromAxisAngle(eixo, -vai * amp * RAD).multiply(Q(-L(5, 12, corre), 0, l * 3));
-      p[lado + 'Leg'] = Q(joelho, 0, 0);
-      p[lado + 'Foot'] = Q((coxa * frente - joelho) * 0.45 - Math.max(0, vai) * 12 + Math.max(0, -vai) * 16 * corre, 0, 0);
-      // braço contrário à perna
-      const b = -vai * L(20, 42, corre) * (0.35 + 0.65 * Math.abs(frente));
-      p[lado + 'Shoulder'] = Q(0, 0, 0);
-      p[lado + 'Arm'] = new T.Quaternion().setFromAxisAngle(EIXO_X, -b * RAD).multiply(Q(-10, 0, -l * L(70, 66, corre), 'YZX'));
-      p[lado + 'ForeArm'] = Q(0, -l * (L(22, 78, corre) + b * 0.35), 0);
-      p[lado + 'Hand'] = Q(0, 0, 0);
-      const fixo = bracos === 'tras' ? [-52 + vai * 6, -46, -40, 18] : bracos === 'escudo' && l > 0 ? [60, -26, 62, 52, 0, -62] : bracos === 'garra' && l < 0 ? [18 + vai * 9, -62, -46, 30] : null; // lâminas para trás; escudo à frente; garra arrastando perto do joelho
-      if (fixo) { const m = monta({ [lado[0]]: fixo }); for (const n of ['Arm', 'ForeArm', 'Hand']) p[lado + n].slerp(m[lado + n], corre); }
-    }
-    return p;
-  }
-
   /** Trecho do punho ou do pé que bate, no mundo: de `a` (junta) até `b` (ponta). */
   membro(n, a, b) {
     if (n === 'Ambos') n = 'Right';
@@ -568,5 +402,17 @@ export class Boneco {
   /** Boca de escapamento, no mundo: posição em `p` e sentido do vapor em `d`. */
   boca(b, p, d) { const m = b.o.matrixWorld; p.copy(b.p).applyMatrix4(m); d.copy(b.d).transformDirection(m); return p; }
   osso(n, alvo) { return alvo.setFromMatrixPosition(this.ossos[n].o.matrixWorld); }
+}
+/** Caixas de colisão do próprio corpo, medidas na malha: peito, barriga e cabeça. As mãos e os cotovelos não entram nelas. */
+function volumes(malha, esqueleto) {
+  const G = malha.geometry, P = G.attributes.position, J = G.attributes.skinIndex, W = G.attributes.skinWeight, nomes = esqueleto.bones.map((b) => b.name.replace(/^mixamorig:?/, '')), de = { Spine2: 'Spine2', Spine1: 'Spine1', Spine: 'Spine1', Hips: 'Hips', Head: 'Head' }, cx = {};
+  for (let i = 0; i < P.count; i++) { let k = 0, m = 0; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > m) { m = w; k = J.getComponent(i, j); } } const n = de[nomes[k]]; if (!n) continue; const b = cx[n] ??= [9, -9, 9, -9, 9, -9], p = [P.getX(i), P.getY(i), P.getZ(i)]; p.forEach((x, a) => { b[a * 2] = Math.min(b[a * 2], x); b[a * 2 + 1] = Math.max(b[a * 2 + 1], x); }); }
+  return Object.fromEntries(Object.entries(cx).map(([n, b]) => [n, [n, [0, 1, 2].map((a) => (b[a * 2 + 1] - b[a * 2]) / 2 * (n === 'Head' ? 0.95 : a === 1 ? 1 : 0.92)), [0, 1, 2].map((a) => (b[a * 2 + 1] + b[a * 2]) / 2)]]));
+}
+/** Quanto a mão aberta (ou a garra) passa do punho, medido na malha. */
+function alcances(malha, esqueleto, sk) {
+  const G = malha.geometry, P = G.attributes.position, J = G.attributes.skinIndex, W = G.attributes.skinWeight, nomes = esqueleto.bones.map((b) => b.name.replace(/^mixamorig:?/, '')), r = { Left: 0.2, Right: 0.2 }, p = new T.Vector3();
+  for (let i = 0; i < P.count; i++) { let k = 0, m = 0; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > m) { m = w; k = J.getComponent(i, j); } } const l = /^(Left|Right)Hand/.exec(nomes[k])?.[1]; if (l) r[l] = Math.max(r[l], p.fromBufferAttribute(P, i).sub(sk.r[l + 'Hand']).dot(sk.braco[l].eixo)); }
+  return r;
 }
 const tmp = new T.Quaternion(), q2 = new T.Quaternion(), v = new T.Vector3(), pa = new T.Vector3(), pb = new T.Vector3(), pc = new T.Vector3(), pt = new T.Vector3(), BRANCO = new T.Color(1, 0.75, 0.6), CLARO = new T.Color(1, 1, 1);

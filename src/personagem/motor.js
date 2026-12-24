@@ -1,0 +1,245 @@
+// Motor de animação. Uma pose não guarda ângulos de juntas: guarda onde ficam a bacia, os pés, as mãos e os cotovelos,
+// em medidas do próprio corpo (comprimento da perna e do braço). Cada corpo resolve as juntas com o esqueleto dele, então
+// cotovelo e joelho só dobram para o lado certo, o pé plantado não escorrega e o punho chega aonde a pose manda.
+//
+// Eixos do personagem: +x é a esquerda dele, +y é para cima, +z é a frente. Ângulos em graus.
+import * as T from 'three';
+
+const RAD = Math.PI / 180, limita = T.MathUtils.clamp, mistura = T.MathUtils.lerp, suave = (x) => { x = limita(x, 0, 1); return x * x * (3 - 2 * x); };
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
+
+// ---------- canais ----------
+// Corpo: bacia (posição e giro), tronco em relação à bacia, cabeça (`olho` = quanto ela encara o alvo; hi, hg e ht somam por cima).
+// Mão: direção a partir do ombro (az: 0 frente, + para fora; el: + para cima), r = quanto do braço está esticado, c = cotovelo (0 embaixo, 90 para fora),
+//      g = giro do antebraço (0 punho em pé, 90 palma para baixo), p = dobra do punho, f = 1 acompanha o tronco, m = 1 mão fechada, s = ombro erguido; w, cx, cz = palma no chão.
+// Pé:  x (0 = embaixo do quadril, + para fora), z e y no chão; a = ponta para fora, p = calcanhar erguido, j = joelho para fora;
+//      w = 1 perna no ar, com az, el, r a partir do quadril e pt = ponta do pé esticada.
+const MAO = ['az', 'el', 'r', 'c', 'g', 'p', 'f', 'm', 's', 'w', 'cx', 'cz'], PE = ['x', 'z', 'y', 'a', 'p', 'j', 'w', 'az', 'el', 'r', 'pt'];
+export const CANAIS = ['qx', 'qy', 'qz', 'qi', 'qg', 'qt', 'ti', 'tg', 'tt', 'hi', 'hg', 'ht', 'olho', ...['L', 'R'].flatMap((l) => MAO.map((k) => l + k)), ...['E', 'D'].flatMap((l) => PE.map((k) => l + k))];
+export const I = Object.fromEntries(CANAIS.map((n, i) => [n, i])), N = CANAIS.length;
+const GRUPO = CANAIS.map((n) => (n[0] === 'q' ? 'quadril' : /^t/.test(n) ? 'tronco' : /^h|olho/.test(n) ? 'cabeca' : n[0] === 'L' ? 'Left' : n[0] === 'R' ? 'Right' : 'pes'));
+const BAIXO = CANAIS.map((n) => /^(q|E|D)/.test(n)); // canais das pernas e da bacia
+
+/** Pose escrita à mão → canais. Só entra o que foi dito; o resto vem da pose de base.
+ *  q: [x, altura, z] · qr, t, c: [inclina à frente, gira p/ esquerda, tomba] · olho: 0 a 1
+ *  L, R: [az, el, r, cotovelo, giro, punho] ou { chao: [x, z], c } · pE, pD: [x, z, ponta p/ fora, calcanhar, joelho p/ fora, altura] ou { ar: [az, el, r], ponta, j }
+ *  mL, mR: mão fechada (0 a 1) · fL, fR: a mão acompanha o tronco (0 a 1) · sL, sR: ombro erguido */
+export function pose(o) {
+  const c = {}, poe = (nomes, v, pre = '') => v && nomes.forEach((n, i) => { if (v[i] !== undefined) c[pre + n] = v[i]; });
+  poe(['qx', 'qy', 'qz'], o.q); poe(['qi', 'qg', 'qt'], o.qr); poe(['ti', 'tg', 'tt'], o.t); poe(['hi', 'hg', 'ht'], o.c); if (o.olho !== undefined) c.olho = o.olho;
+  for (const l of ['L', 'R']) {
+    const a = o[l]; if (Array.isArray(a)) { poe(['az', 'el', 'r', 'c', 'g', 'p'], a, l); c[l + 'w'] = 0; } else if (a) { c[l + 'w'] = 1; c[l + 'cx'] = a.chao[0]; c[l + 'cz'] = a.chao[1]; if (a.c !== undefined) c[l + 'c'] = a.c; }
+    if (o['m' + l] !== undefined) c[l + 'm'] = o['m' + l]; if (o['f' + l] !== undefined) c[l + 'f'] = o['f' + l]; if (o['s' + l] !== undefined) c[l + 's'] = o['s' + l];
+  }
+  for (const [k, l] of [['pE', 'E'], ['pD', 'D']]) {
+    const a = o[k]; if (Array.isArray(a)) { poe(['x', 'z', 'a', 'p', 'j', 'y'], a, l); c[l + 'w'] = 0; if (a[5] === undefined) c[l + 'y'] = 0; if (a[3] === undefined) c[l + 'p'] = 0; }
+    else if (a) { c[l + 'w'] = 1; poe(['az', 'el', 'r'], a.ar, l); c[l + 'pt'] = a.ponta ?? 20; if (a.j !== undefined) c[l + 'j'] = a.j; }
+  }
+  return c;
+}
+const NEUTRO = pose({ q: [0, 0.97, 0], qr: [0, 0, 0], t: [0, 0, 0], c: [0, 0, 0], olho: 1, L: [12, -78, 0.93, 20, 20, 0], R: [12, -78, 0.93, 20, 20, 0], mL: 1, mR: 1, fL: 0, fR: 0, sL: 0, sR: 0, pE: [0.02, 0, 8, 0, 4], pD: [0.02, 0, 8, 0, 4] });
+for (const l of ['E', 'D']) Object.assign(NEUTRO, { [l + 'az']: 0, [l + 'el']: -60, [l + 'r']: 0.8, [l + 'pt']: 20 }); for (const l of ['L', 'R']) Object.assign(NEUTRO, { [l + 'cx']: 0.3, [l + 'cz']: 0.3 });
+/** Canais em vetor, a partir de uma pose e da base que completa o que falta. */
+export function vetor(p, base = NEUTRO) { const v = new Float32Array(N); for (let i = 0; i < N; i++) v[i] = p[CANAIS[i]] ?? base[CANAIS[i]] ?? NEUTRO[CANAIS[i]] ?? 0; return v; }
+
+// ---------- linha do tempo ----------
+/** Prepara uma ação: uma curva por canal, passando por todos os quadros-chave sem passar do ponto (cúbica monótona).
+ *  Um quadro-chave marcado `seco` chega acelerando e para de uma vez: é o instante do impacto. */
+export function curvas(quadros, base, guarda) {
+  const ts = quadros.map((q) => q[0]), n = ts.length, brutos = quadros.map((q) => q[1]), seco = quadros.map((q) => !!q[2]), val = Array.from({ length: n }, () => new Float32Array(N));
+  for (let i = 0; i < N; i++) {
+    const nome = CANAIS[i], k = nome.slice(1), l = nome[0], pe = l === 'E' || l === 'D', mao = l === 'L' || l === 'R', so = pe && /^(az|el|r|pt)$/.test(k) ? 1 : pe && /^(x|z|y|a|p)$/.test(k) ? 0 : mao && /^(cx|cz)$/.test(k) ? 1 : mao && /^(az|el|r)$/.test(k) ? 0 : null;
+    for (let j = 0; j < n; j++) {
+      let v = brutos[j][nome];
+      if (v === undefined && so !== null && (brutos[j][l + 'w'] ?? 0) !== so) { // no chão, a direção da perna no ar vem do quadro vizinho em que ela está no ar (e vice-versa)
+        for (let d = 1; d < n && v === undefined; d++) for (const q of [j + d, j - d]) if (v === undefined && brutos[q] && (brutos[q][l + 'w'] ?? 0) === so) v = brutos[q][nome] ?? base[nome];
+      }
+      val[j][i] = v ?? base[nome] ?? NEUTRO[nome] ?? 0;
+    }
+  }
+  const ent = val.map(() => new Float32Array(N)), sai = val.map(() => new Float32Array(N));
+  for (let i = 0; i < N; i++) for (let j = 0; j < n; j++) {
+    const d0 = j ? (val[j][i] - val[j - 1][i]) / Math.max(1e-4, ts[j] - ts[j - 1]) : 0, d1 = j < n - 1 ? (val[j + 1][i] - val[j][i]) / Math.max(1e-4, ts[j + 1] - ts[j]) : 0, m = d0 * d1 > 0 ? 2 * d0 * d1 / (d0 + d1) : 0;
+    ent[j][i] = seco[j] ? d0 * 1.25 : m; sai[j][i] = seco[j] ? m * 0.4 : m;
+  }
+  return { ts, val, ent, sai, n, guarda };
+}
+/** Lê a curva em `t` para os canais de `grupos` (um atraso por grupo, em segundos). */
+export function le(c, t, atraso, out) {
+  let j = 0, ta = NaN, h = 1, x = 0, a, b, c0, c1, d0, d1, grupo = null;
+  for (let i = 0; i < N; i++) {
+    if (GRUPO[i] !== grupo) { grupo = GRUPO[i]; const q = limita(t - (atraso?.[grupo] || 0), c.ts[0], c.ts[c.n - 1]); if (q !== ta) { ta = q; j = 0; while (j < c.n - 2 && q >= c.ts[j + 1]) j++; const k = Math.min(j + 1, c.n - 1); h = Math.max(1e-4, c.ts[k] - c.ts[j]); x = k === j ? 0 : (q - c.ts[j]) / h; const x2 = x * x, x3 = x2 * x; c0 = 2 * x3 - 3 * x2 + 1; c1 = -2 * x3 + 3 * x2; d0 = x3 - 2 * x2 + x; d1 = x3 - x2; a = j; b = k; } }
+    out[i] = c.val[a][i] * c0 + c.val[b][i] * c1 + (c.sai[a][i] * d0 + c.ent[b][i] * d1) * h;
+  }
+  return out;
+}
+
+// ---------- esqueleto ----------
+const PAI = { Spine: 'Hips', Spine1: 'Spine', Spine2: 'Spine1', Neck: 'Spine2', Head: 'Neck' };
+for (const l of ['Left', 'Right']) Object.assign(PAI, { [l + 'Shoulder']: 'Spine2', [l + 'Arm']: l + 'Shoulder', [l + 'ForeArm']: l + 'Arm', [l + 'Hand']: l + 'ForeArm', [l + 'UpLeg']: 'Hips', [l + 'Leg']: l + 'UpLeg', [l + 'Foot']: l + 'Leg', [l + 'ToeBase']: l + 'Foot' });
+const eul = new T.Euler(), gira = (q, i, g, t) => q.setFromEuler(eul.set(i * RAD, g * RAD, t * RAD, 'YXZ'));
+const mb = new T.Matrix4(), va = V(), vb = V(), base = (q, u, n) => { va.copy(n).addScaledVector(u, -n.dot(u)).normalize(); vb.crossVectors(u, va); return q.setFromRotationMatrix(mb.makeBasis(u, va, vb)); };
+const ID = new T.Quaternion();
+
+/** Medidas de um corpo na pose T e o cálculo das juntas. `ossos`: { nome: Vector3 no mundo }. `volume`: { peito: [rx, ry, rz, cx, cy, cz], ventre: … } para as mãos não entrarem no corpo. */
+export class Esqueleto {
+  constructor(ossos, volume = {}) {
+    const p = (n) => ossos[n].clone(); this.r = Object.fromEntries(Object.keys(ossos).map((n) => [n, p(n)])); const r = this.r, d = (a, b) => r[a].distanceTo(r[b]);
+    this.cx = r.Hips.x; this.volume = volume; this.W = {}; this.P = {}; for (const n of ['Hips', ...Object.keys(PAI)]) { this.W[n] = new T.Quaternion(); this.P[n] = V(); }
+    this.perna = {}; this.braco = {};
+    for (const [l, s] of [['Left', 1], ['Right', -1]]) {
+      const u = r[l + 'ForeArm'].clone().sub(r[l + 'Arm']).normalize(), f = r[l + 'Hand'].clone().sub(r[l + 'ForeArm']).normalize(), n = V(0, -s, 0), a = d(l + 'Arm', l + 'ForeArm'), b = d(l + 'ForeArm', l + 'Hand');
+      this.braco[l] = { a, b, L: a + b, eixo: f.clone(), iu: base(new T.Quaternion(), u, n).clone().invert(), if: base(new T.Quaternion(), f, n).clone().invert() };
+      const c = r[l + 'Leg'].clone().sub(r[l + 'UpLeg']).normalize(), t = r[l + 'Foot'].clone().sub(r[l + 'Leg']).normalize(), a2 = d(l + 'UpLeg', l + 'Leg'), b2 = d(l + 'Leg', l + 'Foot');
+      this.perna[l] = { a: a2, b: b2, L: a2 + b2, ic: base(new T.Quaternion(), c, X).clone().invert(), it: base(new T.Quaternion(), t, X).clone().invert(), bola: r[l + 'ToeBase'].clone().sub(r[l + 'Foot']), x0: (r[l + 'UpLeg'].x - this.cx) * s };
+    }
+    this.L = this.perna.Left.L; this.tornozelo = r.LeftFoot.y; this.bacia = r.Hips.y - r.LeftUpLeg.y; this.zq = r.LeftUpLeg.z; this.pes = { Left: V(), Right: V() }; this.maos = { Left: V(), Right: V() }; this.cot = { Left: V(), Right: V() }; this.alcanca = 0;
+    this.quadril = V();
+  }
+  /** Tornozelo plantado (pé inteiro no chão), nos eixos do personagem. */
+  pisa(c, l, out) { const k = l === 'Left' ? 'E' : 'D', s = l === 'Left' ? 1 : -1, L = this.L; return out.set(this.cx + s * (this.perna[l].x0 + c[I[k + 'x']] * L), this.tornozelo + c[I[k + 'y']] * L, this.zq + c[I[k + 'z']] * L); }
+  /** Resolve todas as juntas. `olhar`: direção do alvo, no espaço do personagem. `plantado`: { Left, Right }: posição (Vector3) e giro que mandam no pé apoiado. `chao`: altura do piso no espaço do personagem. */
+  resolve(c, { olhar, plantado = {}, chao = 0 } = {}) {
+    const { r, W, P, L } = this, q = qa, C = (n) => c[I[n]];
+    // bacia
+    gira(W.Hips, C('qi'), C('qg'), C('qt')); P.Hips.set(this.cx + C('qx') * L, this.tornozelo + C('qy') * L + this.bacia, r.Hips.z + C('qz') * L);
+    // pés: onde cada um quer estar
+    for (const [l, k, s] of [['Left', 'E', 1], ['Right', 'D', -1]]) {
+      const alvo = this.pes[l], w = C(k + 'w'), pl = plantado[l]; this.pisa(c, l, alvo); let ga = s * C(k + 'a'); if (pl) { alvo.x = pl.x; alvo.z = pl.z; alvo.y += pl.y || 0; ga = pl.a; }
+      const e = this.perna[l], pi = C(k + 'p'), pv = pi >= 0 ? vc.copy(e.bola) : vc.set(0, -this.tornozelo, -0.085); gira(qb, 0, ga, 0); gira(qf[l], pi, ga, 0); if (pi) { vd.copy(pv).applyQuaternion(qb); alvo.add(vd).sub(vd.copy(pv).applyQuaternion(qf[l])); } // calcanhar que sobe gira em volta da bola do pé
+      e.w = w; e.giro = ga; e.pi = pi;
+    }
+    // a bacia desce até a perna plantada alcançar o chão
+    for (let v = 0; v < 2; v++) { let falta = 0; for (const l of ['Left', 'Right']) { const e = this.perna[l], h = vc.copy(r[l + 'UpLeg']).sub(r.Hips).applyQuaternion(W.Hips).add(P.Hips), max = e.L * 0.995, dx = this.pes[l].x - h.x, dz = this.pes[l].z - h.z, y = Math.sqrt(Math.max(0.02, max * max - dx * dx - dz * dz)); falta = Math.max(falta, (h.y - this.pes[l].y - y) * (1 - e.w)); } if (falta <= 0) break; P.Hips.y -= falta; }
+    // tronco
+    const incl = C('ti'), gi = C('tg'), to = C('tt'); for (const [n, k] of [['Spine', 0.3], ['Spine1', 0.65], ['Spine2', 1]]) { W[n].copy(W.Hips).multiply(gira(q, incl * k, gi * k, to * k)); this.junta(n); }
+    // deitado ou caindo: as costas param no chão, em vez de entrar nele
+    { let fundo = 0; for (const f of this.formas()) if (f.osso !== 'Head') { va.set(0, 1, 0).applyQuaternion(qc.copy(f.q).invert()); fundo = Math.max(fundo, chao - (f.c.y - Math.hypot(va.x * f.r[0], va.y * f.r[1], va.z * f.r[2]))); } if (fundo > 0) { P.Hips.y += fundo; for (const n of ['Spine', 'Spine1', 'Spine2']) this.junta(n); } }
+    // cabeça: encara o alvo até onde o pescoço deixa
+    const o = olhar || Z; gira(qb, -Math.asin(limita(o.y / (o.length() || 1), -1, 1)) / RAD, Math.atan2(o.x, o.z) / RAD, 0); q.copy(W.Spine2).invert().multiply(qb); let ang = 2 * Math.acos(limita(Math.abs(q.w), 0, 1)) / RAD; if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); q.slerp(ID, 1 - C('olho') * Math.min(1, 62 / Math.max(1, ang)) * suave((158 - ang) / 60)); // às costas dele, desiste de olhar
+    q.multiply(gira(qb, C('hi'), C('hg'), C('ht'))); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); ang = 2 * Math.acos(limita(q.w, 0, 1)) / RAD; if (ang > 72) q.slerp(ID, 1 - 72 / ang); this.junta('Neck'); W.Neck.copy(W.Spine2).multiply(qb.copy(ID).slerp(q, 0.4)); this.junta('Head'); W.Head.copy(W.Spine2).multiply(q);
+    this.mao(c, 'Left', 'L', 1, chao); this.mao(c, 'Right', 'R', -1, chao); this.pe(c, 'Left', 'E', 1, chao); this.pe(c, 'Right', 'D', -1, chao);
+  }
+  junta(n) { const p = PAI[n]; return this.P[n].copy(this.r[n]).sub(this.r[p]).applyQuaternion(this.W[p]).add(this.P[p]); }
+  mao(c, l, k, s, chao) {
+    const { W, P } = this, b = this.braco[l], C = (n) => c[I[k + n]], az = C('az'), el = C('el'), rr = limita(C('r'), 0.3, 0.985);
+    // o ombro acompanha: sobe com o braço erguido, avança quando ele estica para a frente e recua quando ele vai para trás
+    const frente = Math.cos(limita(az, -90, 180) * RAD) * Math.cos(el * RAD), avanca = 15 * suave((rr - 0.72) / 0.26) * Math.max(0, frente) - 13 * Math.max(0, -frente), sobe = C('s') + Math.max(0, el - 12) * 0.3 - Math.max(0, -el - 62) * 0.12;
+    this.junta(l + 'Shoulder'); W[l + 'Shoulder'].copy(W.Spine2).multiply(gira(qa, 0, -s * avanca, s * sobe)); const O = this.junta(l + 'Arm');
+    // direção da mão e do cotovelo, nos eixos do personagem ou do tronco
+    const a = s * az * RAD, e = el * RAD, ce = Math.cos(e), se = Math.sin(e), d = vd.set(Math.sin(a) * ce, se, Math.cos(a) * ce), baixo = ve.set(Math.sin(a) * se, -ce, Math.cos(a) * se), fora = vf.set(s * Math.cos(a), 0, -s * Math.sin(a)), f = C('f');
+    const cc = C('c') * RAD, polo = vg.copy(baixo).multiplyScalar(Math.cos(cc)).addScaledVector(fora, Math.sin(cc));
+    if (f > 0.001) { qa.copy(ID).slerp(W.Spine2, f); d.applyQuaternion(qa); polo.applyQuaternion(qa); }
+    const M = this.maos[l].copy(d).multiplyScalar(rr * b.L).add(O), w = C('w');
+    if (w > 0.001) { vh.set(this.cx + s * C('cx') * this.L, chao + 0.13, C('cz') * this.L); M.lerp(vh, w); }
+    if (b.mira) { M.lerp(b.mira, b.km); } // o punho vai até o corpo do rival
+    this.desvia(M, 0.1); if (M.y < chao + 0.1) M.y = chao + 0.1;
+    let dist = M.distanceTo(O); const min = Math.max(Math.abs(b.a - b.b) + 0.02, b.L * 0.27), max = b.L * 0.985; d.copy(M).sub(O).divideScalar(dist || 1); if (dist > max || dist < min) { dist = limita(dist, min, max); M.copy(O).addScaledVector(d, dist); }
+    polo.addScaledVector(d, -polo.dot(d)); if (polo.lengthSq() < 1e-6) polo.copy(fora).addScaledVector(d, -fora.dot(d)); polo.normalize();
+    const co = limita((b.a * b.a + dist * dist - b.b * b.b) / (2 * b.a * dist), -1, 1), si = Math.sqrt(1 - co * co), E = this.cot[l];
+    for (let v = 0; v < 4; v++) { E.copy(O).addScaledVector(d, co * b.a).addScaledVector(polo, si * b.a); if (!this.dentro(E, 0.03)) break; polo.applyAxisAngle(d, s * (d.dot(Z) >= 0 ? 1 : -1) * 0.22); } // o cotovelo não entra nas costelas
+    const u = vh.copy(E).sub(O).normalize(), g = vi.copy(M).sub(E).normalize(), n = vj.crossVectors(polo, d).normalize();
+    base(W[l + 'Arm'], u, n).multiply(b.iu); P[l + 'ForeArm'].copy(E); base(W[l + 'ForeArm'], g, n).multiply(b.if); P[l + 'Hand'].copy(M);
+    let giro = s * C('g') * RAD; if (this.escudo === l) { // braço do escudo: `g` é para onde a face dele aponta (0 = frente, + para fora)
+      const dorso = ve.copy(n).multiplyScalar(-s), quer = vf.set(s * Math.sin(C('g') * RAD), 0.02, Math.cos(C('g') * RAD)); if (f > 0.001) quer.applyQuaternion(qa.copy(ID).slerp(W.Spine2, f)); quer.addScaledVector(g, -quer.dot(g)); dorso.addScaledVector(g, -dorso.dot(g)); if (quer.lengthSq() > 0.01) giro = Math.atan2(vg.crossVectors(dorso, quer).dot(g), dorso.dot(quer)); }
+    else if (w > 0.001) { const palma = ve.copy(n).multiplyScalar(s), quer = vf.set(0, -0.6, -0.8); quer.addScaledVector(g, -quer.dot(g)); if (quer.lengthSq() > 0.01) giro += w * ((v) => Math.atan2(Math.sin(v), Math.cos(v)))(Math.atan2(vg.crossVectors(palma, quer).dot(g), palma.dot(quer)) - giro); } // apoiado: a palma vira para o piso
+    W[l + 'Hand'].copy(W[l + 'ForeArm']).premultiply(qa.setFromAxisAngle(g, giro)).premultiply(qa.setFromAxisAngle(vj.copy(n).applyAxisAngle(g, giro), C('p') * RAD)); W[l + 'ForeArm'].premultiply(qa.setFromAxisAngle(g, giro * (this.fixo?.[l] ?? 0.55)));
+    this.deita(l, chao, C('m'));
+  }
+  /** Dedos, garra ou lâmina que passariam do piso: o punho dobra para trás e a mão deita no chão. */
+  deita(l, chao, fecha) {
+    const b = this.braco[l], M = this.P[l + 'Hand'], h = va.copy(b.eixo).applyQuaternion(this.W[l + 'Hand']), len = (b.ponta || 0.3) * (1 - 0.45 * fecha), y = limita((chao + 0.05 - M.y) / len + (len > 0.5 ? 0.3 : 0.1), -1, 0.8) /* folga para os dedos curvos */; if (h.y >= y) return;
+    const v = vb.set(h.x, 0, h.z + 0.3); if (v.lengthSq() < 1e-3) v.set(0, 0, 1); v.normalize().multiplyScalar(Math.sqrt(1 - y * y)); v.y = y; this.W[l + 'Hand'].premultiply(qa.setFromUnitVectors(h, v));
+  }
+  pe(c, l, k, s, chao) {
+    const { W, P } = this, e = this.perna[l], C = (n) => c[I[k + n]], Q = this.junta(l + 'UpLeg'), M = this.pes[l], w = e.w;
+    const az = s * C('az') * RAD, el = C('el') * RAD, d = vd; if (w > 0.001) { d.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(limita(C('r'), 0.3, 0.995) * e.L).add(Q); if (e.mira) d.lerp(e.mira, e.km); M.lerp(d, w); if (M.y < chao + this.tornozelo * (1 - 0.45 * w)) M.y = chao + this.tornozelo * (1 - 0.45 * w); }
+    let dist = M.distanceTo(Q); const min = Math.max(Math.abs(e.a - e.b) + 0.02, e.L * 0.3), max = e.L * 0.997; d.copy(M).sub(Q).divideScalar(dist || 1); if (dist > max || dist < min) { dist = limita(dist, min, max); M.copy(Q).addScaledVector(d, dist); }
+    // o joelho aponta entre a frente da bacia e a ponta do pé, aberto por `j`
+    // (a frente da coxa gira junto com ela: perna para cima, joelho para trás da cabeça; perna para trás, joelho para baixo)
+    const frente = ve.copy(Z).applyQuaternion(W.Hips).applyQuaternion(qa.setFromUnitVectors(vh.copy(Y).negate().applyQuaternion(W.Hips), d)), jo = C('j'), ponta = vf.set(Math.sin(e.giro * RAD), 0, Math.cos(e.giro * RAD)), polo = vg.copy(frente).multiplyScalar(0.55 + 0.45 * w).addScaledVector(ponta, 0.65 * (1 - w)); polo.addScaledVector(vh.copy(X).applyQuaternion(W.Hips), s * Math.tan(limita(jo, -70, 70) * RAD));
+    polo.addScaledVector(d, -polo.dot(d)); if (polo.lengthSq() < 1e-4) { polo.copy(Y).applyQuaternion(W.Hips); polo.addScaledVector(d, -polo.dot(d)); } polo.normalize();
+    const co = limita((e.a * e.a + dist * dist - e.b * e.b) / (2 * e.a * dist), -1, 1), si = Math.sqrt(1 - co * co), J = P[l + 'Leg'].copy(Q).addScaledVector(d, co * e.a).addScaledVector(polo, si * e.a), u = vh.copy(J).sub(Q).normalize(), g = vi.copy(M).sub(J).normalize(), n = vj.crossVectors(polo, d).normalize();
+    base(W[l + 'UpLeg'], u, n).multiply(e.ic); base(W[l + 'Leg'], g, n).multiply(e.it); P[l + 'Foot'].copy(M);
+    const F = W[l + 'Foot'].copy(qf[l]), D = W[l + 'ToeBase']; gira(D, e.pi > 0 ? e.pi * 0.2 : e.pi, e.giro, 0); if (w > 0.001) { qa.copy(W[l + 'Leg']).multiply(gira(qb, C('pt'), 0, 0)); F.slerp(qa, w); D.slerp(qa.multiply(gira(qb, 6, 0, 0)), w); }
+  }
+  /** Dentro do peito, da barriga ou da cabeça? */
+  dentro(p, folga) { for (const v of this.formas()) { va.copy(p).sub(v.c).applyQuaternion(qc.copy(v.q).invert()); if ((va.x / (v.r[0] + folga)) ** 2 + (va.y / (v.r[1] + folga)) ** 2 + (va.z / (v.r[2] + folga)) ** 2 < 1) return true; } return false; }
+  /** Empurra um ponto para fora do próprio corpo. */
+  desvia(p, folga) { for (const v of this.formas()) { va.copy(p).sub(v.c).applyQuaternion(qc.copy(v.q).invert()); const k = Math.sqrt((va.x / (v.r[0] + folga)) ** 2 + (va.y / (v.r[1] + folga)) ** 2 + (va.z / (v.r[2] + folga)) ** 2); if (k < 1 && k > 0.02) p.copy(va.divideScalar(k).applyQuaternion(v.q)).add(v.c); } }
+  formas() {
+    const F = this.f ??= Object.entries(this.volume).map(([n, [osso, r, c]]) => ({ n, osso, r, c0: V(...c).sub(this.r[osso]), c: V(), q: this.W[osso] })); for (const f of F) f.c.copy(f.c0).applyQuaternion(f.q).add(this.P[f.osso]); return F;
+  }
+  /** Giro local de cada osso, no mesmo formato das poses por ângulo (nos eixos do personagem). */
+  local(n, out) { const p = PAI[n]; return p ? out.copy(this.W[p]).invert().multiply(this.W[n]) : out.copy(this.W[n]); }
+}
+export const RESOLVIDOS = ['Hips', ...Object.keys(PAI)];
+const qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), qf = { Left: new T.Quaternion(), Right: new T.Quaternion() }, vc = V(), vd = V(), ve = V(), vf = V(), vg = V(), vh = V(), vi = V(), vj = V();
+
+// ---------- passada ----------
+/** Escreve em `c` a corrida ou a caminhada na direção `ang` (em relação à frente). O pé apoiado anda para trás exatamente na velocidade do corpo: não escorrega.
+ *  e = { curta, longa (passada, em pernas), apoio (parte do ciclo no chão), alto (altura do pé), joelho, base (largura), agacha, tronco (inclinação), quica, rebola, gira } */
+export function passada(c, sk, e, { passo, ang, fase, corre, guarda }) {
+  const fr = Math.cos(ang), la = Math.sin(ang), lado = Math.abs(la), giroB = limita(Math.atan2(la, Math.abs(fr) + 0.55) / RAD * 0.62 * (2 * suave((fr + 0.6) / 0.7) - 1), -46, 46) * (0.35 + 0.65 * corre);
+  const apoio = mistura(0.62, e.apoio ?? 0.4, corre) * (1 - 0.12 * lado), anda = passo * apoio; // quanto o pé apoiado percorre
+  const dx = la, dz = fr, tras = 2 * Math.PI, ph = fase / tras, sobe = (e.quica ?? 0.05) * mistura(0.45, 1, corre);
+  for (const [k, s, d] of [['E', 1, 0], ['D', -1, 0.5]]) {
+    const u = (ph + d + (lado > 0.6 ? (s * la > 0 ? 0.06 : -0.06) : 0) + 1) % 1; let p, y = 0, i;
+    if (u < apoio) { const x = u / apoio; p = 0.5 - x; i = x < 0.16 ? -(e.calcanhar ?? 14) * (1 - x / 0.16) * Math.max(0, fr) : x > 0.62 ? 46 * ((x - 0.62) / 0.38) ** 1.4 * mistura(0.7, 1, corre) : 0; }
+    else { const x = (u - apoio) / (1 - apoio), q = suave(x); p = -0.5 + q * 1.06 - 0.06 * suave((x - 0.8) / 0.2); y = (e.alto ?? 0.3) * mistura(0.36, 1, corre) * Math.sin(Math.PI * x ** 0.8) * (fr < -0.2 ? 0.6 : 1); i = mistura(46 * mistura(0.7, 1, corre), -(e.calcanhar ?? 14) * Math.max(0, fr), suave(x * 1.25)) + 18 * corre * Math.sin(Math.PI * x) * Math.max(0, fr); }
+    const lx = p * anda * dx, lz = p * anda * dz; c[I[k + 'w']] = 0; c[I[k + 'x']] = (e.base ?? 0.02) * (1 + 0.6 * lado) + s * lx; c[I[k + 'z']] = lz - 0.02; c[I[k + 'y']] = y; c[I[k + 'p']] = i; c[I[k + 'a']] = s * giroB + 8 * (1 - corre); c[I[k + 'j']] = e.joelho ?? 4;
+  }
+  // bacia: baixa no apoio, sobe no impulso; balança para o pé que pisa e gira com a perna que avança
+  const onda = Math.cos(ph * 2 * tras - apoio * tras), sw = Math.sin(ph * tras + apoio * Math.PI * 0.5);
+  c[I.qy] = (e.agacha ?? 0.9) - 0.03 * corre - sobe * onda * 0.5; c[I.qx] = sw * (e.rebola ?? 0.02); c[I.qz] = 0.03 * corre * fr;
+  const g = Math.cos(ph * tras) * mistura(6, e.gira ?? 13, corre) * fr;
+  c[I.qi] = mistura(2, (e.tronco ?? 16) * 0.35, corre) * fr; c[I.qg] = giroB - g; c[I.qt] = -la * 5 * corre + sw * (e.quadril ?? 3);
+  const ti = mistura(3, (e.tronco ?? 16) * 0.65, corre) * fr; c[I.ti] = mistura(ti, guarda[I.ti] + ti * 0.6, 1 - corre); c[I.tg] = -giroB * (1 - corre * 0.35 * Math.max(0, fr)) + g * 1.9; c[I.tt] = -la * 5 * corre - sw * (e.quadril ?? 3) * 0.8;
+  return { g, sw, ph };
+}
+
+// ---------- molas ----------
+/** Molas somadas aos canais: tranco de quem apanha, peso da aterrissagem, sobra do golpe pesado. */
+export class Molas {
+  constructor() { this.x = new Float32Array(N); this.v = new Float32Array(N); this.ativa = 0; }
+  chuta(n, v) { this.v[I[n]] += v; this.ativa = 1; }
+  passo(dt, c, f = 3.4, z = 0.36) {
+    if (!this.ativa) return; const w = 2 * Math.PI * f, n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; let e = 0;
+    for (let i = 0; i < N; i++) { let x = this.x[i], v = this.v[i]; if (!x && !v) continue; for (let k = 0; k < n; k++) { v += (-w * w * x - 2 * z * w * v) * h; x += v * h; } if (Math.abs(x) + Math.abs(v) * 0.02 < 1e-3) x = v = 0; this.x[i] = x; this.v[i] = v; c[i] += x; e += Math.abs(x) + Math.abs(v); }
+    if (!e) this.ativa = 0;
+  }
+  zera() { this.x.fill(0); this.v.fill(0); this.ativa = 0; }
+}
+/** Emenda sem corte: quando a animação muda, a diferença para a pose anterior (e a velocidade dela) se desfaz numa mola curta. O corpo nunca pula de uma pose para outra. */
+export class Emenda {
+  constructor() { this.x = new Float32Array(N); this.v = new Float32Array(N); this.w = 20; this.saida = new Float32Array(N); this.vel = new Float32Array(N); this.pronto = false; }
+  /** `alvo`: canais da animação nova neste instante. */
+  troca(alvo, w) { if (!this.pronto) return; for (let i = 0; i < N; i++) { this.x[i] = this.saida[i] - alvo[i]; this.v[i] = this.vel[i] * 0.6; } this.w = w; }
+  passo(dt, c) {
+    const w = this.w, z = 0.86, ex = Math.exp(-z * w * dt), wd = w * Math.sqrt(1 - z * z), co = Math.cos(wd * dt), si = Math.sin(wd * dt);
+    for (let i = 0; i < N; i++) { const x = this.x[i], v = this.v[i]; if (x || v) { const b = (v + z * w * x) / wd, nx = ex * (x * co + b * si), nv = ex * (v * co - (w * w * x + z * w * v) / wd * si); this.x[i] = Math.abs(nx) + Math.abs(nv) * 0.01 < 1e-4 ? 0 : nx; this.v[i] = this.x[i] ? nv : 0; c[i] += this.x[i]; } this.vel[i] = this.pronto && dt > 1e-5 ? limita((c[i] - this.saida[i]) / dt, -1200, 1200) : 0; this.saida[i] = c[i]; }
+    this.pronto = true;
+  }
+  zera() { this.x.fill(0); this.v.fill(0); this.vel.fill(0); this.pronto = false; }
+}
+
+// ---------- pés ----------
+/** Mantém cada pé onde pisou. Se o corpo sai de cima dele, dá um passo curto até o lugar certo, um pé de cada vez. */
+export class Pes {
+  constructor() { this.p = { Left: this.novo(), Right: this.novo() }; this.pisou = null; }
+  novo() { return { x: 0, z: 0, a: 0, y: 0, t: 1, T: 0.16, de: [0, 0, 0], livre: 1, on: false }; }
+  zera() { for (const l of ['Left', 'Right']) Object.assign(this.p[l], this.novo()); }
+  /** `quer`: { Left: { x, z, a, livre }, … } no mundo. `limite`: distância que dispara o passo. `T`: duração do passo. */
+  passo(dt, quer, { limite, T, alto = 0.1 }) {
+    this.pisou = null;
+    for (const l of ['Left', 'Right']) {
+      const f = this.p[l], q = quer[l], o = this.p[l === 'Left' ? 'Right' : 'Left'];
+      if (q.livre) { f.on = false; f.t = 1; f.y = 0; f.livre = Math.min(1, f.livre + dt * 14); f.x = q.x; f.z = q.z; f.a = q.a; continue; }
+      if (!f.on) { f.on = true; f.x = q.x; f.z = q.z; f.a = q.a; f.livre = 0; f.t = 1; this.pisou = l; }
+      f.livre = Math.max(0, f.livre - dt * 10); const da = Math.atan2(Math.sin((q.a - f.a) * RAD), Math.cos((q.a - f.a) * RAD)) / RAD, err = Math.hypot(q.x - f.x, q.z - f.z);
+      if (f.t >= 1 && (err > limite || Math.abs(da) > 32) && (o.t >= 1 || o.t > 0.7 || err > limite * 3)) { f.t = 0; f.T = T * limita(0.7 + err * 0.5, 0.75, 1.3); f.de = [f.x, f.z, f.a]; f.alto = alto * limita(0.4 + err, 0.5, 1.4); }
+      if (f.t < 1) { f.t = Math.min(1, f.t + dt / f.T); const k = suave(f.t), dd = Math.atan2(Math.sin((q.a - f.de[2]) * RAD), Math.cos((q.a - f.de[2]) * RAD)) / RAD; f.x = mistura(f.de[0], q.x, k); f.z = mistura(f.de[1], q.z, k); f.a = f.de[2] + dd * k; f.y = f.alto * Math.sin(Math.PI * f.t); if (f.t >= 1) { f.y = 0; this.pisou = l; } } else f.y = 0;
+    }
+  }
+}
+export const ehBaixo = (i) => BAIXO[i];

@@ -1,0 +1,119 @@
+// O que todos os corpos sabem fazer: cair, levantar, apanhar, pular e correr. Cada lutador troca o que tiver de próprio.
+// As poses estão no formato de `pose` em ../motor.js: bacia, tronco, mãos e pés em medidas do corpo.
+import { pose, vetor, curvas, I, CANAIS } from '../motor.js';
+
+/** Um golpe em fases: 0 a 1 = preparação, 1 a 2 = impacto, 2 a 3 = retorno. O primeiro quadro-chave a partir da fase 1 é o do impacto. */
+export const fases = (op, ...quadros) => ({ ...op, fases: true, quadros });
+/** Uma ação em segundos. */
+export const cena = (dur, op, ...quadros) => ({ dur, ...op, quadros });
+
+const TAU = Math.PI * 2, sen = (x) => Math.sin(x * TAU);
+/** Braços da corrida: cada mão vai à frente com o pé do outro lado; na volta, ela para no quadril e o cotovelo é que vai para trás. */
+export const bracosDeCorrida = ({ frente = [-12, 6, 0.58, 14], tras = [44, -80, 0.6, 26] } = {}) => (c, gd, { solta, corre }) => {
+  if (solta < 0.01) { const b = gd.sw * 1.8; c[I.Lel] += b; c[I.Rel] -= b; return; }
+  for (const [l, s] of [['L', -1], ['R', 1]]) { const k = 0.5 + 0.5 * s * Math.cos(gd.ph * TAU), p = { g: 14, p: 0, f: 0.6, m: 1, s: 5 * k }; ['az', 'el', 'r', 'c'].forEach((n, i) => { p[n] = tras[i] + (frente[i] - tras[i]) * k; }); for (const n in p) c[I[l + n]] += (p[n] - c[I[l + n]]) * solta * corre; }
+};
+/** Respiração calma. `amp` em graus. */
+export const respiro = (ciclo, amp = 1) => (c, t, k) => { const o = sen(t / ciclo) * amp * k; c[I.ti] -= 1.4 * o; c[I.hi] += 0.8 * o; c[I.Ls] += 1.7 * o; c[I.Rs] += 1.7 * o; c[I.qy] += 0.004 * o; c[I.Lel] += 0.9 * o; c[I.Rel] += 0.9 * o; };
+
+/** Reações e movimentos básicos, escritos sobre a guarda `G` de cada um. */
+export const basicas = () => ({
+  dano: cena(0.36, {}, // a cabeça vira com o golpe e o tronco vai junto
+    [0, { q: [0, 0.88, -0.08], qr: [-6, -22, 0], t: [-16, 26, 6], c: [-14, 18, 10], olho: 0.35, L: [16, 6, 0.6, 40, 20], R: [6, -10, 0.55, 40, 20], pE: [0.06, 0.2, 0, 0, 8], pD: [0.1, -0.3, 34, 14, 10] }],
+    [0.14, { q: [0, 0.88, -0.1], qr: [-6, -18, 0], t: [-12, 30, 8], c: [-6, 14, 8], olho: 0.4, L: [20, -8, 0.62, 44, 20], R: [10, -20, 0.6, 44, 20], pE: [0.06, 0.16, 0, 0, 8], pD: [0.1, -0.36, 34, 10, 10] }], [0.36, {}]),
+  dano2: cena(0.36, {},
+    [0, { q: [0, 0.88, -0.08], qr: [-4, -34, 0], t: [-10, -28, -8], c: [-10, -22, -12], olho: 0.35, L: [8, -6, 0.55, 40, 20], R: [18, 4, 0.62, 44, 20], pE: [0.06, 0.2, 0, 0, 8], pD: [0.1, -0.3, 34, 14, 10] }],
+    [0.14, { q: [0, 0.88, -0.1], qr: [-4, -36, 0], t: [-6, -30, -8], c: [-4, -16, -8], olho: 0.4, L: [12, -18, 0.6, 44, 20], R: [20, -8, 0.62, 44, 20], pE: [0.06, 0.16, 0, 0, 8], pD: [0.1, -0.36, 34, 10, 10] }], [0.36, {}]),
+  danoBarriga: cena(0.36, {}, // dobra em cima do golpe e as mãos vêm para a barriga
+    [0, { q: [0, 0.84, -0.16], qr: [16, -16, 0], t: [30, 4, 0], c: [16, 0, 0], olho: 0.3, L: [-16, -34, 0.5, 50, 40], R: [-18, -38, 0.48, 50, 40], pE: [0.08, 0.12, 4, 0, 10], pD: [0.12, -0.34, 30, 22, 10] }],
+    [0.15, { q: [0, 0.8, -0.18], qr: [18, -16, 0], t: [34, 4, 0], c: [12, 0, 0], olho: 0.4, L: [-20, -42, 0.48, 50, 40], R: [-22, -44, 0.46, 50, 40], pE: [0.08, 0.1, 4, 0, 10], pD: [0.12, -0.36, 30, 18, 10] }], [0.36, {}]),
+  danoPerna: cena(0.36, {}, // a perna da frente falha e o corpo tomba para cima dela
+    [0, { q: [0.1, 0.74, -0.04], qr: [6, -20, 10], t: [16, 6, -14], c: [6, 0, -4], olho: 0.6, L: [36, -30, 0.7, 40, 20], R: [30, -4, 0.66, 40, 20], pE: [0.1, 0.12, -10, 34, -14], pD: [0.14, -0.3, 40, 0, 14] }],
+    [0.15, { q: [0.08, 0.72, -0.05], qr: [8, -20, 8], t: [18, 6, -10], c: [4, 0, -2], olho: 0.7, L: [30, -36, 0.7, 40, 20], R: [24, -14, 0.62, 40, 20], pE: [0.1, 0.1, -10, 26, -10], pD: [0.14, -0.3, 40, 0, 14] }], [0.36, {}]),
+  atordoado: cena(Infinity, { laco: [0.22, 1.42] }, // cambaleia: a cabeça pende e os pés procuram o equilíbrio
+    [0, { q: [0, 0.88, -0.1], qr: [-10, -10, 4], t: [-14, 12, 6], c: [-10, 10, 8], olho: 0, L: [30, -20, 0.8, 40, 20], R: [30, -10, 0.8, 40, 20], pE: [0.08, 0.16, 6, 0, 8], pD: [0.1, -0.24, 26, 10, 8] }],
+    [0.22, { q: [0.06, 0.84, 0.02], qr: [8, -8, 6], t: [18, 10, 8], c: [24, -6, 12], olho: 0, L: [18, -72, 0.9, 30, 10], R: [16, -70, 0.88, 30, 10], mL: 0.5, mR: 0.5, pE: [0.1, 0.12, 8, 0, 8], pD: [0.08, -0.16, 22, 16, 8] }],
+    [0.62, { q: [0, 0.8, -0.05], qr: [6, 4, 0], t: [24, -4, 0], c: [30, 6, 0], olho: 0, L: [10, -74, 0.92, 30, 10], R: [12, -66, 0.9, 30, 10], mL: 0.5, mR: 0.5, pE: [0.1, 0.12, 8, 8, 8], pD: [0.08, -0.16, 22, 6, 8] }],
+    [0.92, { q: [-0.07, 0.84, 0.01], qr: [8, 10, -6], t: [18, -12, -8], c: [24, 8, -12], olho: 0, L: [16, -68, 0.88, 30, 10], R: [20, -72, 0.9, 30, 10], mL: 0.5, mR: 0.5, pE: [0.1, 0.12, 8, 16, 8], pD: [0.08, -0.16, 22, 0, 8] }],
+    [1.42, { q: [0.06, 0.84, 0.02], qr: [8, -8, 6], t: [18, 10, 8], c: [24, -6, 12], olho: 0, L: [18, -72, 0.9, 30, 10], R: [16, -70, 0.88, 30, 10], mL: 0.5, mR: 0.5, pE: [0.1, 0.12, 8, 0, 8], pD: [0.08, -0.16, 22, 16, 8] }]),
+  voo: cena(Infinity, { laco: [0.18, 0.98], solto: true, rapido: 26 }, // lançado para o alto: o peito vai primeiro, braços e pernas ficam para trás
+    [0, { q: [0, 0.8, 0], qr: [-24, 0, 0], t: [-18, 0, 0], c: [-24, 0, 0], olho: 0, L: [24, -30, 0.8, 30, 10], R: [24, -30, 0.8, 30, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [8, -46, 0.82], ponta: 40 }, pD: { ar: [8, -62, 0.74], ponta: 40 } }],
+    [0.18, { q: [0, 0.7, 0], qr: [-58, 8, 6], t: [-20, 4, 4], c: [-26, 0, 0], olho: 0, L: [46, 24, 0.85, 40, 10], R: [54, 6, 0.8, 40, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [10, -8, 0.84], ponta: 40 }, pD: { ar: [10, -34, 0.72], ponta: 40 } }],
+    [0.58, { q: [0, 0.7, 0], qr: [-70, -8, -6], t: [-14, -4, -4], c: [-20, 0, 0], olho: 0, L: [58, 8, 0.8, 40, 10], R: [44, 28, 0.86, 40, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [10, -28, 0.7], ponta: 40 }, pD: { ar: [10, -4, 0.85], ponta: 40 } }],
+    [0.98, { q: [0, 0.7, 0], qr: [-58, 8, 6], t: [-20, 4, 4], c: [-26, 0, 0], olho: 0, L: [46, 24, 0.85, 40, 10], R: [54, 6, 0.8, 40, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [10, -8, 0.84], ponta: 40 }, pD: { ar: [10, -34, 0.72], ponta: 40 } }]),
+  tombo: cena(0.95, { bate: 0.22, solto: true, rapido: 24 }, ...CAIDO, // cai de costas, rola sobre os ombros e se levanta pelo agachamento
+    [0.52, { q: [0, 0.16, -0.16], qr: [-112, 0, 0], t: [26, 0, 0], c: [22, 0, 0], olho: 0, L: [70, -50, 0.8, 30, 60], R: [70, -50, 0.8, 30, 60], fL: 1, fR: 1, pE: { ar: [8, 74, 0.42], ponta: 30, j: 12 }, pD: { ar: [8, 78, 0.44], ponta: 30, j: 12 } }],
+    [0.68, { q: [0, 0.3, -0.06], qr: [-38, 0, 0], t: [30, 0, 0], c: [10, 0, 0], olho: 0.6, L: [40, -44, 0.86, 30, 60], R: [40, -44, 0.86, 30, 60], pE: { ar: [6, -14, 0.52], ponta: 0, j: 14 }, pD: { ar: [8, -26, 0.5], ponta: 0, j: 14 } }],
+    [0.8, { q: [0, 0.52, 0.04], qr: [18, -14, 0], t: [26, 4, 0], L: [4, -34, 0.7, 40, 40], R: [0, -36, 0.66, 40, 40], pE: [0.1, 0.2, 6, 0, 16], pD: [0.12, -0.22, 34, 34, 16] }],
+    [0.95, {}]),
+  queda: cena(Infinity, { solto: true, rapido: 20 }, ...CAIDO,
+    [0.62, { q: [0, 0.02, -0.16], qr: [-88, 4, 0], t: [2, 2, 0], c: [-4, 22, 0], olho: 0, L: [62, -34, 0.9, 20, 10], R: [84, -10, 0.86, 20, 10], fL: 1, fR: 1, mL: 0.35, mR: 0.35, pE: { ar: [12, -5, 0.97], ponta: 38, j: 26 }, pD: { ar: [8, 12, 0.72], ponta: 14, j: 18 } }]),
+  preso: cena(1.2, { solto: true }, // agarrado: o corpo cede e as mãos tentam soltar
+    [0, { q: [0, 0.92, 0], qr: [-6, 0, 0], t: [-14, 0, 0], c: [-14, 0, 0], olho: 0.4, L: [6, -8, 0.6, 50, 20], R: [6, -8, 0.6, 50, 20], mL: 0.3, mR: 0.3, pE: [0.06, 0.1, 6, 20, 8], pD: [0.08, -0.16, 20, 30, 8] }],
+    [0.3, { q: [0, 0.9, -0.04], qr: [-10, 6, 0], t: [-18, 8, 0], c: [-10, 8, 6], olho: 0.4, L: [-6, 14, 0.5, 60, 20], R: [-4, 8, 0.5, 60, 20], mL: 0.3, mR: 0.3, pE: [0.06, 0.12, 6, 34, 8], pD: [0.08, -0.12, 20, 34, 8] }], [1.2, { q: [0, 0.9, -0.04], qr: [-10, -4, 0], t: [-18, -6, 0], c: [-10, -8, -4], olho: 0.4, L: [-4, 10, 0.5, 60, 20], R: [-8, 16, 0.5, 60, 20], mL: 0.3, mR: 0.3, pE: [0.06, 0.12, 6, 30, 8], pD: [0.08, -0.12, 20, 34, 8] }]),
+  carregado: cena(1.2, { solto: true, rapido: 18 }, // erguido acima da cabeça de quem o agarrou: deitado no ar, a bacia é o centro
+    [0, { q: [0, 0.6, 0], qr: [-30, 0, 0], t: [-10, 0, 0], c: [-20, 0, 0], olho: 0, L: [40, 10, 0.8, 30, 10], R: [40, 10, 0.8, 30, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [8, -40, 0.8], ponta: 30 }, pD: { ar: [8, -54, 0.76], ponta: 30 } }],
+    [0.2, { q: [0, 0, 0], qr: [-92, 0, 0], t: [-24, 0, 0], c: [-26, 0, 0], olho: 0, L: [70, 40, 0.88, 30, 10], R: [60, 50, 0.84, 30, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [8, -16, 0.84], ponta: 30 }, pD: { ar: [12, -34, 0.7], ponta: 30 } }],
+    [0.6, { q: [0, 0, 0], qr: [-96, 0, 0], t: [-20, 0, 0], c: [-20, 0, 0], olho: 0, L: [50, 56, 0.84, 30, 10], R: [74, 36, 0.9, 30, 10], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [10, -36, 0.7], ponta: 30 }, pD: { ar: [8, -14, 0.86], ponta: 30 } }]),
+  agarrar: cena(0.5, { acerto: [0.12, 0.24], membro: 'Ambos', alvo: 'ombros' }, // entra com as duas mãos abertas, na altura dos ombros dele
+    [0, { q: [0, 0.84, -0.04], qr: [6, -10, 0], t: [10, 0, 0], L: [10, -10, 0.6, 50, 50], R: [10, -10, 0.6, 50, 50], mL: 0.1, mR: 0.1 }],
+    [0.12, { q: [0, 0.82, 0.14], qr: [12, 0, 0], t: [16, 0, 0], L: [-6, 4, 0.96, 50, 60], R: [-6, 4, 0.96, 50, 60], mL: 0.1, mR: 0.1, pE: [0.06, 0.4, 0, 0, 8], pD: [0.08, -0.3, 24, 34, 8] }, 1],
+    [0.26, { q: [0, 0.82, 0.14], qr: [12, 0, 0], t: [18, 0, 0], L: [-8, 2, 0.9, 50, 60], R: [-8, 2, 0.9, 50, 60], mL: 0.7, mR: 0.7, pE: [0.06, 0.4, 0, 0, 8], pD: [0.08, -0.3, 24, 30, 8] }], [0.5, {}]),
+  arremessar: cena(0.98, { solta: 0.56 }, // agacha, põe o rival nas costas das mãos, sobe com as pernas e o joga para a frente
+    [0, { q: [0, 0.82, 0.12], qr: [12, 0, 0], t: [18, 0, 0], L: [-8, 0, 0.86, 50, 60], R: [-8, 0, 0.86, 50, 60], mL: 0.7, mR: 0.7, pE: [0.1, 0.3, 4, 0, 14], pD: [0.12, -0.24, 26, 20, 14] }],
+    [0.1, { q: [0, 0.64, 0.06], qr: [10, 0, 0], t: [16, 0, 0], L: [-4, -8, 0.7, 40, -30], R: [-4, -8, 0.7, 40, -30], mL: 0.3, mR: 0.3, pE: [0.12, 0.26, 8, 0, 18], pD: [0.14, -0.2, 28, 12, 18] }],
+    [0.26, { q: [0, 0.96, 0], qr: [-2, 0, 0], t: [-6, 0, 0], c: [-8, 0, 0], olho: 0.4, L: [0, 78, 0.92, 40, -70], R: [0, 78, 0.92, 40, -70], mL: 0.1, mR: 0.1, pE: [0.12, 0.2, 8, 0, 10], pD: [0.14, -0.18, 28, 6, 10] }],
+    [0.4, { q: [0, 0.86, -0.1], qr: [-8, 0, 0], t: [-12, 0, 0], c: [0, 0, 0], olho: 0.4, L: [0, 88, 0.8, 50, -70], R: [0, 88, 0.8, 50, -70], mL: 0.1, mR: 0.1, pE: [0.12, 0.24, 8, 0, 14], pD: [0.14, -0.22, 28, 0, 14] }],
+    [0.56, { q: [0, 0.82, 0.16], qr: [16, 0, 0], t: [26, 0, 0], c: [-6, 0, 0], L: [-4, 16, 0.96, 50, 60], R: [-4, 16, 0.96, 50, 60], mL: 0.1, mR: 0.1, pE: [0.1, 0.42, 4, 0, 14], pD: [0.12, -0.26, 20, 44, 10] }, 1],
+    [0.7, { q: [0, 0.76, 0.18], qr: [22, 0, 0], t: [32, 0, 0], c: [-10, 0, 0], L: [0, -26, 0.9, 50, 60], R: [0, -26, 0.9, 50, 60], mL: 0.2, mR: 0.2, pE: [0.1, 0.42, 4, 0, 14], pD: [0.12, -0.26, 20, 44, 10] }], [0.98, {}]),
+  defesa: cena(Infinity, { anda: true, rapido: 45 }, [0, { q: [0, 0.82, -0.06], qr: [8, -16, 0], t: [16, 4, 0], c: [8, 0, 0], L: [-20, 40, 0.46, 6, 20], R: [-20, 40, 0.44, 6, 20], sL: 8, sR: 8, pE: [0.08, 0.2, 2, 0, 8], pD: [0.12, -0.24, 30, 6, 12] }]),
+  esquiva: cena(0.32, { solto: true, rapido: 40 }, // o corpo vai na frente, rente ao chão
+    [0, { q: [0, 0.68, 0.1], qr: [26, 0, 0], t: [26, 0, 0], c: [-10, 0, 0], L: [40, -50, 0.7, 40, 20], R: [150, -34, 0.8, 40, 20], pE: { ar: [4, -34, 0.76], ponta: 10 }, pD: { ar: [170, -46, 0.95], ponta: 40 } }],
+    [0.2, { q: [0, 0.7, 0.06], qr: [24, -8, 0], t: [22, 0, 0], L: [10, -30, 0.6, 40, 20], R: [90, -40, 0.7, 40, 20], pE: [0.06, 0.3, 0, 0, 10], pD: { ar: [172, -50, 0.92], ponta: 40 } }], [0.32, { q: [0, 0.8, 0], qr: [12, -18, 0] }]),
+  esquivaTras: cena(0.32, { solto: true, rapido: 40 }, // salto curto para trás, sem tirar os olhos do rival
+    [0, { q: [0, 0.8, -0.06], qr: [-8, -14, 0], t: [22, 4, 0], c: [-4, 0, 0], L: [-4, 6, 0.62, 30, 30], R: [-6, 4, 0.55, 30, 30], pE: { ar: [2, -66, 0.9], ponta: 30 }, pD: { ar: [172, -62, 0.84], ponta: 30 } }],
+    [0.22, { q: [0, 0.74, -0.06], qr: [6, -20, 0], t: [20, 4, 0], pE: [0.05, 0.3, 0, 18, 8], pD: [0.1, -0.3, 40, 24, 12] }], [0.32, { q: [0, 0.82, -0.02], qr: [6, -26, 0] }]),
+});
+// do golpe até as costas no chão: a bacia cai para trás, as costas batem e as pernas sobem com o tranco
+const CAIDO = [
+  [0, { q: [0, 0.8, -0.1], qr: [-26, 0, 0], t: [-16, 6, 0], c: [-22, 6, 0], olho: 0, L: [30, 10, 0.8, 40, 10], R: [40, -4, 0.8, 40, 10], mL: 0.3, mR: 0.3, pE: { ar: [6, -50, 0.86], ponta: 10 }, pD: { ar: [8, -64, 0.8], ponta: 10 } }],
+  [0.12, { q: [0, 0.46, -0.24], qr: [-62, 0, 0], t: [-6, 4, 0], c: [-4, 0, 0], olho: 0, L: [60, -10, 0.85, 40, 20], R: [70, -20, 0.85, 40, 20], fL: 1, fR: 1, mL: 0.3, mR: 0.3, pE: { ar: [6, 2, 0.88], ponta: 20 }, pD: { ar: [8, -14, 0.8], ponta: 20 } }],
+  [0.22, { q: [0, 0.02, -0.22], qr: [-86, 0, 0], t: [4, 2, 0], c: [16, 0, 0], olho: 0, L: [80, -20, 0.92, 20, 60], R: [84, -30, 0.92, 20, 60], fL: 1, fR: 1, mL: 0.2, mR: 0.2, pE: { ar: [8, 40, 0.84], ponta: 30 }, pD: { ar: [10, 28, 0.78], ponta: 30 } }, 1],
+  [0.36, { q: [0, 0.02, -0.18], qr: [-88, 2, 0], t: [2, 2, 0], c: [2, 8, 0], olho: 0, L: [74, -30, 0.9, 20, 60], R: [80, -24, 0.88, 20, 60], fL: 1, fR: 1, mL: 0.3, mR: 0.3, pE: { ar: [10, 6, 0.9], ponta: 34, j: 14 }, pD: { ar: [8, 16, 0.7], ponta: 14, j: 14 } }],
+];
+const AR = {
+  sobe: { q: [0, 0.9, 0], qr: [4, -14, 0], t: [4, 6, 0], L: [16, 10, 0.7, 50, 30], R: [40, -30, 0.7, 50, 30], pE: { ar: [4, -28, 0.62], ponta: 24 }, pD: { ar: [172, -74, 0.86], ponta: 40 } },
+  desce: { q: [0, 0.88, 0], qr: [8, -12, 0], t: [10, 4, 0], L: [56, 10, 0.75, 60, 30], R: [66, 14, 0.75, 60, 30], pE: { ar: [4, -58, 0.8], ponta: 16 }, pD: { ar: [176, -84, 0.82], ponta: 20 } },
+};
+const VITORIA = cena(Infinity, {}, [0, { q: [0, 0.9, 0], qr: [4, -6, 0], t: [10, 0, 0], R: [-6, -20, 0.5, 40, 20] }], [0.4, { q: [0, 0.98, 0], qr: [-3, -8, 0], t: [-6, 4, 0], c: [-6, 0, 0], olho: 0, L: [34, -60, 0.6, 60, 20], R: [10, 78, 0.94, 20, 0], pE: [0.06, 0.04, 14, 0, 4], pD: [0.08, -0.08, 26, 0, 4] }]);
+
+/** Coloca a animação `a` nos quadros [S, A, R] do golpe (60 por segundo): preparação, impacto e retorno. */
+export function cronometra(a, [S, A, R]) {
+  const s = S / 60, i = A / 60, r = R / 60, [t0, t1] = a.acerto || [1, 2], fim = a.dur, k = a.fases ? (x) => x : (t) => (t <= t0 ? t / t0 : t <= t1 ? 1 + (t - t0) / (t1 - t0) : 2 + (t - t1) / (fim - t1));
+  const t = (x) => (x <= 1 ? x * s : x <= 2 ? s + (x - 1) * i : s + i + (x - 2) * r);
+  return { ...a, quadros: a.quadros.map(([x, p, q]) => [t(k(x)), p, q]), acerto: [s, s + i], dur: s + i + r, encadeia: s + i + r * 0.36, livre: s + i + r * 0.74, cronometrado: true, ...(a.mortal && { janela: a.janela.map(t) }) };
+}
+/** Cadeia cinética: em segundos, quanto cada parte se adianta (−) ou se atrasa (+). O pé pisa, o quadril gira, o tronco vai atrás e o punho chega por último. */
+const cadeia = (a) => { const k = Math.min(1, a.acerto[0] / 0.16), m = a.membro, r = { pes: -0.03 * k, quadril: -0.024 * k, tronco: -0.012 * k, cabeca: 0, Left: 0.016 * k, Right: 0.016 * k }; if (m === 'Left' || m === 'Ambos') r.Left = 0; if (m === 'Right' || m === 'Ambos') r.Right = 0; if (m === 'Pe') { r.pes = 0; r.quadril = -0.016 * k; } return r; };
+
+/** Prepara todas as ações de um lutador. `e` é o arquivo dele nesta pasta; `kit`, as sequências em ../golpes.js. */
+export function criarAcoes(e, kit) {
+  const G = { ...pose({ c: [0, 0, 0], olho: 1, fL: 0, fR: 0, sL: 0, sR: 0, mL: 1, mR: 1 }), ...pose(e.guarda) }, comuns = { ...basicas(), vitoria: VITORIA }, lib = { ...comuns, ...e.acoes }, a = {};
+  // quem tem escudo no braço esquerdo nunca aponta o antebraço para cima: a ponta do escudo bateria no rosto
+  if (e.escudo) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, Array.isArray(p.L) ? { ...p, L: [p.L[0], Math.min(p.L[1], -30), p.L[2], Math.max(p.L[3], 110), 10] } : p, s]) };
+  // garras e mãos que não fecham por inteiro mantêm a abertura delas
+  if (e.guarda.mL !== undefined) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, e.guarda.mL), mR: Math.min(p.mR ?? 1, e.guarda.mR) }, s]) };
+  const pronta = (q) => {
+    if (!q.quadros) return q; let ks = q.quadros; if (q.cronometrado && !ks.some((k) => k[2])) { const i = ks.findIndex((k) => k[0] >= q.acerto[0] - 1e-4); ks = ks.map((k, j) => (j === i ? [k[0], k[1], 1] : k)); }
+    const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, pose(p), s]), G), atraso: q.cronometrado ? cadeia(q) : null };
+  };
+  for (const [n, q] of Object.entries(lib)) if (!q.fases) a[n] = pronta(q);
+  const faz = (m, extra = {}) => { const base = lib[m.anim]; if (!base) throw new Error('sem animação: ' + m.anim); return pronta({ ...cronometra(base, m.saq), ...m, ...extra, forte: !!(m.derruba || m.lanca || m.parede || m.quebra || m.tonteia || base.forte) }); };
+  for (const [via, m] of Object.entries(kit)) if (/^[SC]+$/.test(via)) a[(via.at(-1) === 'S' ? 'soco_' : 'chute_') + via] = faz(m, { via });
+  kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));
+  const vet = (p) => vetor({ ...G, ...pose(p) }); a.guarda = vetor(G); a.parado = vet(e.parado); a.sobe = vet({ ...AR.sobe, ...e.sobe }); a.desce = vet({ ...AR.desce, ...e.desce });
+  a.pose ??= { dur: Infinity, curva: curvas([[0, pose(e.pose || e.parado)]], G) };
+  a.estilo = { escudo: e.escudo, ponta: e.ponta, passada: { curta: 1.5, longa: 2.5, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1 };
+  return a;
+}
+export { CANAIS };
