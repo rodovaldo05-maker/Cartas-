@@ -205,7 +205,7 @@ function tinta(m, zona, c) {
         #ifdef USE_MAP
         outgoingLight=mix(outgoingLight,vec3(1.35,.4,.06),.85*uAceso*eJunta);
         #endif
-        outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${pedra ? '.8*topo' : '(.3+.7*topo)'};
+        outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${mix ? '.8*topo*(1.-.7*vMix.y)' : pedra ? '.8*topo' : '(.3+.7*topo)'}; // a carne do Séptico é fosca: quase não pega a luz de contorno
         #include <opaque_fragment>`);
   };
   r.customProgramCacheKey = () => 'tinta' + rosto + pedra + mix; // o texto do shader muda com `rosto` e com a pedra

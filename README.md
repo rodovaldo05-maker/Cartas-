@@ -180,6 +180,7 @@ Vale para tudo o que for criado neste jogo:
 | `scripts/montar-bruto.mjs` | junta o Bruto, o equipamento e o esqueleto em `assets/personagem/personagem-bruto.glb` |
 | `scripts/corpo-septico.mjs` | corpo do Séptico, traçado sobre a folha de quatro vistas: músculos, carapaça, cristais e a garra |
 | `scripts/montar-septico.mjs` | junta o Séptico, o equipamento e o esqueleto em `assets/personagem/personagem-septico.glb` |
+| `scripts/recortes.mjs` | manchas de borda dura e riscos a tinta desenhados na superfície dos blocos (garra e pernas do Séptico) |
 | `scripts/kit-blocos.mjs`, `scripts/glb-blocos.mjs` | ferramentas comuns aos corpos: blocos, placas, facetas, pesos dos ossos e gravação do GLB |
 | `src/personagem/naturezas.js` | variantes: passiva, ativa, velocidade, animações próprias, cores e abas do guarda-roupa |
 | `src/personagem/boneco.js` | cel-shading, contorno, roupas e animações (`criarAcoes`) |

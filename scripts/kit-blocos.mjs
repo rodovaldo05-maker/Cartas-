@@ -59,9 +59,10 @@ export function porDedos(root, dedos) {
 
 /** Estado e ferramentas de um corpo. `COLUNA`: alturas em que o peso do tronco passa de um osso ao outro.
  *  `estado.zona` é a zona de cor das próximas peças. `estado.folha(p, pesos)`, quando existe, leva um ponto desenhado na pose da folha de referência para a pose T.
- *  `estado.mix(p)`, quando existe, dá a mistura de cores do vértice: [ácido, carne, tom (0,5 = neutro), poros], de 0 a 1. */
+ *  `estado.mix(p)`, quando existe, dá a mistura de cores do vértice: [ácido, carne, tom (0,5 = neutro), poros], de 0 a 1.
+ *  `estado.corta(tris)`, quando existe, recebe as faces de cada volume já com a mistura e devolve as que ficam: serve para recortar manchas de borda dura. */
 export function criarKit({ J, CX, troca, COLUNA }) {
-  const tris = [], estado = { zona: 'principal', folha: null, mix: null }; let volumes = 0;
+  const tris = [], estado = { zona: 'principal', folha: null, mix: null, corta: null }; let volumes = 0;
   const principal = (w) => [...w].sort((a, b) => b[1] - a[1])[0][0];
   const pesos = (t) => new Map(t.split(' ').map((q) => { const [n, x = 1] = q.split(':'); return [J['Left' + n] ?? J[n], +x]; }));
   const espelho = (v) => ({ ...v, p: V(2 * CX - v.p.x, v.p.y, v.p.z), w: new Map([...v.w].map(([j, x]) => [troca[j], x])) });
@@ -74,18 +75,18 @@ export function criarKit({ J, CX, troca, COLUNA }) {
 
   /** Guarda um volume fechado e, se for par, a cópia espelhada. */
   function guarda(peca, tag, novos, par) {
-    volumes++; if (estado.mix) novos = novos.map((t) => t.map((v) => (v.mix ? v : { ...v, mix: estado.mix(v.p) }))); if (estado.folha) novos = novos.map((t) => t.map((v) => ({ ...v, p: estado.folha(v.p, v.w) })));
+    volumes++; if (estado.mix) novos = novos.map((t) => t.map((v) => (v.mix ? v : { ...v, mix: estado.mix(v.p) }))); if (estado.corta) novos = estado.corta(novos); if (estado.folha) novos = novos.map((t) => t.map((v) => ({ ...v, p: estado.folha(v.p, v.w) })));
     for (const t of novos) { t.vol = volumes; t.osso = principal(t[0].w); t.peca = peca + (par ? 'E' : ''); t.tag = tag; t.zona = estado.zona; tris.push(t); }
     if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
   }
-  /** Volume entre anéis de pontos livres (x a partir do eixo do corpo). `uv` marca as arestas para a textura de linhas. */
+  /** Volume entre anéis de pontos livres (x a partir do eixo do corpo). `uv` marca as arestas para a textura de linhas; `u` é a coluna do anel, usada nos recortes. */
   function loft(peca, tag, aneis, { par = true } = {}) {
-    const g = aneis.map(([pts, w]) => { const v = pts.map((q) => { const p = V(q.x + CX, q.y, q.z); return { p, w: peso(w, p) }; }), o = V(); v.forEach((q) => o.addScaledVector(q.p, 1 / v.length)); return { o, v }; });
+    const g = aneis.map(([pts, w]) => { const v = pts.map((q) => { const p = V(q.x + CX, q.y, q.z); return q.mix ? { p, w: peso(w, p), mix: q.mix } : { p, w: peso(w, p) }; }), o = V(); v.forEach((q) => o.addScaledVector(q.p, 1 / v.length)); return { o, v }; });
     const novos = [], n = g[0].v.length;
-    const poe = (vs, uvs, dentro) => { let t = vs.map((v, i) => ({ ...v, uv: uvs[i] })); const f = t[1].p.clone().sub(t[0].p).cross(t[2].p.clone().sub(t[0].p)); if (f.lengthSq() < 1e-14) return; if (f.dot(t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3).sub(dentro)) < 0) t = t.reverse(); novos.push(t); };
+    const poe = (vs, uvs, dentro, k) => { let t = vs.map((v, i) => (k === undefined ? { ...v, uv: uvs[i] } : { ...v, uv: uvs[i], u: k + uvs[i][0] })); const f = t[1].p.clone().sub(t[0].p).cross(t[2].p.clone().sub(t[0].p)); if (f.lengthSq() < 1e-14) return; if (f.dot(t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3).sub(dentro)) < 0) t = t.reverse(); novos.push(t); };
     for (let i = 1; i < g.length; i++) for (let k = 0; k < n; k++) {
       const q = (k + 1) % n, a = g[i - 1].v[k], b = g[i - 1].v[q], c = g[i].v[q], d = g[i].v[k], m = g[i - 1].o.clone().lerp(g[i].o, 0.5);
-      poe([a, b, c], [[0, 0], [1, 0], [1, 1]], m); poe([a, c, d], [[0, 0], [1, 1], [0, 1]], m);
+      poe([a, b, c], [[0, 0], [1, 0], [1, 1]], m, k); poe([a, c, d], [[0, 0], [1, 1], [0, 1]], m, k);
     }
     for (const [e, viz] of [[g[0], g[1]], [g.at(-1), g.at(-2)]]) for (let k = 0; k < n; k++) poe([{ p: e.o, w: e.v[0].w }, e.v[k], e.v[(k + 1) % n]], [[0.5, 0.5], [0, 0], [1, 0]], viz.o);
     guarda(peca, tag, novos, par);
