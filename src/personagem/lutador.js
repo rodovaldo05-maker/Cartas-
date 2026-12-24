@@ -174,7 +174,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     /** Aparo: guarda erguida no instante do golpe. Não perde nada e o atacante fica aberto o bastante para o primeiro soco entrar. */
     apara(dir, p, hs) {
       const q = this.rival, G = this.nat.guarda; this.ganha(18); this.firmeza = Math.min(100, this.firmeza + 25); this.tBloq = 0; this.aoAparar?.(); som('apara'); fx.apara(p, dir.clone().negate(), G.cor || COR.energia); this.protege.apara(p, dir); this.b.carga = 1; para(Math.max(hs, 7)); treme(0.1); jogo.abalado = q; if (this.nat.frenesi) this.atica();
-      q.pedido = q.jato = q.vulto = q.salto = q.bote = q.investe = null; q.tDano = (G.folga + this.kit.S.saq[0]) * Q; q.tCadeia = 0; q.emp.addScaledVector(dir, -4); q.b.fazer('dano', limita(0.36 / q.tDano, 0.5, 1.6));
+      q.pedido = q.jato = q.vulto = q.salto = q.bote = q.investe = null; q.tDano = (G.folga + (G.some ?? this.kit.S.saq[0])) * Q; q.tCadeia = 0; q.emp.addScaledVector(dir, -4); q.b.fazer('dano', limita(0.36 / q.tDano, 0.5, 1.6));
       if (G.some) this.dissolve(q); if (G.contra) this.depois(5, () => { if (!this.travado && !q.morto) { this.defende = false; this.pedido = null; this.golpear('S'); } }); // a estocada sai na hora
       return 'aparou';
     }
@@ -183,7 +183,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       const T0 = this.nat.guarda.some; this.sumiu = T0 * Q; this.invuln = Math.max(this.invuln, (T0 + 6) * Q); this.defende = false; this.pedido = null; this.emp.set(0, 0, 0); fx.dissolve(this.b); som('petalas'); this.b.raiz.visible = false;
       this.depois(T0, () => {
         this.sumiu = 0; this.b.raiz.visible = true; if (this.morto || q.morto) return; const f = dirDe(q.b.raiz.rotation.y), a = this.p.clone(); this.p.copy(q.p).addScaledVector(f, -(1.3 + this.folga)).setY(0); const L = Math.hypot(this.p.x, this.p.z); if (L > RAIO) this.p.multiplyScalar(RAIO / L);
-        this.dir = Math.atan2(q.p.x - this.p.x, q.p.z - this.p.z); this.b.raiz.rotation.y = this.dir; this.v.set(0, 0, 0); this.b.soltar(); this.b.raiz.updateMatrixWorld(true); fx.correPetalas(a.setY(1.2), this.p.clone().setY(1.2)); fx.refaz(this.b); som('katana');
+        this.dir = Math.atan2(q.p.x - this.p.x, q.p.z - this.p.z); this.b.raiz.rotation.y = this.dir; this.v.set(0, 0, 0); this.b.zera(); this.b.raiz.updateMatrixWorld(true); fx.correPetalas(a.setY(1.2), this.p.clone().setY(1.2)); fx.refaz(this.b); som('katana');
       });
     }
     /** Desabrochar Carmesim: cada corte da katana deixa uma pétala no alvo; na quinta, todas explodem. */
@@ -353,7 +353,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
         if (t >= s) { solta(); o.p.copy(chao).setY(0); o.prende(); o.ferir(A, f, true, o.p.clone().add(V(0, 0.45, 0)), false, { hs: modo === 'giro' ? 8 : 6 }); if (o.acao === 'tombo') o.b.deita(); o.emp.multiplyScalar(0.7); if (modo === 'giro') { fx.pancada(o.p, 2.1, 'pedra'); fx.cratera(o.p, 1.6); treme(0.24); } else { fx.poeira(o.p, 12, 3.4); fx.anel(o.p, COR.golpe, 0.3, 1.9, 0.4, { chao: true }); } }
         return;
       }
-      o.p.copy(modo === 'volta' ? G.centro : this.p).addScaledVector(f, modo === 'volta' ? 0 : perto); o.p.y = 0; this.b.segura = modo === 'volta' ? null : { y: -0.1, k: 0.75 * suave(t / 0.08) }; const meio = o.p.clone().add(V(0, 1.35, 0)).addScaledVector(f, -0.3);
+      const fica = modo === 'volta' || modo === 'lotus'; o.p.copy(fica ? G.centro : this.p).addScaledVector(f, fica ? 0 : perto); o.p.y = 0; this.b.segura = fica ? null : { y: -0.1, k: 0.75 * suave(t / 0.08) }; const meio = o.p.clone().add(V(0, 1.35, 0)).addScaledVector(f, -0.3);
       if (modo === 'empala') { // atravessa, ergue na ponta da lança e arremessa por cima da cabeça
         const b = this.b, w = suave((t - 0.02) / 0.12), solto = 0.74; b.haste(ta, tb); const m = tc.copy(tb).lerp(ta, 0.2), h = td.copy(o.b.sk.P.Hips).applyAxisAngle(CIMA, o.dir); if (t > 0.1 && G.fase < 1) { G.fase = 1; o.b.fazer('carregado'); som('empala'); fx.impacto(tb.clone(), f, true, 'aco'); o.perde(A * 0.35); o.b.brilho = 1; para(5); jogo.abalado = o; }
         o.dir = Math.atan2(-f.x, -f.z); o.b.raiz.rotation.y = o.dir; o.p.copy(this.p).addScaledVector(f, perto + 0.8); if (t < solto) { m.sub(h); m.y = Math.max(0, m.y); o.p.lerp(m, w); G.de = o.p.clone(); } else { const k = limita((t - solto) / 0.1, 0, 1), chao = this.p.clone().addScaledVector(f, -2.3 - this.folga); o.p.lerpVectors(G.de, chao, k); o.p.y = G.de.y * (1 - k * k); }

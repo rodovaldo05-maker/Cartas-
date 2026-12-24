@@ -14,8 +14,9 @@ import automato from '../../assets/personagem/retratos/automato.webp';
 import laminar from '../../assets/personagem/retratos/laminar.webp';
 import lobisomem from '../../assets/personagem/retratos/lobisomem.webp';
 import imperial from '../../assets/personagem/retratos/imperial.webp';
+import lord from '../../assets/personagem/retratos/lord.webp';
 
-const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord: laminar }, IDS = Object.keys(NATUREZAS);
+const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord }, IDS = Object.keys(NATUREZAS);
 const $ = (s) => document.querySelector(s), copia = (o) => JSON.parse(JSON.stringify(o)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 /** Cria um elemento. Chaves com hífen e `role` viram atributos; o resto, propriedades. */
 const el = (nome, p = {}, ...filhos) => { const e = document.createElement(nome); for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) { if (k === 'class') e.className = v; else if (/-|role/.test(k)) e.setAttribute(k, v); else e[k] = v; } e.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false)); return e; };

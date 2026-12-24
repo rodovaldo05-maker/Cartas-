@@ -412,7 +412,7 @@ export class Boneco {
   gume(l, a, b) { if (this.lanca) { const m = this.ossos.Lanca.o.matrixWorld; a.copy(this.lanca.guarda).applyMatrix4(m); b.copy(this.lanca.ponta).applyMatrix4(m); return; } const f = this.fio[l], m = f.o.matrixWorld; a.copy(f.p[0]).applyMatrix4(m); b.copy(f.p[2]).applyMatrix4(m); }
   /** Boca de escapamento, no mundo: posição em `p` e sentido do vapor em `d`. */
   boca(b, p, d) { const m = b.o.matrixWorld; p.copy(b.p).applyMatrix4(m); d.copy(b.d).transformDirection(m); return p; }
-  osso(n, alvo) { return alvo.setFromMatrixPosition(this.ossos[n].o.matrixWorld); }
+  osso(n, alvo) { return alvo.setFromMatrixPosition((n === 'Lotus' ? this.lotus : this.ossos[n].o).matrixWorld); }
 }
 /** Corda de ossos: cada junta persegue, com mola própria, o lugar que teria se a corda fosse rígida. A ponta chega por último (3 a 5 quadros), não atravessa o chão e não entra no corpo.
  *  f: [molas da raiz, da ponta] em Hz · z: amortecimento · raio: distância do chão · prumo: 1 = pende para baixo, como uma corrente ·  ponta: comprimento do último osso, em relação ao penúltimo.

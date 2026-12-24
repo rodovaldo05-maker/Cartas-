@@ -211,6 +211,7 @@ export const NATUREZAS = {
     },
   },
   laminar: {
+    traje: 'Lâminas',
     nome: 'Laminar', apelido: 'Fio Carmesim', tipo: 'Corte · Velocidade', resumo: 'Esguio, com uma lâmina em cada antebraço.',
     passiva: ['Fio de Navalha', 'a cada 4 golpes sem perder o combo, ataca 15% mais rápido (até 2 vezes) e os cortes fazem sangrar.'],
     ativa: ['Dança Carmesim', 'atravessa o alvo com um corte em X e para às costas dele. De novo: gira e corta na volta. Mais uma vez: salta, crava as lâminas no chão, e o corte explode.'],
@@ -247,7 +248,7 @@ export const NATUREZAS = {
     efeitos: ['jardim'], icone: 'katana', carga: [COR.carmesim, '#ffd9d2'], brilho: [COR.carmesim, '#ff5a52', '#ffe9e4'], vida: 8100, mitiga: 0.08, custoH: 60, escala: [1, 0.88, 0.76, 0.65, 0.52, 0.42, 0.3], velocidade: 1.28, armadura: false, raio: 0.62, alcance: 0,
     haste: 0.24, // alcance a mais dos golpes com a katana
     petala: { max: 5, avisa: 4, dura: 9, dano: 0.05, trava: 16 }, // quantas explodem; a partir de quantas a flor do peito pulsa; segundos até caírem; parte da vida do alvo; quadros em que ele fica preso
-    jardim: { raio: 4.2, fecha: 9, saca: 20, passo: 6, guarda: 50, abre: 56, corte: 0.1, final: 0.45, flor: 2.6 }, // raio da tempestade; quadros de cada momento; parte do dano em cada corte e na flor
+    jardim: { raio: 4.2, fecha: 9, saca: 20, passo: 6, guarda: 46, abre: 58, corte: 0.1, final: 0.45, flor: 2.6 }, // raio da tempestade; quadros de cada momento; parte do dano em cada corte e na flor
     estilo: 'flor', guarda: { com: 'katana', reduz: 0.92, sobe: 6, aparo: 7, folga: 12, some: 6, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4.5, livre: 12, cancela: true, efeito: 'petalas' }, agarra: 'lotus', braco: 0.55, // `some`: quadros desfeito em pétalas depois do aparo
     fixos: ['katana', 'flor'], // a katana e a lótus fazem parte dele
     acoes: criarAcoes(lord_, KITS.lord),
