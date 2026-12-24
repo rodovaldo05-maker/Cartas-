@@ -6,6 +6,7 @@ import { criarLutador, limita, V, dirDe, difAng, amort, CUSTO, GOLPE } from './l
 import { NATUREZAS } from './naturezas.js';
 import { KITS, nomeDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
+import { ENFEITES } from './enfeites.js';
 import { criarEfeitos } from './efeitos.js';
 import glbOriginal from '../../assets/personagem/personagem-blocos.glb';
 import glbBruto from '../../assets/personagem/personagem-bruto.glb';
@@ -259,10 +260,11 @@ addEventListener('visibilitychange', () => { if (document.hidden && estado === '
 /** Os modelos vêm compactados (gzip). Navegador sem DecompressionStream abre pela biblioteca. */
 const abre = async (z) => carregarModelo(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
 const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, automato: glbAutomato, laminar: glbLaminar }).map(async ([id, g]) => [id, await abre(g)])));
+for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id]; for (const s in e) modelos[id].catalogo[s] = e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo })); }
 const Lutador = criarLutador({ cena, fx, som, jogo, modelos }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
 heroi.rival = rival; rival.rival = heroi; jogo.heroi = heroi;
 heroi.aoAcertar = () => { combo++; tCombo = TCOMBO; const c = $('#combo'); $('#cn').textContent = 'x' + combo; c.classList.toggle('on', combo > 1); c.classList.remove('bate'); void c.offsetWidth; c.classList.add('bate'); };
 heroi.semEnergia = () => { const e = $('.vida'); e.classList.remove('falta'); void e.offsetWidth; e.classList.add('falta'); };
 abrirMenu('Vença dois rounds contra o adversário ou treine os golpes sem revide.');
 requestAnimationFrame(quadro);
-window.__arena = { heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; } }; // usado nos testes
+window.__arena = { enfeites: ENFEITES, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; } }; // usado nos testes

@@ -4,6 +4,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as clonar } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { medir, montar, CORES } from './enfeites.js';
 import { Esqueleto, Emenda, Molas, Pes, RESOLVIDOS, I, N, ehBaixo, le, passada } from './motor.js';
 
 const RAD = Math.PI / 180;
@@ -68,7 +69,7 @@ function pintura() {
 }
 /** Trechos do shader que só a pedra usa: pinceladas presas ao bloco, faces de cima claras, faces de baixo em ardósia e quinas claras. */
 const PEDRA = {
-  vert: '\nattribute vec2 uv1;varying vec2 vPin;', vertPos: 'vPin=uv1;', frag: '\nvarying vec2 vPin;uniform sampler2D uPintura;',
+  vert: '\nattribute vec2 uv1;varying vec2 vPin;', vertPos: 'vPin=uv1;', frag: '\nvarying vec2 vPin;',
   cor: `vec3 pin=texture2D(uPintura,vPin*1.25).rgb;float fp=eJunta>.5?.45:1.;
     diffuseColor.rgb*=mix(1.,mix(.62,1.42,pin.r),fp)*mix(vec3(1.),mix(vec3(.9,.97,1.1),vec3(1.12,1.,.88),smoothstep(.25,.75,pin.g)),fp);`,
   luz: `vec3 nW=inverseTransformDirection(normal,viewMatrix);float plano=smoothstep(.12,1.02,.33+.38*normal.z+.62*nW.y-.14*normal.x);
@@ -79,7 +80,7 @@ const PEDRA = {
 };
 /** Cerâmica (Original, roupas e armaduras soltas): sem uv de pintura, as pinceladas vêm da posição na pose de descanso; claro por cima, ardósia por baixo e quina viva. */
 const CERAMICA = {
-  vert: 'varying vec3 vRep;', vertPos: 'vRep=position;', frag: 'varying vec3 vRep;uniform sampler2D uPintura;',
+  vert: 'varying vec3 vRep;', vertPos: 'vRep=position;', frag: 'varying vec3 vRep;',
   cor: `vec3 pin=texture2D(uPintura,vRep.xy*1.15+vRep.z*vec2(.83,.41)).rgb;diffuseColor.rgb*=mix(.74,1.26,pin.r)*mix(vec3(.93,.98,1.07),vec3(1.07,1.,.93),smoothstep(.25,.75,pin.g));`,
   luz: `vec3 nW=inverseTransformDirection(normal,viewMatrix);float plano=smoothstep(.1,1.02,.33+.36*normal.z+.62*nW.y-.16*normal.x);outgoingLight*=mix(vec3(.4,.44,.52),vec3(1.5,1.52,1.52),plano);
     #ifdef USE_MAP
@@ -121,6 +122,26 @@ const PRATA = '\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.41,.45)*(.7+.6*v
     #ifdef USE_MAP
     outgoingLight+=(diffuseColor.rgb*.9+.05)*quina*smoothstep(.35,.9,plano)*liso;
     #endif`;
+/** Pinturas do corpo: desenhos calculados na pose T, por cima da cor das placas. A última acende com a cor da energia. A ordem é a do shader. */
+export const PINTURAS = [['faixas', 'Faixas de corrida'], ['tigre', 'Tigrado'], ['metade', 'Meio a meio'], ['desgaste', 'Pontas gastas'], ['colmeia', 'Colmeia'], ['camuflagem', 'Camuflagem'], ['luvas', 'Luvas e botas'], ['veios', 'Veios de energia']];
+export const ACABAMENTOS = [['fosco', 'Fosco'], ['polido', 'Polido'], ['perolado', 'Perolado'], ['neon', 'Neon']];
+export const COR_PINTURA = '#e8ecf2';
+const PADRAO = `varying vec3 vP0;uniform float uPadrao,uAcabado;uniform vec3 uTinta2,uEnergia;uniform sampler2D uPintura;
+  float padrao(vec3 p){float x=p.x-.01,a=abs(x);vec2 q=vec2(p.x+p.z*.6,p.y+p.z*.3);float n=texture2D(uPintura,q*.62).r;
+    if(uPadrao<1.5)return a<.46?step(.02,a)*step(a,.075):step(abs(p.z+.075),.03);
+    if(uPadrao<2.5)return step(.34,sin((p.y-a*.42+(n-.5)*.16)*34.));
+    if(uPadrao<3.5)return step(0.,x);
+    if(uPadrao<4.5){float h=a>.46?1.-(a-.46)/.85:p.y/1.9;return step(h,.36+(n-.5)*.75);}
+    if(uPadrao<5.5){vec2 s=vec2(1.,1.7320508),u=q*9.,b=mod(u,s)-.5*s,c=mod(u+.5*s,s)-.5*s,g=abs(dot(b,b)<dot(c,c)?b:c);return step(.41,max(dot(g,vec2(.5,.8660254)),g.x));}
+    if(uPadrao<6.5)return step(.54,n);
+    if(uPadrao<7.5)return max(step(.84,a),step(p.y,.66)*step(a,.5));
+    vec2 g=q*5.2+(n-.5)*.7,f=floor(g);float d1=9.,d2=9.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 c=f+vec2(float(i),float(j)),h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.5);float d=length(c+h-g);if(d<d1){d2=d1;d1=d;}else d2=min(d2,d);}return 1.-smoothstep(.02,.07,d2-d1);}
+  `;
+/** Acabamentos: 1 polido (degraus de brilho), 2 perolado (a cor muda com o ângulo), 3 neon (borda acesa). */
+const ACABADO = `float ref=dot(normal,normalize(vec3(-.3,.42,.85)));
+  if(uAcabado<1.5)outgoingLight=outgoingLight*mix(.72,1.08,smoothstep(-.1,.9,ref))+(diffuseColor.rgb*.7+.1)*(.32*smoothstep(.8,.86,ref)+.6*smoothstep(.945,.965,ref));
+  else if(uAcabado<2.5)outgoingLight=mix(outgoingLight,outgoingLight*(.75+.75*cos(6.2832*(borda*1.15+vec3(0.,.33,.67))))+vec3(.06),.72*smoothstep(.02,.6,borda))+.16*smoothstep(.9,.93,ref);
+  else outgoingLight=outgoingLight*.62+uEnergia*(.95*smoothstep(.45,.85,borda)+.05);`;
 /** Linha de tinta entre os blocos: o cordão cresce com a distância para não sumir de longe. */
 const TINTA = new T.MeshBasicMaterial({ color: 0x0b0c13, side: T.DoubleSide, fog: false });
 TINTA.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'float dist=-(modelViewMatrix*vec4(0.,1.3,0.,1.)).z;vec3 transformed=position+normal*clamp(dist*.0017,.0055,.02);').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 frente=projectionMatrix*vec4(mvPosition.xyz+vec3(0.,0.,.003),1.);gl_Position.z=frente.z/frente.w*gl_Position.w;'); };
@@ -131,10 +152,15 @@ function tinta(m, zona, c) {
   if (r.map) r.map.anisotropy = 8;
   const rosto = !!m.geometry.attributes.rosto, pedra = !!c.relevo.value, mix = pedra && !!m.geometry.attributes._mistura, patina = mix && c.patina, polido = mix && c.polido, fosco = mix && c.fosco;
   r.onBeforeCompile = (s) => {
-    s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra; s.uniforms.uJunta = c.junta; s.uniforms.uAceso = c.aceso; s.uniforms.uAcende = c.acende; s.uniforms.uAcendeK = c.acendeK; s.uniforms.uOnda = c.onda; s.uniforms.uPintura = { value: pintura() }; if (patina) { s.uniforms.uPatina = { value: manchas() }; s.uniforms.uPressao = c.pressao; }
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom,vAlt;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;${pedra ? PEDRA.vert : CERAMICA.vert}${mix ? MISTURA.vert : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vAlt=position.y;vRosto=${rosto ? 'rosto' : '0.'};${pedra ? PEDRA.vertPos : CERAMICA.vertPos}${mix ? MISTURA.vertPos : ''}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTom,vRosto,vAlt;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda;' + (pedra ? PEDRA.frag : CERAMICA.frag) + (mix ? MISTURA.frag : '') + (patina ? PATINA.frag : ''))
-      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;${patina ? PATINA.base : mix ? MISTURA.base : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);'}${pedra ? PEDRA.cor + (polido ? PRATA : mix && !patina ? MISTURA.poros : '') : CERAMICA.cor}\n#endif\ndiffuseColor.rgb*=${pedra ? '.86+.28*vTom' : '.9+.18*vTom'};`)
+    s.uniforms.uPadrao = c.padrao; s.uniforms.uTinta2 = c.tinta2; s.uniforms.uAcabado = c.acabado; s.uniforms.uEnergia = c.energia; s.uniforms.uFrio = c.frio; s.uniforms.uQuente = c.quente; s.uniforms.uRosto = c.rosto; s.uniforms.uSombra = c.sombra; s.uniforms.uJunta = c.junta; s.uniforms.uAceso = c.aceso; s.uniforms.uAcende = c.acende; s.uniforms.uAcendeK = c.acendeK; s.uniforms.uOnda = c.onda; s.uniforms.uPintura = { value: pintura() }; if (patina) { s.uniforms.uPatina = { value: manchas() }; s.uniforms.uPressao = c.pressao; }
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tom;varying float vTom,vAlt;varying vec3 vP0;${rosto ? 'attribute float rosto;' : ''}varying float vRosto;${pedra ? PEDRA.vert : CERAMICA.vert}${mix ? MISTURA.vert : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTom=tom;vAlt=position.y;vP0=position;vRosto=${rosto ? 'rosto' : '0.'};${pedra ? PEDRA.vertPos : CERAMICA.vertPos}${mix ? MISTURA.vertPos : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PADRAO + 'varying float vTom,vRosto,vAlt;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda;' + (pedra ? PEDRA.frag : CERAMICA.frag) + (mix ? MISTURA.frag : '') + (patina ? PATINA.frag : ''))
+      .replace('#include <map_fragment>', `#ifdef USE_MAP\nfloat li=texture2D(map,vMapUv).r;${patina ? PATINA.base : mix ? MISTURA.base : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);'}${pedra ? PEDRA.cor + (polido ? PRATA : mix && !patina ? MISTURA.poros : '') : CERAMICA.cor}\n#endif\ndiffuseColor.rgb*=${pedra ? '.86+.28*vTom' : '.9+.18*vTom'};
+float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0);
+#ifdef USE_MAP
+pinta*=1.-eJunta;
+#endif
+if(uPadrao<7.5)diffuseColor.rgb=mix(diffuseColor.rgb,uTinta2*(.72+.3*vTom)*mix(.82,1.12,texture2D(uPintura,vP0.xy*1.15+vP0.z*vec2(.83,.41)).r),pinta);}`)
       .replace('#include <opaque_fragment>', `vec3 V0=normalize(vViewPosition);float borda=1.-abs(dot(V0,normal)),topo=clamp(normal.y*.75+.4,0.,1.);
         float lado=0.;
         #if NUM_DIR_LIGHTS > 0
@@ -147,6 +173,8 @@ function tinta(m, zona, c) {
         if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${mix ? 'smoothstep(.25,.7,vMix.x)' : 'step(.5,vRosto)*step(vRosto,1.5)'});}
         #endif
         outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${fosco ? '.26*topo*(1.-.7*vMix.y)' : patina ? '.42*topo*(1.-.6*vMix.y)' : polido ? '.3*topo*(1.-.7*vMix.y)' : mix ? '.8*topo*(1.-.7*vMix.y)' : pedra ? '.8*topo' : '.55*topo'}; // a carne do Séptico é fosca: quase não pega a luz de contorno
+        if(uPadrao>7.5)outgoingLight=mix(outgoingLight,uEnergia*1.25+.12,pinta);
+        if(uAcabado>.5){${ACABADO}}
         #include <opaque_fragment>`);
   };
   r.customProgramCacheKey = () => 'tinta' + rosto + pedra + mix + !!patina + !!polido + !!fosco; // o texto do shader muda com `rosto` e com a pedra
@@ -176,10 +204,10 @@ export class Boneco {
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
     this.pecas = {}; this.brilho = 0; this.carga = 0;
-    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, relevo: { value: modelo.pose ? 1 : 0 }, aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, patina: modelo.patina, polido: modelo.polido, fosco: modelo.fosco, pressao: { value: 0 } };
+    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, relevo: { value: modelo.pose ? 1 : 0 }, aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, patina: modelo.patina, polido: modelo.polido, fosco: modelo.fosco, padrao: { value: 0 }, tinta2: { value: new T.Color(COR_PINTURA) }, acabado: { value: 0 }, pressao: { value: 0 } };
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
-    const esqueleto = malhas.find((m) => m.userData.slot === 'corpo').skeleton;
+    const esqueleto = this.esqueleto = malhas.find((m) => m.userData.slot === 'corpo').skeleton;
     for (const m of malhas) {
       m.bind(esqueleto, m.bindMatrix); // um esqueleto só para todas as peças
       let no = m; while (!no.userData.slot) no = no.parent;
@@ -205,6 +233,16 @@ export class Boneco {
     const agulha = this.corpo.getObjectByName('Ponteiro'); this.agulha = agulha && { o: agulha, aberto: agulha.quaternion.clone() };
     this.sk = new Esqueleto(Object.fromEntries(['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', ...['Left', 'Right'].flatMap((l) => ['Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase'].map((n) => l + n))].map((n) => [n, this.ossos[n].o.getWorldPosition(new T.Vector3())])), modelo.volume ??= volumes(malhas.find((m) => m.userData.slot === 'corpo'), esqueleto));
     modelo.dedos ??= alcances(malhas.find((m) => m.userData.slot === 'corpo'), esqueleto, this.sk); for (const l of ['Left', 'Right']) this.sk.braco[l].ponta = modelo.dedos[l];
+    if (!modelo.medidas) {
+      const e = malhas.find((m) => { let n = m; while (n && !n.userData.slot) n = n.parent; return n?.userData.slot === 'escudo'; }); // o meio da face do escudo, para o brasão
+      if (e) {
+        const p = e.geometry.attributes.position, I = e.geometry.index, m = {}, a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(); // a maior chapa virada para fora
+        for (let i = 0; i < I.count; i += 3) { a.fromBufferAttribute(p, I.getX(i)); b.fromBufferAttribute(p, I.getX(i + 1)); c.fromBufferAttribute(p, I.getX(i + 2)); const g = a.clone().add(b).add(c).divideScalar(3), n = b.sub(a).cross(c.sub(a)), s = n.length(); if (n.y < 0.5 * s) continue; n.divideScalar(s); const k = m[n.toArray().map((x) => x.toFixed(1))] ??= { s: 0, g: new T.Vector3(), n: new T.Vector3() }; k.s += s; k.g.addScaledVector(g, s); k.n.addScaledVector(n, s); }
+        const f = Object.values(m).sort((x, y) => y.s - x.s)[0]; this.sk.escudoFace = { o: f.g.divideScalar(f.s), n: f.n.normalize() };
+      }
+      modelo.medidas = medir(malhas.find((m) => m.userData.slot === 'corpo'), esqueleto, this.sk);
+    }
+    this.vivos = [];
     this.estilo = this.acoes.estilo; this.sk.fixo = this.estilo.fixo; this.sk.escudo = this.estilo.escudo; this.canais = new Float32Array(N); this.gait = new Float32Array(N); this.emenda = new Emenda(); this.molas = new Molas(); this.pes = new Pes(); this.quer = { Left: {}, Right: {} }; this.miras = {}; this.lider = 0; this.raio = 0.64; this.nLargo = 1;
     const trilhas = modelo.clipe.tracks.filter((t) => t.name.endsWith('.quaternion')).map((t) => ({ osso: this.ossos[t.name.split('.')[0].replace(/^mixamorig:?/, '')], f: t.createInterpolant() })).filter((t) => t.osso);
     for (const { osso, f } of trilhas) osso.fechado = new T.Quaternion().fromArray(f.evaluate(0)); // da animação do arquivo só interessam os dedos: o punho fechado
@@ -224,7 +262,8 @@ export class Boneco {
 
   /** visual = { slot: { op: id|null, cor: '#hex'|null }, metal, pele, rosto, energia: '#hex' } */
   vestir(visual) {
-    this.visual = visual; const c = this.cor;
+    this.visual = visual; const c = this.cor; for (const slot in this.modelo.enfeites || {}) if (visual[slot]?.op) this.enfeita(slot, visual[slot].op);
+    c.padrao.value = Math.max(0, PINTURAS.findIndex((p) => p[0] === visual.pintura?.op) + 1); c.tinta2.value.set(visual.pintura?.cor || COR_PINTURA); c.acabado.value = Math.max(0, ACABAMENTOS.findIndex((p) => p[0] === visual.acabamento));
     c.rosto.value.set(visual.rosto || visual.pele); if (visual.energia) c.energia.value.set(visual.energia); if (visual.junta) c.junta.value.set(visual.junta);
     if (visual.contra) { c.frio.value.set(visual.contra[0]); c.quente.value.set(visual.contra[1]); c.sombra.value.set(visual.contra[2]); }
     for (const [slot, ops] of Object.entries(this.pecas)) for (const [id, p] of Object.entries(ops)) {
@@ -235,11 +274,26 @@ export class Boneco {
       p.nos.forEach((n) => { n.visible = mostra; }); p.mostra = mostra;
       for (const [zona, z] of Object.entries(p.zonas)) {
         if (zona === 'tinta') continue;
-        const cor = slot === 'corpo' ? visual.pele : slot === 'fendas' ? visual.energia : zona === 'principal' ? v.cor || (p.info.pele && visual[p.info.pele === true ? 'pele' : p.info.pele]) : zona === 'pano' ? v.cor : zona === 'metal' ? visual.metal : null;
-        z.mat.color.copy(cor ? new T.Color(cor) : z.padrao);
+        const cor = slot === 'corpo' ? visual.pele : slot === 'fendas' ? visual.energia : zona === 'principal' ? v.cor || (p.info.pele && visual[p.info.pele === true ? 'pele' : p.info.pele]) : zona === 'pano' ? v.cor : zona === 'energia' ? visual.energia : zona === 'metal' && !p.info.enfeite ? visual.metal : null;
+        z.mat.color.copy(cor ? new T.Color(cor) : z.padrao); if (zona === 'energia') z.mat.color.lerp(CLARO, 0.3);
         if (slot === 'fendas') this.miolo = { mat: z.mat, base: z.mat.color.clone() };
       }
     }
+  }
+
+  /** Monta um enfeite na primeira vez em que ele é usado; daí em diante é uma peça como as outras. */
+  enfeita(slot, op) {
+    const def = this.modelo.enfeites[slot].find((d) => d.op === op); if (!def || this.pecas[slot]?.[op]) return;
+    const zonas = {}, ossos = this.esqueleto.bones, cor = { ...CORES, ...(def.cor ? { principal: def.cor } : {}), ...(def.metal ? { metal: def.metal } : {}), ...(def.pano ? { pano: def.pano } : {}) };
+    const osso = (n) => { const i = ossos.findIndex((b) => b.name.replace(/^mixamorig:?/, '') === n); return { o: ossos[i], inversa: this.esqueleto.boneInverses[i] }; };
+    const malha = (zona, geo) => {
+      prepara(geo); const z = zonas[zona] ??= { mat: null, padrao: new T.Color(cor[zona]) }; let m;
+      if (zona === 'energia') { m = new T.Mesh(geo, z.mat ??= new T.MeshBasicMaterial({ fog: false })); const h = new T.Mesh(geo, halo(this.cor, '.022')); h.renderOrder = 2; m.add(h, new T.Mesh(geo, TRACO_FINO)); }
+      else { m = new T.Mesh(geo, z.mat ??= tinta({ material: new T.MeshBasicMaterial({ color: cor[zona] }), geometry: geo }, zona, { ...this.cor, relevo: { value: 0 }, padrao: { value: 0 } })); m.castShadow = m.receiveShadow = true; m.add(new T.Mesh(geo, TRACO_FINO), new T.Mesh(geo, TRACO_FORTE)); }
+      return m;
+    };
+    const { nos, vivos } = montar(def, this.modelo.medidas, osso, malha), info = { slot, opcao: op, rotulo: def.rotulo, enfeite: true, pele: def.pele ?? !def.cor };
+    const peca = (this.pecas[slot] ??= {})[op] = { nos, zonas, info, vivos }; for (const v of vivos) this.vivos.push({ ...v, peca });
   }
 
   fazer(nome, ritmo = 1) {
@@ -354,6 +408,8 @@ export class Boneco {
     // engrenagens: devagar no repouso; aceleram com o passo, o golpe e a pressão
     if (s.rodas.length) { s.giroRodas += (0.7 + s.vel * 0.55 + s.pesoAcao * (s.nomeAcao === 'pose' ? 0 : 5) + s.pressao * 1.6 - s.giroRodas) * Math.min(1, dt * 7); for (const q of s.rodas) { q.a += dt * q.v * s.giroRodas; q.o.quaternion.copy(q.aberto).multiply(tmp.setFromAxisAngle(q.eixo, q.a)); } }
     if (s.agulha) { const c = s.cor.pressao; c.value += (s.pressao / 3 - c.value) * Math.min(1, dt * 8); s.agulha.o.quaternion.copy(s.agulha.aberto).multiply(tmp.setFromAxisAngle(EIXO_Z, -c.value * 2.6 - Math.sin(s.t * (9 + c.value * 30)) * (0.02 + c.value * 0.07))); } // o ponteiro sobe com a pressão e treme
+
+    for (const e of s.vivos) if (e.peca.mostra) e.f(e.o, s.t, s, dt); // enfeites que balançam, giram e flutuam
 
     // 9. a bacia vai para o lugar dela; na pose da folha, o pé mais baixo encosta no chão
     s.corpo.rotation.set(s.cambota, volta, 0, 'YXZ'); s.corpo.position.copy(sk.P.Hips).applyAxisAngle(EIXO_Y, volta).sub(v.copy(sk.r.Hips).applyEuler(s.corpo.rotation)); if (s.pesoFolha > 0.002) s.corpo.position.lerp(v.set(0, s.yFolha || 0, 0), suave(s.pesoFolha));
