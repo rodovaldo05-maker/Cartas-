@@ -61,7 +61,7 @@ export class Boneco {
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
     this.pecas = {}; this.brilho = 0; this.carga = 0;
-    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, pano: { value: new T.Color('#7a1a24') }, carne: { value: new T.Color('#d39a78') }, aco: modelo.imperio === 'aco', aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, corpo: modelo.patina ? 'latao' : modelo.polido ? 'lamina' : modelo.fosco ? 'aco' : modelo.garra ? 'quitina' : modelo.pelo ? 'pelo' : modelo.imperio ? 'imperio' : modelo.pose ? 'pedra' : 'madeira', padrao: { value: 0 }, tinta2: { value: new T.Color(COR_PINTURA) }, acabado: { value: 0 }, pressao: { value: 0 } };
+    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, pano: { value: new T.Color('#7a1a24') }, carne: { value: new T.Color('#d39a78') }, aco: modelo.imperio === 'aco', aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, breu: { value: 0 }, corpo: modelo.patina ? 'latao' : modelo.polido ? 'lamina' : modelo.fosco ? 'aco' : modelo.garra ? 'quitina' : modelo.pelo ? 'pelo' : modelo.imperio ? 'imperio' : modelo.pose ? 'pedra' : 'madeira', padrao: { value: 0 }, tinta2: { value: new T.Color(COR_PINTURA) }, acabado: { value: 0 }, pressao: { value: 0 } };
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
     this.corpoInteiro = malhas.find((m) => m.userData.slot === 'corpo'); const esqueleto = this.esqueleto = this.corpoInteiro.skeleton;
@@ -243,6 +243,7 @@ export class Boneco {
         const a = s.acao, l = a.laco, t = l && s.tAcao > l[1] ? l[0] + (s.tAcao - l[0]) % (l[1] - l[0]) : s.tAcao, g = le(a.curva, t, a.atraso, s.gait), livre = a.anda ? 1 - Math.max(anda, s.pesoAr) : 1;
         for (let i = 0; i < N; i++) c[i] = ehBaixo(i) ? mistura(c[i], g[i], a.corre ? 1 - anda : livre) : g[i];
         if (a.apoio) s.apoia(c, a);
+        if (a.ginga && gd) { c[I.tg] += gd.g * 1.6 * a.ginga; c[I.tt] -= gd.sw * 3.4 * a.ginga; c[I.ti] += gd.onda * 1.3 * a.ginga; c[I.hg] -= gd.g * 0.8 * a.ginga; } // andando com os braços ocupados, o tronco continua no compasso dos passos
         if (a.anda && anda) c[I.qy] -= Math.max(0, A.guarda[I.qy] - g[I.qy]) * anda;
         // golpe pesado: a sobra do movimento balança o corpo quando ele freia
         if (a.cronometrado && !s.freou && s.tAcao >= a.acerto[0]) { s.freou = true; const f = (a.forte ? 1 : 0.45) * (E.sobra ?? 1); s.molas.chuta('qy', -0.5 * f); s.molas.chuta('ti', 34 * f); s.molas.chuta('hi', -40 * f); }

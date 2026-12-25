@@ -1,50 +1,56 @@
-// Monta o banco de sons da arena (src/personagem/sons/banco.bin + banco.json) a partir de gravações CC0:
-//   npm game-sound-effects (Kenney, OpenGameArt e Freesound) e npm @fastmotion/sfx (SFX Kit by Wyzowl).
-// Uso: node scripts/montar-sons.mjs <pasta sounds do game-sound-effects> <pasta sounds do @fastmotion/sfx>      (precisa do ffmpeg)
+// Monta o banco de sons da arena (src/personagem/sons/banco.bin + banco.json) a partir de gravações livres, de quatro pacotes do npm:
+//   G  game-sound-effects           (Kenney, OpenGameArt e Freesound, CC0)                      pasta public/sounds
+//   F  @fastmotion/sfx              (SFX Kit by Wyzowl, CC0)                                    pasta sounds
+//   A  @adatechnology/game-audio    (CC0 e, onde o README diz, CC-BY: Oculus Audio Pack 01)     pasta assets/sfx
+//   E  @storytype/sounds-earshot    (Leon Lin, MIT)                                             pasta files
+// Uso: node scripts/montar-sons.mjs <G> <F> <A> <E>      (precisa do ffmpeg)
 // Cada gravação vira mono, 32 kHz, sem silêncio nas pontas e com o mesmo pico de volume; as receitas (sons.js) é que dosam.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-const [G, F] = process.argv.slice(2); if (!F) throw new Error('faltam as duas pastas de gravações');
-const HZ = 32000, nn = (a, ...n) => n.map((i) => `${a}_00${i}`), num = (a, ...n) => n.map((i) => `${a}${i}`);
-const I = (...a) => a.flat().map((x) => 'impact-sounds/' + x), O = (...a) => a.flat().map((x) => 'opengameart/' + x), R = (...a) => a.flat().map((x) => 'rpg-audio/' + x), C = (...a) => a.flat().map((x) => 'sci-fi-sounds/' + x), W = (...a) => a.flat().map((x) => '*' + x);
+const PASTA = Object.fromEntries('GFAE'.split('').map((k, i) => [k, process.argv[2 + i]])); if (!PASTA.E) throw new Error('faltam as quatro pastas de gravações');
+const HZ = 32000, FIM = { G: '.mp3', F: '.flac', A: '.ogg', E: '.mp3' }, dois = (n) => String(n).padStart(2, '0');
+/** `s('A:personagem/kick_hit_', 1, 3)` -> as gravações 01 e 03 daquele nome. */
+const s = (nome, ...n) => n.map((i) => nome + (nome.startsWith('A:') ? dois(i) : nome.includes('impact-sounds/') ? '00' + i : i));
 /** grupo: [gravações, duração máxima em segundos]. Uma gravação pode ser [nome, começo, duração]. */
 const GRUPOS = {
   // corpo contra corpo
-  soco: [I(nn('impactPunch_medium', 0, 1, 2, 3, 4)), 0.3], murro: [I(nn('impactPunch_heavy', 0, 1, 2, 3, 4)), 0.42], tapa: [[...O('slap-1', 'chop_food-1', 'chop_food-2'), ...R('chop')], 0.24],
-  estalo: [W('impacts/impact-light-hard', 'impacts/impact-medium-hard', 'impacts/impact-heavy-hard', 'impacts/impact-medium-firm'), 0.25], baque: [[...I(nn('impactSoft_heavy', 0, 1, 2)), ...W('impacts/impact-deep-firm')], 0.6], fundo: [[...W('booms-and-bass/boom-hit-strong', 'impacts/impact-deep-hard'), ...C('lowFrequency_explosion_001')], 1],
+  soco: [[...s('A:personagem/punch_hit_alt_', 1, 5, 7, 8, 9), ...s('A:personagem/punch_hit_body_', 4, 5)], 0.4], murro: [[...s('A:personagem/kick_hit_', 1, 3), ...s('A:personagem/punch_hit_body_', 1, 2), ...s('G:impact-sounds/impactPunch_heavy_', 1, 3)], 0.6], tapa: [['A:personagem/punch_hit_face_02', 'G:opengameart/slap-1'], 0.35],
+  corpo: [s('A:personagem/body_fall_', 1, 2, 3, 4), 0.55], chao: [[...s('A:personagem/land_dirt_', 1, 2), 'A:personagem/land_concrete_01'], 0.7],
   // matérias
-  madeira: [[...I(nn('impactPlank_medium', 0, 1, 3)), ...O('wood_chop-2', 'wood_chop-4')], 0.3], tronco: [[['opengameart/wood_chop-1', 0, 0.7], ...O('wood_chop-3', 'wood_chop-5'), ...I('impactWood_medium_001')], 0.7], racha: [O('twig_snap-1', 'twig_snap-2'), 0.5], range: [R('creak1', 'creak2', 'creak3'), 0.75],
-  pedra: [[...I(nn('impactMining', 0, 1, 2, 3)), ...O('ground_slam-2', 'ground_slam-3', 'ground_slam-5')], 0.5], rocha: [[...C('explosionCrunch_000'), ...O('ground_slam-1', 'ground_slam-4'), ...W('cinematic-hits/cinematic-slam-big')], 1.5],
-  metal: [I(nn('impactPlate_medium', 0, 2), nn('impactPlate_light', 0, 2, 3)), 0.4], placa: [I(nn('impactPlate_heavy', 0, 1, 2)), 0.5], fio: [[...I(nn('impactMetal_light', 0, 1, 2, 3)), ...O('clang-4', 'hammer-5')], 0.35], sino: [[...I('impactBell_heavy_000', 'impactBell_heavy_002'), ...O('clang-1', 'clang-3')], 1.3],
-  vidro: [I(nn('impactGlass_light', 0, 2), nn('impactGlass_medium', 0, 2)), 0.35], cristal: [O('ice-2', 'ice-4', 'ice-3'), 0.9], gosma: [O(num('squish-', 1, 2, 3, 4, 5)), 0.35], lodo: [O('splash-4', 'bubbles-2', 'bubbles-3', 'bubbles-5', 'splash-5'), 0.55], bolha: [[['opengameart/bubbles-1', 3.3, 0.9], 'sci-fi-sounds/slime_000'], 0.9],
+  madeira: [s('A:impactos/wood_hit_close_', 9, 10, 13, 14), 0.4], graveto: [s('A:impactos/crack_close_', 3, 4, 7), 0.32], lasca: [['A:impactos/wood_splinter_heavy_01', ...s('A:impactos/wood_splinter_medium_', 1, 2, 3)], 1.5],
+  pedra: [s('A:impactos/masonry_blunt_close_', 1, 2, 3, 4), 0.6], cascalho: [[...s('A:impactos/rubble_falling_close_', 3, 5, 9), 'A:impactos/gravel_hit_close_22', 'E:break-rock'], 0.95],
+  metal: [[...s('G:impact-sounds/impactPlate_light_', 1, 3), ...s('G:impact-sounds/impactPlate_medium_', 1, 3)], 0.5], placa: [s('G:impact-sounds/impactPlate_heavy_', 0, 2, 4), 0.55], aco: [['A:impactos/clang_01', 'A:impactos/clang_05', 'E:sword-cut', ...s('A:personagem/blunt_hit_metal_', 1, 5)], 0.75], fio: [s('G:impact-sounds/impactMetal_light_', 0, 1, 3), 0.45],
+  vidro: [s('A:impactos/glass_shatter_close_', 4, 7, 8), 0.85], gosma: [['A:impactos/flesh_fruit_splat_close_02', 'G:opengameart/squish-3', 'G:opengameart/squish-4'], 0.36], lodo: [s('A:ambiente/water_splash_', 2, 3, 5, 11, 12), 1], bolha: [[['G:opengameart/bubbles-1', 0.4, 0.9], ['G:opengameart/bubbles-1', 1.7, 0.9], ['G:opengameart/bubbles-1', 3.3, 0.9]], 0.9], corrente: [[['E:chain-rattle', 0, 0.75], 'G:opengameart/chain-3'], 0.75],
   // ar e lâmina
-  vento: [W('whooshes/whoosh-fast-hard', 'whooshes/whoosh-fast-medium', 'swishes-and-zips/swish-hard', 'swishes-and-zips/zip-out-hard'), 0.26], ventao: [W('whooshes/whoosh-medium-hard', 'whooshes/whoosh-slow-hard'), 0.9], corte: [R('knifeSlice', 'knifeSlice2', 'drawKnife1'), 0.4], saque: [[...R('drawKnife2', 'drawKnife3'), 'opengameart/whoosh-4'], 0.6], chicote: [O('whip-1'), 0.55],
+  vento: [s('A:personagem/swing_whoosh_alt_', 7, 14, 15, 17, 18, 21, 22), 0.42], ventao: [[...s('A:personagem/swing_whoosh_alt_', 29, 33, 40, 43), 'F:whooshes/whoosh-medium-soft'], 0.75], corte: [[...s('A:personagem/swing_whoosh_alt_', 19, 25, 26, 36, 42), 'E:swing-blade'], 0.42], saque: [s('A:personagem/knife_draw_', 2, 3), 0.5], chicote: [['G:opengameart/whip-1'], 0.55],
   // elementos
-  explode: [[...C('explosionCrunch_001', 'explosionCrunch_003'), ['opengameart/gunshot-3', 0, 1.1]], 1.4], trovao: [['*cinematic-hits/cinematic-thunder-big', ['*cinematic-hits/cinematic-thunder-massive', 0.2, 2.6], ['opengameart/thunder-1', 0.4, 2.6]], 2.4], raio: [[['opengameart/electric-1', 0.2, 0.3], ['opengameart/electric-1', 1.4, 0.26], ['opengameart/electric-1', 2.3, 0.34], ['opengameart/electric-1', 3.1, 0.4]], 0.4], zumbido: [[['opengameart/electric-1', 2.6, 1.3]], 1.3],
-  vapor: [O('hiss-1', 'hiss-2', 'hiss-4', 'spray-1'), 0.7], jato: [O('spray-2'), 1.3], apito: [O('steam_whistle-2'), 2.1], folhas: [O('leaves-1', 'leaves-3', 'leaves-5'), 0.9], brilho: [W('shimmers/shimmer-medium-bright', 'shimmers/shimmer-medium-sparkle', 'shimmers/shimmer-short-sparkle', 'shimmers/shimmer-medium-soft'), 0.95], magia: [O('magic-1', 'magic-3', 'magic-4'), 1.5], portal: [O('portal-1', 'portal-2', 'portal-4'), 0.8], campo: [C('forceField_000', 'forceField_001', 'forceField_003'), 0.6], some: [W('appear-and-vanish/appear-poof', 'appear-and-vanish/appear-dissolve'), 0.8], sobe: [W('reverse-whooshes/reverse-whoosh-medium-strong', 'risers-and-fallers/riser-1s-strong'), 1.1], chupa: [W('reverse-whooshes/reverse-whoosh-short-strong'), 0.4],
-  // roupa, passos, correntes
-  tecido: [R('cloth1', 'cloth2', 'cloth3', 'cloth4'), 0.4], passo: [I(nn('footstep_concrete', 0, 1, 2, 3, 4)), 0.12], couro: [R(num('footstep0', 0, 2, 4, 6), 'dropLeather'), 0.3], corrente: [O('chain-2', 'chain-3', 'chain-4'), 0.5], correntao: [O('chain-1'), 1.6],
-  // vozes
-  rugido: [O('roar-1', 'roar-2', 'roar-3'), 1.7], ronco: [O('roar-4', 'roar-5'), 0.7], grunhe: [[['opengameart/zombie-5', 0, 0.34], ['opengameart/zombie-3', 0, 0.3], ['opengameart/roar-4', 0, 0.34], ['opengameart/roar-5', 0.12, 0.36]], 0.4], zumbi: [O('zombie-3', 'zombie-4', 'zombie-5'), 0.7], agonia: [O('zombie-1', 'zombie-2'), 1.5], latido: [O('dog-1', 'dog-3', 'dog-4', 'dog-5'), 0.28], folego: [O('breath-1', 'breath-2'), 0.38], ofega: [[['opengameart/breath-3', 0.1, 0.55]], 0.55], riso: [O('laugh-1'), 1.8], coracao: [O('heartbeat-1'), 0.9],
+  explode: [[...s('A:explosoes-fogo/explosion_small_bang_', 1, 4, 10), 'A:explosoes-fogo/explosion_grenade_05'], 1.4], estrondo: [[['A:explosoes-fogo/explosion_big_05', 0, 2.6], ['A:explosoes-fogo/explosion_grenade_04', 0, 2], ['A:explosoes-fogo/explosion_grenade_06', 0, 2.1]], 2.6], trovao: [[['E:thunder-crack', 0, 3.2], ['A:explosoes-fogo/explosion_big_02', 0, 3.2], ['A:explosoes-fogo/explosion_grenade_02', 0, 3]], 3.2],
+  raio: [[['G:opengameart/electric-1', 0.2, 0.3], ['G:opengameart/electric-1', 1.4, 0.26], ['G:opengameart/electric-1', 2.3, 0.34], ['G:opengameart/electric-1', 3.1, 0.4]], 0.4], faisca: [[['G:opengameart/electric-1', 2.6, 1.3]], 1.3], vapor: [[['A:veiculos/air_brake_05', 0, 1], ['A:explosoes-fogo/fire_extinguish_01', 0.1, 1.1], ['G:opengameart/spray-2', 0, 1]], 1.1], jato: [[['A:veiculos/air_brake_05', 0, 2.2]], 2.2],
+  apito: [[['G:opengameart/steam_whistle-1', 0, 2]], 2], buzina: [[['E:train-horn', 0, 2.6]], 2.6], locomotiva: [[['E:steam_engine-chuff', 0, 3]], 3], folhas: [[['G:opengameart/leaves-2', 0, 1.5], ['G:opengameart/leaves-4', 0, 1.4]], 1.5], brilho: [['F:shimmers/shimmer-short-sparkle', 'F:shimmers/shimmer-medium-sparkle'], 0.9],
+  sopro: [['E:fire-whoosh', 'E:pro_whoosh_big-swell', 'F:booms-and-bass/bass-rumble-short'], 1.3], sobe: [['F:risers-and-fallers/riser-1s-strong', 'F:risers-and-fallers/riser-1s-soft'], 1.1], chupa: [['F:reverse-whooshes/reverse-whoosh-medium-strong', 'F:reverse-whooshes/reverse-whoosh-long-strong'], 1.2],
+  // roupa e passos
+  tecido: [s('A:personagem/cloth_rustle_', 1, 2, 4), 0.6], passo: [s('A:personagem/footstep_concrete_walk_', 1, 2, 3, 4, 5), 0.24], passoduro: [s('A:personagem/footstep_hard_alt_', 5, 6, 8, 9), 0.34], passometal: [s('A:personagem/footstep_metal_walk_', 2, 3, 5), 0.36], passoterra: [s('A:personagem/footstep_dirt_walk_', 1, 2, 3, 4, 5), 0.45], passomadeira: [s('A:personagem/footstep_wood_walk_', 1, 3, 4, 5), 0.25],
+  // vozes: gente de verdade (Oculus Audio Pack) e fera de verdade
+  esforco: [[...s('A:personagem/player_effort_', 1, 3, 4), 'A:personagem/player_hurt_male_05'], 0.6], dor: [s('A:personagem/player_hurt_male_', 1, 3, 5, 6), 0.7], morte: [s('A:personagem/player_death_male_', 1, 2, 5), 1.8], rugido: [['A:personagem/zombie_death_02', 'A:personagem/zombie_creature_02'], 2.6], rosna: [[['G:opengameart/cat-3', 0, 2]], 2], ronco: [['G:opengameart/roar-5', 'A:personagem/zombie_groan_07'], 0.8], ofega: [[['A:personagem/player_breath_run_04', 0, 1.4]], 1.4],
   // arena
-  portao: [R('doorOpen_2', 'doorOpen_1'), 1.3], bate: [R('doorClose_2', 'doorClose_4'), 0.5], tambor: [[...O('drum-3', 'drum-4', 'drum-5')], 0.9], tambao: [W('cinematic-hits/cinematic-drum-big', 'cinematic-hits/cinematic-metal-big'), 1.7], torcida: [[['opengameart/crowd-1', 8, 3.4], ['opengameart/applause-1', 9.6, 3]], 3.4], clique: [[...R('metalLatch'), ...W('mechanical/mechanical-switch-heavy')], 0.16]
+  arrasta: [s('A:impactos/concrete_block_drag_close_', 5, 6, 7), 1.15], bate: [['A:itens-portas/door_slam_wood_04', 'E:slam-title'], 0.5], tambor: [[['E:frame_drum-deep', 0, 1.2]], 1.2], timpano: [[['E:timpani-hit', 0, 2.4]], 2.4], gongo: [[['E:gong-hit', 0, 4.2]], 4.2], clique: [['G:ui-audio/click1', 'G:ui-audio/click3'], 0.12], trava: [['G:rpg-audio/metalLatch', 'G:ui-audio/switch1'], 0.28]
 };
 const ff = (a, input) => new Promise((ok, erro) => { const p = spawn('ffmpeg', ['-v', 'error', ...a]), sai = []; let e = ''; p.stdout.on('data', (d) => sai.push(d)); p.stderr.on('data', (d) => { e += d; }); p.on('close', (c) => (c ? erro(new Error(e)) : ok(Buffer.concat(sai)))); p.stdin.on('error', () => {}); p.stdin.end(input); });
-const GRAVES = new Set(['baque', 'fundo', 'coracao', 'campo']);
+const GRAVES = new Set(['timpano', 'gongo', 'tambor', 'esforco', 'dor', 'morte', 'rugido', 'rosna', 'ronco']);
 /** Corta o silêncio, iguala o pico, arredonda as pontas e devolve o mp3 e a duração. */
 async function trata(x, max, grupo) {
-  const [nome, de = 0, dura = max] = [].concat(x), arq = nome[0] === '*' ? path.join(F, nome.slice(1) + '.flac') : path.join(G, nome + '.mp3');
+  const [nome, de = 0, dura = max] = [].concat(x), arq = path.join(PASTA[nome[0]], nome.slice(2) + FIM[nome[0]]);
   const cru = await ff(['-ss', String(de), '-t', String(dura + 0.5), '-i', arq, '-ac', '1', '-ar', String(HZ), '-f', 'f32le', '-']), d = new Float32Array(cru.buffer.slice(cru.byteOffset, cru.byteOffset + (cru.length & ~3)));
-  if (!GRAVES.has(grupo)) { // gravação quase só de grave não sai no alto-falante de um celular: segura o grave até o resto aparecer (o peso vem da camada `~` das receitas)
+  if (!GRAVES.has(grupo)) { // gravação quase só de grave não sai no alto-falante de um celular: segura o grave até o resto aparecer (no máximo até a metade: mais do que isso a pancada fica oca)
     const k = 1 - Math.exp(-2 * Math.PI * 320 / HZ), lo = new Float32Array(d.length); let y = 0, z = 0, tudo = 0, alto = 0; for (let i = 0; i < d.length; i++) { y += (d[i] - y) * k; z += (y - z) * k; lo[i] = z; tudo += d[i] ** 2; alto += (d[i] - z) ** 2; }
-    const f = Math.min(1, Math.max(0.16, 1.5 * Math.sqrt(alto / tudo) - 0.1)); if (f < 1) for (let i = 0; i < d.length; i++) d[i] = d[i] - lo[i] * (1 - f);
+    const f = Math.min(1, Math.max(0.5, 1.5 * Math.sqrt(alto / tudo) - 0.1)); if (f < 1) for (let i = 0; i < d.length; i++) d[i] = d[i] - lo[i] * (1 - f);
   }
   let pico = 0, q = 0; const J = HZ / 100; for (let i = 0; i + J < d.length; i += J / 2) { let s = 0; for (let k = 0; k < J; k++) s += d[i + k] ** 2; pico = Math.max(pico, Math.sqrt(s / J)); } for (const v of d) q = Math.max(q, Math.abs(v));
   const lim = q * 0.02; let a = 0; while (Math.abs(d[a]) < lim) a++; a = Math.max(0, a - 32); let b = Math.min(d.length, a + Math.round(dura * HZ)); while (b > a + 800 && Math.abs(d[b - 1]) < lim * 0.5) b--;
-  const g = Math.min(0.3 / pico, 0.97 / q), o = new Float32Array(b - a), some = Math.min(o.length * 0.3, 0.05 * HZ), entra = de ? 200 : 16; for (let i = 0; i < o.length; i++) o[i] = d[a + i] * g * Math.min(1, i / entra, (o.length - i) / some);
-  return [await ff(['-f', 'f32le', '-ar', String(HZ), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-q:a', '5', '-map_metadata', '-1', '-id3v2_version', '0', '-f', 'mp3', '-'], Buffer.from(o.buffer)), o.length / HZ];
+  const g = Math.min(0.3 / pico, 0.97 / q), o = new Float32Array(b - a), some = Math.min(o.length * 0.35, (dura > 1.2 ? 0.4 : 0.07) * HZ), entra = de ? 200 : 16; for (let i = 0; i < o.length; i++) o[i] = d[a + i] * g * Math.min(1, i / entra, (o.length - i) / some);
+  return [await ff(['-f', 'f32le', '-ar', String(HZ), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-q:a', '4', '-map_metadata', '-1', '-id3v2_version', '0', '-f', 'mp3', '-'], Buffer.from(o.buffer)), o.length / HZ];
 }
 const fila = Object.entries(GRUPOS).flatMap(([grupo, [lista, max]]) => lista.map((x) => ({ grupo, x, max }))); let vez = 0;
 await Promise.all(Array.from({ length: 8 }, async () => { while (vez < fila.length) { const q = fila[vez++]; q.feito = await trata(q.x, q.max, q.grupo); } }));

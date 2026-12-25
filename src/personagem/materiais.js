@@ -186,7 +186,7 @@ export function tinta(m, zona, c, materia = null) {
   const lenhosa = de === 'madeira', rochosa = de && !lenhosa, patina = de === 'latao', polido = de === 'lamina', peludo = de === 'pelo', imperio = de === 'imperio', fosco = c.corpo === 'aco' || c.corpo === 'imperio', mix = rochosa && (solta || !!m.geometry.attributes._mistura), rosto = !!m.geometry.attributes.rosto;
   const fixa = solta && `vMix=vec4(${SOLTA[materia === 'corpo' ? de : materia] || SOLTA.pedra});`, veio = lenhosa || solta;
   r.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uPadrao: solta ? ZERO : c.padrao, uTinta2: c.tinta2, uAcabado: c.acabado, uEnergia: c.energia, uFrio: c.frio, uQuente: c.quente, uRosto: c.rosto, uSombra: c.sombra, uJunta: c.junta, uAceso: c.aceso, uAcende: c.acende, uAcendeK: c.acendeK, uOnda: c.onda, uPintura: { value: pintura() }, uMadeira: { value: mapaMadeira() } });
+    Object.assign(s.uniforms, { uPadrao: solta ? ZERO : c.padrao, uTinta2: c.tinta2, uAcabado: c.acabado, uEnergia: c.energia, uFrio: c.frio, uQuente: c.quente, uRosto: c.rosto, uSombra: c.sombra, uJunta: c.junta, uAceso: c.aceso, uAcende: c.acende, uAcendeK: c.acendeK, uOnda: c.onda, uBreu: c.breu, uPintura: { value: pintura() }, uMadeira: { value: mapaMadeira() } });
     if (patina) { s.uniforms.uPatina = { value: manchas() }; s.uniforms.uPressao = c.pressao; }
     if (imperio) { s.uniforms.uPano = c.pano; s.uniforms.uCarne = c.carne; s.uniforms.uPressao = c.pressao; }
     const at = `attribute float tom;varying float vTom,vAlt,vRosto;varying vec3 vP0,vRep;varying vec4 vMix;${rosto ? 'attribute float rosto;' : ''}${rochosa ? `varying vec2 vPin;${solta ? '' : 'attribute vec2 uv1;'}` : ''}${!solta && (mix || lenhosa) ? 'attribute vec4 _mistura;' : ''}${veio ? `attribute vec4 _veio;varying vec4 vVeio;` : ''}${solta ? 'attribute vec3 aresta;varying vec3 vAre;' : ''}`;
@@ -194,7 +194,7 @@ export function tinta(m, zona, c, materia = null) {
       vTom=tom;vAlt=position.y;vP0=vRep=position;vRosto=${rosto ? 'rosto' : '0.'};${fixa || (mix || lenhosa ? 'vMix=_mistura;' : 'vMix=vec4(0.,0.,.5,0.);')}${rochosa ? (solta ? 'vPin=position.xy*1.1+position.z*vec2(.83,.41);' : 'vPin=uv1;') : ''}${veio ? 'vVeio=_veio;' : ''}${solta ? 'vAre=aresta;' : ''}`);
     const base = lenhosa ? (solta ? 'vec3 corP=diffuseColor.rgb;' + MADEIRA.base.replace(/uRosto|uJunta/g, 'corP') : MADEIRA.base) : patina ? PATINA.base : peludo ? PELO.base : imperio ? IMPERIO.base.replace('BREU', c.aco ? 'vec3(.027,.036,.062)' : 'vec3(.016,.017,.017)') : mix ? MISTURA.base : solta ? 'float eJunta=0.;' : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);';
     const cor = lenhosa ? MADEIRA.cor : rochosa ? PEDRA.cor + (polido ? PRATA : mix && !patina && !peludo && !imperio ? MISTURA.poros : '') : M.cor;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PADRAO}varying float vTom,vRosto,vAlt;varying vec3 vRep;varying vec4 vMix;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda;uniform sampler2D uMadeira;${rochosa ? 'varying vec2 vPin;' : ''}${veio ? 'varying vec4 vVeio;' : ''}${solta ? 'varying vec3 vAre;' : ''}${patina ? PATINA.frag : imperio ? IMPERIO.frag : ''}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PADRAO}varying float vTom,vRosto,vAlt;varying vec3 vRep;varying vec4 vMix;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda,uBreu;uniform sampler2D uMadeira;${rochosa ? 'varying vec2 vPin;' : ''}${veio ? 'varying vec4 vVeio;' : ''}${solta ? 'varying vec3 vAre;' : ''}${patina ? PATINA.frag : imperio ? IMPERIO.frag : ''}`)
       .replace('#include <map_fragment>', `${solta ? 'float mq=min(vAre.x,min(vAre.y,vAre.z)),li=mix(.918,1.,1.-smoothstep(.0025,.006,mq));' : 'float li=texture2D(map,vMapUv).r;'}${base}${cor}
 diffuseColor.rgb*=${lenhosa ? '.93+.14*vTom' : rochosa ? '.86+.28*vTom' : '.9+.18*vTom'};
 float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5)diffuseColor.rgb=mix(diffuseColor.rgb,uTinta2*(.72+.3*vTom)*mix(.82,1.12,texture2D(uPintura,vP0.xy*1.15+vP0.z*vec2(.83,.41)).r)${lenhosa ? '*(1.-.3*anel)' : ''},pinta);}`)
@@ -210,6 +210,7 @@ float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5)diffu
         outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${L.borda};${M?.luz || ''}
         if(uPadrao>7.5)outgoingLight=mix(outgoingLight,uEnergia*1.25+.12,pinta);
         if(uAcabado>.5){${M && materia !== 'metal' ? '' : ACABADO}}
+        if(uBreu>.001)outgoingLight=mix(outgoingLight,outgoingLight*.007+uEnergia*.22*smoothstep(.66,.98,borda),uBreu);
         #include <opaque_fragment>`);
   };
   r.customProgramCacheKey = () => ['tinta', c.corpo, c.aco, materia, rosto, mix].join(); // o texto do shader muda com a matéria do corpo e a da peça

@@ -12,10 +12,8 @@ import { criarFinal } from './final.js';
 import { ENFEITES } from './enfeites.js';
 import { criarEfeitos } from './efeitos.js';
 import { criarTelas } from './telas.js';
-import { SONS_DE_CENA } from './provocacoes/sons.js';
 import { criarMusica } from './musica.js';
 import { criarSons } from './sons.js';
-import { sintetiza } from './sintese.js';
 import { criarLateral, VISOES, CAMPO, maxEntre } from './visoes.js';
 import { criarJogadores } from './jogadores.js';
 import glbOriginal from '../../assets/personagem/personagem-blocos.glb';
@@ -58,7 +56,7 @@ let audio, mestre, saida, musica, sons;
 function ligaSom() {
   if (audio) { if (audio.state !== 'running' && !document.hidden) audio.resume().catch(() => {}); return; }
   try {
-    audio = new (window.AudioContext || window.webkitAudioContext)(); saida = audio.createGain(); mestre = audio.createGain(); musica = criarMusica(audio, saida); mestre.connect(saida); sons = criarSons(audio, mestre); sons.partitura('coro', (c, d) => sintetiza(c, d, 'coro'));
+    audio = new (window.AudioContext || window.webkitAudioContext)(); saida = audio.createGain(); mestre = audio.createGain(); musica = criarMusica(audio, saida); mestre.connect(saida); sons = criarSons(audio, mestre);
     const teto = audio.createDynamicsCompressor(), volta = audio.createGain(); Object.entries({ threshold: -4, knee: 4, ratio: 20, attack: 0.002, release: 0.14 }).forEach(([k, v]) => { teto[k].value = v; }); volta.gain.value = 0.76; saida.connect(teto).connect(volta).connect(audio.destination); // golpe por cima de música não estoura: o limitador segura, e `volta` desfaz o ganho que ele soma
     volumes();
   } catch { audio = null; }
@@ -78,8 +76,7 @@ function trilha() {
 const pLado = V(), ladoDe = (l) => { if (dividida()) return innerWidth > innerHeight ? (l === heroi ? -0.35 : 0.35) : 0; const x = pLado.copy(l.p).setY(1.2).project(camera); return Math.abs(x.z) > 1 ? 0 : Math.max(-0.55, Math.min(0.55, x.x * 0.55)); };
 /** `de`: o lutador que faz o som (dá a voz, o passo e o lado); `op`: { alvo, arma, forca, tom }. */
 function som(tipo, de, op) {
-  if (!audio || opcoes.mudo || !opcoes.volume) return; if (sons.toca(tipo, { ...op, id: de?.id, onde: de ? ladoDe(de) : 0 })) return;
-  if (SONS_DE_CENA[tipo]) SONS_DE_CENA[tipo](audio, mestre); else sintetiza(audio, mestre, tipo);
+  if (audio && !opcoes.mudo && opcoes.volume) sons.toca(tipo, { ...op, id: de?.id, onde: de ? ladoDe(de) : 0 });
 }
 
 // ---------- escolhas do jogador ----------
@@ -266,7 +263,7 @@ function comecarRound() {
 /** Comemoração de quem venceu: a marca registrada ou o gesto escolhido no guarda-roupa. */
 const festeja = (l) => { const v = l.b.visual.vitoria; l.b.fazer(!v || v === 'propria' ? 'vitoria' : 'gesto_' + v); };
 function fimRound() {
-  const g = heroi.morto ? (rival.morto ? null : rival) : heroi; modo('fim'); vence = g; nocaute = { t: 0, dura: !g || g.pts + 1 >= alvoPts ? 1.15 : 0.5, perde: g ? g.rival : rival, lado: 0 }; jogo.parada = Math.min(jogo.parada, 0.02); som('nocaute'); luzes.vibra(1); som('torcida'); { const e = $('#nocaute'); e.className = ''; void e.offsetWidth; e.className = nocaute.dura > 1 ? 'vai final' : 'vai'; } for (const q of fx.pocas) q.fim = true; if (g) { g.pts++; g.defende = false; } som('gongo'); pontos();
+  const g = heroi.morto ? (rival.morto ? null : rival) : heroi; modo('fim'); vence = g; nocaute = { t: 0, dura: !g || g.pts + 1 >= alvoPts ? 1.15 : 0.5, perde: g ? g.rival : rival, lado: 0 }; jogo.parada = Math.min(jogo.parada, 0.02); som('nocaute'); luzes.vibra(1); { const e = $('#nocaute'); e.className = ''; void e.offsetWidth; e.className = nocaute.dura > 1 ? 'vai final' : 'vai'; } for (const q of fx.pocas) q.fim = true; if (g) { g.pts++; g.defende = false; } som('gongo'); pontos();
   avisa(!g ? 'Empate' : (dupla || g === heroi) && g.hp >= g.nat.vida ? 'Perfeito!' : 'K.O.', 1.6); semCombo(); const decide = g?.pts >= alvoPts, cena = decide && !g.morto && opcoes.final; if (!cena) depois(0.9, () => g && !g.morto && festeja(g));
   depois(cena ? 2.1 : 2.9, () => { if (cena) corta(() => abreFinal(g)); else if (decide) fimPartida(g); else corta(() => { round++; comecarRound(); }); });
 }
@@ -392,7 +389,7 @@ function costas(v, h, r, dt, retrato) {
 const comBotoes = () => corpo.classList.contains('toque') && !/no-controle|sem-toque/.test(corpo.className);
 const dentroDoMuro = (p) => { const q = Math.hypot(p.x, p.z); if (q > RAIO + 1.6) { p.x *= (RAIO + 1.6) / q; p.z *= (RAIO + 1.6) / q; } return p; };
 function filmar(dt) {
-  const div = dividida(), W = innerWidth, H = innerHeight, aspecto = div ? (W < H ? W / (H / 2) : W / 2 / H) : W / H, retrato = aspecto < (div ? 0.8 : 1), deLado = visao() !== 'padrao' && /luta|intro|contagem|fim|pausa/.test(estado); let p, o, k = 9, dx = 0, dy = 0, alvoLente = !retrato || estado in PALCOS ? 50 : /entrada|contagem/.test(estado) ? abertura.lente : 58;
+  const div = dividida(), W = innerWidth, H = innerHeight, aspecto = div ? (W < H ? W / (H / 2) : W / 2 / H) : W / H, retrato = aspecto < (div ? 0.8 : 1), deLado = visao() !== 'padrao' && /luta|intro|contagem|fim|pausa/.test(estado); let p, o, k = 9, dx = 0, dy = 0, alvoLente = /entrada|contagem/.test(estado) ? abertura.lente : !retrato || estado in PALCOS ? 50 : 58;
   { const a = estado in PALCOS ? (estado === 'vs' ? null : ator()) : heroi, T_ = a?.nat.terror, sim = !deLado && !div && a?.golpe?.aura && a.b.tAcao > 0.2 && a.b.tAcao < T_.solta + 0.42; if (sim) cena3 = { ...TELA, ...T_.cam }; mostra += ((sim ? 1 : 0) - mostra) * amort(sim ? 3.4 : 6, dt); if (mostra < 0.002) mostra = 0; } // a cena da provocação começa: a câmera dá a volta para mostrar
   if (estado === 'finaliza' && final.fase) { [p, o] = final.camera(); k = 40; mostra = 0; if (final.cortou()) corte = true;
   } else if (estado === 'entrada') { [p, o, dx, dy] = abertura.camera(); k = 40; if (abertura.cortou()) corte = true;
@@ -534,4 +531,4 @@ telas = criarTelas({
 });
 aplicaOpcoes(); abrirMenu();
 requestAnimationFrame(quadro);
-window.__arena = { criarSons, sintetiza, get sons() { return sons; }, som, jogs, vistas, lado, camera2, comanda, desenha, visao, abertura, final, abreFinal, festeja, corta, get estado_() { return estado; }, get musica() { return musica; }, get audio() { return audio; }, luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes
+window.__arena = { criarSons, get sons() { return sons; }, som, jogs, vistas, lado, camera2, comanda, desenha, visao, abertura, final, abreFinal, festeja, corta, get estado_() { return estado; }, get musica() { return musica; }, get audio() { return audio; }, luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes

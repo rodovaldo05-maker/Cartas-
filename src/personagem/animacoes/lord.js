@@ -15,9 +15,9 @@ const HASSO = { R: [26, 2, 0.46, 62, 0], L: DUAS, lan: [-150, 72], sR: 4 };
 /** Andando, a katana vai na bainha e o braço direito marca o passo. */
 const balanco = bracosDeCorrida({ lados: 'R', anda: [{ a: -19, f: 10, o: 10, i: 6, m: 0.4 }, { a: 21, f: 26, o: 8, i: 14, m: 0.4 }], corre: [{ a: -19, f: 10, o: 10, i: 6, m: 0.4 }, { a: 21, f: 26, o: 8, i: 14, m: 0.4 }] });
 import { REMATES } from './remates.js';
-import { SHOWS } from './shows.js';
+import { CHEGA } from './chegadas.js';
 export default {
-  remate: REMATES.lord, show: SHOWS.lord,
+  remate: REMATES.lord, chegada: CHEGA.lord,
   katana: true, canhoto: true, massa: 0.8, sobra: 0.65, mola: [4.4, 0.32], passoT: 0.12, passoAlto: 0.1,
   // chūdan: base larga, bacia baixa, as mãos na frente do umbigo e a ponta na garganta do rival
   guarda: { q: [0, 0.8, -0.02], qr: [9, 30, 0], t: [6, -14, 0], c: [2, 0, 0], R: [-26, -40, 0.74, 34, 0], L: DUAS, lan: [-2, 20], pD: [0.04, 0.42, 2, 0, 8], pE: [0.1, -0.36, 36, 20, 8] },
@@ -154,15 +154,6 @@ export default {
     // parado no menu: hassō-no-kamae, respirando. A lótus do peito e o rosto ficam à vista
     pose: cena(Infinity, { propria: true, laco: [0, 3.6] }, ...[0, 1.8, 3.6].map((t, i) => [t, { q: [0, i % 2 ? 0.846 : 0.855, -0.02], qr: [4, 24, 0], t: [i % 2 ? 3 : 1, -10, 0], c: [4, -8, 0], olho: 0, ...HASSO, lan: [-150, i % 2 ? 70 : 73], sL: i % 2 ? 0 : 2, sR: i % 2 ? 2 : 5, pD: [0.05, 0.34, 4, 0, 8], pE: [0.12, -0.3, 44, 0, 10] }])),
     // chiburi: risca o ar para o lado, a lâmina limpa sobe em pé diante do rosto e descansa no ombro
-    // entrada: um redemoinho de pétalas se fecha e ele está lá, de cabeça baixa; um corte só, e as pétalas caem
-    entrada: cena(2.4, {},
-      [0, { q: [0, 0.95, 0], qr: [0, 16, 0], t: [2, -10, 0], c: [22, 0, 0], olho: 0, R: [-10, 0, 0.56, 50, 0], L: CINTO, lan: [0, 88], mL: 0.6, pD: [0.05, 0.18, 4, 0, 5], pE: [0.08, -0.14, 40, 0, 7] }],
-      [0.86, { q: [0, 0.94, 0], qr: [0, 16, 0], t: [3, -10, 0], c: [22, 0, 0], olho: 0, R: [-10, 0, 0.56, 50, 0], L: CINTO, lan: [0, 88], mL: 0.6, pD: [0.05, 0.18, 4, 0, 5], pE: [0.08, -0.14, 40, 0, 7] }],
-      [1.12, { q: [0, 0.84, 0], qr: [6, 20, 0], t: [8, 14, 0], c: [4, 0, 0], olho: 0.6, R: [-40, 26, 0.66, 66, 0], L: CINTO, lan: [96, 40], mL: 0.6, pD: [0.05, 0.3, 4, 0, 8], pE: [0.1, -0.26, 40, 8, 8] }],
-      [1.28, { q: [0, 0.82, 0.02], qr: [8, 6, 0], t: [8, -20, 0], c: [2, -6, 0], olho: 0.5, R: [64, -36, 0.96, 40, 0], L: CINTO, lan: [-70, -30], mL: 0.6, pD: [0.05, 0.32, 4, 0, 10], pE: [0.1, -0.26, 40, 8, 8] }, 1],
-      [1.74, { q: [0, 0.82, 0.02], qr: [8, 4, 0], t: [8, -22, 0], c: [4, -8, 0], olho: 0.5, R: [66, -38, 0.95, 40, 0], L: CINTO, lan: [-74, -34], mL: 0.6, pD: [0.05, 0.32, 4, 0, 10], pE: [0.1, -0.26, 40, 8, 8] }],
-      [2.1, { q: [0, 0.93, 0], qr: [0, 20, 0], t: [2, -12, 0], c: [0, 0, 0], olho: 0.7, R: [44, -64, 0.9, 10, 0], L: CINTO, lan: [-50, -36], mL: 0.6, pD: [0.05, 0.2, 4, 0, 6], pE: [0.09, -0.16, 40, 0, 8] }],
-      [2.4, { q: [0, 0.93, 0], qr: [0, 20, 0], t: [2, -12, 0], c: [0, 0, 0], olho: 0.7, R: [44, -66, 0.9, 8, 0], L: CINTO, lan: [-48, -37], mL: 0.6, pD: [0.05, 0.2, 4, 0, 6], pE: [0.09, -0.16, 40, 0, 8] }]),
     vitoria: cena(Infinity, {},
       [0.22, { q: [0, 0.84, 0], qr: [6, 20, 0], t: [8, 14, 0], c: [4, 0, 0], olho: 0.4, R: [-40, 26, 0.66, 66, 0], L: CINTO, lan: [96, 40], mL: 0.6, pD: [0.05, 0.3, 4, 0, 8], pE: [0.1, -0.26, 40, 8, 8] }],
       [0.4, { q: [0, 0.82, 0.02], qr: [8, 6, 0], t: [8, -20, 0], c: [8, -10, 0], olho: 0.3, R: [64, -36, 0.96, 40, 0], L: CINTO, lan: [-70, -30], mL: 0.6, pD: [0.05, 0.32, 4, 0, 10], pE: [0.1, -0.26, 40, 8, 8] }, 1],

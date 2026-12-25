@@ -7,8 +7,7 @@ import { RAIO } from './arena.js';
 import { COR } from './efeitos.js';
 import { Aura } from './auras.js';
 import { CENAS, remate } from './provocacoes/index.js';
-import { criarEntradas } from './entradas.js';
-import { criarApresenta, PEDREGULHO } from './apresenta.js';
+import { CHEGADAS } from './chegadas/index.js';
 
 export const limita = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const dirDe = (a) => V(Math.sin(a), 0, Math.cos(a)), difAng = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), amort = (k, dt) => 1 - Math.exp(-k * dt);
@@ -31,7 +30,7 @@ const suave = (x) => { x = limita(x, 0, 1); return x * x * (3 - 2 * x); };
 /** `jogo`: { tremor, parada, abalado, treino, heroi }, compartilhado com main.js. */
 export function criarLutador({ cena, fx, som, jogo, modelos }) {
   /** Tremor da tela, em pixels: golpe leve não treme; pesado, 2 px por 4 quadros; última habilidade, guarda rompida e borda, 4 px por 8. */
-  const treme = (x) => { const [px, q] = x >= 0.27 ? [4, 8] : x >= 0.12 ? [2, 4] : x === 0.035 ? [1, 2] : [0, 0]; if (px && (px >= jogo.tremor || jogo.tTremor <= 0)) { jogo.tremor = px; jogo.tTremor = q * Q; } }, para = (quadros) => { jogo.parada = Math.max(jogo.parada, quadros * Q); }, ta = V(), tb = V(), tc = V(), td = V(), ENTRADAS = criarEntradas({ fx, som, treme }), APRESENTA = criarApresenta({ fx, som, treme });
+  const treme = (x) => { const [px, q] = x >= 0.27 ? [4, 8] : x >= 0.12 ? [2, 4] : x === 0.035 ? [1, 2] : [0, 0]; if (px && (px >= jogo.tremor || jogo.tTremor <= 0)) { jogo.tremor = px; jogo.tTremor = q * Q; } }, para = (quadros) => { jogo.parada = Math.max(jogo.parada, quadros * Q); }, ta = V(), tb = V(), tc = V(), td = V();
   fx.treme = treme;
 
   class Lutador {
@@ -55,7 +54,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
         marcas: 0, tMarca: 0, tCorroi: 0, tPoca: 0, poca: null, sangra: 0, tSangra: 0, // feridas
         pressao: 0, tPressao: 0, tEscape: 0, blocos: 0, carregado: false, fendas: 0, tFenda: 0, petalas: 0, tPetala: 0, tSolta: 0, caca: null, jardim: null, sumiu: 0, fios: 0, navalha: 0, tFio: 0, frenesi: 0, saciou: false, raios: 0, tRaio: 0, descarregou: false, eletrizou: false, trovoada: null, pisou: 0, medo: 0, florada: null, tTroca: 0, embalo: 0, tAparo: 0, arsenal: null, // passivas
       });
-      this.b.raiz.visible = true; this.p.set(x, 0, z); this.b.zera(); this.b.raio = this.nat.raio; this.b.raiz.rotation.y = dir;
+      this.b.raiz.visible = true; this.b.cor.breu.value = 0; this.p.set(x, 0, z); this.b.zera(); this.b.raio = this.nat.raio; this.b.raiz.rotation.y = dir;
     }
     get acao() { return this.b.acao && !this.b.saindo && !this.b.acao.leve ? this.b.nomeAcao : null; } // sacar e guardar a katana não ocupam ninguém
     get golpe() { return this.b.acoes[this.acao]; }
@@ -487,21 +486,19 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     }
 
     // ---------- um passo ----------
-    /** Chega à arena do jeito dele, até o lugar em que está agora (entradas.js), ou faz o número dele a partir daí (`show`, em apresenta.js). */
-    chega(ato = 'entrada') { this.casa = this.p.clone(); const c = this.chegada = { ato, t: this.b.acoes[ato].comeca || 0, n: 0, v: 0, ...(ato === 'show' ? this.apresenta.show : ENTRADAS[this.id]) }; if (c.prop) fx.provoca(this, { solta: 3.44, sozinho: true }, PEDREGULHO); if (!c.vem) { this.b.fazer(ato); if (ato === 'entrada') this.b.trocou = 0; } this.passoChegada(0); }
-    get apresenta() { return APRESENTA[this.id]; }
-    /** A entrada dele tem um caminho antes (andando ou só o rastro), que dá tempo de a câmera chegar. */
-    get vemAntes() { return !!ENTRADAS[this.id].vem; }
+    /** Entra na arena: sai do escuro do túnel, anda devagar até o lugar em que está agora e fica em presença. O roteiro de cada um (tempo, planos, o que a arena faz) está em chegadas/. `porta`: a dele, no coliseu. */
+    chega(porta) {
+      const C = CHEGADAS[this.id], b = this.b, c = this.chegada = { C, t: 0, v: 0, z: -C.anda[2], alto: 0, lado: 0, passos: 0, porta, visivel: true }; this.casa = this.p.clone(); b.pesoLuta = b.luta = 0; if (this.nat.posturas && this.postura) this.assume(0);
+      if (b.acoes.passeio) { b.fazer('passeio'); b.trocou = 0; } this.passoChegada(0); fx.provoca(this, { sozinho: true, casa: this.casa, hora: () => (this.chegada === c ? c.t : null) }, (P) => (c.cena = C.cena(P, c)));
+    }
     passoChegada(dt) {
-      const c = this.chegada, b = this.b, f = dirDe(this.dir), pes = { angulo: 0, noChao: true, vy: 0, vmax: 5.6, alvo: null };
-      if (c.vem && c.v < c.vem.dura) { // o caminho da porta até o ponto em que a entrada começa: andando ou, sem `anda`, só pelo rastro
-        const w = c.vem; c.v += dt; const k = Math.min(1, c.v / w.dura); this.p.copy(this.casa).addScaledVector(f, w.de + ((w.ate || 0) - w.de) * k); b.raiz.visible = !!w.anda; b.raiz.rotation.y = this.dir; b.luta = 1; b.atualizar(dt, { ...pes, vel: w.anda ? ((w.ate || 0) - w.de) / w.dura : 0 }); this.sombra(b.raiz.visible); if (dt) w.sempre?.(this, k);
-        if (k < 1) return; b.fazer('entrada'); if (!w.anda) b.trocou = 0; dt = 0;
-      }
-      const por = ([frente, , lado]) => this.p.set(this.casa.x + f.x * frente + f.z * lado, this.p.y, this.casa.z + f.z * frente - f.x * lado), onde = c.onde(c.t += dt), alto = onde[1]; por(onde); this.p.y = alto;
-      b.raiz.visible = c.t >= (c.some || 0); b.raiz.rotation.y = this.dir + (onde[3] || 0); b.luta = 1; b.atualizar(dt, { ...pes, vel: 0, fundo: alto < -0.01 }); this.sombra(b.raiz.visible && alto > -1.6);
-      while (c.marcos[c.n]?.[0] <= c.t) c.marcos[c.n++][1](this); if (dt) c.sempre?.(this, c.t, dt);
-      const dur = b.acoes[c.ato].dur; if (c.t >= dur) { por(c.onde(dur)); this.p.y = 0; this.casa.copy(this.p); this.chegada = null; }
+      const c = this.chegada, { C } = c, b = this.b, f = dirDe(this.dir), [t0, t1, z0] = C.anda, D = t1 - t0, r = 0.55, V0 = z0 / (D - r), t = c.t += dt, x = T.MathUtils.clamp(t - t0, 0, D); // sai do lugar e para aos poucos
+      c.v = x <= 0 || x >= D ? 0 : V0 * Math.min(1, x / r, (D - x) / r); c.z = -z0 + (x < r ? V0 * x * x / (2 * r) : x > D - r ? z0 - V0 * (D - x) ** 2 / (2 * r) : V0 * (x - r / 2));
+      if (!c.parou && t >= t1 - 0.1) { c.parou = true; b.fazer('entrada'); } c.cena?.move?.(c, t, dt);
+      this.p.set(this.casa.x + f.x * c.z + f.z * c.lado, c.alto, this.casa.z + f.z * c.z - f.x * c.lado); b.cor.breu.value = c.breu ?? T.MathUtils.smoothstep(-c.z, 5.6, 7.6); // no túnel é só um vulto contra a luz do fundo
+      b.raiz.visible = c.visivel; b.raiz.rotation.y = this.dir; b.luta = 0; b.atualizar(dt, { angulo: 0, noChao: true, vy: 0, vmax: 5.6, alvo: null, vel: C.flutua ? 0 : c.v }); this.sombra(c.visivel);
+      const pe = b.fase < Math.PI ? 0 : 1; if (c.v > 0.3 && !C.flutua && pe !== c.pe) { const p = b.osso(pe ? 'RightFoot' : 'LeftFoot', V()).setY(0); if (c.pe !== undefined) { c.passos++; c.cena?.pisa?.(p, pe, c.passos); som('passo', this, { forca: 0.8, tom: 0.94 }); } c.pe = pe; }
+      if (t >= C.dur) { c.z = 0; this.p.set(this.casa.x, 0, this.casa.z); b.cor.breu.value = 0; this.chegada = null; }
     }
     passo(dt) {
       if (this.chegada) return this.passoChegada(dt);

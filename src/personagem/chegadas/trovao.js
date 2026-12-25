@@ -1,0 +1,26 @@
+// PUNHO DO TROVÃO NEGRO · O tempo fecha em cima do portão. A cada passo dele cai um raio de um lado; quando ele para e abre os braços, a tempestade inteira desce nele, e as pedras do chão ficam no ar.
+import { V, TAU, vai, mola, sorte, limita, passa, peca, junta, rocha, poe } from '../provocacoes/base.js';
+import { plano, esfarela } from './base.js';
+
+export const trovao = {
+  dur: 14.6, anda: [2.8, 9, 8.4], nome: 11.7,
+  planos: [plano(0, 'portao', { ate: [1.9, 0.5, 0.6], para: [0, 2.2, -7], dura: 2.8 }), plano(2.8, 'vulto', { dura: 1.9 }), plano(4.6, 'pes', { dura: 1.6 }), plano(6.2, 'frente', { dura: 2.6 }), plano(8.9, 'costas', { dura: 1.5, de: [1.5, 0.7, -3], ate: [1.7, 0.5, -2.7], olha: [0, 1.8, 2.4] }), plano(10.4, 'heroi', { dura: 1.2, ate: [1.4, 0.28, 3.8] }), plano(11.6, 'gigante')],
+  cena(P, c) {
+    const { fx, lut, b, p0 } = P, cor = P.lume, CORES = [cor, '#d9ecff'], u = P.estado(cor, { topo: 10 }), up = P.estado(cor, { topo: 4 }), r = Math.random; u.uGrao.value = 10; up.uBanho.value = 0.5; let clar = 0, vibra = 0, arco = 0;
+    const gomo = junta(peca(rocha(1, 3, [1.3, 0.62, 1], 26), (m, n) => (n.y > 0.35 ? '#5d667c' : n.y > -0.3 ? '#454d66' : '#39405a'))), N = 66, nuvem = P.malha(gomo, { n: N, u, larg: 0.035, sombra: false }), G = Array.from({ length: N }, (_, i) => { const k = Math.sqrt((i + 0.5) / N); return { a: i * 2.39996, r: 1.6 + 7.6 * k, y: 8.6 + 1.4 * sorte(i) - 0.6 * k, s: 0.8 + 0.8 * sorte(i + 9) + 0.5 * k, w: 0.8 - 0.5 * k }; });
+    const pedra = P.malha(junta(peca(rocha(0.3, 6, [1, 0.8, 0.9], 14), (m, n) => (n.y > 0.4 ? '#8f8e98' : n.y > -0.3 ? '#66656f' : '#4b4a55'))), { n: 24, u: up, larg: 0.016 }), R = Array.from({ length: 24 }, (_, i) => ({ a: Math.PI + (i / 23 - 0.5) * 4.3 * (i % 2 ? 1 : -1), r: 1.5 + 2.3 * sorte(i), y: 0.4 + 3 * sorte(i + 3), s: 0.3 + 0.75 * sorte(i + 6), t: 11.75 + 0.5 * sorte(i + 8), w: 0.4 + sorte(i + 2) }));
+    const raio = (a, d, op = {}) => fx.raio(a, d, { cores: CORES, larg: 0.12, dur: 0.24, torto: 0.22, ramos: 2, ...op }), ceu = (x, z) => P.mundo(x, 7.6, z), cai = (x, z, f = 0.6, op) => { clar = Math.max(clar, f); const p = P.mundo(x, 0.05, z); raio(ceu(x * 0.6 + (r() - 0.5) * 2, z - 1), p, op); fx.clarao(p.clone().setY(0.3), cor, 1 + f); fx.anel(p, cor, 0.2, 1.3, 0.35, { chao: true }); fx.racha(p, 0.9, cor); fx.pedras(p, 5, ['#7d7c84', '#5d5c66'], { f: 3.6, cima: 2.2, t: 0.11, d: 0.7, g: 12, raio: 0.3 }); };
+    return { clima: { ceu: '#5e6994', nevoa: '#434d6a', luz: '#c0d8ff', sol: 0.58, hemi: '#8694c8', claro: 0.82 }, quando: [0.1, 1.8], resto: 0.9,
+      pisa(p, pe, n) { const s = pe ? -1 : 1; cai(s * (1.7 + 0.5 * sorte(n)), c.z + 0.5, 0.7); P.som(n % 2 ? 'trovoa' : 'estala'); P.treme(0.12); fx.anel(p, '#d9ecff', 0.1, 0.8, 0.3, { chao: true, fino: true }); },
+      marcos: [[0.35, () => P.som('trovoa')], [0.9, () => { cai(2.5, -6.2, 0.9, { larg: 0.16, ramos: 3 }); P.som('trovao'); P.treme(0.12); esfarela(P, 5); }], [1.75, () => { cai(-2.5, -6.2, 0.9, { larg: 0.16, ramos: 3 }); P.som('trovao'); P.treme(0.12); esfarela(P, 5); }], [9.4, () => P.som('zumbe')], [10.3, () => P.som('carga')],
+        [11.65, () => { clar = 2; const C = CORES, t = P.osso('Spine2'); fx.raioDoCeu(t, C); raio(ceu(0, 0), P.mundo(0, 0.05, 0), { larg: 0.5, dur: 0.6, ramos: 5 }); raio(ceu(0.4, -0.3), P.mundo(0, 0.05, 0), { larg: 0.3, dur: 0.75, ramos: 4 }); fx.facho?.(p0, C, 1.5, 0.9); fx.cratera(p0, 2.2); fx.racha(p0, 3, cor); fx.anel(p0, cor, 0.6, 8, 0.8, { chao: true }); fx.anel(p0, '#ffffff', 0.4, 5, 0.5, { chao: true, fino: true }); fx.eletriza(b, 3, C); b.acender(cor, 1.4, true); P.som('trovao'); P.som('estouro'); P.som('subgrave'); P.treme(0.3); }],
+        ...[12.2, 12.7, 13.2].map((s, i) => [s, () => { fx.eletriza(b, 2, CORES); cai((i % 2 ? 1 : -1) * 3.2, -2.4 + i, 0.6); P.som('estala'); }])],
+      anda({ t, dt, relogio, fim }) {
+        const some = vai(fim, 0, 1), junto = vai(t, 0.1, 2.4), abre = vai(t, 11.2, 11.7); clar = Math.max(0, clar - dt * 3.4); u.uSome.value = up.uSome.value = some; u.uBanho.value = 0.05 + 0.6 * clar;
+        G.forEach((q, i) => { const a = q.a + relogio * q.w * 0.5; poe(nuvem, i, [Math.sin(a) * (q.r + abre * 1.4), q.y + 0.12 * Math.sin(relogio * 1.3 + i) + (1 - junto) * 2, Math.cos(a) * (q.r + abre * 1.4) - 2.6], [0, a, 0], q.s * mola(limita(junto * 1.7 - i / N * 0.7), 0.8)); });
+        R.forEach((q, i) => { const k = vai(t, q.t, q.t + 1), a = q.a + 0.12 * Math.sin(relogio * 0.5 * q.w + i); poe(pedra, i, [Math.sin(a) * q.r, passa(-0.3, q.y + 0.1 * Math.sin(relogio * 1.6 + i), k) - 2 * some, Math.cos(a) * q.r - 0.7], [relogio * q.w * 0.5, a, i], k > 0 ? q.s : 0); });
+        if (fim) return; vibra -= dt; arco -= dt; if (t > 0.6 && vibra < 0) { vibra = 0.25 + r() * 0.4; clar = Math.max(clar, 0.35); const a = r() * TAU, d = 2.5 + r() * 4; raio(ceu(Math.sin(a) * 1.5, -2.6 + Math.cos(a) * 1.5), P.mundo(Math.sin(a) * d, 7, Math.cos(a) * d - 2.6), { larg: 0.09, dur: 0.16 }); }
+        if (arco < 0 && t > 1) { arco = t > 11.7 ? 0.09 : 0.2; if (t > 11.9) { const i = Math.floor(r() * 24), q = R[i], a = q.a + 0.12 * Math.sin(relogio * 0.5 * q.w + i); raio(P.osso(r() < 0.5 ? 'LeftHand' : 'RightHand'), P.mundo(Math.sin(a) * q.r, q.y, Math.cos(a) * q.r - 0.7), { larg: 0.05, dur: 0.12, ramos: 1, torto: 0.3 }); } else fx.faisca(b, CORES, 1); }
+      } };
+  },
+};

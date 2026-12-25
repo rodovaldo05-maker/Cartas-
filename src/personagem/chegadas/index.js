@@ -1,0 +1,14 @@
+import { original } from './original.js';
+import { bruto } from './bruto.js';
+import { septico } from './septico.js';
+import { vanguarda } from './vanguarda.js';
+import { imperial } from './imperial.js';
+import { automato } from './automato.js';
+import { laminar } from './laminar.js';
+import { lord } from './lord.js';
+import { lobisomem } from './lobisomem.js';
+import { trovao } from './trovao.js';
+import { sombra } from './sombra.js';
+
+/** Como cada lutador entra na arena antes da luta. As poses estão em ../animacoes/chegadas.js. */
+export const CHEGADAS = { original, bruto, septico, vanguarda, imperial, automato, laminar, lord, lobisomem, trovao, sombra };

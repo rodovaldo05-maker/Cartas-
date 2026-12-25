@@ -9,9 +9,9 @@ const TAU = Math.PI * 2, FRENTE = { pD: [0.06, 0.42, 0, 0, 10], pE: [0.1, -0.3, 
 const REC = { R: [2, -8, 0.46, 34, 40], L: [-8, -16, 0.42, 34, 30] };
 
 import { REMATES } from './remates.js';
-import { SHOWS } from './shows.js';
+import { CHEGA } from './chegadas.js';
 export default {
-  remate: REMATES.sombra, show: SHOWS.sombra,
+  remate: REMATES.sombra, chegada: CHEGA.sombra,
   mao: 'R', canhoto: true, massa: 1, sobra: 0.75, mola: [4.2, 0.38], passoT: 0.13, passoAlto: 0.09,
   guarda: { q: [0, 0.86, -0.02], qr: [5, 32, 0], t: [5, -12, 0], c: [-6, 0, 0], R: [2, 2, 0.62, 18, 84, -34], L: [16, -34, 0.56, 50, 60, -14], mR: 0.25, mL: 0.4, sR: 4, pD: [0.05, 0.34, 2, 0, 8], pE: [0.11, -0.3, 40, 14, 10] },
   parado: { q: [0, 0.96, 0], qr: [0, 6, 0], t: [-2, 0, 0], c: [-4, 0, 0], L: [26, -72, 0.9, 46, 20], R: [26, -72, 0.9, 46, 20], mL: 0.45, mR: 0.45, pE: [0.1, 0.05, 14, 0, 6], pD: [0.11, -0.06, 24, 0, 6] },
@@ -101,14 +101,6 @@ export default {
     chuva: veste(MERGULHO, { membro: 'Ambos', chao: 2, veu: 'queda', arco: { incl: 1.5, de: 2.2, ate: -0.8, raio: 1.9, alto: 1.3 } }, { ...juntas(30, 10, 0.7, 60, 30), mL: 0.1, mR: 0.1 }, { q: [0, 1, 0], qr: [-8, 0, 0], t: [-16, 0, 0], c: [-6, 0, 0], ...juntas(40, 66, 0.92, 80, 20), mL: 0, mR: 0, sL: 12 }, { qr: [18, 0, 0], t: [8, 0, 0], ...juntas(14, 56, 0.92, 70, 30), mL: 0, mR: 0, sL: 12 },
       { q: [0, 0.5, 0.1], qr: [30, 0, 0], t: [42, 0, 0], ...juntas(-6, -60, 0.96, 50, 50, -50), mL: 0, mR: 0 }, { q: [0, 0.47, 0.1], qr: [31, 0, 0], t: [45, 0, 0], ...juntas(-4, -64, 0.96, 50, 50, -50), mL: 0, mR: 0 }, { ...juntas(6, -52, 0.86, 50, 40), mL: 0.2, mR: 0.2 }),
 
-    // entrada: sobe de dentro da própria sombra sem mexer um músculo, abre as mãos e o Véu o obedece
-    entrada: cena(2.4, {},
-      [0, { q: [0, 0.97, 0], qr: [0, 0, 0], t: [-2, 0, 0], c: [24, 0, 0], olho: 0, ...juntas(18, -74, 0.95, 40, 10), mL: 0.3, mR: 0.3, pE: { ar: [10, -84, 0.97], ponta: 46 }, pD: { ar: [150, -84, 0.95], ponta: 52 } }],
-      [0.86, { q: [0, 0.97, 0], qr: [0, 0, 0], t: [-2, 0, 0], c: [26, 0, 0], olho: 0, ...juntas(20, -72, 0.95, 40, 10), mL: 0.3, mR: 0.3, pE: { ar: [10, -84, 0.97], ponta: 40 }, pD: { ar: [150, -84, 0.95], ponta: 46 } }],
-      [1.16, { q: [0, 0.94, 0], qr: [-3, 6, 0], t: [-8, 0, 0], c: [-10, 0, 0], olho: 0.6, ...juntas(66, -26, 0.92, 60, 10), mL: 0, mR: 0, sL: 8, sR: 8, pE: [0.12, 0.08, 14, 0, 8], pD: [0.13, -0.08, 26, 0, 8] }, 1],
-      [1.66, { q: [0, 0.93, 0], qr: [-2, 8, 0], t: [-6, -2, 0], c: [-8, 0, 0], olho: 0.7, ...juntas(60, -32, 0.9, 60, 10), mL: 0.2, mR: 0.2, sL: 6, sR: 6, pE: [0.12, 0.08, 14, 0, 8], pD: [0.13, -0.08, 26, 0, 8] }],
-      [2, { q: [0, 0.88, -0.01], qr: [4, 26, 0], t: [4, -10, 0], c: [-6, 0, 0], olho: 0.9, R: [6, -10, 0.72, 40, 24, -12], L: [8, -34, 0.54, 44, -20], mR: 0.3, mL: 0.2, pD: [0.07, 0.28, 4, 0, 8], pE: [0.12, -0.24, 38, 8, 10] }],
-      [2.4, { q: [0, 0.87, -0.02], qr: [5, 30, 0], t: [5, -12, 0], c: [-6, 0, 0], olho: 0.9, R: [2, -7, 0.72, 36, 24, -14], L: [4, -31, 0.51, 42, -26], mR: 0.32, mL: 0.22, pD: [0.06, 0.32, 2, 0, 8], pE: [0.11, -0.28, 40, 12, 10] }]),
     habilidade, ...esquivas({ ...juntas(120, -34, 0.88, 60, 10), mL: 0.1, mR: 0.1 }), tombo: queda, vitoria, gesto_propria: gesto,
     agarrar: chama({ R: [40, -44, 0.7, 50, 30], mR: 0.3 }),
     // Sentença do Véu, mãos livres: as gavinhas o seguram no ar e as duas palmas estouram no peito

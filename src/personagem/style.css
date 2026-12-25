@@ -206,3 +206,4 @@ body.fim #aviso{top:13%}#hud>button,#botoes,#stick,#combo{transition:opacity .2s
 @media(max-width:760px) and (min-aspect-ratio:1/1){.fita:not(.fita+.fita){left:55%}.alvo-prova{min-width:158px;padding-inline:8px}}
 @media(max-height:380px) and (min-aspect-ratio:1/1){#menu .retrato span{display:none}#menu{gap:6px}}
 @media(prefers-reduced-motion:reduce){#aviso,#combo,#botoes button,.carta canvas{transition:none}#combo.bate i,.vida.falta,#nocaute.vai{animation:none}#entrada.on .nome>*{animation:none;opacity:1}#entrada::before,#entrada::after{transition:none}#conta b,#conta.um small,.contagem #hud *{animation:none}#corte{inset:0;transform:none}#corte.vai{animation:some .4s linear both}@keyframes some{0%,100%{visibility:visible;opacity:0}40%,58%{opacity:1}}}
+.creditos{margin:0;font-size:.8rem;line-height:1.5;opacity:.75;text-wrap:pretty}

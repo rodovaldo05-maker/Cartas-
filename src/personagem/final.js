@@ -19,12 +19,12 @@ export function criarFinal({ fx, luzes, som, retrato, meia, festeja, avisos }) {
   }
   return {
     get fase() { return fase; }, get t() { return t; }, get vencedor() { return g; },
-    comeca(ganhou, perdeu) { g = ganhou; p = perdeu; g.nasce(0, ATRAS, 0); p.nasce(0, FRENTE, Math.PI); P0.copy(g.p); p.tonto = 99; p.b.fazer('atordoado'); p.b.tAcao = 0.3; g.rematar(); fase = 'golpe'; t = 0; plano = -1; dito = 0; luzes.vibra(1); som('torcida'); },
+    comeca(ganhou, perdeu) { g = ganhou; p = perdeu; g.nasce(0, ATRAS, 0); p.nasce(0, FRENTE, Math.PI); P0.copy(g.p); p.tonto = 99; p.b.fazer('atordoado'); p.b.tAcao = 0.3; g.rematar(); fase = 'golpe'; t = 0; plano = -1; dito = 0; luzes.vibra(1); },
     para() { fase = ''; },
     foco: () => (fase === 'pose' ? g.p : V(0, 0, 0)),
     passo(dt) {
       if (!fase) return; if (fase === 'golpe') {
-        if (g.acao === 'remate') t = g.b.tAcao; else if (t > 1) { fase = 'pose'; t = 0; corte = true; p.morto = true; p.b.raiz.visible = false; g.dir = Math.PI; g.b.raiz.rotation.y = Math.PI; g.p.y = 0; festeja(g); luzes.vibra(1); som('torcida'); return; } else t += dt;
+        if (g.acao === 'remate') t = g.b.tAcao; else if (t > 1) { fase = 'pose'; t = 0; corte = true; p.morto = true; p.b.raiz.visible = false; g.dir = Math.PI; g.b.raiz.rotation.y = Math.PI; g.p.y = 0; festeja(g); luzes.vibra(1); return; } else t += dt;
         if (dito < 1 && t > 0.35) { dito = 1; avisos.nome(g, g.final?.nome || ''); } if (dito < 2 && t > 3) { dito = 2; avisos.cala(); }
       } else { t += dt; if (t > POSE) { fase = ''; avisos.fim(g); } }
     },
