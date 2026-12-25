@@ -8,9 +8,10 @@ import path from 'node:path';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), { chromium } = createRequire(import.meta.url)('playwright'), LOTES = 4, grava = process.argv.includes('--grava');
 /** Alvo em dB: quanto mais perto de zero, mais alto. O primeiro que casar vale. */
 const ALVO = [
-  [/^passo(bruto|automato)/, -28], [/^passo(laminar|lord|sombra)/, -34], [/^passo/, -31], [/^voz_golpe/, -20], [/^voz_forte/, -16], [/^voz_dor/, -18], [/^voz_cai/, -14.5], [/^voz_grito/, -14], [/^materia/, -16.5], [/^arma/, -15.5],
+  [/^passo(bruto|automato|chamas)/, -28], [/^passo(laminar|lord|sombra)/, -34], [/^passo/, -31], [/^voz_golpe/, -20], [/^voz_forte/, -16], [/^voz_dor/, -18], [/^voz_cai/, -14.5], [/^voz_grito/, -14], [/^materia/, -16.5], [/^arma/, -15.5],
   [/^(soco|chute|punhoVeu)$/, -24], [/^(haste|lamina|garra|katana|espada|lancaVeu|corte)$/, -21], [/^(machado|chicote)$/, -18], [/^agarrar$/, -21],
   [/^acerto$/, -14], [/^forte$/, -10.5], [/^(nocaute|trovao)$/, -9.5], [/^(trombada|esmaga|empala|execucao|quebra|estouro|terremoto|pisao|florada|ruptura)$/, -11.5], [/^(rasga|mordida|aco|jato|trovoa|leao|pulso|coluna)$/, -13], [/^pedra$/, -16], [/^subgrave$/, -20],
+  [/^(explosao|supernova|feixe|geiser)$/, -11.5], [/^cospe$/, -14], [/^(chama|queima|cinzas)$/, -19], [/^sol$/, -18],
   [/^def_veu$/, -17], [/^def_|^bloqueio$/, -14.5], [/^escudo$/, -17], [/^apara$/, -12], [/^(acido)$/, -26], [/^(corrosao|lodo|fio|petalas|embainha|troca|trava|vapor|nevoa|veu|estala|carrega|suga|manoplas|agulha)$/, -17], [/^(saca|shing|dreno|trevas|zumbe|rosnado|bote|investida|terror|brado|coro)$/, -15],
   [/^(pulo|levanta)$/, -24], [/^(pouso|esquiva)$/, -20.5], [/^queda$/, -13.5], [/^(carga|aura)$/, -20], [/^(raiz|madeira|portao)$/, -15.5], [/^(uivo|uivo_longo|alcateia|apito|trem)$/, -13.5], [/^freio$/, -17], [/^(conta|gongo)$/, -14], [/^(provoca|susto)$/, -20], [/^estrela$/, -18], [/^toque$/, -28], [/^abre$/, -26], [/./, -16]
 ], alvoDe = (k) => ALVO.find(([r]) => r.test(k))[1] - 2;

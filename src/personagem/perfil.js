@@ -17,7 +17,7 @@ const FOTO = { original, bruto, septico, vanguarda, imperial, automato, laminar,
 const CORES = {
   original: ['#58ab63', '#123a30', '#a6e08a'], bruto: ['#e8843a', '#5a2212', '#ffb36b'], septico: ['#d3e04c', '#4d5c12', '#e9f27a'], vanguarda: ['#b8e0f7', '#3f74a8', '#c8e4f6'],
   imperial: ['#c9402f', '#4a1012', '#ffcf6b'], automato: ['#46b3a2', '#123c44', '#e0a95a'], laminar: ['#e2465e', '#4e0d22', '#ff8b9b'], lord: ['#f394b0', '#7a1f3e', '#ffd0dc'],
-  lobisomem: ['#56d6cc', '#134a5a', '#c79bff'], trovao: ['#5a96ff', '#16265e', '#9cc2ff'], sombra: ['#a368f5', '#2c1258', '#cfa9ff'], chamas: ['#ff9433', '#6a1a0c', '#ffd07a'],
+  lobisomem: ['#56d6cc', '#134a5a', '#c79bff'], trovao: ['#5a96ff', '#16265e', '#9cc2ff'], sombra: ['#a368f5', '#2c1258', '#cfa9ff'], chamas: ['#a1301a', '#260c10', '#ffc46a'],
 };
 /** Cor da barra de energia: a do poder de cada um. */
 export const PODER = {

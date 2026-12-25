@@ -46,7 +46,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     assume(i, ja = false) { const n = NATUREZAS[this.id].posturas[i]; this.postura = i; this.nat = n; this.kit = KITS[n.kit]; this.b.empunhar(i, ja); }
     nasce(x, z, dir) {
       if (this.nat.posturas) this.assume(0, true); else this.postura = 0;
-      { const q = this.nat.calor ? paleta(this.b.visual.energia).q : (c) => c; for (const r of [this.rastro, this.rastro2]) r.tinge(...TINTAS[this.nat.estilo].map(q)); }
+      { const q = this.nat.calor ? paleta(this.b.visual.energia).q : (c) => c; for (const r of [this.rastro, this.rastro2]) r.tinge(...TINTAS[this.nat.estilo].map(q)); this.fuga.tinge(...(this.nat.calor ? [BRASA.magma, BRASA.claro].map(q) : [COR.energia, COR.gelo])); }
       Object.assign(this, {
         dir, chegada: null, hp: this.nat.vida, en: 100, firmeza: 100, vy: 0, noChao: true, mov: V(), v: V(), emp: V(), morto: false, eras: 0, agenda: [], pedido: null,
         via: '', etapa: 0, tCadeia: 0, acertou: false, ligou: false, arcou: false, bateu: false, nAntes: 0, juntou: false, forca: 0, tForca: 0, segura: false, tSaiu: 0, // golpe em andamento
@@ -142,7 +142,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       if (!this.gasta(CUSTO.esquiva)) return null; this.tCadeia = 0; this.defende = false; this.pedido = null;
       this.tDash = this.duraDash = E.quadros * Q; this.invuln = Math.max(this.invuln, E.livre * Q); this.marcos = 0; this.dirDash = d && d.lengthSq() > 0.05 ? d.clone().normalize() : dirDe(this.dir).negate();
       this.recua = E.encara || this.dirDash.dot(dirDe(this.dir)) < -0.3; if (!this.recua) this.dir = Math.atan2(this.dirDash.x, this.dirDash.z); this.b.lado = E.encara ? -difLado(this.dirDash, this.dir) * 0.32 : 0;
-      this.b.fazer(this.recua ? 'esquivaTras' : 'esquiva', this.b.acoes.esquiva.dur / this.duraDash); this.b.carga = 0.7; som('esquiva', this); fx.esquiva(this.p, this.dirDash); INICIOS[E.efeito]?.(this);
+      this.b.fazer(this.recua ? 'esquivaTras' : 'esquiva', this.b.acoes.esquiva.dur / this.duraDash); this.b.carga = 0.7; som('esquiva', this); fx.esquiva(this.p, this.dirDash, this.nat.calor && [BRASA.fogo, BRASA.claro].map(fx.tinta)); INICIOS[E.efeito]?.(this);
       this.tEsquiva = this.duraDash + 0.04; this.deEsquiva.copy(this.p); this.risco = (jogo.treino && this === jogo.heroi) || this.ameacado(); return true; // no treino ninguém ataca: toda esquiva conta
     }
     /** O rival está no meio de um ataque que alcança este lutador? */
