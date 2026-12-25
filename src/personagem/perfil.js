@@ -18,11 +18,15 @@ const CORES = {
   imperial: ['#c9402f', '#4a1012', '#ffcf6b'], automato: ['#46b3a2', '#123c44', '#e0a95a'], laminar: ['#e2465e', '#4e0d22', '#ff8b9b'], lord: ['#f394b0', '#7a1f3e', '#ffd0dc'],
   lobisomem: ['#56d6cc', '#134a5a', '#c79bff'], trovao: ['#5a96ff', '#16265e', '#9cc2ff'], sombra: ['#a368f5', '#2c1258', '#cfa9ff'],
 };
+/** Cor da barra de energia: a do poder de cada um. */
+export const PODER = {
+  original: '#4fd873', bruto: '#ff6a1f', septico: '#c4f21c', vanguarda: '#a6e6ff', imperial: '#ffe04a', automato: '#ffab33', laminar: '#ff3547', lord: '#ff74ad', lobisomem: '#2fe6cf', trovao: '#3f97ff', sombra: '#a452ff',
+}; // seiva, lava, ácido, aço, ouro, vapor quente, corte, pétalas, espírito, raio e sombra
 /** A foto na moldura hexagonal. `sombra`: só o vulto (o último andar da torre). */
 export function perfil(id, sombra) {
   const i = document.createElement('i'), b = document.createElement('b'), f = new Image(), [a, e, m] = CORES[id]; i.className = 'perfil' + (sombra ? ' vulto' : ''); i.style = `--f1:${a};--f2:${e};--m:${m}`; f.src = FOTO[id]; f.alt = ''; f.draggable = false; i.append(b, f); return i;
 }
-/** A foto no losango do placar. `g`: o grupo `.cara` do SVG. */
+/** A foto no hexágono do placar. `g`: o grupo `.cara` do SVG. */
 export function perfilNoPlacar(g, id) {
-  const [a, e, m] = CORES[id]; g.style.setProperty('--m', m); g.innerHTML = `<path fill="${e}" d="M75 17 133 75 75 133 17 75Z"/><path fill="${a}" d="M75 17 133 75 17 75Z"/><image href="${FOTO[id]}" x="13" y="-14" width="124" height="174" clip-path="url(#cl)"/><path class="aro" d="M75 17 133 75 75 133 17 75Z"/>`;
+  const [a, e, m] = CORES[id], h = 'M75 17 125.2 46V104L75 133 24.8 104V46Z'; g.style.setProperty('--m', m); g.innerHTML = `<path fill="${e}" d="${h}"/><path fill="${a}" d="M75 17 125.2 46V60L24.8 90V46Z"/><image href="${FOTO[id]}" x="24.8" y="17" width="100.4" height="116" clip-path="url(#cl)"/><path class="aro" d="${h}"/>`;
 }

@@ -8,9 +8,10 @@ import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
 import { KITS, nomeDe, danoDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
 import { LADO, QUADROS, cabe, inteiro, trecho } from './quadros.js';
-import { perfilNoPlacar } from './perfil.js';
+import { PODER, perfilNoPlacar } from './perfil.js';
 import { criarAbertura } from './abertura.js';
 import { criarFinal } from './final.js';
+import { vesteBotoes } from './botoes.js';
 import { ENFEITES } from './enfeites.js';
 import { criarEfeitos } from './efeitos.js';
 import { criarTelas } from './telas.js';
@@ -311,6 +312,7 @@ function andares(id) {
 const mede = (k, a, b) => a + (b - a) * k, nivelDoAndar = (n) => { const k = n / (ANDARES - 1), { aprendiz: a, mestre: m } = NIVEIS; return Object.fromEntries(['dano', 'reage', 'ritmo', 'inteiro', 'impeto', 'esperto'].map((q) => [q, mede(k, a[q], m[q])])); };
 /** `t`: 'luta' (melhor de três), 'torre' (um round no andar `n`) ou 'treino'. */
 function iniciar(t, n = 0) {
+  icone();
   ligaSom(); if (corpo.classList.contains('toque')) { try { document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch { /* sem tela cheia */ } }
   tipo = t; andar = n; dupla = t === 'dupla'; treino = jogo.treino = t === 'treino'; alvoPts = t === 'torre' ? 1 : 2; const a = t === 'torre' ? andares(escolha.eu)[n] : { id: escolha.rival, visual: NATUREZAS[escolha.rival].rival }; rival.vira(a.id, a.visual); rival.apelido = a.nome;
   ia.nivel = t === 'torre' ? nivelDoAndar(n) : NIVEIS[opcoes.nivel]; jogo.dano = dupla ? 1 : ia.nivel.dano * (treino ? 1 : TEMPERAMENTO[a.id][2]); round = 1; heroi.pts = rival.pts = 0; conta = { dano: 0, maior: 0, maior2: 0, aparos: 0, tempo: 0 }; corrida = null; heroi.b.raiz.visible = rival.b.raiz.visible = true; if (treino) { treinoOp.rival = 'parado'; telas.provas(); }
@@ -329,10 +331,10 @@ function pausar(j = 0) { modo('pausa'); telas.pausa(j); }
 function continuar() { modo('luta'); }
 $('#pausa').onclick = () => estado === 'luta' && pausar();
 const ARMAS = ['soco', 'espada', 'machado'];
-/** O desenho da habilidade e, em quem troca de arma, o botão da troca, que mostra a próxima. */
+/** O kit de botões do lutador, o desenho da habilidade e, em quem troca de arma, o botão da troca, que mostra a próxima. */
 /** Trocar para uma visão de lado no meio da luta traz os dois para a área menor. */
 function prendeEm() { if (jogo.raio) for (const l of [heroi, rival]) { const d = Math.hypot(l.p.x, l.p.z); if (d > jogo.raio) { l.p.x *= jogo.raio / d; l.p.z *= jogo.raio / d; } } }
-const icone = () => { const h = lutador(jogs.deToque() === 1 ? 1 : 0); if (!h) return; const n = h.nat, b = $('#botoes [data-a=troca]'); $('#botoes [data-a=habilidade] use').setAttribute('href', '#i-' + n.icone); b.hidden = !n.posturas; if (n.posturas) { const i = (h.postura + 1) % n.posturas.length; b.querySelector('use').setAttribute('href', '#i-' + ARMAS[i]); b.querySelector('span').textContent = n.posturas[i].postura; b.dataset.vai = i; } };
+const icone = () => { const h = lutador(jogs.deToque() === 1 ? 1 : 0); if (!h) return; vesteBotoes($('#botoes'), h); const n = h.nat, b = $('#botoes [data-a=troca]'); $('#botoes [data-a=habilidade] use').setAttribute('href', '#i-' + n.icone); b.hidden = !n.posturas; if (n.posturas) { const i = (h.postura + 1) % n.posturas.length; b.querySelector('use').setAttribute('href', '#i-' + ARMAS[i]); b.querySelector('span').textContent = n.posturas[i].postura; b.dataset.vai = i; } };
 
 // ---------- demonstração de golpes e desafio do relógio ----------
 /** Mostra uma sequência inteira no rival, que fica parado. No início, a câmera vai para o lado; no treino, os dois se ajeitam na arena. D, P e E no começo: correndo, no pulo e saindo da esquiva. */
@@ -507,7 +509,7 @@ const ESPELHO = ['hp1', 'at1', 'en1', 'fi1', 'ac1', 'pr1', 'pt1'].map((n) => [n,
 function botoesDe(h) { const elo = h.cadeia, bh = $('#botoes [data-a=habilidade]'); bh.classList.toggle('vazio', h.en < (elo ? h.kit.H[elo].custo : h.custoH)); bh.classList.toggle('elo', elo > 0 && h.en >= (h.kit.H[elo]?.custo ?? 99)); $('#botoes [data-a=esquiva]').classList.toggle('vazio', h.en < CUSTO.esquiva); $('#botoes [data-a=forte]').classList.toggle('elo', h.forca >= 1); if (h.nat.troca) { const b = $('#botoes [data-a=troca]'); if (+b.dataset.vai !== (h.postura + 1) % 3) icone(); b.classList.toggle('vazio', h.tTroca > 0 && h.tAparo <= 0); b.classList.toggle('elo', h.tAparo > 0); } }
 function hud(dt) {
   if (corpo.classList.contains('placar')) for (const [n, m] of ESPELHO) { const a = $('#' + n), b = $('#' + m), t = a.style.transform, c = a.getAttribute('class'); if (b.style.transform !== t) b.style.transform = t; if (c !== b.getAttribute('class')) b.setAttribute('class', c); }
-  [heroi, rival].forEach((l, i) => { if (caras[i] !== l.id) perfilNoPlacar($('#cara' + i), caras[i] = l.id); const vida = l.hp / l.nat.vida * 100; atraso[i] = vida > atraso[i] ? vida : atraso[i] + (vida - atraso[i]) * amort(3, dt); ESC('#hp' + i, vida / 100); if (firmes[i] !== (l.firmeza | 0)) { firmes[i] = l.firmeza | 0; const f = $('#fi' + i); f.style.transform = `scaleX(${l.firmeza / 100})`; f.classList.toggle('on', l.firmeza < 99); } ESC('#at' + i, atraso[i] / 100); ESC('#en' + i, l.en / 100); const k = l.marcas + (l.poca ? '+' : ''); if (acidos[i] !== k) { acidos[i] = k; const e = $('#ac' + i); e.className = 'acido n' + l.marcas; $('#hp' + i).classList.toggle('corroi', l.marcas > 0 || !!l.poca); } const [n, resta, cheio] = cargasDe(l), u = l.id + n + cheio + '|' + Math.ceil(resta * 80); if (cargas[i] !== u) { cargas[i] = u; $('#pr' + i).setAttribute('class', `pressao ${l.nat.estilo} n${n}${cheio ? ' cheio' : ''}`); ESC('#pt' + i, resta); } });
+  [heroi, rival].forEach((l, i) => { if (caras[i] !== l.id) { perfilNoPlacar($('#cara' + i), caras[i] = l.id); $('#hud').style.setProperty('--en' + i, PODER[l.id]); } const vida = l.hp / l.nat.vida * 100; atraso[i] = vida > atraso[i] ? vida : atraso[i] + (vida - atraso[i]) * amort(3, dt); ESC('#hp' + i, vida / 100); if (firmes[i] !== (l.firmeza | 0)) { firmes[i] = l.firmeza | 0; const f = $('#fi' + i); f.style.transform = `scaleX(${l.firmeza / 100})`; f.classList.toggle('on', l.firmeza < 99); } ESC('#at' + i, atraso[i] / 100); ESC('#en' + i, l.en / 100); const k = l.marcas + (l.poca ? '+' : ''); if (acidos[i] !== k) { acidos[i] = k; const e = $('#ac' + i); e.className = 'acido n' + l.marcas; $('#hp' + i).classList.toggle('corroi', l.marcas > 0 || !!l.poca); } const [n, resta, cheio] = cargasDe(l), u = l.id + n + cheio + '|' + Math.ceil(resta * 80); if (cargas[i] !== u) { cargas[i] = u; $('#pr' + i).setAttribute('class', `pressao ${l.nat.estilo} n${n}${cheio ? ' cheio' : ''}`); ESC('#pt' + i, resta); } });
   ESC('#tc', combo ? tCombo / TCOMBO : 0); ESC('#tc2', combo2 ? tCombo2 / TCOMBO : 0); botoesDe(lutador(jogs.deToque() === 1 ? 1 : 0)); if (corpo.classList.contains('placar')) return;
   rival.b.osso('Head', tp); tp.y += 0.52; tp.project(camera); const a = $('#alvo'), some = tp.z > 1 || Math.abs(tp.x) > 1.1; a.style.opacity = some || !/luta|intro/.test(estado) ? 0 : 1; a.style.transform = `translate(${((tp.x + 1) / 2 * innerWidth).toFixed(1)}px,${(Math.max(0.03, (1 - tp.y) / 2) * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
 }

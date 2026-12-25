@@ -14,7 +14,7 @@ svg{display:block;overflow:visible}
 body:not(.luta,.intro,.fim,.contagem) #hud{opacity:0;visibility:hidden}
 .bt-p,.bt-g{--b:calc(clamp(8.2px,var(--s),13px)*var(--t))}.bt-p{--t:.86}.bt-g{--t:1.14}
 .q{fill:#1c1d3866;stroke:#d5dbe6;stroke-width:2.5;stroke-opacity:.75}.q2{fill:#c9cfe04d;stroke:#eef2f7;stroke-width:1.5;stroke-opacity:.5}.risco{fill:#e6ebf359}
-.barra{transform-box:fill-box;transform-origin:0 50%}.barra.hp{fill:#f3f6fa}.barra.at{fill:#ff8a4c}.barra.en{fill:#9beaff}.barra.fi{fill:#d9e2ee;opacity:0;transition:opacity .3s}.barra.fi.on{opacity:.9}.barra.hp.corroi,#alvo .hp.corroi{fill:#cfe04a}
+.barra{transform-box:fill-box;transform-origin:0 50%}.barra.hp{fill:#f3f6fa}.barra.at{fill:#ff8a4c}.barra.en{fill:var(--en0,#9beaff)}#en1,#en1b{fill:var(--en1,#ffd79a)}.barra.fi{fill:#d9e2ee;opacity:0;transition:opacity .3s}.barra.fi.on{opacity:.9}.barra.hp.corroi,#alvo .hp.corroi{fill:#cfe04a}
 .vida{position:absolute;left:calc(var(--h)*2.6 + var(--esq));top:calc(var(--h)*2.1);width:calc(var(--h)*25.5);filter:drop-shadow(0 1px 3px #0b0a1c80)}
 .vida.falta{animation:falta .35s}@keyframes falta{25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
 .pts{display:flex;gap:7px}.pts i{width:9px;height:9px;rotate:45deg;border:1.5px solid #d5dbe6}.pts i.v{background:var(--ouro);border-color:var(--ouro)}
@@ -28,7 +28,7 @@ body:not(.luta,.intro,.fim,.contagem) #hud{opacity:0;visibility:hidden}
 #combo{position:absolute;right:calc(var(--h)*3.2 + var(--dir));top:calc(var(--h)*11.5);width:calc(var(--h)*12.5);opacity:0;transform:translateX(12px);transition:opacity .2s,transform .2s;filter:drop-shadow(0 2px 3px #0b0a1c99)}
 #combo.on{opacity:1;transform:none}#combo b{display:block;text-align:right;font:italic 800 calc(var(--h)*1.9)/1 Saira,sans-serif;text-transform:uppercase;margin-bottom:.25em;white-space:nowrap}#combo i{display:inline-block;font-size:1.7em;text-transform:none}
 #combo.bate i{animation:bate .22s}@keyframes bate{0%{transform:scale(1.6);color:var(--ouro)}}
-#alvo{position:absolute;left:0;top:0;width:clamp(92px,calc(var(--h)*9.5),150px);transition:opacity .2s;filter:drop-shadow(0 1px 2px #0b0a1c99)}#alvo .hp{fill:#ff9d52}#alvo .at{fill:#fff1c4}#alvo .en{fill:#ffd79a;opacity:.7}#alvo .pts{justify-content:center;margin-top:5px;gap:6px}#alvo .pts i{width:7px;height:7px}
+#alvo{position:absolute;left:0;top:0;width:clamp(92px,calc(var(--h)*9.5),150px);transition:opacity .2s;filter:drop-shadow(0 1px 2px #0b0a1c99)}#alvo .hp{fill:#ff9d52}#alvo .at{fill:#fff1c4}#alvo .pts{justify-content:center;margin-top:5px;gap:6px}#alvo .pts i{width:7px;height:7px}
 
 /* placar de jogo de luta: visões de lado e dois jogadores. Uma barra em cada canto, com o nome embaixo, e os combos do lado de quem bate */
 #placarb,.quem,#combo2,#divisa{display:none}.placar #alvo{display:none}.placar #placarb{display:block;position:absolute;inset:0;transform:scaleX(-1)}.placar #placarb .vida{left:calc(var(--h)*2.6 + var(--dir))}.placar #placarb .barra.hp{fill:#ffb27a}.placar #placarb .barra.at{fill:#fff1c4}.placar #placarb .barra.hp.corroi{fill:#cfe04a}
@@ -53,6 +53,8 @@ body:not(.luta,.intro,.fim,.contagem) #hud{opacity:0;visibility:hidden}
 #botoes svg{grid-area:1/1;pointer-events:none}#botoes .hx{width:100%;filter:drop-shadow(0 0 5px var(--g))}
 .hx .f{fill:#1b1a3380;stroke:var(--c);stroke-width:3}.hx .i{fill:var(--g);stroke:var(--c);stroke-width:1.5;stroke-opacity:.55}
 #botoes .ic{width:58%;filter:drop-shadow(0 1px 2px #0b0a1c80)}
+/* botão recortado da folha de kit: a moldura ocupa 1/1,28 da imagem, e o resto é o brilho dela */
+#botoes img{display:none;position:absolute;left:50%;top:50%;height:128%;aspect-ratio:1;max-width:none;transform:translate(-50%,-50%);pointer-events:none;user-select:none}#botoes .kit img{display:block}#botoes .kit>svg{display:none}
 #botoes span{position:absolute;top:calc(100% + .1em);left:50%;transform:translateX(-50%);font-size:max(11.5px,calc(var(--b)*1.25));line-height:1.15;letter-spacing:.03em;text-transform:uppercase;color:#f3f6fa;white-space:nowrap;text-shadow:0 1px 3px #0b0a1c,0 0 6px #0b0a1ccc}
 #botoes kbd{position:absolute;top:-2px;right:-4px;min-width:20px;padding:2px 5px;font:600 12px/1.2 Saira,sans-serif;text-align:center;color:var(--c);background:#17172eeb;border:1px solid;border-radius:3px}.toque kbd{display:none}
 #botoes button.on{transform:scale(.92);filter:brightness(1.35)}#botoes button.vazio{opacity:.5}#botoes button.elo{animation:elo .32s ease-in-out infinite alternate}@keyframes elo{from{filter:brightness(1.1)}to{filter:brightness(1.6) drop-shadow(0 0 10px #ffc53d);transform:scale(1.07)}}
@@ -115,11 +117,11 @@ header.marca{grid-area:marca;display:grid;gap:4px}header.marca p{font-size:15px;
 .gn{grid-area:n;display:flex;gap:6px;align-items:center;font-size:15px;line-height:1.2}.gf{grid-area:f}.gd{grid-area:d;font:italic 800 24px/1 Saira,sans-serif;color:var(--ouro)}
 .elenco{display:flex;gap:clamp(4px,.7vw,10px);justify-content:flex-start}
 .surpresa .perfil{--m:#aab4c8;--f1:#4a4f86;--f2:#1d1e3c}.retrato{flex:0 1 clamp(54px,7.2vw,86px);display:grid;justify-items:center;gap:3px;font-size:clamp(12px,1.05vw,14px);line-height:1.15;color:#dfe6ee;text-shadow:0 1px 3px #0b0a1c}
-/* foto de perfil: hexágono com a cor do lutador (--f1 e --f2 no fundo, --m na moldura); chifres e cristas passam por cima da moldura */
+/* foto de perfil: hexágono com a cor do lutador (--f1 e --f2 no fundo, --m na moldura); a foto tem o tamanho do hexágono, e nada passa da moldura */
 .perfil{--hex:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);--fio:max(2px,4.5%);display:block;position:relative;width:100%;aspect-ratio:.87;filter:drop-shadow(0 2px 3px #0b0a1c99)}
 .perfil::before,.perfil b{content:"";position:absolute;inset:0;clip-path:var(--hex);background:linear-gradient(var(--c,var(--m)),var(--c2,var(--c,var(--m))))}.perfil b{inset:var(--fio)}
 .perfil b{background:repeating-conic-gradient(from 6deg at 50% 62%,#ffffff26 0 10deg,#0000 10deg 24deg),linear-gradient(var(--f1,#3d4170),var(--f2,#1d1e3c))}
-.perfil img{position:absolute;left:var(--fio);bottom:var(--fio);width:calc(100% - var(--fio)*2);height:calc((100% - var(--fio)*2)*1.22);max-width:none;clip-path:polygon(0 0,100% 0,100% 79.5%,50% 100%,0 79.5%)}
+.perfil img{position:absolute;inset:var(--fio);width:calc(100% - var(--fio)*2);height:calc(100% - var(--fio)*2);max-width:none;clip-path:var(--hex)}.perfil::after{content:"";position:absolute;inset:var(--fio);clip-path:var(--hex);background:linear-gradient(#0000 62%,color-mix(in srgb,var(--f2,#1d1e3c) 78%,#0000));pointer-events:none}
 .perfil svg{position:absolute;inset:26%;width:48%;color:var(--ouro)}.perfil.vulto img{filter:brightness(.16) saturate(.5)}.perfil.vulto b{filter:saturate(.45) brightness(.8)}
 .retrato .perfil{transition:scale .18s,filter .18s}.retrato:hover{--c:#fff}.retrato[aria-pressed=true]{--c:var(--ciano);color:#fff}.retrato[aria-pressed=true] .perfil{scale:1.1;filter:drop-shadow(0 0 5px #6fe6ffb0)}.retrato[aria-pressed=true]{z-index:1}.retrato.ouro:not([aria-pressed=true]){--c:#ffe08a;--c2:#b8741c}.retrato:focus-visible{outline:0;--c:#fff}.retrato:focus-visible span{text-decoration:underline}
 .cara .aro{fill:none;stroke:var(--m);stroke-width:4}
