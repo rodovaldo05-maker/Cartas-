@@ -60,9 +60,12 @@ const EXTRAS = {
   ...Object.fromEntries(TIRA.flatMap(([y, p, d, q], i) => [['MeioCapa' + (i + 1), [0, y, p], i ? 'MeioCapa' + i : 'Hips'], ['LeftCapa' + (i + 1), [d, y, q], i ? 'LeftCapa' + i : 'Hips'], ['RightCapa' + (i + 1), [-d, y, q], i ? 'RightCapa' + i : 'Hips']].map(([n, c, pai]) => [n, [c, pai]]))),
   PanoF: [[0, 556, 176], 'Hips'], BarraF: [[0, 676, 166], 'PanoF'], LeftTasseta: [[84, 512, 242], 'Hips'], RightTasseta: [[-84, 512, 242], 'Hips'], Lotus: [[0, 356, 158], 'Spine2'],
 };
+const px0 = (v) => v / ESC;
 /** Medidas da katana, em pixels a partir da mão: + para a ponta. */
 const FIO = { ponta: 448, guarda: 40, fim: -120 };
-export const katana = { mao: 'Right', ponta: FIO.ponta / ESC, guarda: FIO.guarda / ESC, fim: FIO.fim / ESC, pega: [-PEGA.x, PEGA.y, PEGA.z], raio: 12 / ESC };
+/** A bainha na cintura esquerda. `pivo`: onde a corda a prende ao cinto (é em volta dele que ela gira), na folha; `u`: para onde a lâmina entra; `s` e `boca`: distância da mão ao pivô e à boca, com a katana guardada. O corte fica para cima. */
+const SAYA = { pivo: [107, 496, 240], u: V(0.2, -0.4, -0.895).normalize(), s: 108, boca: 56 }, SPIVO = dx(SAYA.pivo).add(V(0, ERGUE, 0)), SCORTE = V(0, 1, 0).addScaledVector(SAYA.u, -SAYA.u.y).normalize();
+export const katana = { bainha: { pivo: [SPIVO.x + CX, SPIVO.y, SPIVO.z], u: SAYA.u.toArray(), corte: SCORTE.toArray(), s: SAYA.s / ESC, boca: SAYA.boca / ESC }, mao: 'Right', ponta: FIO.ponta / ESC, guarda: FIO.guarda / ESC, fim: FIO.fim / ESC, pega: [-PEGA.x, PEGA.y, PEGA.z], raio: 12 / ESC };
 
 /** Põe as juntas do esqueleto Mixamo nas proporções do Lord e cria os ossos a mais. As rotações da animação não mudam. */
 export function ajustarOssos(root, doc, skin) {
@@ -77,6 +80,7 @@ export function ajustarOssos(root, doc, skin) {
   ajustarMaos(root, MAO);
   const cria = (n, pai, p) => { const P = no(pai), m = new T.Matrix4().fromArray(P.getWorldMatrix()).invert().multiply(new T.Matrix4().makeTranslation(p.x + CX, p.y, p.z)), t = V(), q = new T.Quaternion(); m.decompose(t, q, V()); const o = doc.createNode(n).setTranslation(t.toArray()).setRotation(q.toArray()); P.addChild(o); skin.addJoint(o); };
   for (const [n, [c, pai]] of Object.entries(EXTRAS)) cria(n, pai, dx(c).add(V(0, ERGUE, 0)));
+  cria('Bainha', 'Hips', SPIVO); cria('Sageo', 'Bainha', SPIVO.clone().add(V(px0(3), px0(-26), 0))); // a bainha e a ponta solta da corda dela
   const mao = TP.Hand.clone().add(PEGA); cria('Lanca', 'RightHand', V(-mao.x, mao.y, mao.z)); // o motor chama de Lanca a arma comprida que vai na mão
 }
 
@@ -351,6 +355,24 @@ export function corpoLord({ J, CX, onde, troca }) {
       cor(LACA(0.46)); malha('katana', 'veio', Object.fromEntries([[-9, 52], [9, 52], [12, 82], [6, 104], [9, 122], [1, 160], [-7, 122], [-4, 104], [-11, 82], [0, 86]].map(([g, s], i) => ['p' + i, hz(g, f * (i === 9 ? 10 : 7), s)])), ['p0 p1 p9 +.06', 'p1 p2 p9', 'p2 p3 p9 -.06', 'p3 p4 p5 p6 p7 p9', 'p7 p8 p9 +.06', 'p8 p0 p9 +.1'], KW, { par: false, frente: [0, f, 0], funda: px(3) });
       cor(ACESO(1)); rocha('fendas', 'fenda', [hz(0, f * 9, 54), hz(6, f * 9, 72), hz(-6, f * 9, 72), hz(0, f * 9, 96), hz(0, f * 12.5, 72)], KW, so);
       const zz = [[0, 150], [4, 164], [-3, 176], [3, 192], [-4, 206], [2, 220], [-2, 236], [4, 250], [-2, 266], [3, 282], [-1, 300], [3, 316], [0, 340]]; cor(ACESO(1)); loft('fendas', 'fenda', zz.map(([g, s], i) => { const r = i && i < zz.length - 1 ? 2.6 + (i % 3) * 0.7 : 0.4; return [[[-r, 5.4], [0, 7.6], [r, 5.4], [0, 5]].map(([a, h]) => hz(g + a, f * h, s)), KW]; }), so); } }
+  { // bainha: laca carmesim, boca e ponteira de marfim em V, anéis de ouro, o veio aceso e a corda que a amarra no cinto. (g para o lado do corte, h para fora, s ao longo dela, contado da mão com a katana guardada)
+    const FORA = SAYA.u.clone().cross(SCORTE).multiplyScalar(-1), bz = (g, h, s) => SPIVO.clone().addScaledVector(SCORTE, px(g)).addScaledVector(FORA, px(h)).addScaledVector(SAYA.u, px(s - SAYA.s)), BW = 'Bainha', sec = (s, a, b, h, w = BW) => [[[b, 0], [lerp(a, b, 0.72), h], [lerp(a, b, 0.24), h], [a, 0], [lerp(a, b, 0.24), -h], [lerp(a, b, 0.72), -h]].map(([g, k]) => bz(g, k, s)), w], CENTRO = (a, b) => (a + b) / 2;
+    const FORMA = [[56, -24, 27, 12], [116, -23, 27, 12], [180, -22, 26, 11.5], [250, -21, 26, 11], [330, -21, 28, 10.5], [386, -21, 21, 10], [424, -21, 13, 9.5], [452, -20, 4, 8.5]], em = (s) => { let i = 0; while (i < FORMA.length - 2 && s > FORMA[i + 1][0]) i++; const [a, b] = [FORMA[i], FORMA[i + 1]], k = (s - a[0]) / (b[0] - a[0]); return [1, 2, 3].map((j) => lerp(a[j], b[j], k)); }, anel = (s, f = 0, w) => { const [a, b, h] = em(s); return sec(s, a - f, b + f, h + f, w); };
+    const cinta = (tag, c, l) => { cor(c); loft('katana', tag, l.map(([s, f]) => anel(s, f)), so); };
+    cor(LACA(0.3)); loft('katana', 'saya', FORMA.map(([s, a, b, h]) => sec(s, a, b, h)), so);
+    for (const f of [1, -1]) for (const [i, s] of [170, 232, 294].entries()) { const [a, b, h] = em(s), m = CENTRO(a, b); cor(LACA(0.44 + 0.04 * i)); malha('katana', 'escama', { a: bz(m, f * (h + 0.6), s - 26), b: bz(b - 5, f * (h * 0.7), s + 2), c: bz(m, f * (h + 2.6), s + 34), d: bz(a + 5, f * (h * 0.7), s + 2) }, ['a b c +.05', 'a c d -.05'], BW, { par: false, frente: FORA.clone().multiplyScalar(f), funda: px(3) }); }
+    // boca e ponteira
+    cinta('boca', PLACA(0.6), [[54, 1], [58, 4], [84, 3.4], [96, 1.4]]); cinta('friso', OUROF(0.56), [[52, 2.4], [55, 5.4], [60, 5.4], [63, 2.4]]); cinta('friso', LACA(0.56), [[93, 1], [96, 3.6], [101, 3.6], [104, 1]]);
+    cinta('ponteira', PLACA(0.56), [[384, 1], [390, 3], [424, 3], [450, 2.6]]); cor(PLACA(0.42)); loft('katana', 'ponteira', [sec(449, -22.5, 6.5, 11), sec(462, -20, -1, 8), sec(474, -14, -10, 1)], so); cinta('friso', OUROF(0.52), [[380, 1], [383, 4], [388, 4], [391, 1]]); cinta('friso', OUROF(0.44), [[334, 0.6], [336, 2.6], [340, 2.6], [342, 0.6]]);
+    for (const f of [1, -1]) { cor(ACESO(1)); rocha('fendas', 'fenda', [bz(0, f * 15, 66), bz(7, f * 15, 77), bz(-6, f * 15, 77), bz(0, f * 15, 90), bz(0, f * 18.4, 77)], BW, so);
+      const zz = [[2, 122], [6, 134], [-2, 146], [4, 160], [-3, 176], [3, 192], [-1, 206], [1, 220]]; cor(ACESO(0.9)); loft('fendas', 'fenda', zz.map(([g, s], i) => { const r = i && i < zz.length - 1 ? 2 + (i % 2) * 0.7 : 0.4, h = em(s)[2]; return [[[-r, h], [0, h + 4], [r, h], [0, h - 1]].map(([a, k]) => bz(g + a, f * k, s)), BW]; }), so); }
+    // corda: três voltas em torno da bainha, a laçada que vai ao cinto e as pontas com borla
+    for (const s of [104, 110, 116]) cinta('corda', OUROF(s === 110 ? 0.38 : 0.48), [[s - 3, 0.6], [s - 1.4, 3.6], [s + 1.4, 3.6], [s + 3, 0.6]]);
+    const tubo = (tag, l, r) => { const P = l.map(([p]) => p); loft('katana', tag, l.map(([p, w], i) => { const t = P[Math.min(P.length - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(), a = V(0.3, 0.1, 1).cross(t).normalize(), b = t.clone().cross(a), k = Array.isArray(r) ? r[i] : r; return [[0, 1, 2, 3, 4].map((j) => { const x = j / 5 * Math.PI * 2; return p.clone().addScaledVector(a, px(k) * Math.cos(x)).addScaledVector(b, px(k) * Math.sin(x)); }), w]; }), so); };
+    const cint = (d, y, p) => dx([d, y, p]).add(V(0, ERGUE, 0)); cor(LACA(0.5)); for (const [p0, s] of [[[86, 484, 214], 104], [[86, 486, 268], 116]]) tubo('corda', [[cint(...p0), 'Hips'], [cint(...p0).lerp(bz(20, -6, s), 0.5).add(V(px(3), px(8), 0)), 'Hips:.5 Bainha:.5'], [bz(24, 4, s), BW], [bz(6, 16.5, s), BW]], 4);
+    const no = SPIVO.clone().add(V(px(3), px(-26), 0)), SW = 'Sageo'; cor(LACA(0.44)); rocha('katana', 'corda', [no.clone().add(V(px(9), px(3), 0)), no.clone().add(V(px(2), px(-8), 0)), no.clone().add(V(px(2), px(9), 0)), no.clone().add(V(px(4), px(1), px(10))), no.clone().add(V(px(4), px(1), px(-10))), no.clone().add(V(px(-4), px(1), 0))], BW, so);
+    for (const [z, y, x] of [[8, -62, 8], [-7, -84, 12]]) { const q = (k) => no.clone().add(V(px(4 + x * k), px(y * k), px(z * (0.4 + 0.6 * k)))); cor(LACA(0.5)); tubo('corda', [[q(0), 'Sageo:.5 Bainha:.5'], [q(0.4), SW], [q(0.8), SW], [q(1), SW]], 3.2); cor(OUROF(0.56)); tubo('borla', [[q(0.98), SW], [q(1.02), SW], [q(1.1), SW]], [3, 6.4, 5]); cor(LACA(0.6)); tubo('borla', [[q(1.1), SW], [q(1.24), SW], [q(1.5), SW]], [4.6, 7.4, 5.6]); }
+  }
   const arma = tris.splice(0); tris.push(...corpo); estado.corta = null; estado.mix = null;
 
   // o traço usa os blocos inteiros, antes de sumirem as faces escondidas, na pose em que foram desenhados

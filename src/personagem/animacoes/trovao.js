@@ -16,7 +16,7 @@ import { SHOWS } from './shows.js';
 export default {
   remate: REMATES.trovao, show: SHOWS.trovao,
   massa: 1.4, sobra: 1.25, passoT: 0.19,
-  guarda: { q: [0, 0.845, -0.02], qr: [8, -34, 0], t: [15, 10, 0], c: [2, 0, 0], L: [0, -1, 0.62, 28, 38], R: [-14, 7, 0.5, 22, 36], sL: 5, sR: 3, pE: [0.09, 0.25, -4, 0, 10], pD: [0.12, -0.26, 40, 10, 14] },
+  guarda: { q: [0, 0.845, -0.02], qr: [8, -34, 0], t: [15, 10, 0], c: [2, 0, 0], L: [2, -11, 0.7, 32, 38], R: [-14, -8, 0.5, 36, 36], sL: 5, sR: 3, pE: [0.09, 0.25, -4, 0, 10], pD: [0.12, -0.26, 40, 10, 14] },
   parado: { q: [0, 0.95, 0], qr: [2, -8, 0], t: [4, 4, 0], c: [0, 0, 0], L: [26, -70, 0.9, 46, 20], R: [26, -70, 0.9, 46, 20], pE: [0.1, 0.05, 14, 0, 8], pD: [0.11, -0.06, 24, 0, 8] },
   // o tronco balança em meia-lua por baixo da guarda, como quem procura a hora de entrar
   respira(c, t, k) { const f = t * 0.9 * Math.PI, l = Math.sin(f), o = Math.abs(l); c[I.qx] += 0.026 * l * k; c[I.qy] -= 0.02 * (1 - o) * k; c[I.tt] -= 3.4 * l * k; c[I.tg] += 3 * l * k; c[I.hg] -= 2.4 * l * k; c[I.Lel] += 2.6 * o * k; c[I.Rel] += 2.2 * o * k; c[I.Ls] += 2.4 * o * k; c[I.Rs] += 2.4 * o * k; },

@@ -45,7 +45,7 @@ const equipa = (slot, opcao, rotulo, cor, extras) => grava(slot, opcao, rotulo, 
 grava('fendas', 'olhos', 'Olhos', zonas(olhos)); // acesos na cor da energia
 equipa('cinturao', 'aco', 'Cinto de aço', ACO); equipa('tanga', 'tasseta', 'Tasseta em camadas', ACO); equipa('placas', 'saiote', 'Saiote triplo', ACO); equipa('cravos', 'cristais', 'Cristais ácidos', '#898e36', { pele: 'rosto' });
 
-scene.setExtras({ pose: POSE, fosco: true, garra: 'RightHandIndex3' }); // a pose da folha de referência: parado, no menu; e a ponta da garra, que é quem bate
+scene.setExtras({ pose: POSE, fosco: true, garra: 'RightHandIndex4' }); // a pose da folha de referência: parado, no menu; e a ponta da garra, que é quem bate
 limparDados(root); root.listAnimations()[0].setName('Guarda');
 root.getAsset().copyright = 'Animated Character Base por J-Toastie; esqueleto e animação; corpo Séptico em blocos novo';
 await io.write(path.join(dir, 'personagem-septico.glb'), doc);

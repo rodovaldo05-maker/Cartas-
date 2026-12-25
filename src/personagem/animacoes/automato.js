@@ -9,7 +9,7 @@ import { SHOWS } from './shows.js';
 export default {
   remate: REMATES.automato, show: SHOWS.automato,
   massa: 1.1, sobra: 1.5, mola: [8.5, 0.13], passoT: 0.13, passoAlto: 0.09,
-  guarda: { q: [0, 0.84, -0.03], qr: [6, -22, 0], t: [14, 10, 0], c: [0, 0, 0], L: [12, -24, 0.66, 66, 60], R: [34, -44, 0.62, 66, 50], ...GARRA, ...base },
+  guarda: { q: [0, 0.84, -0.03], qr: [6, -22, 0], t: [14, 10, 0], c: [0, 0, 0], L: [4, -8, 0.7, 30, -14], R: [-6, -18, 0.5, 44, -20], mL: 0.9, mR: 0.9, sL: 4, ...base },
   parado: { q: [0, 0.93, 0], qr: [2, -6, 0], t: [6, 4, 0], c: [0, 0, 0], L: [26, -66, 0.9, 50, 40], R: [26, -66, 0.9, 50, 40], ...GARRA, pE: [0.1, 0.05, 12, 0, 8], pD: [0.1, -0.05, 24, 0, 8] },
   // o motor treme em marcha lenta; a cabeça e a torre procuram o alvo aos trancos
   respira(c, t, k) { const m = Math.sin(t * 38), p = Math.max(0, Math.sin(t / 0.72 * TAU)) ** 3; c[I.qy] += (0.0025 * m + 0.01 * p) * k; c[I.ti] += (0.25 * m - 1.6 * p) * k; c[I.Ls] += 3 * p * k; c[I.Rs] += 3 * p * k; const q = Math.sin(degrau(t * 0.55, 2) * TAU * 0.31); c[I.tg] += 5 * q * k; c[I.hg] += 9 * Math.sin(degrau(t * 0.8, 1) * 2.4) * k; c[I.Lm] += 0.12 * Math.sin(degrau(t * 1.2, 2) * 5) * k; c[I.Rm] += 0.12 * Math.sin(degrau(t * 1.1, 2) * 4 + 1) * k; },

@@ -13,7 +13,7 @@ export default {
   ponta: { Right: 0.16, Left: 0.16 }, // as unhas chegam antes do punho
   massa: 0.8, sobra: 0.7, mola: [4, 0.32], passoT: 0.13, passoAlto: 0.12,
   // pose de luta: a guarda de todo lutador. De lado, pé esquerdo à frente, joelhos soltos; a garra da frente mede a distância e a de trás protege o queixo
-  guarda: { mL: -0.8, mR: -0.9, q: [0, 0.8, -0.02], qr: [8, -34, 0], t: [12, 12, 0], c: [2, 0, 0], L: [6, 0, 0.7, 32, 74, -6], R: [16, 1, 0.54, 36, 74, -6], sL: 4, sR: 4, pE: [0.07, 0.28, 2, 0, 6], pD: [0.11, -0.3, 42, 12, 10] },
+  guarda: { mL: -0.8, mR: -0.9, q: [0, 0.8, -0.02], qr: [8, -34, 0], t: [12, 12, 0], c: [2, 0, 0], L: [14, 4, 0.6, 16, 86, -22], R: [34, 0, 0.5, 22, 86, -22], sL: 6, sR: 4, pE: [0.07, 0.28, 2, 0, 6], pD: [0.11, -0.3, 42, 12, 10] },
   palma: true, // o giro da mão é contado do chão: 90 = palma para baixo, com o cotovelo em qualquer altura
   armada: { dobra: [-20, 26, 2], polegar: [-18, 10, 12] }, // os dedos dele já nascem dobrados
   parado: { mL: -0.3, mR: -0.3, q: [0, 0.93, 0], qr: [5, -8, 0], t: [11, 4, 0], c: [2, 0, 0], L: [24, -68, 0.88, 44, 22], R: [24, -68, 0.88, 44, 22], sL: 3, sR: 3, pE: [0.06, 0.06, 8, 0, 6], pD: [0.08, -0.06, 16, 0, 6] },

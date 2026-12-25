@@ -10,9 +10,10 @@ import { SHOWS } from './shows.js';
 export default {
   remate: REMATES.septico, show: SHOWS.septico,
   ponta: { Right: 0.34, Left: 0.08 }, // quanto a garra passa do punho
+  garrao: true, armada: { Left: {}, Right: { leque: { Index: 14, Middle: 2, Ring: -13, Pinky: -13, Thumb: 22 }, dobra: [-26, -14, -4], polegar: [-18, -10, -4] } }, // aberta, a garra grande se estica em leque
   massa: 0.95, sobra: 1.2, mola: [3.6, 0.28], passoT: 0.15,
   garra: true,
-  guarda: { q: [-0.02, 0.8, -0.06], qr: [16, -28, -3], t: [26, 8, -4], c: [0, 0, 0], L: [-12, 24, 0.5, 24, 30], R: [24, -46, 0.86, 34, 10], mL: 0.7, mR: 0.72, pE: [0.06, 0.24, 6, 0, 10], pD: [0.1, -0.28, 44, 26, 14] },
+  guarda: { q: [-0.02, 0.8, -0.06], qr: [16, -28, -3], t: [26, 8, -4], c: [0, 0, 0], L: [18, -20, 0.66, 46, 62, -26], R: [22, -34, 0.88, 44, 30], mL: 0.3, mR: 0.35, sR: 8, pE: [0.06, 0.24, 6, 0, 10], pD: [0.1, -0.28, 44, 26, 14] },
   parado: { q: [0, 0.88, 0], qr: [10, -10, -3], t: [22, 6, -4], c: [0, 0, 4], L: [16, -66, 0.84, 34, 20], R: [18, -72, 0.93, 34, 10], mL: 0.6, mR: 0.7, pE: [0.07, 0.08, 12, 0, 8], pD: [0.08, -0.1, 28, 10, 10] },
   // respira curto e irregular, com tiques da cabeça
   respira(c, t, k) { const u = t / 0.95, o = Math.sin(u * TAU) + 0.4 * Math.sin(u * TAU * 2.3 + 1), q = Math.sin(t * 0.83) > 0.93 || Math.sin(t * 1.37 + 2) > 0.96 ? 1 : 0; c.tique = (c.tique || 0) + (q - (c.tique || 0)) * 0.35; c[I.ti] -= 2 * o * k; c[I.hi] += 1.6 * o * k; c[I.ht] += (4 * Math.sin(t * 1.1) + 14 * c.tique) * k; c[I.hg] += 10 * c.tique * k; c[I.Ls] += 3 * o * k; c[I.Rs] += 2 * o * k; c[I.Rm] -= (0.16 + 0.16 * Math.sin(t * 2.6)) * k; c[I.Rel] += 2.6 * Math.sin(t * 1.7) * k; c[I.qx] += 0.02 * Math.sin(t * 1.3) * k; },

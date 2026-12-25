@@ -13,7 +13,7 @@ import { SHOWS } from './shows.js';
 export default {
   remate: REMATES.sombra, show: SHOWS.sombra,
   mao: 'R', canhoto: true, massa: 1, sobra: 0.75, mola: [4.2, 0.38], passoT: 0.13, passoAlto: 0.09,
-  guarda: { q: [0, 0.86, -0.02], qr: [5, 32, 0], t: [5, -12, 0], c: [-6, 0, 0], R: [0, -6, 0.72, 34, 24, -16], L: [2, -30, 0.5, 40, -30], mR: 0.32, mL: 0.22, pD: [0.05, 0.34, 2, 0, 8], pE: [0.11, -0.3, 40, 14, 10] },
+  guarda: { q: [0, 0.86, -0.02], qr: [5, 32, 0], t: [5, -12, 0], c: [-6, 0, 0], R: [2, 2, 0.62, 18, 84, -34], L: [16, -34, 0.56, 50, 60, -14], mR: 0.25, mL: 0.4, sR: 4, pD: [0.05, 0.34, 2, 0, 8], pE: [0.11, -0.3, 40, 14, 10] },
   parado: { q: [0, 0.96, 0], qr: [0, 6, 0], t: [-2, 0, 0], c: [-4, 0, 0], L: [26, -72, 0.9, 46, 20], R: [26, -72, 0.9, 46, 20], mL: 0.45, mR: 0.45, pE: [0.1, 0.05, 14, 0, 6], pD: [0.11, -0.06, 24, 0, 6] },
   // as mãos rodam devagar uma em volta da outra, como se mexessem em água
   respira(c, t, k) { const f = t * 0.62 * TAU, s = Math.sin(f), o = Math.cos(f); c[I.Rel] += 5 * s * k; c[I.Raz] += 4 * o * k; c[I.Lel] -= 5 * s * k; c[I.Laz] -= 5 * o * k; c[I.Lg] += 8 * s * k; c[I.qy] += 0.008 * s * k; c[I.ti] -= 1.4 * s * k; c[I.Ls] += 1.6 * s * k; c[I.Rs] += 1.6 * s * k; },

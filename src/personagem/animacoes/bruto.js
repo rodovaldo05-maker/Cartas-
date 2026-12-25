@@ -10,7 +10,7 @@ import { SHOWS } from './shows.js';
 export default {
   remate: REMATES.bruto, show: SHOWS.bruto,
   massa: 1.9, sobra: 1.7, mola: [2.5, 0.42], passoT: 0.22, passoAlto: 0.1,
-  guarda: { q: [0, 0.82, -0.02], qr: [10, -14, 0], t: [18, 6, 0], c: [-2, 0, 0], L: [26, -50, 0.8, 72, 30], R: [36, -58, 0.8, 72, 30], sL: 4, sR: 4, ...base },
+  guarda: { q: [0, 0.82, -0.02], qr: [10, -14, 0], t: [18, 6, 0], c: [-2, 0, 0], L: [14, -32, 0.78, 66, 50], R: [30, -46, 0.72, 70, 44], sL: 6, sR: 4, ...base },
   parado: { q: [0, 0.9, 0], qr: [4, -4, 0], t: [10, 2, 0], c: [-4, 0, 0], L: [34, -62, 0.86, 54, 30], R: [34, -62, 0.86, 54, 30], pE: [0.13, 0.04, 16, 0, 12], pD: [0.13, -0.04, 22, 0, 12] },
   // ombros que sobem devagar e despencam
   respira(c, t, k) { const u = (t / 1.9) % 1, o = u < 0.55 ? Math.sin(u / 0.55 * Math.PI / 2) : Math.max(0, 1 - ((u - 0.55) / 0.3)) ** 2; c[I.Ls] += 7 * o * k; c[I.Rs] += 7 * o * k; c[I.ti] -= 4 * o * k; c[I.hi] += 2.6 * o * k; c[I.qy] += 0.014 * o * k; c[I.Lel] += 3 * o * k; c[I.Rel] += 3 * o * k; c[I.qx] += 0.02 * Math.sin(t * 0.9) * k; },

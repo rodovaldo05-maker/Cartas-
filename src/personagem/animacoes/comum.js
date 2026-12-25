@@ -199,7 +199,7 @@ export function criarAcoes(e, kit) {
   // quem luta com lança nunca a larga: no que é comum a todos, a mão esquerda segura a haste em pé ao lado do corpo nos gestos, e ela acompanha o punho nas quedas
   if (e.lanca) for (const n in comuns) if (lib[n] === comuns[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { L: e.parado.L, lan: e.parado.lan, mL: 1, sL: 0, R: p.R || e.parado.R } : {}) } : { ...p, lan: null, mL: 1, ...(p.R ? {} : { R: e.parado.R }) }, s]) };
   // a katana também não sai da mão direita: nos gestos ela pende ao lado do corpo, e a esquerda é que se mexe
-  if (e.katana) for (const n in comuns) if (!e.acoes[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { R: e.parado.R, lan: e.parado.lan, mR: 1, sR: 0, L: p.L || p.R } : {}) } : { ...p, lan: null, mR: 1, ...(p.L ? {} : { L: e.parado.L }) }, s]) };
+  if (e.katana) for (const n in comuns) if (!e.acoes[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { ...(e.parado.bainha ? { bainha: 1, R: p.R || e.parado.R, mR: p.mR ?? 0.4, L: p.L || e.parado.L } : { R: e.parado.R, lan: e.parado.lan, mR: 1, sR: 0, L: p.L || p.R }) } : {}) } : { ...p, lan: null, mR: 1, ...(p.L ? {} : { L: e.parado.L }) }, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
   if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, Math.max(0.12, e.guarda.mL)), mR: Math.min(p.mR ?? 1, Math.max(0.12, e.guarda.mR)) }, s]) };
   // o remate é a provocação dele com outro fim (./remates.js)
@@ -216,7 +216,7 @@ export function criarAcoes(e, kit) {
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));
   const vet = (p) => vetor({ ...G, ...pose(p) }); a.guarda = vetor(G); a.parado = vet(e.parado); a.sobe = vet({ ...AR.sobe, ...e.sobe }); a.desce = vet({ ...AR.desce, ...e.desce });
   a.pose ??= { dur: Infinity, curva: curvas([[0, pose(e.pose || e.parado)]], G) };
-  a.estilo = { escudo: e.escudo, armada: e.armada, palma: e.palma, ponta: e.ponta, passada: { curta: 1.4, longa: 3, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1 };
+  a.estilo = { escudo: e.escudo, armada: e.armada, garrao: e.garrao, palma: e.palma, ponta: e.ponta, passada: { curta: 1.4, longa: 3, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1 };
   return a;
 }
 export { CANAIS };

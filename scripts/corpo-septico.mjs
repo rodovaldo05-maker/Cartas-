@@ -45,8 +45,14 @@ const DEDOS = {
   RightHandRing: [[80, 678, 1238], [84, 708, 1235], [108, 738, 1224], [154, 742, 1202]], RightHandPinky: [[80, 678, 1242], [84, 708, 1239], [108, 738, 1228], [154, 742, 1206]],
   RightHandThumb: [[122, 616, 1198], [148, 630, 1162], [165, 648, 1137], [163, 702, 1121]],
 };
-const FECHA = { Left: [[42, 58, 40], [44, 58, 42], [46, 58, 42], [48, 58, 42]], Right: [[10, 12, 8], [12, 14, 8], [12, 14, 8], [12, 14, 8]] };
-const daMao = (s, p) => q(p).sub(S[s + 'Hand']).applyQuaternion(GIRO[s + 'Hand'].clone().invert()).add(TP[s + 'Hand']);
+const FECHA = { Left: [[42, 58, 40], [44, 58, 42], [46, 58, 42], [48, 58, 42]], Right: [[26, 36, 20], [34, 42, 20], [36, 42, 20], [36, 42, 20]] };
+/** A garra grande: a linha de cada dedo, por onde a malha é feita (`base` = quanto entra na mão; `troca` = onde a carne vira unha: 1 e 2 são os pontos de DEDOS) … */
+const BASE = { Index: -0.85, Middle: -0.6, Ring: -0.6, Pinky: -0.6, Thumb: -0.9 }, TROCA = { Thumb: 1.3 };
+const linhaDe = (n) => (/Ring|Pinky/.test(n) ? DEDOS.RightHandRing.map((a, i) => a.map((x, k) => (x + DEDOS.RightHandPinky[i][k]) / 2)) : DEDOS['RightHand' + n]); // o anelar e o mindinho são um dedo só
+const curvaDe = (n) => { const P = linhaDe(n).map((k) => q(k)), c = new T.CatmullRomCurve3([P[0].clone().lerp(P[1], BASE[n] - 0.2), ...P], false, 'centripetal'); return (s) => (s < 0 ? P[0].clone().lerp(P[1], s) : c.getPoint((s + 1) / 4)); };
+/** … e as juntas dela: o nó, o meio da carne e a raiz da unha. A unha é osso: não dobra. */
+const juntasDe = (n) => { const em = curvaDe(n), t = TROCA[n] || 1; return [em(0), em(t * 0.52), em(t * 0.98), em(3)]; };
+const daMao = (s, p) => (p.isVector3 ? p.clone() : q(p)).sub(S[s + 'Hand']).applyQuaternion(GIRO[s + 'Hand'].clone().invert()).add(TP[s + 'Hand']);
 
 /** Pose da folha para o jogo: rotação de cada osso em relação ao pai, nos eixos do personagem. */
 export const POSE = (() => {
@@ -66,7 +72,10 @@ export function ajustarOssos(root) {
   }
   porDedos(root, Object.fromEntries(Object.entries(DEDOS).map(([n, l]) => {
     const s = n.startsWith('Left') ? 'Left' : 'Right', k = ['Index', 'Middle', 'Ring', 'Pinky'].findIndex((d) => n.endsWith(d));
-    return [n, { pontos: l.map((p) => daMao(s, p).add(V(CX, 0, 0))), fecha: k < 0 ? (s === 'Left' ? [12, 26, 24] : [6, 8, 6]) : FECHA[s][k], eixo: k < 0 ? V(0.35, s === 'Left' ? 0.8 : -0.8, s === 'Left' ? -0.5 : 0.5).normalize() : V(0, 0, s === 'Left' ? -1 : 1) }];
+    const pontos = (s === 'Left' ? l : juntasDe(n.slice(9))).map((p) => daMao(s, p).add(V(CX, 0, 0)));
+    // cada dedo da garra dobra em volta do próprio nó: o eixo é de través para o rumo dele e para a palma
+    if (s === 'Right') return [n, { pontos, fecha: k < 0 ? [14, 20, 14] : FECHA[s][k], eixo: k < 0 ? V(0.35, -0.8, 0.5).normalize() : pontos[2].clone().sub(pontos[0]).normalize().cross(V(0, -1, 0)).normalize() }];
+    return [n, { pontos, fecha: k < 0 ? [12, 26, 24] : FECHA[s][k], eixo: k < 0 ? V(0.35, 0.8, -0.5).normalize() : V(0, 0, -1) }];
   })));
 }
 
@@ -312,9 +321,9 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   const DF = V(-0.95, 0.1, 0.3);
   const CARNE = [[1, -0.35], [0.8, 0.62], [-0.1, 1], [-0.9, 0.5], [-0.95, -0.45], [0, -1]], LAMINA = [[1, 0.3], [0.22, 0.95], [-0.5, 0.86], [-0.95, 0.1], [-0.4, -0.82], [0.5, -0.85]]; // seção da carne e seção da unha, com quina viva
   /** Dedo de carne que vira garra, numa peça só. `s` anda pelas juntas: 0 = nó, 1 e 2 = juntas, 3 = ponta. `r`: raios da carne; `g`: raios da unha em 1, 2 e 2,5; `bico`: quanto a carne entra em V na unha. */
-  const garra = (nomes, l, r, g, c, { base = -0.6, bico = 7, troca: tr = 1, manchas = [] } = {}) => {
-    const P = l.map((k) => q(k)), curva = new T.CatmullRomCurve3([P[0].clone().lerp(P[1], base - 0.2), ...P], false, 'centripetal'), em = (s) => (s < 0 ? P[0].clone().lerp(P[1], s) : curva.getPoint((s + 1) / 4));
-    const pesoEm = (s) => { const j = [0, 1, 2], k = j.map((i) => (i ? sm(s, i - 0.3, i + 0.3) : sm(s, -0.35, 0.3))), t = [['', 1 - k[0]], ['1', k[0] - k[1]], ['2', k[1] - k[2]], ['3', k[2]]].filter(([, x]) => x > 0.02); return t.map(([n, x]) => (n ? nomes.map((m) => `RightHand${m}${n}:${(x / nomes.length).toFixed(3)}`).join(' ') : `${RM}:${x.toFixed(3)}`)).join(' '); };
+  const garra = (nomes, r, g, c, { bico = 7, manchas = [] } = {}) => {
+    const base = BASE[nomes[0]], tr = TROCA[nomes[0]] || 1, em = curvaDe(nomes[0]);
+    const pesoEm = (s) => { const k = [sm(s, -0.35, 0.22 * tr), sm(s, 0.3 * tr, 0.7 * tr), sm(s, 0.74 * tr, 0.96 * tr)], t = [['', 1 - k[0]], ['1', k[0] - k[1]], ['2', k[1] - k[2]], ['3', k[2]]].filter(([, x]) => x > 0.02); return t.map(([n, x]) => (n ? nomes.map((m) => `RightHand${m}${n}:${(x / nomes.length).toFixed(3)}`).join(' ') : `${RM}:${x.toFixed(3)}`)).join(' '); };
     const anel = (s, a, b, mix, corte, seca = CARNE) => { const o = em(s), t = em(Math.min(3, s + 0.06)).sub(em(s - 0.06)).normalize(), U = c.clone().cross(t).normalize(), W = t.clone().cross(U); return [seca.map(([x, y], i) => Object.assign(o.clone().addScaledVector(U, x * a / ESC).addScaledVector(W, y * b / ESC).addScaledVector(t, corte * [1.35, 1, -1, -0.8, -0.4, -0.7][i] / ESC), { mix: Array.isArray(mix[0]) ? mix[i] : mix })), pesoEm(s)]; };
     const F = (t, a = 0, w = 0.5) => [a, 0.92 - a, t, w], U = (t, a = 1) => [a, 0, t - 0.03, 0];
     const aneis = [
@@ -324,10 +333,10 @@ export function corpoSeptico({ J, CX, onde, troca }) {
     pinta(() => F(0.45), 'junta'); estado.corta = (tris) => { const s = recortar(tris, { mapa, px: emPx, ESC, manchas: manchas.map(([l, m, fio]) => ({ g: mapa.poli(l), mix: () => m, fio })) }); riscos.push(...fitas(s.riscos, { abre: naFolha.abre, abreDir: naFolha.abreDir, par: false, CX, troca })); pele = s.tris; return facetas(0.2)(s.tris); };
     loft('maoD', 'garra', aneis, unico); estado.corta = null; return pele;
   };
-  garra(['Index'], DEDOS.RightHandIndex, [19, 16.5, 17], [20, 17.5, 10.5], DF, { bico: 10, base: -0.85 });
-  garra(['Middle'], DEDOS.RightHandMiddle, [15, 12.5, 12.5], [15.5, 12.5, 7.5], DF);
-  garra(['Ring', 'Pinky'], DEDOS.RightHandRing.map((a, i) => a.map((x, k) => (x + DEDOS.RightHandPinky[i][k]) / 2)), [14.5, 12, 12], [14.5, 11.5, 7], DF);
-  garra(['Thumb'], DEDOS.RightHandThumb, [19, 16, 13.5], [14.5, 11.5, 8], V(-0.2, 0.75, 0.6), { base: -0.9, troca: 1.3, manchas: [[[['F', 112, 611], ['F', 139, 621], ['F', 136, 632], ['F', 118, 628]], [0.3, 0.05, 0.55, 0], 0.4], [[['F', 140, 624], ['F', 152, 614], ['F', 166, 626], ['F', 150, 645]], [0.92, 0, 0.55, 0], 0.4]] });
+  garra(['Index'], [19, 16.5, 17], [20, 17.5, 10.5], DF, { bico: 10 });
+  garra(['Middle'], [15, 12.5, 12.5], [15.5, 12.5, 7.5], DF);
+  garra(['Ring', 'Pinky'], [14.5, 12, 12], [14.5, 11.5, 7], DF);
+  garra(['Thumb'], [19, 16, 13.5], [14.5, 11.5, 8], V(-0.2, 0.75, 0.6), { manchas: [[[['F', 112, 611], ['F', 139, 621], ['F', 136, 632], ['F', 118, 628]], [0.3, 0.05, 0.55, 0], 0.4], [[['F', 140, 624], ['F', 152, 614], ['F', 166, 626], ['F', 150, 645]], [0.92, 0, 0.55, 0], 0.4]] });
 
   // ---------- cristais do tronco e dos ombros: o lado direito é mais tomado ----------
   cristal([[260, 257, 1322], [239, 285, 1340], [211, 282, 1328], [220, 270, 1294], [250, 258, 1296]], [217, 238, 1336], 'Spine2:.8 RightShoulder:.2', { fundo: 0.3 });

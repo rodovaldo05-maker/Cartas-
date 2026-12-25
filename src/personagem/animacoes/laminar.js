@@ -12,7 +12,7 @@ export default {
   remate: REMATES.laminar, show: SHOWS.laminar,
   ponta: { Right: 0.3, Left: 0.3 }, // a lâmina corta antes de o punho chegar
   massa: 0.75, sobra: 0.6, mola: [4.4, 0.3], passoT: 0.12, passoAlto: 0.1,
-  guarda: { q: [0, 0.88, -0.05], qr: [6, -56, 0], t: [10, 20, 0], c: [2, 0, 0], L: [-2, -14, 0.74, 24, 60], R: [40, 22, 0.44, 86, 80], sR: 6, pE: [0.0, 0.3, -6, 14, 2], pD: [0.05, -0.26, 58, 24, 6] },
+  guarda: { q: [0, 0.88, -0.05], qr: [6, -56, 0], t: [10, 20, 0], c: [2, 0, 0], L: [-2, -14, 0.74, 24, 60], R: [30, 2, 0.46, 70, 72], sR: 5, pE: [0.0, 0.3, -6, 14, 2], pD: [0.05, -0.26, 58, 24, 6] },
   parado: { q: [0, 0.96, 0], qr: [0, -18, 0], t: [2, 10, 0], c: [0, 0, 0], L: [26, -70, 0.92, 20, 40], R: [30, -70, 0.92, 20, 40], pE: [0.0, 0.06, 6, 0, 2], pD: [0.03, -0.05, 30, 10, 2] },
   // o peso passa de um pé para o outro e as lâminas desenham pequenos círculos
   respira(c, t, k) { const f = t * 0.95 * TAU, o = Math.sin(f), q = Math.cos(f); c[I.qx] += 0.018 * o * k; c[I.qz] += 0.022 * q * k; c[I.qy] += 0.012 * Math.sin(f * 2) * k; c[I.Ep] += 5 * o * k; c[I.Dp] -= 5 * o * k; c[I.Lel] += 4 * o * k; c[I.Laz] += 3 * q * k; c[I.Rel] -= 3 * o * k; c[I.Raz] += 4 * q * k; c[I.Lp] += 8 * q * k; c[I.tg] += 2 * o * k; },

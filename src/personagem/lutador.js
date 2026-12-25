@@ -38,7 +38,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     constructor(id, visual) { this.corpos = {}; this.pts = 0; this.rastro = new fx.Rastro(COR.golpe, COR.claro); this.rastro2 = new fx.Rastro(COR.golpe, COR.claro); this.fuga = new fx.Rastro(COR.energia, COR.gelo, 12); this.aura = new Aura(cena); this.vira(id, visual); }
     /** Assume uma natureza. Cada corpo é montado na primeira vez e fica guardado. */
     vira(id, visual) {
-      const c = this.corpos[id] ??= ((b) => { cena.add(b.raiz); if (b.armas) { b.aoDesarmar = () => fx.desarma(b); b.aoArmar = (i) => { if (i) fx.troca(b, i, null, true); }; } return { b, protege: fx.defesa(b, NATUREZAS[id].guarda.com), sombra: fx.sombra(b) }; })(new Boneco(modelos[id], visual, NATUREZAS[id].acoes));
+      const c = this.corpos[id] ??= ((b) => { cena.add(b.raiz); if (b.lanca?.recuo !== undefined && b.sk.lanca?.bainha) b.aoSacar = (sai) => { if (b.raiz.visible && b.pesoLuta > 0.02) som(sai ? 'saca' : 'embainha'); }; if (b.armas) { b.aoDesarmar = () => fx.desarma(b); b.aoArmar = (i) => { if (i) fx.troca(b, i, null, true); }; } return { b, protege: fx.defesa(b, NATUREZAS[id].guarda.com), sombra: fx.sombra(b) }; })(new Boneco(modelos[id], visual, NATUREZAS[id].acoes));
       for (const o of Object.values(this.corpos)) { o.b.raiz.visible = false; o.sombra(false); }
       Object.assign(this, c, { id, nat: NATUREZAS[id], kit: KITS[id], p: c.b.raiz.position }); c.b.raiz.visible = true; c.b.vestir(visual); for (const r of [this.rastro, this.rastro2]) r.tinge(...TINTAS[this.nat.estilo]); this.nasce(0, 0, 0);
     }
@@ -57,7 +57,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       });
       this.b.raiz.visible = true; this.p.set(x, 0, z); this.b.zera(); this.b.raio = this.nat.raio; this.b.raiz.rotation.y = dir;
     }
-    get acao() { return this.b.acao && !this.b.saindo ? this.b.nomeAcao : null; }
+    get acao() { return this.b.acao && !this.b.saindo && !this.b.acao.leve ? this.b.nomeAcao : null; } // sacar e guardar a katana não ocupam ninguém
     get golpe() { return this.b.acoes[this.acao]; }
     /** Massa Inercial: durante um ataque, e no meio da esquiva, golpes leves ferem mas não interrompem. */
     get blindado() { const d = this.duraDash - this.tDash, g = this.golpe; if (g?.armadura && !this.morto && this.b.tAcao * 60 >= g.armadura && this.b.tAcao < g.acerto[1]) return g.hiper ? 'hiper' : true; return this.nat.armadura && !this.morto && (ATAQUE.test(this.acao || '') || (this.tDash > 0 && d >= 6 * Q && d <= 18 * Q)); }
