@@ -35,7 +35,7 @@ export function criarRaios({ cena, camera, nasce, veu, luz, estilhaca, pedras, c
   /** Contraste: a tela escurece por um instante e só o raio continua claro. */
   function escurece(forca = 0.5, dur = 0.2) {
     const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#04061a', transparent: true, depthTest: false, depthWrite: false, fog: false })); m.userData.proprio = true; m.renderOrder = 3; m.frustumCulled = false;
-    nasce(m, dur, (k) => { const D = Math.max(0.5, camera.near * 2), h = 2.4 * D * Math.tan(camera.fov * Math.PI / 360); m.position.copy(camera.position).addScaledVector(camera.getWorldDirection(p), D); m.quaternion.copy(camera.quaternion); m.scale.set(h * camera.aspect, h, 1); m.material.opacity = forca * (k < 0.25 ? 1 : ((1 - k) / 0.75) ** 1.5); });
+    nasce(m, dur, (k) => { const D = Math.max(0.5, camera.near * 2), h = 2.4 * D * Math.tan(camera.fov * Math.PI / 360); m.position.copy(camera.position).addScaledVector(camera.getWorldDirection(p), D); m.quaternion.copy(camera.quaternion); m.scale.set(h * camera.aspect * 1.6, h * 1.3, 1); m.material.opacity = forca * (k < 0.25 ? 1 : ((1 - k) / 0.75) ** 1.5); });
   }
   const perto = (v, r) => V().copy(v).add(V().randomDirection().multiplyScalar(r)), osso = (b, n) => { const v = V(); b.osso(n, v); return v; };
   /** Do cotovelo ao punho, um pouco para fora: por cima das folhas da manopla. */

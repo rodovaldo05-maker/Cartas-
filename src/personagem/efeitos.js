@@ -266,6 +266,12 @@ export function criarEfeitos(cena, camera) {
 
   const fx = {
     estilhaca, pedras: pedras.solta, centelhas: centelhas.solta, vapor, anel, clarao, arco, Rastro, raizes, terremoto, poca, pocas, sombra, triangulo, octas: octas.solta,
+    /** Coluna de luz que desce do céu sobre `p`, em três prismas que giram e afinam. */
+    facho(p, [forte, claro], raio, dur) {
+      const o = new T.Group(), ms = [[1, forte, 0.3], [0.7, claro, 0.26], [0.42, '#ffffff', 0.24]].map(([r, cor, op], i) => { const m = new T.Mesh(COLUNA, luz({ color: cor, side: T.BackSide })); m.userData = { r, op, g: i % 2 ? 1 : -1 }; // só a parede do fundo: a luz fica atrás de quem está dentro
+        m.renderOrder = 4 + i; o.add(m); return m; });
+      o.position.set(p.x, 0, p.z); nasce(o, dur, (k) => { const vem = 1 - (1 - Math.min(1, k * 7)) ** 3, some = 1 - Math.max(0, (k - 0.55) / 0.45) ** 1.5; for (const m of ms) { const u = m.userData, r = raio * u.r * (0.35 + 0.65 * some); m.scale.set(r, 12, r); m.position.y = 12 * (1 - vem); m.rotation.y = k * 3.2 * u.g; m.material.opacity = u.op * some; } });
+    },
     /** Um brilho que corre de `a` a `b` e afina: o fio da lâmina, a haste da lança. */
     risco(a, b, cor, dur = 0.2) { const m = new T.Mesh(BRILHO, luz({ color: cor })), n = new T.Mesh(BRILHO, luz({ color: '#ffffff' })), d = b.clone().sub(a), L = d.length() || 0.1; n.scale.set(0.45, 1, 0.45); m.add(n); m.renderOrder = 6; m.quaternion.setFromUnitVectors(Y, d.clone().divideScalar(L)); nasce(m, dur, (k) => { m.position.copy(a).addScaledVector(d, 0.5); const s = 0.045 * (1 - k); m.scale.set(s, L * (0.35 + 0.2 * Math.min(1, k * 3)), s); m.material.opacity = 1 - k * k; }); },
     /** Hexágono de luz colado numa face que olha para `dir`: a pancada se espalha pela chapa do escudo. */

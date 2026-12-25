@@ -208,7 +208,7 @@ export class Boneco {
     if (Math.abs(this.volta) > TAU - 1e-4) this.volta = 0; if (Math.abs(this.cambota) > TAU - 1e-4) this.cambota = 0;
   }
 
-  /** e = { vel, angulo (direção do passo em relação à frente), noChao, vy, vmax, alvo (boneco do rival), chao } */
+  /** e = { vel, angulo (direção do passo em relação à frente), noChao, vy, vmax, alvo (boneco do rival), fundo (está saindo de dentro do chão: o piso não segura os pés) } */
   atualizar(dt, e) {
     this.t += dt; const s = this, c = s.canais, E = s.estilo, A = s.acoes, sk = s.sk;
     s.vel += (e.vel - s.vel) * Math.min(1, dt * 14);
@@ -252,7 +252,7 @@ export class Boneco {
     if (s.trocou) { s.emenda.troca(c, s.trocou); s.trocou = 0; } s.emenda.passo(dt, c); s.molas.passo(dt, c, E.mola?.[0], E.mola?.[1]); c[I.qt] += (s.lado || 0) * 40; c[I.tt] += (s.lado || 0) * 26;
 
     // 6. pés: cada um fica onde pisou
-    s.voltas(dt); const volta = s.volta, ry = s.raiz.rotation.y + volta, co = Math.cos(ry), si = Math.sin(ry), px = s.raiz.position.x, pz = s.raiz.position.z, solo = -s.raiz.position.y, solta = s.pesoAr > 0.02 || anda > 0.35 || !!volta || !!s.cambota || (inteira && s.acao.solto) || s.raiz.position.y > 0.02;
+    s.voltas(dt); const volta = s.volta, ry = s.raiz.rotation.y + volta, co = Math.cos(ry), si = Math.sin(ry), px = s.raiz.position.x, pz = s.raiz.position.z, solo = e.fundo ? 0 : -s.raiz.position.y, solta = s.pesoAr > 0.02 || anda > 0.35 || !!volta || !!s.cambota || (inteira && s.acao.solto) || s.raiz.position.y > 0.02;
     for (const [l, k, sg] of [['Left', 'E', 1], ['Right', 'D', -1]]) { const p = sk.pisa(c, l, v), q = s.quer[l]; q.x = px + p.x * co + p.z * si; q.z = pz - p.x * si + p.z * co; q.a = ry / RAD + sg * c[I[k + 'a']]; q.livre = solta || c[I[k + 'w']] > 0.03 || c[I[k + 'y']] > 0.03; }
     const bate = inteira && s.acao.cronometrado; s.pes.passo(dt, s.quer, { limite: (bate || inteira ? 0.07 : 0.13) * sk.L, T: bate ? 0.085 / Math.max(1, s.ritmo) : E.passoT || 0.17, alto: bate ? 0.07 : E.passoAlto || 0.12 }); if (s.pes.pisou) s.lider = s.pes.pisou === 'Left' ? 0 : Math.PI;
     const plantado = {}; for (const l of ['Left', 'Right']) { const f = s.pes.p[l]; if (f.livre > 0.99) continue; const q = s.quer[l], x = mistura(f.x, q.x, f.livre) - px, z = mistura(f.z, q.z, f.livre) - pz; plantado[l] = { x: x * co - z * si, z: x * si + z * co, y: f.y, a: f.a - ry / RAD }; }

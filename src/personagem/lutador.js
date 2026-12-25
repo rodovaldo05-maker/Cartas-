@@ -6,6 +6,7 @@ import { KITS, nomeDe } from './golpes.js';
 import { RAIO } from './arena.js';
 import { COR } from './efeitos.js';
 import { Aura } from './auras.js';
+import { criarEntradas } from './entradas.js';
 
 export const limita = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const dirDe = (a) => V(Math.sin(a), 0, Math.cos(a)), difAng = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), amort = (k, dt) => 1 - Math.exp(-k * dt);
@@ -28,7 +29,7 @@ const suave = (x) => { x = limita(x, 0, 1); return x * x * (3 - 2 * x); };
 /** `jogo`: { tremor, parada, abalado, treino, heroi }, compartilhado com main.js. */
 export function criarLutador({ cena, fx, som, jogo, modelos }) {
   /** Tremor da tela, em pixels: golpe leve não treme; pesado, 2 px por 4 quadros; última habilidade, guarda rompida e borda, 4 px por 8. */
-  const treme = (x) => { const [px, q] = x >= 0.27 ? [4, 8] : x >= 0.12 ? [2, 4] : x === 0.035 ? [1, 2] : [0, 0]; if (px && (px >= jogo.tremor || jogo.tTremor <= 0)) { jogo.tremor = px; jogo.tTremor = q * Q; } }, para = (quadros) => { jogo.parada = Math.max(jogo.parada, quadros * Q); }, ta = V(), tb = V(), tc = V(), td = V();
+  const treme = (x) => { const [px, q] = x >= 0.27 ? [4, 8] : x >= 0.12 ? [2, 4] : x === 0.035 ? [1, 2] : [0, 0]; if (px && (px >= jogo.tremor || jogo.tTremor <= 0)) { jogo.tremor = px; jogo.tTremor = q * Q; } }, para = (quadros) => { jogo.parada = Math.max(jogo.parada, quadros * Q); }, ta = V(), tb = V(), tc = V(), td = V(), ENTRADAS = criarEntradas({ fx, som, treme });
 
   class Lutador {
     constructor(id, visual) { this.corpos = {}; this.pts = 0; this.rastro = new fx.Rastro(COR.golpe, COR.claro); this.rastro2 = new fx.Rastro(COR.golpe, COR.claro); this.fuga = new fx.Rastro(COR.energia, COR.gelo, 12); this.aura = new Aura(cena); this.vira(id, visual); }
@@ -43,7 +44,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     nasce(x, z, dir) {
       if (this.nat.posturas) this.assume(0, true); else this.postura = 0;
       Object.assign(this, {
-        dir, hp: this.nat.vida, en: 100, firmeza: 100, vy: 0, noChao: true, mov: V(), v: V(), emp: V(), morto: false, eras: 0, agenda: [], pedido: null,
+        dir, chegada: null, hp: this.nat.vida, en: 100, firmeza: 100, vy: 0, noChao: true, mov: V(), v: V(), emp: V(), morto: false, eras: 0, agenda: [], pedido: null,
         via: '', etapa: 0, tCadeia: 0, acertou: false, ligou: false, arcou: false, bateu: false, nAntes: 0, juntou: false, forca: 0, tForca: 0, segura: false, tSaiu: 0, // golpe em andamento
         defende: false, tGuarda: 0, foraGuarda: 9, tBloq: 0, tDano: 0, tonto: 0, tonteou: false, surra: 0, escala: 1, tSurra: 0, invuln: 0, tParede: 0, // defesa e dano
         tDash: 0, duraDash: 1, dirDash: V(0, 0, 1), tEsquiva: 0, risco: false, deEsquiva: V(), marcos: 0,
@@ -274,7 +275,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       this.poca = (this.noChao && this.invuln <= 0 && !this.pego && fx.pocas.find((q) => q.dono !== this && Math.hypot(q.p.x - this.p.x, q.p.z - this.p.z) < q.raio + 0.1)) || null; this.tPoca = Math.max(0, this.tPoca - dt);
       if (this.poca && this.tPoca <= 0) { this.tPoca = this.poca.spec.ritmo; this.corroer(this.poca.spec.dano); if (this.morto) return; }
       if (this.sangra > 0) { this.sangra = Math.max(0, this.sangra - dt); this.tSangra -= dt; if (this.tSangra <= 0) { const N = this.rival.nat.navalha; this.tSangra += N.ritmoSangra; this.corroer(N.danoSangra, RUBRO); if (this.morto) return; } }
-      if (!this.marcas) return; this.tMarca -= dt; this.tCorroi -= dt;
+      if (!this.marcas) return; if (!this.toxina) { this.marcas = 0; return; } this.tMarca -= dt; this.tCorroi -= dt;
       if (this.tCorroi <= 0) { this.tCorroi += this.toxina.ritmo; this.corroer(this.nat.vida * this.toxina.dano * this.toxina.ritmo); }
       if (this.tMarca <= 0) this.marcas = 0;
     }
@@ -475,7 +476,16 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     }
 
     // ---------- um passo ----------
+    /** Chega à arena do jeito dele, até o lugar em que está agora. O roteiro está em entradas.js. */
+    chega() { this.casa = this.p.clone(); this.chegada = { t: 0, n: 0, ...ENTRADAS[this.id] }; this.b.fazer('entrada'); this.b.trocou = 0; this.passoChegada(0); }
+    passoChegada(dt) {
+      const c = this.chegada, b = this.b, f = dirDe(this.dir), [frente, alto, lado] = c.onde(c.t += dt); this.p.set(this.casa.x + f.x * frente + f.z * lado, alto, this.casa.z + f.z * frente - f.x * lado);
+      b.raiz.visible = c.t >= (c.some || 0); b.raiz.rotation.y = this.dir; b.luta = 1; b.atualizar(dt, { vel: 0, angulo: 0, noChao: true, vy: 0, vmax: 5.6, alvo: null, fundo: alto < -0.01 }); this.sombra(b.raiz.visible && alto > -1.6);
+      while (c.marcos[c.n]?.[0] <= c.t) c.marcos[c.n++][1](this); c.sempre?.(this, c.t, dt);
+      if (c.t >= b.acoes.entrada.dur) { this.p.copy(this.casa); this.chegada = null; }
+    }
     passo(dt) {
+      if (this.chegada) return this.passoChegada(dt);
       if (this.tonto > 0) { this.tonto = Math.max(0, this.tonto - dt); if (!this.tonto) { if (this.acao === 'atordoado') this.b.soltar(); } else if (!this.acao) { this.b.fazer('atordoado'); this.b.tAcao = 0.22; } } // um golpe fraco não tira o atordoamento
       if (!/^habilidade/.test(this.acao || '')) { if (this.caca) { this.caca = null; if (this.p.y > 0) this.noChao = false; } this.jardim = this.trovoada = this.arsenal = null; this.investe = this.jato = this.vulto = this.salto = this.bote = null; }
       for (const x of this.agenda.splice(0)) { x.t -= dt; if (x.t <= 0) x.f(); else this.agenda.push(x); }

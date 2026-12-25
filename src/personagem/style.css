@@ -122,6 +122,23 @@ header.topo{display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px #0b0a1
 .painel .acoes{display:flex;flex-wrap:wrap;gap:10px}#resultado .acoes button{padding-inline:20px;font-size:17px;flex:1 1 auto}
 #pausado{place-items:center;background:#12132a8c}#pausado .painel{width:min(620px,100%);max-height:100%}#pausado .acoes button{flex:1 1 auto;padding-inline:18px;font-size:17px}#p-golpes .golpes{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 
+/* entrada dos lutadores: faixas de tinta em cima e embaixo, e o nome do lado livre da tela */
+#entrada{position:fixed;inset:0;z-index:7;visibility:hidden;overflow:hidden;--c:var(--ouro);--lado:1}#entrada.on{visibility:visible;cursor:pointer}#entrada.eu{--c:var(--ciano);--lado:-1}
+#entrada::before,#entrada::after{content:"";position:absolute;left:-4%;right:-4%;height:clamp(26px,8.5vh,84px);background:#0d0e20;transform:skewY(calc(-.7deg*var(--lado)))}#entrada::before{top:-10px;border-bottom:3px solid var(--c)}#entrada::after{bottom:-10px;border-top:3px solid var(--c)}
+#entrada .nome{position:absolute;left:calc(clamp(18px,5vw,90px) + var(--esq));bottom:clamp(46px,17vh,170px);max-width:54vw;display:grid;justify-items:start;font-style:italic;text-shadow:0 2px 0 #0d0e20,0 0 18px #0d0e2099}#entrada.eu .nome{left:auto;right:calc(clamp(18px,5vw,90px) + var(--dir));justify-items:end;text-align:right}
+#entrada .nome>*{opacity:0}#entrada.on .nome>*{animation:nome .42s cubic-bezier(.16,.9,.3,1) both}#entrada.on small{animation-delay:.5s}#entrada.on b{animation-delay:.56s}#entrada.on i{animation-delay:.68s}#entrada.on .nome span{animation-delay:.78s}@keyframes nome{from{opacity:0;transform:translateX(calc(-70px*var(--lado)))}to{opacity:1;transform:none}}
+#entrada small{padding:2px 16px;background:var(--c);color:#14152e;font:italic 800 clamp(14px,1.7vw,24px)/1.35 Saira,sans-serif;text-transform:uppercase;text-shadow:none;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+#entrada b{font:italic 800 clamp(48px,9.6vw,150px)/.92 Saira,sans-serif;text-transform:uppercase;color:#fff6de;letter-spacing:-.01em;margin:6px 0 4px;-webkit-text-stroke:clamp(4px,.7vw,10px) #0d0e20;paint-order:stroke fill}#entrada.medio b{font-size:clamp(38px,7.7vw,122px)}#entrada.longo b{font-size:clamp(34px,6.4vw,98px)}
+#entrada i{font:italic 800 clamp(18px,2.5vw,38px)/1.2 Saira,sans-serif;color:var(--c)}#entrada .nome span{font:600 clamp(14px,1.35vw,20px)/1.4 Saira,sans-serif;color:#dfe6ee}
+#entrada .pula{position:absolute;z-index:1;right:calc(18px + var(--dir));bottom:calc(6px + var(--baixo));font:600 14px/1.4 Saira,sans-serif;color:#c3cad8}#entrada.eu .pula{right:auto;left:calc(18px + var(--esq))}
+/* corte de tinta entre as cenas */
+#corte{position:fixed;inset:-10% -60%;z-index:9;visibility:hidden;pointer-events:none;background:linear-gradient(90deg,#46e4ff 0 1.2%,#0d0e20 1.2% 98.8%,#ff9a2e 98.8%);transform:translateX(-110%) skewX(-16deg)}#corte.vai{animation:corte .4s linear both}@keyframes corte{0%{visibility:visible;transform:translateX(-110%) skewX(-16deg)}38%,58%{transform:translateX(0) skewX(-16deg)}99%{visibility:visible}100%{visibility:hidden;transform:translateX(110%) skewX(-16deg)}}
+/* na cena do golpe final só ficam as barras de vida */
+body.fim #aviso{top:13%}#hud>button,#botoes,#stick,#combo{transition:opacity .2s}.fim #hud>button,.fim #botoes,.fim #stick,.fim #combo{opacity:0;pointer-events:none}.fim #botoes *,.fim #stick *{pointer-events:none}
+/* golpe final: riscos de tinta que apontam para o impacto */
+#nocaute{position:fixed;inset:0;pointer-events:none;visibility:hidden;background:repeating-conic-gradient(from 3deg at 50% 52%,#fff1b8 0 .9deg,#0000 .9deg 5deg,#ff9a2e 5deg 6.6deg,#0000 6.6deg 11deg,#0d0e20 11deg 13deg,#0000 13deg 17deg);-webkit-mask:radial-gradient(ellipse at 50% 52%,#0000 46%,#000 78%);mask:radial-gradient(ellipse at 50% 52%,#0000 46%,#000 78%)}
+#nocaute.vai{animation:nocaute .42s steps(5) both}#nocaute.final{animation-duration:.95s;animation-timing-function:steps(9)}@keyframes nocaute{0%{visibility:visible;opacity:1;transform:scale(1.05) rotate(0)}70%{opacity:.75}99%{visibility:visible}100%{visibility:hidden;opacity:0;transform:scale(1.5) rotate(5deg)}}
+
 /* guarda-roupa */
 #roupas{grid-template:"palco painel" 1fr "ferr painel" auto/minmax(0,1fr) clamp(300px,42vw,520px);padding-right:0;padding-block:0;gap:0}#roupas .palco{grid-area:palco;margin-top:14px}#roupas>.painel{grid-area:painel;padding:12px calc(16px + var(--dir)) 0 16px;border-width:0 0 0 2px;border-color:#6fe6ff99;gap:8px}#roupas header{display:flex;justify-content:space-between;align-items:center}
 .ferramentas{grid-area:ferr;display:flex;justify-content:center;gap:clamp(6px,1.6vw,22px);padding:6px 0 calc(12px + var(--baixo))}.ferramentas button{min-width:62px;min-height:52px;display:grid;justify-items:center;gap:2px;font-size:14px;text-shadow:0 1px 4px #0b0a1c}.ferramentas svg{width:27px;filter:drop-shadow(0 1px 3px #0b0a1c)}.ferramentas button:hover,.ferramentas [aria-pressed=true]{color:var(--ouro)}.ferramentas button:disabled{opacity:.4;cursor:default}
@@ -140,6 +157,7 @@ header.topo{display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px #0b0a1
 
 /* em pé */
 @media(max-aspect-ratio:1/1){
+#entrada .nome,#entrada.eu .nome{left:18px;right:18px;max-width:none;bottom:clamp(76px,14vh,150px)}#entrada b{font-size:clamp(48px,17vw,120px)}#entrada.medio b{font-size:clamp(42px,14vw,104px)}#entrada.longo b{font-size:clamp(34px,11.5vw,84px)}
 :root{--s:2.05vw}
 #combo{top:calc(var(--h)*15)}.fita{top:calc(var(--h)*11)}.fita+.fita{top:calc(var(--h)*20);left:50%;translate:-50% 0}.treino #combo{top:calc(var(--h)*26)}#vs .retrato span{display:none}
 #menu{grid-template:"marca" auto "palco" minmax(0,1fr) "elenco" auto "ficha" minmax(0,min(27vh,250px)) "acoes" auto/minmax(0,1fr);gap:10px}.marca{padding-right:100px}.marca p{max-width:26ch}#ficha{margin:0;padding:10px 14px;gap:4px 10px}#ficha>#nome.longo{font-size:23px}#ficha>#folha{align-self:stretch;min-height:0}#elenco{justify-content:space-between}.retrato{flex-basis:15%}
@@ -159,4 +177,4 @@ header.topo{display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px #0b0a1
 }
 @media(max-width:760px) and (min-aspect-ratio:1/1){.fita:not(.fita+.fita){left:55%}.alvo-prova{min-width:158px;padding-inline:8px}}
 @media(max-height:380px) and (min-aspect-ratio:1/1){#menu .retrato span{display:none}#menu{gap:6px}}
-@media(prefers-reduced-motion:reduce){#aviso,#combo,#botoes button,.carta canvas{transition:none}#combo.bate i,.vida.falta{animation:none}}
+@media(prefers-reduced-motion:reduce){#aviso,#combo,#botoes button,.carta canvas{transition:none}#combo.bate i,.vida.falta,#nocaute.vai{animation:none}#entrada.on .nome>*{animation:none;opacity:1}#corte{inset:0;transform:none}#corte.vai{animation:some .4s linear both}@keyframes some{0%,100%{visibility:visible;opacity:0}40%,58%{opacity:1}}}
