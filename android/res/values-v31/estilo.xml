@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="Arena" parent="ArenaBase">
+    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    <item name="android:windowSplashScreenBackground">@color/noite</item>
+  </style>
+</resources>

@@ -145,6 +145,19 @@ npm run personagem          # gera ArenaPersonagem.html
 NODE_PATH=$(npm root -g) node scripts/retratos.mjs   # refaz as fotos do menu (depois de gerar o jogo; precisa do Playwright)
 ```
 
+### App para Android
+
+`ArenaPersonagem.apk` é o mesmo jogo como aplicativo: tela cheia deitada, sem internet e sem pedir permissão (só usa a vibração). Serve do Android 7 em diante, com o “Android System WebView” na versão 104 ou mais nova; se for antigo, o app avisa e abre a Play Store.
+
+```bash
+apt install aapt apksigner zipalign dalvik-exchange   # uma vez, no Ubuntu; precisa também de Java 11+
+npm run apk                 # gera a página e monta ArenaPersonagem.apk
+```
+
+- **A chave de assinatura** fica em `android/chave/`, fora do git. Sem a mesma chave, o Android recusa um APK novo por cima do instalado: é preciso desinstalar antes, e isso apaga recordes e visuais. Se a pasta não existir, o montador cria uma chave nova.
+- `android/src/…/Arena.java` abre a página num WebView e cuida da tela cheia, da pausa ao sair e do botão voltar, que chama `__voltar` em `main.js` (o mesmo que o Esc; no início, sai do jogo).
+- **Conferido** no simulador Robolectric (Android 7, 9, 14 e 15) e, para a página, num Chromium com tela de celular. Não foi testado num aparelho de verdade.
+
 ### Lutadores
 
 Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próprios. A ativa em cadeia continua quando se aperta Habilidade de novo na hora certa.

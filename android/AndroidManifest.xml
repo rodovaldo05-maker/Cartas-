@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- versionCode, versionName, minSdk e targetSdk entram na montagem (scripts/apk.mjs) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.arenadopersonagem.jogo">
+  <!-- só para vibrar nos golpes; sem permissão de internet: o jogo inteiro vai dentro do app -->
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+  <application
+      android:label="@string/nome"
+      android:icon="@mipmap/icone"
+      android:theme="@style/Arena"
+      android:appCategory="game"
+      android:allowBackup="true"
+      android:hardwareAccelerated="true"
+      android:supportsRtl="false">
+    <!-- configChanges: ligar um controle ou girar o aparelho não pode reiniciar a luta -->
+    <activity
+        android:name=".Arena"
+        android:exported="true"
+        android:launchMode="singleTask"
+        android:screenOrientation="sensorLandscape"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density|fontScale|locale|layoutDirection">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

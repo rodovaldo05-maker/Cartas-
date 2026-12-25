@@ -119,6 +119,11 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape' || e.code === 'KeyP') return estado === 'luta' ? pausar() : estado === 'pausa' ? continuar() : /vs|torre|resultado/.test(estado) ? abrirMenu() : estado === 'visual' && $('#pronto').click();
   const c = jogs.daTecla(e.code); if (c && c[0] === jogs.deToque()) acende(c[1], true); if (c && jogando()) { e.preventDefault(); comanda(...c); }
 });
+/** Botão voltar do Android (android/, Arena.java): faz o que o Esc faz. Devolve falso no início, onde voltar sai do jogo. */
+window.__voltar = () => {
+  if (!$('#ajustes').hidden) { $('#aj-fecha').click(); return true; } if (estado === 'menu') return false;
+  for (const t of ['keydown', 'keyup']) dispatchEvent(new KeyboardEvent(t, { code: 'Escape' })); return true;
+};
 const soltaTeclas = () => { tecla.clear(); defBotao = forteBotao = defRato = forteRato = false; document.querySelectorAll('#botoes .on').forEach((b) => b.classList.remove('on')); };
 addEventListener('keyup', (e) => { tecla.delete(e.code); const c = jogs.daTecla(e.code); if (c) acende(c[1], false); }); addEventListener('blur', soltaTeclas);
 /** Para onde o jogador empurra o direcional, no chão da arena: "para cima" é para longe da câmera dele. Na lateral fixa só há esquerda e direita. */

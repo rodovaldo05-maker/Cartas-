@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="ArenaBase" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowFullscreen">true</item>
+    <item name="android:windowBackground">@color/noite</item>
+    <item name="android:colorPrimary">@color/noite</item>
+    <item name="android:statusBarColor">@color/noite</item>
+    <item name="android:navigationBarColor">@color/noite</item>
+  </style>
+  <style name="Arena" parent="ArenaBase" />
+</resources>

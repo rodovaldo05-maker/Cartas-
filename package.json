@@ -14,6 +14,7 @@
     "start": "node server/index.js",
     "test": "node --test tests/*.test.mjs",
     "personagem": "node scripts/personagem.mjs",
+    "apk": "node scripts/apk.mjs",
     "personagem:modelo": "node scripts/separar-personagem.mjs && node scripts/montar-bruto.mjs && node scripts/montar-septico.mjs && node scripts/montar-vanguarda.mjs && node scripts/montar-automato.mjs && node scripts/montar-laminar.mjs && node scripts/montar-lobisomem.mjs && node scripts/montar-imperial.mjs && node scripts/montar-lord.mjs && node scripts/montar-trovao.mjs && node scripts/montar-sombra.mjs"
   },
   "dependencies": {

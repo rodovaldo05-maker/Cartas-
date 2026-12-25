@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- a imagem ocupa a tela toda, com o recorte da câmera; os botões desviam dele (safe-area no style.css) -->
+  <style name="Arena" parent="ArenaBase">
+    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+  </style>
+</resources>

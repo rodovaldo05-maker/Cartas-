@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nome">Arena do Personagem</string>
+  <string name="velho_titulo">Atualize o WebView</string>
+  <string name="velho_texto">O jogo usa o “Android System WebView”, e o deste aparelho é antigo demais. Atualize-o na Play Store e abra o jogo de novo.</string>
+  <string name="velho_loja">Abrir a Play Store</string>
+  <string name="velho_tenta">Tentar assim mesmo</string>
+  <color name="noite">#12132a</color>
+</resources>
