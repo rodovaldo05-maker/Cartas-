@@ -12,7 +12,8 @@ const padraoDe = (de) => ({ casca: '@rosto', cerne: '@junta' })[de] || CORES[de]
 export const materiaDe = (def, zona) => (zona === 'principal' ? def.de || 'corpo' : MATERIA[zona] || zona);
 export function corDe(def, zona, visual, escolhida) {
   const c = zona === 'principal' ? escolhida || def.cor || padraoDe(def.de) : def.cores?.[zona] || CORES[zona];
-  return c[0] === '@' ? visual[c.slice(1)] || visual.pele : c;
+  if (c[0] !== '@') return c; const [n, f] = c.slice(1).split(':'), v = visual[n] || visual.pele; // '@pele:.6' = a mesma cor, mais escura
+  return f ? '#' + v.slice(1).match(/../g).map((x) => Math.round(Math.min(255, parseInt(x, 16) * f)).toString(16).padStart(2, '0')).join('') : v;
 }
 
 /** Medidas do corpo na pose T, tiradas da malha. `sk`: Esqueleto. */

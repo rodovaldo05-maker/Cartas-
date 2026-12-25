@@ -2,6 +2,7 @@
 // a réplica viva do próprio lutador em qualquer tamanho, e o relógio que segue o gesto dele. Cada cena mora no seu arquivo e nasce sempre do que o lutador faz.
 import * as T from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
+import { paleta } from '../brasa.js';
 
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), TAU = Math.PI * 2, RAD = Math.PI / 180, Y = V(0, 1, 0);
 export const limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), suave = (x) => { x = limita(x); return x * x * (3 - 2 * x); }, passa = (a, b, k) => a + (b - a) * k;
@@ -110,7 +111,7 @@ export function criarCena({ cena, vivos, fx, ceu }) {
   /** Roda `faz(P)` e segue o gesto do lutador até ele acabar ou ser cortado. */
   return function provoca(lut, A, faz) {
     const b = lut.b, raiz = new T.Group(), base = new T.Group(), dir = V(Math.sin(lut.dir), 0, Math.cos(lut.dir)), p0 = (A.casa || lut.p).clone().setY(0), lume = b.visual.energia, u = estado(lume); base.position.copy(p0); base.rotation.y = lut.dir; raiz.add(base); base.updateMatrixWorld(true);
-    const limpa = [], P = { T, fx, lut, b, A, raiz, base, cam: fx.camera, dir, lado: V(dir.z, 0, -dir.x), p0, lume, u, estado, cor: b.visual,
+    const limpa = [], P = { T, fx, lut, b, A, raiz, base, /** Uma cor da folha na paleta do fogo dele. */ fogo: lut.nat.calor ? paleta(lume).q : (c) => c, cam: fx.camera, dir, lado: V(dir.z, 0, -dir.x), p0, lume, u, estado, cor: b.visual,
       /** Peça com contorno. `op`: { larg, cresce, dupla, u, onde, n (quantas cópias) } */
       malha(g, { larg = 0.025, cresce = false, dupla = false, u: q = u, onde = base, n = 0, sombra = true } = {}) { const m = n ? new T.InstancedMesh(g, cel(q, { cresce, dupla }), n) : new T.Mesh(g, cel(q, { cresce, dupla })); m.userData.proprio = true; m.castShadow = sombra; m.frustumCulled = false; if (larg) { const t = n ? new T.InstancedMesh(g, contorno(q, larg, { cresce }), n) : new T.Mesh(g, contorno(q, larg, { cresce })); if (n) t.instanceMatrix = m.instanceMatrix; t.frustumCulled = false; m.add(t); } onde.add(m); return m; },
       /** Chapa de luz ou de sombra, sem volume. */
@@ -123,10 +124,10 @@ export function criarCena({ cena, vivos, fx, ceu }) {
       /** Onde o rival está; sem rival por perto (no menu), 4 m à frente. */
       alvo(v = V()) { const r = lut.rival; return r && !r.morto && r.b.raiz.visible && r.p.distanceTo(p0) < 13 && !A.sozinho ? v.copy(r.p).setY(0) : v.copy(p0).addScaledVector(dir, 4); } };
     /* `meta`: o ponto do rival no mundo; `rx` e `rz`, o mesmo ponto nas coordenadas da cena. */ P.meta = P.alvo(V()); P.rx = P.meta.clone().sub(p0).dot(P.lado); P.rz = P.meta.clone().sub(p0).dot(dir);
-    const c = faz(P), pend = [...(c.marcos || [])]; let peso = 0, relogio = 0, t = 0, fim = 0, pressa = 1; const reg = { o: raiz, t: 0, dur: 60, fim: () => limpa.splice(0).forEach((f) => f()) }; reg.solta = reg.fim;
+    fx.tinge(lut); const c = faz(P), pend = [...(c.marcos || [])]; let peso = 0, relogio = 0, t = 0, fim = 0, pressa = 1; const reg = { o: raiz, t: 0, dur: 60, fim: () => limpa.splice(0).forEach((f) => f()) }; reg.solta = reg.fim;
     reg.anda = (_, dt) => {
       if (!dt) { if (peso) ceu(c.clima, peso); return; } relogio += dt; const h = A.hora?.(), vivo = !fim && (A.hora ? h !== null : lut.golpe?.aura); if (vivo) t = A.hora ? h : b.tAcao; else if (!fim) { fim = 1e-6; pressa = A.hora ? 1 : 2.1; } if (vivo && t > A.solta) fim = 1e-6; if (fim) fim += dt * pressa / (c.resto || 0.75); if (fim >= 1) { reg.dur = 0; return; }
-      raiz.visible = true; while (!fim && pend.length && t >= pend[0][0]) pend.shift()[1](); peso = c.clima ? limita(vai(t, ...(c.quando || [A.cresce, A.abre])) * (1 - fim)) : 0; if (peso) ceu(c.clima, peso); c.anda({ t, dt, relogio, vivo: !fim, fim, cortada: pressa > 1 });
+      fx.tinge(lut); raiz.visible = true; while (!fim && pend.length && t >= pend[0][0]) pend.shift()[1](); peso = c.clima ? limita(vai(t, ...(c.quando || [A.cresce, A.abre])) * (1 - fim)) : 0; if (peso) ceu(c.clima, peso); c.anda({ t, dt, relogio, vivo: !fim, fim, cortada: pressa > 1 });
     };
     raiz.visible = false; cena.add(raiz); vivos.push(reg); return reg;
   };

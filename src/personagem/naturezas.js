@@ -20,7 +20,7 @@ import sombraEspada_ from './animacoes/sombra-espada.js';
 import sombraMachado_ from './animacoes/sombra-machado.js';
 import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
-import { BRASA } from './fogo.js';
+import { BRASA } from './brasa.js';
 
 /** Monta um visual: cada slot vira { op, cor }; as cores soltas (pele, junta…) ficam na raiz. `slot: null` tira a peça que viria de fábrica. */
 const vis = (slots, cores) => (o = {}) => ({ acabamento: 'fosco', provoca: 'propria', vitoria: 'propria', ...Object.fromEntries(Object.entries({ ...slots, ...EXTRAS }).map(([s, op]) => [s, { op: null, cor: null, ...(o[s] ? { op: o[s][0], cor: o[s][1] || null } : op && o[s] !== null ? { op } : {}) }])), ...cores, ...Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string')) });
@@ -361,7 +361,14 @@ export const NATUREZAS = {
     acoes: criarAcoes(chamas_, KITS.chamas),
     conjuntos: {
       Chamas: chamas(),
+      Obsidiana: chamas({ pele: '#35333c', rosto: '#7a7482', junta: '#3a2f33', energia: '#ff4a1c', acabamento: 'polido', topo: ['chifres'], ombreiras: ['obsidiana'], placas: ['obsidiana'], cinturao: ['cranio'], aura: ['brasas'] }),
+      Vulcão: chamas({ pele: '#5a4038', rosto: '#8a5a48', junta: '#5a1f1a', energia: '#ffb02e', ombreiras: ['vulcao'], dorso: ['chamines'], correntes: ['rubro'], tanga: ['elos'], aura: ['brasas'], provoca: 'peito' }),
+      Solar: chamas({ pele: '#7a6a52', rosto: '#b08a4c', junta: '#7a5a3a', energia: '#ffd24a', acabamento: 'polido', topo: ['halo'], ombreiras: ['placas', '#b08a4c'], cinturao: ['sol'], tanga: ['labaredas'], placas: ['laminas', '#8a6a3a'], vitoria: 'punho' }),
+      'Fogo-Fátuo': chamas({ pele: '#4a5262', rosto: '#8a96ae', junta: '#2c3a4a', energia: '#4ab4ff', topo: ['carneiro'], dorso: ['asas'], correntes: ['grilhoes'], tanga: ['labaredas', '#1f3350'], aura: ['estilhacos'] }),
+      Cinzas: chamas({ pele: '#a49a8c', rosto: '#c4b8a4', junta: '#7a6a50', energia: '#ff9a4a', topo: ['coroa', '#6b6462'], dorso: ['ancora'], correntes: ['amuletos'], cinturao: ['correntes'], aura: ['vapor', '#b8b0a8'], provoca: 'pescoco' }),
+      Profano: chamas({ pele: '#40344a', rosto: '#7a6590', junta: '#3a2a4a', energia: '#c45cff', topo: ['chifres', '#1d1626'], ombreiras: ['placas'], cinturao: ['cranio'], tanga: ['labaredas', '#3a1a4a'], placas: ['obsidiana'], correntes: ['rubro'], aura: ['runas'] }),
     },
+    fixos: ['crista'], // o cabelo é o fogo dele: dá para mudar a cor, não para apagar
     rival: { ...chamas({ pele: '#4a4a56', rosto: '#8a8ea0', junta: '#4a4458', energia: '#4ab4ff' }), contra: QUENTE },
     abas: { pele: 'Rocha', rosto: 'Bordas', junta: 'Couro', energia: 'Fogo', crista: 'Cabelo', ombreiras: 'Ombreiras', correntes: 'Correntes', cinturao: 'Cinto', tanga: 'Tabardo', placas: 'Saiote' },
     paletas: {

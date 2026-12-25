@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/personagem/'); D, S = A + 'folhas/botoes/', A + 'botoes/'
 CENTROS = json.load(open(D + 'centros.json')) # centro e apótema (raio, no soco) da moldura, em px da folha
+CORTE = {'chamas': {'': (.985, 1.025, 1.17, 1.27), 'soco': (1.04, 1.12, 1.17, 1.27)}, 'trovao': {'habilidade': (.985, 1.025, 1.0, 1.03)}} # onde o brilho some embaixo (vem o texto) e em cima (vem o título), em alturas da moldura; o padrão é (.985, 1.025, 1.03, 1.1)
 LADO, FOLGA = 256, 1.28 # px do arquivo; meia largura do arquivo em alturas da moldura: o que passa é brilho
 
 def hexa(dx, dy): return np.maximum(np.abs(dx), np.abs(dx) * .5 + np.abs(dy) * .8660254) # distância até o centro medida em apótemas (ponta para cima)
@@ -20,7 +21,7 @@ def recorta(kit, acao):
     longe = (d > 1.16) & (dy < r * .9); fundo = np.median(c[longe], 0) # o fundo quase não varia em volta de cada botão
     dif = np.abs(c - fundo).max(-1); a = np.clip((dif - .02) / .34, 0, 1) ** .8 # quanto há de brilho (ou de fumaça preta) por cima do fundo
     dentro = 1 - rampa(d, 1.0, 1.0 + 2.4 / r); a = np.maximum(a, dentro)
-    raio = np.hypot(dx, dy) / ref; a = np.where(d > 1.12, rampa(a, .12, .3) * a, a) * (1 - rampa(raio, 1.1, FOLGA - .01)); base = r if redondo else ref; a = np.where(dy > 0, a * np.maximum(dentro, 1 - rampa(dy, base * .985, base * 1.025)), a * np.maximum(dentro, 1 - rampa(-dy, base * 1.03, base * 1.1))) # embaixo vem o texto; em cima, o título da folha
+    raio = np.hypot(dx, dy) / ref; a = np.where(d > 1.12, rampa(a, .12, .3) * a, a) * (1 - rampa(raio, 1.1, FOLGA - .01)); base = r if redondo else ref; K = CORTE.get(kit, {}); b0, b1, t0, t1 = K.get(acao) or K.get('') or (.985, 1.025, 1.03, 1.1); a = np.where(dy > 0, a * np.maximum(dentro, 1 - rampa(dy, base * b0, base * b1)), a * np.maximum(dentro, 1 - rampa(-dy, base * t0, base * t1))) # embaixo vem o texto; em cima, o título da folha
     cor = np.where(a[..., None] > .02, np.clip(fundo + (c - fundo) / np.maximum(a[..., None], .02), 0, 1), c); return np.dstack([cor, a])
 
 def grava(q, nome, lado=LADO):

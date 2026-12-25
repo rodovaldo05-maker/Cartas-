@@ -1,6 +1,6 @@
 // Botões de ação de cada lutador, recortados das folhas de kit (scripts/botoes.py). Quem não tem folha, e as ações que não vieram nela (forte, pulo e troca), ficam com o botão desenhado no index.html.
 const imagem = (n) => require(`../../assets/personagem/botoes/${n}.webp`);
-const ACOES = ['chute', 'habilidade', 'defesa', 'soco', 'agarrar', 'esquiva'], KITS = ['lobisomem', 'automato', 'vanguarda', 'septico', 'bruto', 'laminar', 'imperial', 'lord', 'trovao', 'sombra0', 'sombra1', 'sombra2'];
+const ACOES = ['chute', 'habilidade', 'defesa', 'soco', 'agarrar', 'esquiva'], KITS = ['lobisomem', 'automato', 'vanguarda', 'septico', 'bruto', 'laminar', 'imperial', 'lord', 'trovao', 'sombra0', 'sombra1', 'sombra2', 'chamas'];
 const prontas = new Map(); // já abertas: a troca de arma não pisca
 const pega = (n) => { if (!prontas.has(n)) { const i = new Image(); i.src = imagem(n); i.decode?.().catch(() => {}); prontas.set(n, i); } return prontas.get(n).src; };
 
