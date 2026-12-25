@@ -144,7 +144,7 @@ export function criarArena(cena) {
   Object.assign(luz.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 1, far: 40 }); luz.shadow.bias = -0.0006; luz.shadow.normalBias = 0.03;
   cena.add(luz, luz.target);
   const ceus = { poente: abobada.material.map }; let atual = 'poente';
-  const anda = (t, foco) => { tempo(); vivo.passo(Math.min(0.1, Math.max(0, t - antes)), t); antes = t;
+  let raioSombra = 6.5; const anda = (t, foco, raio = 0) => { const R = Math.max(6.5, raio); if (Math.abs(R - raioSombra) > 0.6) { raioSombra = R; Object.assign(luz.shadow.camera, { left: -R, right: R, top: R, bottom: -R }); luz.shadow.camera.updateProjectionMatrix(); } tempo(); vivo.passo(Math.min(0.1, Math.max(0, t - antes)), t); antes = t;
     for (const s of nevoas) { const a = s.userData.a + t * s.userData.v; s.position.x = Math.sin(a) * s.userData.r; s.position.z = Math.cos(a) * s.userData.r; }
     luz.target.position.copy(foco); luz.position.copy(foco).addScaledVector(SOL, 18);
   };

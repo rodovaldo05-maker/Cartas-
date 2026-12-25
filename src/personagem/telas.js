@@ -79,19 +79,34 @@ export function criarTelas(J) {
     const lista = () => el('ul', { class: 'golpes' }, sequenciasDe(id).filter((x) => x.i === arma).map(({ v, nome, kit, i }) => { const feito = recordes.provas[kit]?.includes(v), dano = J.milhar(danoDe(kit, v)), dentro = [el('span', { class: 'gn' }, nome, feito && icone('estrela', 'est')), el('span', { class: 'gf' }, fichas(v, 0, hab)), el('span', { class: 'gd' }, dano)]; return el('li', {}, f ? el('button', { 'aria-label': `${nome}: ${[...v].map((c) => TOQUES[c].toLowerCase()).join(', ')}. Dano ${dano}`, onclick: toca(() => f(v, i)) }, dentro) : el('div', {}, dentro)); }));
     const poe = () => enche(caixa, listas.length > 1 && el('div', { class: 'seg armas', role: 'group', 'aria-label': 'Arma' }, listas.map((l, i) => el('button', { textContent: l.nome, 'aria-pressed': i === arma, onclick: toca(() => { arma = i; poe(); if (f) J.arma(i); }) }))), lista()); poe(); return caixa;
   }
-  $('#lutar').onclick = toca(() => { J.duelo(); rivais(); }, 'abre');
+  $('#lutar').onclick = toca(() => { J.duelo(); vez = 1; rivais(); }, 'abre'); $('#dupla-b').onclick = toca(() => { J.duelo(true); prontos.fill(false); vez = /^pad/.test(J.jogs.fontes[0] || '') ? 1 : 0; rivais(); }, 'abre');
   $('#torre-b').onclick = toca(() => { J.modo('torre'); torre(); }, 'abre');
   $('#treino').onclick = () => J.iniciar('treino');
   $('#visual').onclick = toca(() => abreRoupas('menu'), 'abre');
 
   // ---------- rival ----------
+  /** Com dois jogadores, cada lado escolhe o seu: pelo toque, quem estiver marcado (`vez`); pelo controle, o dono dele. */
+  let vez = 1; const prontos = [false, false], dele = (j) => (j ? J.escolha.rival : eu()), poe = (j, id) => { J.troca(j ? 'rival' : 'eu', lembra(id)); prontos[j] = false; rivais(); (j ? J.rival : J.heroi).provocar(); };
+  const nomeVisao = () => 'Visão: ' + J.VISOES.find(([k]) => k === J.visao())[1].toLowerCase(), giraVisao = () => { const l = J.VISOES.map(([k]) => k); J.poeVisao(l[(l.indexOf(J.visao()) + 1) % l.length]); $('#vs-visao').textContent = $('#p-visao').textContent = nomeVisao(); };
+  $('#vs-visao').onclick = $('#p-visao').onclick = toca(giraVisao); for (const j of [0, 1]) { const [f, c] = $('#lado' + j).children; f.onclick = toca(() => { vez = j; rivais(); }); c.onclick = toca(() => { J.jogs.troca(j); prontos.fill(false); rivais(); }); }
   function rivais() {
-    const r = lembra(J.escolha.rival); for (const [q, id] of [['eu', eu()], ['ou', r]]) { $('#vs-' + q).textContent = NATUREZAS[id].nome; $(`#vs-${q}-t`).textContent = NATUREZAS[id].apelido || NATUREZAS[id].tipo; }
-    const muda = (id) => { J.troca('rival', id); rivais(); J.rival.provocar(); };
-    trajes($('#vs-trajes'), r, muda); $('#rivais').replaceChildren(...CORPOS.map((id) => cartao(traje(id), id === corpoDe(r), toca(() => muda(traje(id))))), el('button', { class: 'retrato surpresa', 'aria-label': 'Sortear o rival', onclick: toca(() => muda(sorteia(IDS.filter((x) => x !== r)))) }, el('i', {}, icone('dado')), el('span', {}, 'Sortear')));
+    const d = J.dupla, r = lembra(J.escolha.rival), quem = d ? vez : 1; for (const [q, id] of [['eu', eu()], ['ou', r]]) { $('#vs-' + q).textContent = NATUREZAS[id].nome; $(`#vs-${q}-t`).textContent = NATUREZAS[id].apelido || NATUREZAS[id].tipo; }
+    const muda = (id) => poe(quem, id), falta = d && J.jogs.fontes.some((f) => !f); $('#vs-t').textContent = d ? 'Dois jogadores' : 'Escolha o rival'; $('#vs').classList.toggle('dois', d); $('#niveis').hidden = d; $('#vs-visao').textContent = nomeVisao();
+    for (const j of [0, 1]) { const e = $('#lado' + j), [f, c] = e.children, s = J.jogs.fontes[j]; f.disabled = !d; e.classList.toggle('vez', d && vez === j); e.classList.toggle('pronto', d && prontos[j]); c.hidden = !d; c.classList.toggle('falta', !s); c.replaceChildren(el('b', {}, 'J' + (j + 1)), prontos[j] ? 'Pronto' : J.jogs.nomeDa(s)); c.setAttribute('aria-label', `Jogador ${j + 1} usa: ${J.jogs.nomeDa(s)}. Trocar`); }
+    const nota = $('#vs-nota'); nota.hidden = !falta; if (falta) nota.textContent = J.jogs.controles.bloqueado ? 'Esta página não deixa ler controles. Abra o arquivo do jogo direto no navegador.' : 'Ligue o controle por Bluetooth (no PS4, segure Share e PS até a luz piscar) e aperte um botão dele.';
+    trajes($('#vs-trajes'), dele(quem), muda); $('#rivais').replaceChildren(...CORPOS.map((id) => { const c = cartao(traje(id), id === corpoDe(dele(quem)), toca(() => muda(traje(id)))); if (d) for (const j of [0, 1]) if (corpoDe(dele(j)) === id) c.classList.add('j' + j); return c; }), el('button', { class: 'retrato surpresa', 'aria-label': d ? 'Sortear' : 'Sortear o rival', onclick: toca(() => muda(sorteia(IDS.filter((x) => x !== dele(quem))))) }, el('i', {}, icone('dado')), el('span', {}, 'Sortear')));
     $('#niveis').replaceChildren(...Object.entries(J.NIVEIS).map(([n, o]) => el('button', { textContent: o.nome, 'aria-pressed': n === opcoes.nivel, onclick: toca(() => { opcoes.nivel = n; J.salvaOpcoes(); rivais(); }) })));
   }
-  $('#comecar').onclick = () => J.iniciar('luta');
+  $('#comecar').onclick = () => { if (!J.dupla) return J.iniciar('luta'); const j = J.jogs.fontes.findIndex((f) => !f); if (j >= 0) { som('quebra'); J.avisa(`Falta o controle do jogador ${j + 1}`, 1.8); return; } J.iniciar('dupla'); };
+  /** O controle na tela de dois jogadores: a cruz passa os lutadores do dono dele, L1 e R1 trocam o traje, ✕ confirma (com os dois prontos, a luta começa) e ○ volta. */
+  function comControle(p, d, n) {
+    const j = J.jogs.fontes.indexOf(p.fonte); if (n.includes(1)) { if (j >= 0 && prontos[j]) { prontos[j] = false; som('toque'); rivais(); } else { som('toque'); J.abrirMenu(); } return true; } if (n.includes(3)) { som('toque'); giraVisao(); return true; } if (j < 0) return true;
+    const passa = (l, s) => { const i = l.indexOf(dele(j)); return l[(Math.max(0, i) + s + l.length) % l.length]; }; if (d?.[0] && !prontos[j]) { som('toque'); vez = j; const l = CORPOS.map(traje), i = CORPOS.indexOf(corpoDe(dele(j))); poe(j, l[(i + d[0] + l.length) % l.length]); }
+    if ((n.includes(4) || n.includes(5) || d?.[1]) && !prontos[j]) { const l = trajesDe(dele(j)); if (l.length > 1) { som('toque'); vez = j; poe(j, passa(l, n.includes(4) || d?.[1] < 0 ? -1 : 1)); } }
+    if (n.includes(0) || n.includes(9)) { prontos[j] = true; som('estrela'); rivais(); if (n.includes(9) || J.jogs.fontes.every((f, i) => prontos[i] || !/^pad/.test(f || '')) && J.jogs.fontes.every((f) => /^pad/.test(f || ''))) $('#comecar').click(); } return true;
+  }
+  /** Um controle foi ligado, desligado ou trocado. */
+  function controles() { if (J.estado === 'vs') { rivais(); } if (!$('#ajustes').hidden) ajustes(true); }
   document.querySelectorAll('.volta').forEach((b) => { b.onclick = toca(() => J.abrirMenu()); });
 
   // ---------- torre ----------
@@ -113,20 +128,29 @@ export function criarTelas(J) {
   }
 
   // ---------- pausa ----------
-  function pausa() { arma = J.heroi.postura; $('#p-golpes').replaceChildren(listaDeGolpes(eu())); $('#p-golpes').scrollTop = 0; }
+  /** `j`: quem pausou; a lista de golpes é a dele. */
+  function pausa(j = 0) { const l = j ? J.rival : J.heroi; arma = l.postura; $('#p-de').textContent = J.dupla ? `Golpes do jogador ${j + 1}: ${l.nat.nome}` : 'Golpes'; $('#p-visual').hidden = J.dupla; $('#p-visao').textContent = nomeVisao(); $('#p-golpes').replaceChildren(listaDeGolpes(l.id)); $('#p-golpes').scrollTop = 0; }
   $('#continuar').onclick = () => J.continuar(); $('#p-sair').onclick = toca(() => J.abrirMenu()); $('#p-visual').onclick = toca(() => abreRoupas('pausa'), 'abre'); $('#p-ajustes').onclick = $('#ajustar').onclick = toca(() => ajustes(true), 'abre');
 
   // ---------- opções ----------
   const escolhe = (nome, chave, lista) => el('div', { class: 'opcao' }, el('span', {}, nome), el('div', { class: 'seg', role: 'group', 'aria-label': nome }, lista.map(([v, t]) => el('button', { textContent: t, 'aria-pressed': opcoes[chave] === v, onclick: toca(() => { opcoes[chave] = v; J.salvaOpcoes(); ajustes(true); }) }))));
   const liga = (nome, chave, id) => el('label', { class: 'opcao' }, el('span', {}, nome), el('input', { type: 'checkbox', id, checked: opcoes[chave], onchange: (e) => { opcoes[chave] = e.target.checked; J.salvaOpcoes(); som('toque'); } }));
+  /** Os botões do controle: um toque na ação e o próximo botão apertado passa a ser o dela. */
+  const ACOES = { soco: 'Soco', chute: 'Chute', forte: 'Golpe forte (segure)', habilidade: 'Habilidade', defesa: 'Defesa (segure)', esquiva: 'Esquiva', pulo: 'Pulo', agarrar: 'Agarrar', troca: 'Trocar de arma', provoca: 'Provocar', pausa: 'Pausar' }; let ouvindo = null;
+  function doControle() {
+    const C = J.jogs.controles, l = C.lista, nota = C.bloqueado || !C.existe ? 'Esta página não deixa ler controles. Abra o arquivo do jogo direto no navegador.' : l.length ? l.map((p) => J.jogs.nomeDa(p.fonte)).join(', ') + '. Toque numa ação e aperte o botão que quer para ela.' : 'Ligue o controle por Bluetooth nas configurações do aparelho (no PS4, segure Share e PS até a luz piscar) e aperte um botão dele aqui.';
+    return [el('h3', {}, 'Controle'), el('p', { class: 'nota' }, nota), el('div', { id: 'botoes-c' }, Object.entries(ACOES).map(([a, t]) => el('button', { disabled: !l.length, 'aria-pressed': ouvindo === a, onclick: toca(() => { ouvindo = a; C.escuta((n) => { ouvindo = null; J.jogs.remapeia(a, n); som('estrela'); ajustes(true); }); ajustes(true); }) }, el('b', {}, ouvindo === a ? '…' : J.jogs.sinal(a)), t))), el('button', { class: 'corte', textContent: 'Botões de fábrica', onclick: toca(() => { ouvindo = null; C.escuta(null); J.jogs.padrao(); ajustes(true); }) })];
+  }
   function ajustes(abre) {
+    if (!abre) { ouvindo = null; J.jogs.controles.escuta(null); }
     const a = $('#ajustes'), era = a.hidden; a.hidden = !abre; if (!abre) { $(document.body.classList.contains('pausa') ? '#p-ajustes' : '#ajustar').focus({ preventScroll: true }); return; }
     const c = $('#aj-corpo'), y = c.scrollTop, corre = (nome, chave) => el('div', { class: 'opcao' }, el('span', {}, nome), el('input', { type: 'range', min: 0, max: 100, value: opcoes[chave] * 100, 'aria-label': nome, oninput: (e) => { opcoes[chave] = e.target.value / 100; opcoes.mudo = false; J.salvaOpcoes(); }, onchange: () => som('toque') }));
     c.replaceChildren(
       corre('Música', 'musica'), corre('Efeitos', 'volume'), escolhe('Hora do dia', 'hora', Object.entries(HORAS).map(([k, h]) => [k, h.nome])), escolhe('Imagem', 'leve', [[false, 'Completa'], [true, 'Leve']]),
       ...(J.toque() ? [escolhe('Botões', 'botoes', [['p', 'Pequenos'], ['m', 'Médios'], ['g', 'Grandes']]), liga('Controles para canhoto', 'canhoto', 'canhoto'), ...(navigator.vibrate ? [liga('Vibrar nos golpes', 'vibra', 'vibra')] : [])] : []),
+      escolhe('Visão da luta', 'visao', J.VISOES), escolhe('Visão com dois jogadores', 'visao2', J.VISOES), ...doControle(),
       liga('Tremor da tela', 'tremor', 'tremor'), liga('Câmera lenta', 'lento', 'lento'), liga('Entrada dos lutadores', 'entrada', 'cena-entrada'), liga('Finalização', 'final', 'cena-final'),
-      ...(J.toque() ? [] : [el('h3', {}, 'Teclado'), el('dl', { id: 'teclas' }, [['W A S D', 'mover'], ['J ou clique', 'soco'], ['K', 'chute'], ['I ou botão do meio', 'golpe forte (segure para carregar)'], ['L', 'habilidade'], ['U', 'agarrar'], ['Q ou botão direito', 'defesa'], ['Shift', 'esquiva'], ['Espaço', 'pular'], ['E', 'trocar de arma (Sombra)'], ['T', 'provocar'], ['P ou Esc', 'pausar']].map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))))]));
+      ...(J.toque() ? [] : [el('h3', {}, 'Teclado'), el('dl', { id: 'teclas' }, [['W A S D', 'mover'], ['J ou clique', 'soco'], ['K', 'chute'], ['I ou botão do meio', 'golpe forte (segure para carregar)'], ['L', 'habilidade'], ['U', 'agarrar'], ['Q ou botão direito', 'defesa'], ['Shift', 'esquiva'], ['Espaço', 'pular'], ['E', 'trocar de arma (Sombra)'], ['T', 'provocar'], ['P ou Esc', 'pausar'], ['Setas e 1 a 9', 'jogador 2, no teclado numérico']].map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))))]));
     c.scrollTop = y; if (era) $('#aj-fecha').focus({ preventScroll: true });
   }
   $('#aj-fecha').onclick = toca(() => ajustes(false)); $('#ajustes').addEventListener('pointerdown', (e) => { if (e.target.id === 'ajustes') ajustes(false); });
@@ -225,5 +249,5 @@ export function criarTelas(J) {
       if (prova.tempo > 0) { prova.tempo -= dt; if (prova.tempo <= 0) passa(1); } else if (prova.feitos && !J.heroi.acao && !J.heroi.cadeia && !J.combo) { prova.feitos = 0; if (nat().posturas) J.arma(atual().i); provas(); }
     }
   }
-  return { inicio, rivais, torre, resultado, pausa, provas: () => { prova.feitos = 0; prova.tempo = null; prova.n %= sequenciasDe(eu()).length; J.arma(atual().i); provas(); }, acertou, trocou, passo, ajustes, fechaAjustes: () => { if (!$('#ajustes').hidden) ajustes(false); } };
+  return { inicio, rivais, controles, escolhe: comControle, torre, resultado, pausa, provas: () => { prova.feitos = 0; prova.tempo = null; prova.n %= sequenciasDe(eu()).length; J.arma(atual().i); provas(); }, acertou, trocou, passo, ajustes, fechaAjustes: () => { if (!$('#ajustes').hidden) ajustes(false); } };
 }

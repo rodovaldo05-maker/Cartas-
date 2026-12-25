@@ -226,7 +226,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     dissolve(q) {
       const T0 = this.nat.guarda.some; this.sumiu = T0 * Q; this.invuln = Math.max(this.invuln, (T0 + 6) * Q); this.defende = false; this.pedido = null; this.emp.set(0, 0, 0); fx.dissolve(this.b); som('petalas'); this.b.raiz.visible = false;
       this.depois(T0, () => {
-        this.sumiu = 0; this.b.raiz.visible = true; if (this.morto || q.morto) return; const f = dirDe(q.b.raiz.rotation.y), a = this.p.clone(); this.p.copy(q.p).addScaledVector(f, -(1.3 + this.folga)).setY(0); const L = Math.hypot(this.p.x, this.p.z); if (L > RAIO) this.p.multiplyScalar(RAIO / L);
+        this.sumiu = 0; this.b.raiz.visible = true; if (this.morto || q.morto) return; const f = dirDe(q.b.raiz.rotation.y), a = this.p.clone(); this.p.copy(q.p).addScaledVector(f, -(1.3 + this.folga)).setY(0); const L = Math.hypot(this.p.x, this.p.z), R = jogo.raio || RAIO; if (L > R) this.p.multiplyScalar(R / L);
         this.dir = Math.atan2(q.p.x - this.p.x, q.p.z - this.p.z); this.b.raiz.rotation.y = this.dir; this.v.set(0, 0, 0); this.b.zera(); this.b.raiz.updateMatrixWorld(true); fx.correPetalas(a.setY(1.2), this.p.clone().setY(1.2)); fx.refaz(this.b); som('katana');
       });
     }
@@ -286,7 +286,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     }
     /** Não deixa sair da arena. Quem é jogado contra a borda quica de volta. */
     prende() {
-      const d = Math.hypot(this.p.x, this.p.z); if (d <= RAIO) return; this.p.x *= RAIO / d; this.p.z *= RAIO / d; if (this.tParede <= 0 || this.morto) return;
+      const d = Math.hypot(this.p.x, this.p.z), R = jogo.raio || RAIO; if (d <= R) return; this.p.x *= R / d; this.p.z *= R / d; if (this.tParede <= 0 || this.morto) return;
       const n = V(-this.p.x, 0, -this.p.z).normalize(); this.tParede = 0; this.invuln = this.tDano = 0; this.emp.copy(n).multiplyScalar(5); this.v.set(0, 0, 0); this.vy = 7; this.noChao = false; this.voa = true; this.malabares = 2; this.b.fazer('voo'); this.dir = Math.atan2(n.x, n.z); fx.parede(this.p, n); som('pedra'); treme(0.3); para(6); jogo.abalado = this; this.perde(MURO); if (this.hp <= 0) this.cai(n);
     }
     cai(dir) { this.morto = true; this.marcas = this.tonto = this.pressao = this.sangra = this.navalha = this.fios = this.frenesi = this.raios = this.tDash = 0; this.investe = this.jato = this.vulto = this.salto = this.bote = this.trovoada = this.arsenal = this.pedido = null; this.voa = this.carregado = this.defende = false; this.b.fazer('queda'); this.emp.addScaledVector(dir, 5); this.dir = Math.atan2(-dir.x, -dir.z); }
@@ -304,7 +304,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
           if (q) { i.alvo = r; i.t = Math.max(i.t, s.dura - s.atropela); r.emp.addScaledVector(f, s.empurra * (q === 'acertou' ? 1 : 0.45)); som('trombada'); fx.trombada(this, f, q === 'acertou', this.ponta()); treme(0.24); this.tCadeia = 0.7; if (q === 'acertou') this.conectou(); }
         }
       }
-      const borda = Math.hypot(this.p.x, this.p.z) > RAIO - 0.05 && this.p.dot(f) > 0; if (borda) { fx.poeira(this.p, 14, 4); treme(0.18); }
+      const borda = Math.hypot(this.p.x, this.p.z) > (jogo.raio || RAIO) - 0.05 && this.p.dot(f) > 0; if (borda) { fx.poeira(this.p, 14, 4); treme(0.18); }
       if (i.t >= s.dura || borda) { this.investe = null; this.v.multiplyScalar(0.3); this.b.fazer('trombada'); }
     }
     /** Ponta da lança, para quem tem uma. */
