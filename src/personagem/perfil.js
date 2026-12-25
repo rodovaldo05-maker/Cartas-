@@ -1,0 +1,28 @@
+// Foto de perfil de cada lutador, na moldura dele. As fotos são tiradas por scripts/retratos.mjs; o fundo e a cor da moldura estão aqui, e o desenho dela, em `.perfil` no style.css.
+import original from '../../assets/personagem/retratos/original.webp';
+import bruto from '../../assets/personagem/retratos/bruto.webp';
+import septico from '../../assets/personagem/retratos/septico.webp';
+import vanguarda from '../../assets/personagem/retratos/vanguarda.webp';
+import imperial from '../../assets/personagem/retratos/imperial.webp';
+import automato from '../../assets/personagem/retratos/automato.webp';
+import laminar from '../../assets/personagem/retratos/laminar.webp';
+import lord from '../../assets/personagem/retratos/lord.webp';
+import lobisomem from '../../assets/personagem/retratos/lobisomem.webp';
+import trovao from '../../assets/personagem/retratos/trovao.webp';
+import sombra from '../../assets/personagem/retratos/sombra.webp';
+
+const FOTO = { original, bruto, septico, vanguarda, imperial, automato, laminar, lord, lobisomem, trovao, sombra };
+/** Fundo (claro no alto, escuro embaixo) e moldura. */
+const CORES = {
+  original: ['#58ab63', '#123a30', '#a6e08a'], bruto: ['#e8843a', '#5a2212', '#ffb36b'], septico: ['#d3e04c', '#4d5c12', '#e9f27a'], vanguarda: ['#b8e0f7', '#3f74a8', '#c8e4f6'],
+  imperial: ['#c9402f', '#4a1012', '#ffcf6b'], automato: ['#46b3a2', '#123c44', '#e0a95a'], laminar: ['#e2465e', '#4e0d22', '#ff8b9b'], lord: ['#f394b0', '#7a1f3e', '#ffd0dc'],
+  lobisomem: ['#56d6cc', '#134a5a', '#c79bff'], trovao: ['#5a96ff', '#16265e', '#9cc2ff'], sombra: ['#a368f5', '#2c1258', '#cfa9ff'],
+};
+/** A foto na moldura hexagonal. `sombra`: só o vulto (o último andar da torre). */
+export function perfil(id, sombra) {
+  const i = document.createElement('i'), b = document.createElement('b'), f = new Image(), [a, e, m] = CORES[id]; i.className = 'perfil' + (sombra ? ' vulto' : ''); i.style = `--f1:${a};--f2:${e};--m:${m}`; f.src = FOTO[id]; f.alt = ''; f.draggable = false; i.append(b, f); return i;
+}
+/** A foto no losango do placar. `g`: o grupo `.cara` do SVG. */
+export function perfilNoPlacar(g, id) {
+  const [a, e, m] = CORES[id]; g.style.setProperty('--m', m); g.innerHTML = `<path fill="${e}" d="M75 17 133 75 75 133 17 75Z"/><path fill="${a}" d="M75 17 133 75 17 75Z"/><image href="${FOTO[id]}" x="13" y="-14" width="124" height="174" clip-path="url(#cl)"/><path class="aro" d="M75 17 133 75 75 133 17 75Z"/>`;
+}

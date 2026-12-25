@@ -7,7 +7,8 @@ import { criarLutador, limita, V, dirDe, difAng, amort, CUSTO, GOLPE } from './l
 import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
 import { KITS, nomeDe, danoDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
-import { QUADROS, cabe, inteiro, trecho } from './quadros.js';
+import { LADO, QUADROS, cabe, inteiro, trecho } from './quadros.js';
+import { perfilNoPlacar } from './perfil.js';
 import { criarAbertura } from './abertura.js';
 import { criarFinal } from './final.js';
 import { ENFEITES } from './enfeites.js';
@@ -397,7 +398,7 @@ function costas(v, h, r, dt, retrato, asp) {
   return { p, o, D, l, L };
 }
 /** O que sobra na tela do rival entre o título e os nomes. */
-function espacoDuelo() { const r = $(PALCOS.vs).getBoundingClientRect(), alto = Math.max(r.top, $('#vs > header').getBoundingClientRect().bottom - 10), h = Math.max(60, r.bottom - alto); return { h: h / innerHeight, dy: 0.5 - (alto + h / 2) / innerHeight }; }
+function espacoDuelo() { const r = $(PALCOS.vs).getBoundingClientRect(), alto = Math.max(r.top, $('#vs > header').getBoundingClientRect().bottom - 10), h = Math.max(innerHeight * 0.42, r.bottom - alto); return { h: h / innerHeight, dy: 0.5 - (alto + h / 2) / innerHeight }; } // com pouco espaço, os nomes passam por cima das pernas
 /** A câmera de um dos dois na tela do rival: da cintura para cima, virado para o outro. `s`: -1 à esquerda da tela, 1 à direita. */
 function doDuelo(l, s, h, asp) { const Q = QUADROS[l.id].duelo, { d, lente } = trecho(Q.alto, 1.5, Q.lente, h * 0.96, 0.9, asp), a = l.dir + s * Q.a; return { Q, lente, p: V(l.p.x + Math.sin(a) * d, Q.cam, l.p.z + Math.cos(a) * d), o: V(l.p.x, Q.mira, l.p.z) }; }
 /** Os botões da tela estão à vista? */
@@ -417,7 +418,7 @@ function filmar(dt) {
       const A = ator(), T = QUADROS[A.id], Q = estado === 'resultado' ? T.vitoria : estado === 'torre' ? { ...T.palco, topo: Math.max(T.palco.topo, T.vitoria.topo) } : T.palco, roupa = estado === 'visual'; if (q.gira) q.roda += dt * 0.7; q.vroda *= Math.exp(-3.2 * dt); if (!arrasta) q.roda += q.vroda * dt; if (q.alvo !== null) q.roda += Math.atan2(Math.sin(-q.alvo - q.roda), Math.cos(-q.alvo - q.roda)) * amort(5, dt);
       q.py += (q.y - q.py) * amort(6, dt); q.pz += (q.z - q.pz) * amort(6, dt); let y, d, cam, a = A.dir - q.roda;
       if (roupa) { const todo = limita(q.pz * 2 - 1, 0, 1), mais = Math.max(0, Q.topo - 2.95) * todo; y = q.py + mais / 2; cam = y + 0.05; d = cabe(2.95 + mais, 2.15, 50, h * 0.92, w, aspecto) * q.pz; } // no guarda-roupa a câmera fica neutra, para comparar as peças; de corpo inteiro, só cuida de não cortar a arma
-      else { ({ d, y, lente: alvoLente } = inteiro(Q, Q.lente, h * 0.94, w, aspecto)); cam = Q.cam; a += Q.a; tomba = Q.tomba || 0; }
+      else { ({ d, y, lente: alvoLente } = inteiro(Q, Q.lente, h * 0.94, w, aspecto)); cam = Q.cam; a += Q.a ?? LADO; tomba = Q.tomba || 0; }
       if (mostra) { const m = mostra * mostra * (3 - 2 * mostra); a += difAng(A.dir + cena3.a - Math.PI, a) * m; d += (cena3.r * limita(0.98 / h, 1, 1.3) - d) * m; cam += (cena3.y - cam) * m; y += (cena3.mira - y) * m; tomba *= 1 - m; k = 7 + 12 * m; } // a provocação enche a arena: vale a câmera que ela tem na luta
       d = Math.min(d, 12.5); p = V(A.p.x + Math.sin(a) * d, cam, A.p.z + Math.cos(a) * d); o = V(A.p.x, y, A.p.z);
     }
@@ -453,7 +454,8 @@ function filmar(dt) {
 /** Desenha a cena: numa tela só ou, com a tela dividida, uma metade para cada câmera: lado a lado no celular deitado; em pé, o jogador 1 embaixo. A sombra é calculada uma vez. */
 function desenha() {
   const duelo = estado === 'vs'; if (!duelo && !dividida()) { render.render(cena, camera); return; } const W = innerWidth, H = innerHeight, m = Math.round(W / 2), n = Math.round(H / 2), auto = render.shadowMap.autoUpdate; render.setScissorTest(true);
-  (W < H && !duelo ? [[camera, 0, 0, W, n], [camera2, 0, n, W, H - n]] : [[camera, 0, 0, m, H], [camera2, m, 0, W - m, H]]).forEach(([c, ...q], i) => { render.setViewport(...q); render.setScissor(...q); render.shadowMap.autoUpdate = auto && !i; render.render(cena, c); }); render.shadowMap.autoUpdate = auto; render.setScissorTest(false); render.setViewport(0, 0, W, H);
+  (W < H && !duelo ? [[camera, 0, 0, W, n], [camera2, 0, n, W, H - n]] : [[camera, 0, 0, m, H], [camera2, m, 0, W - m, H]]).forEach(([c, ...q], i) => { render.setViewport(...q); render.setScissor(...q); render.shadowMap.autoUpdate = auto && !i; if (duelo) { heroi.b.raiz.visible = !i; rival.b.raiz.visible = !!i; } render.render(cena, c); }); if (duelo) heroi.b.raiz.visible = rival.b.raiz.visible = true; // na tela do rival, um não aparece na metade do outro
+  render.shadowMap.autoUpdate = auto; render.setScissorTest(false); render.setViewport(0, 0, W, H);
 }
 
 // ---------- fotos ----------
@@ -496,7 +498,7 @@ function prendeNaLinha(dt) {
   const M = maxEntre(innerWidth / innerHeight), [a, b] = heroi.p.z < rival.p.z ? [heroi, rival] : [rival, heroi]; for (const l of [heroi, rival]) { if (l.tDash > 0 && Math.abs(l.dirDash.x) > 0.01) l.dirDash.set(0, 0, Math.sign(Math.abs(l.dirDash.z) > 0.3 ? l.dirDash.z : l.p.z - l.rival.p.z) || 1); l.p.x -= l.p.x * amort(estado === 'luta' ? 26 : 5, dt); l.v.x = l.emp.x = 0; }
   const sobra = b.p.z - a.p.z - M; if (sobra > 0) { const fa = Math.max(0, -(a.v.z + a.emp.z)) + 0.01, fb = Math.max(0, b.v.z + b.emp.z) + 0.01, k = fa / (fa + fb); a.p.z += sobra * k; b.p.z -= sobra * (1 - k); }
 }
-const ESC = (id, x) => { $(id).style.transform = `scaleX(${limita(x, 0, 1)})`; }, atraso = [100, 100], firmes = [100, 100], acidos = ['0', '0'], cargas = ['0', '0'], tp = V();
+const ESC = (id, x) => { $(id).style.transform = `scaleX(${limita(x, 0, 1)})`; }, atraso = [100, 100], firmes = [100, 100], acidos = ['0', '0'], cargas = ['0', '0'], caras = ['', ''], tp = V();
 /** Contador de cada passiva, em três hexágonos: [acesos, tempo que resta (0 a 1), completo]. */
 const cargasDe = (l) => { const k = l.nat; return k.vapor ? [l.pressao, l.tPressao / k.vapor.dura, l.pressao >= k.vapor.max] : k.petala ? [Math.ceil((l.rival?.petalas || 0) * 0.6), (l.rival?.tPetala || 0) / k.petala.dura, l.rival?.petalas >= k.petala.avisa] : k.fenda ? [l.rival?.fendas || 0, (l.rival?.tFenda || 0) / k.fenda.dura, l.rival?.fendas >= k.fenda.max] : k.baluarte ? [l.carregado ? 3 : l.blocos, l.carregado || l.blocos ? 1 : 0, l.carregado] : k.navalha ? [l.navalha >= k.navalha.max ? 3 : Math.min(3, l.fios % k.navalha.cada || (l.navalha ? 3 : 0)), l.tFio / TCOMBO, l.navalha > 0] : k.frenesi ? [l.frenesi, l.frenesi / k.frenesi.max, l.frenesi >= k.frenesi.max] : k.troca ? [l.postura + 1, l.tAparo > 0 ? 1 : 1 - l.tTroca / (k.troca.espera / 60), l.embalo > 0 || l.tAparo > 0] : k.condutor ? [l.raios, l.raios ? l.tRaio / k.condutor.dura : 0, l.eletrico] : [0, 0, false]; };
 /** As barras do alto à direita repetem as do rival, que nas outras visões ficam em cima da cabeça dele. */
@@ -505,7 +507,7 @@ const ESPELHO = ['hp1', 'at1', 'en1', 'fi1', 'ac1', 'pr1', 'pt1'].map((n) => [n,
 function botoesDe(h) { const elo = h.cadeia, bh = $('#botoes [data-a=habilidade]'); bh.classList.toggle('vazio', h.en < (elo ? h.kit.H[elo].custo : h.custoH)); bh.classList.toggle('elo', elo > 0 && h.en >= (h.kit.H[elo]?.custo ?? 99)); $('#botoes [data-a=esquiva]').classList.toggle('vazio', h.en < CUSTO.esquiva); $('#botoes [data-a=forte]').classList.toggle('elo', h.forca >= 1); if (h.nat.troca) { const b = $('#botoes [data-a=troca]'); if (+b.dataset.vai !== (h.postura + 1) % 3) icone(); b.classList.toggle('vazio', h.tTroca > 0 && h.tAparo <= 0); b.classList.toggle('elo', h.tAparo > 0); } }
 function hud(dt) {
   if (corpo.classList.contains('placar')) for (const [n, m] of ESPELHO) { const a = $('#' + n), b = $('#' + m), t = a.style.transform, c = a.getAttribute('class'); if (b.style.transform !== t) b.style.transform = t; if (c !== b.getAttribute('class')) b.setAttribute('class', c); }
-  [heroi, rival].forEach((l, i) => { const vida = l.hp / l.nat.vida * 100; atraso[i] = vida > atraso[i] ? vida : atraso[i] + (vida - atraso[i]) * amort(3, dt); ESC('#hp' + i, vida / 100); if (firmes[i] !== (l.firmeza | 0)) { firmes[i] = l.firmeza | 0; const f = $('#fi' + i); f.style.transform = `scaleX(${l.firmeza / 100})`; f.classList.toggle('on', l.firmeza < 99); } ESC('#at' + i, atraso[i] / 100); ESC('#en' + i, l.en / 100); const k = l.marcas + (l.poca ? '+' : ''); if (acidos[i] !== k) { acidos[i] = k; const e = $('#ac' + i); e.className = 'acido n' + l.marcas; $('#hp' + i).classList.toggle('corroi', l.marcas > 0 || !!l.poca); } const [n, resta, cheio] = cargasDe(l), u = l.id + n + cheio + '|' + Math.ceil(resta * 80); if (cargas[i] !== u) { cargas[i] = u; $('#pr' + i).setAttribute('class', `pressao ${l.nat.estilo} n${n}${cheio ? ' cheio' : ''}`); ESC('#pt' + i, resta); } });
+  [heroi, rival].forEach((l, i) => { if (caras[i] !== l.id) perfilNoPlacar($('#cara' + i), caras[i] = l.id); const vida = l.hp / l.nat.vida * 100; atraso[i] = vida > atraso[i] ? vida : atraso[i] + (vida - atraso[i]) * amort(3, dt); ESC('#hp' + i, vida / 100); if (firmes[i] !== (l.firmeza | 0)) { firmes[i] = l.firmeza | 0; const f = $('#fi' + i); f.style.transform = `scaleX(${l.firmeza / 100})`; f.classList.toggle('on', l.firmeza < 99); } ESC('#at' + i, atraso[i] / 100); ESC('#en' + i, l.en / 100); const k = l.marcas + (l.poca ? '+' : ''); if (acidos[i] !== k) { acidos[i] = k; const e = $('#ac' + i); e.className = 'acido n' + l.marcas; $('#hp' + i).classList.toggle('corroi', l.marcas > 0 || !!l.poca); } const [n, resta, cheio] = cargasDe(l), u = l.id + n + cheio + '|' + Math.ceil(resta * 80); if (cargas[i] !== u) { cargas[i] = u; $('#pr' + i).setAttribute('class', `pressao ${l.nat.estilo} n${n}${cheio ? ' cheio' : ''}`); ESC('#pt' + i, resta); } });
   ESC('#tc', combo ? tCombo / TCOMBO : 0); ESC('#tc2', combo2 ? tCombo2 / TCOMBO : 0); botoesDe(lutador(jogs.deToque() === 1 ? 1 : 0)); if (corpo.classList.contains('placar')) return;
   rival.b.osso('Head', tp); tp.y += 0.52; tp.project(camera); const a = $('#alvo'), some = tp.z > 1 || Math.abs(tp.x) > 1.1; a.style.opacity = some || !/luta|intro/.test(estado) ? 0 : 1; a.style.transform = `translate(${((tp.x + 1) / 2 * innerWidth).toFixed(1)}px,${(Math.max(0.03, (1 - tp.y) / 2) * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
 }

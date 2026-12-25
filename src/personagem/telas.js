@@ -6,19 +6,9 @@ import { PINTURAS, ACABAMENTOS, COR_PINTURA } from './materiais.js';
 import { AURAS } from './auras.js';
 import { GESTOS } from './animacoes/comum.js';
 import { HORAS } from './arena.js';
-import original from '../../assets/personagem/retratos/original.webp';
-import bruto from '../../assets/personagem/retratos/bruto.webp';
-import septico from '../../assets/personagem/retratos/septico.webp';
-import vanguarda from '../../assets/personagem/retratos/vanguarda.webp';
-import automato from '../../assets/personagem/retratos/automato.webp';
-import laminar from '../../assets/personagem/retratos/laminar.webp';
-import lobisomem from '../../assets/personagem/retratos/lobisomem.webp';
-import imperial from '../../assets/personagem/retratos/imperial.webp';
-import lord from '../../assets/personagem/retratos/lord.webp';
-import trovao from '../../assets/personagem/retratos/trovao.webp';
-import retratoSombra from '../../assets/personagem/retratos/sombra.webp';
+import { perfil } from './perfil.js';
 
-const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord, trovao, sombra: retratoSombra }, IDS = Object.keys(NATUREZAS);
+const IDS = Object.keys(NATUREZAS);
 const $ = (s) => document.querySelector(s), copia = (o) => JSON.parse(JSON.stringify(o)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 /** Cria um elemento. Chaves com hífen e `role` viram atributos; o resto, propriedades. */
 const el = (nome, p = {}, ...filhos) => { const e = document.createElement(nome); for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) { if (k === 'class') e.className = v; else if (/-|role/.test(k)) e.setAttribute(k, v); else e[k] = v; } e.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false)); return e; };
@@ -56,7 +46,8 @@ export function criarTelas(J) {
   let guia = 'perfil';
   let arma = 0;
   const estrelas = (id) => sequenciasDe(id).filter(({ v, kit }) => recordes.provas[kit]?.includes(v)).length, subiu = (id) => recordes.torre[corpoDe(id)] || 0, venceuTorre = (id) => subiu(id) >= J.ANDARES;
-  function cartao(id, ligado, f, nome = NATUREZAS[id].nome) { return el('button', { class: 'retrato' + (venceuTorre(id) ? ' ouro' : ''), 'aria-pressed': ligado, 'aria-label': nome, onclick: f }, el('i', {}, el('img', { src: RETRATO[id], alt: '', draggable: false })), el('span', {}, nome)); }
+  /** O cartão mostra o nome curto (Imperial, Lord); o inteiro está na ficha. */
+  function cartao(id, ligado, f, nome = NATUREZAS[id].nome) { return el('button', { class: 'retrato' + (venceuTorre(id) ? ' ouro' : ''), 'aria-pressed': ligado, 'aria-label': nome, onclick: f }, perfil(id), el('span', {}, nome.split(' ').pop())); }
   /** O último traje usado de cada corpo, para ele voltar vestido quando for escolhido de novo. */
   const usado = {}, lembra = (id) => { usado[corpoDe(id)] = id; return id; }, traje = (corpo) => usado[corpo] || corpo;
   /** Botões para trocar o traje do mesmo corpo. Some quando ele só tem um. */
@@ -94,7 +85,7 @@ export function criarTelas(J) {
     const muda = (id) => poe(quem, id), falta = d && J.jogs.fontes.some((f) => !f); $('#vs-t').textContent = d ? 'Dois jogadores' : 'Escolha o rival'; $('#vs').classList.toggle('dois', d); $('#niveis').hidden = d; $('#vs-visao').textContent = nomeVisao();
     for (const j of [0, 1]) { const e = $('#lado' + j), [f, c] = e.children, s = J.jogs.fontes[j]; f.disabled = !d; e.classList.toggle('vez', d && vez === j); e.classList.toggle('pronto', d && prontos[j]); c.hidden = !d; c.classList.toggle('falta', !s); c.replaceChildren(el('b', {}, 'J' + (j + 1)), prontos[j] ? 'Pronto' : J.jogs.nomeDa(s)); c.setAttribute('aria-label', `Jogador ${j + 1} usa: ${J.jogs.nomeDa(s)}. Trocar`); }
     const nota = $('#vs-nota'); nota.hidden = !falta; if (falta) nota.textContent = J.jogs.controles.bloqueado ? 'Esta página não deixa ler controles. Abra o arquivo do jogo direto no navegador.' : 'Ligue o controle por Bluetooth (no PS4, segure Share e PS até a luz piscar) e aperte um botão dele.';
-    trajes($('#vs-trajes'), dele(quem), muda); $('#rivais').replaceChildren(...CORPOS.map((id) => { const c = cartao(traje(id), id === corpoDe(dele(quem)), toca(() => muda(traje(id)))); if (d) for (const j of [0, 1]) if (corpoDe(dele(j)) === id) c.classList.add('j' + j); return c; }), el('button', { class: 'retrato surpresa', 'aria-label': d ? 'Sortear' : 'Sortear o rival', onclick: toca(() => muda(sorteia(IDS.filter((x) => x !== dele(quem))))) }, el('i', {}, icone('dado')), el('span', {}, 'Sortear')));
+    trajes($('#vs-trajes'), dele(quem), muda); $('#rivais').replaceChildren(...CORPOS.map((id) => { const c = cartao(traje(id), id === corpoDe(dele(quem)), toca(() => muda(traje(id)))); if (d) for (const j of [0, 1]) if (corpoDe(dele(j)) === id) c.classList.add('j' + j); return c; }), el('button', { class: 'retrato surpresa', 'aria-label': d ? 'Sortear' : 'Sortear o rival', onclick: toca(() => muda(sorteia(IDS.filter((x) => x !== dele(quem))))) }, el('i', { class: 'perfil' }, el('b'), icone('dado')), el('span', {}, 'Sortear')));
     $('#niveis').replaceChildren(...Object.entries(J.NIVEIS).map(([n, o]) => el('button', { textContent: o.nome, 'aria-pressed': n === opcoes.nivel, onclick: toca(() => { opcoes.nivel = n; J.salvaOpcoes(); rivais(); }) })));
   }
   $('#comecar').onclick = () => { if (!J.dupla) return J.iniciar('luta'); const j = J.jogs.fontes.findIndex((f) => !f); if (j >= 0) { som('quebra'); J.avisa(`Falta o controle do jogador ${j + 1}`, 1.8); return; } J.iniciar('dupla'); };
@@ -115,7 +106,7 @@ export function criarTelas(J) {
   function torre(escolhido) {
     const id = eu(), feitos = Math.min(subiu(id), J.ANDARES), topo = Math.min(feitos, J.ANDARES - 1); andar = escolhido ?? topo; const lista = J.andares(id);
     $('#torre-txt').textContent = feitos >= J.ANDARES ? `${NATUREZAS[id].nome} chegou ao topo. Repita o andar que quiser.` : `${NUMERO[J.ANDARES] || J.ANDARES} rivais, cada um mais forte. Vencer o último libera o acabamento Ouro.`;
-    $('#andares').replaceChildren(...lista.map((a, i) => el('li', {}, el('button', { class: (i < feitos ? 'feito' : '') + (i > feitos ? ' fechado' : ''), disabled: i > feitos, 'aria-pressed': i === andar, onclick: toca(() => torre(i)) }, el('b', {}, String(i + 1)), el('img', { src: RETRATO[a.id], alt: '', draggable: false, class: a.sombra ? 'sombra' : '' }), el('span', {}, a.nome), i < feitos ? icone('estrela', 'est') : i > feitos ? icone('cadeado') : null))).reverse());
+    $('#andares').replaceChildren(...lista.map((a, i) => el('li', {}, el('button', { class: (i < feitos ? 'feito' : '') + (i > feitos ? ' fechado' : ''), disabled: i > feitos, 'aria-pressed': i === andar, onclick: toca(() => torre(i)) }, el('b', {}, String(i + 1)), perfil(a.id, a.sombra), el('span', {}, a.nome), i < feitos ? icone('estrela', 'est') : i > feitos ? icone('cadeado') : null))).reverse());
     $('#subir').textContent = `Lutar no ${andar + 1}º andar`; J.mostraAndar(lista[andar]); $('#andares [aria-pressed=true]').scrollIntoView({ block: 'nearest' });
   }
   $('#subir').onclick = () => J.iniciar('torre', andar);

@@ -54,9 +54,9 @@
 <canvas id="jogo" aria-label="Arena 3D"></canvas>
 <div id="hud">
   <svg class="vida" viewBox="0 0 660 150" role="img" aria-label="Vida e energia do herói">
-    <defs><clipPath id="c1"><path d="M132 41H604L631 68H159Z"/></clipPath><clipPath id="c2"><path d="M152 91H446L428 108H134Z"/></clipPath></defs>
+    <defs><clipPath id="cl"><path d="M75 17 133 75 75 133 17 75Z"/></clipPath><clipPath id="c1"><path d="M132 41H604L631 68H159Z"/></clipPath><clipPath id="c2"><path d="M152 91H446L428 108H134Z"/></clipPath></defs>
     <g class="risco"><path d="M98 9H160L171 20H109Z"/><path d="M176 16H234L238 20H180Z"/><path d="M106 124H172L163 133H97Z"/></g>
-    <path class="q" d="M75 2 148 75 75 148 2 75Z"/><path class="q2" d="M75 17 133 75 75 133 17 75Z"/><path class="risco" d="M75 17 133 75 116 92 40 52Z"/>
+    <path class="q" d="M75 2 148 75 75 148 2 75Z"/><path class="q2" d="M75 17 133 75 75 133 17 75Z"/><g class="cara" id="cara0"></g>
     <path class="q" d="M121 33H609L652 76H164Z"/><g clip-path="url(#c1)"><rect class="barra at" id="at0" x="130" y="40" width="502" height="30"/><rect class="barra hp" id="hp0" x="130" y="40" width="502" height="30"/></g>
     <path class="q" d="M146 84H463L433 115H115Z"/><g clip-path="url(#c2)"><rect class="barra en" id="en0" x="132" y="90" width="316" height="19"/></g><rect class="barra fi" id="fi0" x="114" y="119" width="316" height="4"/>
   </svg>
@@ -66,7 +66,7 @@
   <svg class="vida" id="vidab" viewBox="0 0 660 150" role="img" aria-label="Vida e energia do adversário">
     <defs><clipPath id="c1b"><path d="M132 41H604L631 68H159Z"/></clipPath><clipPath id="c2b"><path d="M152 91H446L428 108H134Z"/></clipPath></defs>
     <g class="risco"><path d="M98 9H160L171 20H109Z"/><path d="M176 16H234L238 20H180Z"/><path d="M106 124H172L163 133H97Z"/></g>
-    <path class="q" d="M75 2 148 75 75 148 2 75Z"/><path class="q2" d="M75 17 133 75 75 133 17 75Z"/><path class="risco" d="M75 17 133 75 116 92 40 52Z"/>
+    <path class="q" d="M75 2 148 75 75 148 2 75Z"/><path class="q2" d="M75 17 133 75 75 133 17 75Z"/><g class="cara" id="cara1"></g>
     <path class="q" d="M121 33H609L652 76H164Z"/><g clip-path="url(#c1b)"><rect class="barra at" id="at1b" x="130" y="40" width="502" height="30"/><rect class="barra hp" id="hp1b" x="130" y="40" width="502" height="30"/></g>
     <path class="q" d="M146 84H463L433 115H115Z"/><g clip-path="url(#c2b)"><rect class="barra en" id="en1b" x="132" y="90" width="316" height="19"/></g><rect class="barra fi" id="fi1b" x="114" y="119" width="316" height="4"/>
   </svg>
