@@ -2,6 +2,8 @@
 // Traçado sobre a folha de quatro vistas. As peças são desenhadas na pose da folha e levadas para a pose T do esqueleto.
 // Coordenadas em pixels da folha com 2000 px de largura: [x na frente, y, x no perfil esquerdo]. No perfil direito, p = 3000 − x.
 // Onde a peça é par, no lugar de x vai d, a distância até o eixo do corpo. Só os braços são diferentes entre si.
+import { cabecaSeptico, OLHO } from './cabeca-septico.mjs';
+import { writeFileSync } from 'node:fs';
 import * as T from 'three';
 import { V, porDedos, criarKit, criarPose, esconder, facetar, pincelar, sombrear, tracar } from './kit-blocos.mjs';
 import { desenrolar, fitas, recortar } from './recortes.mjs';
@@ -41,9 +43,9 @@ const DEDOS = {
   LeftHandIndex: [[501, 640, 1218], [499, 664, 1208], [490, 685, 1207], [463, 703, 1211]], LeftHandMiddle: [[505, 645, 1234], [502, 671, 1228], [490, 692, 1230], [459, 705, 1236]],
   LeftHandRing: [[505, 647, 1251], [502, 672, 1250], [489, 689, 1251], [462, 697, 1255]], LeftHandPinky: [[503, 645, 1266], [500, 665, 1267], [488, 678, 1268], [465, 685, 1271]],
   LeftHandThumb: [[474, 600, 1234], [459, 612, 1218], [452, 634, 1208], [452, 663, 1206]],
-  RightHandIndex: [[95, 666, 1178], [94, 710, 1152], [107, 772, 1109], [165, 826, 1047]], RightHandMiddle: [[92, 676, 1206], [95, 712, 1200], [122, 740, 1184], [166, 733, 1147]],
-  RightHandRing: [[80, 678, 1238], [84, 708, 1235], [108, 738, 1224], [154, 742, 1202]], RightHandPinky: [[80, 678, 1242], [84, 708, 1239], [108, 738, 1228], [154, 742, 1206]],
-  RightHandThumb: [[122, 616, 1198], [148, 630, 1162], [165, 648, 1137], [163, 702, 1121]],
+  RightHandIndex: [[95, 667, 1178], [94, 710, 1151], [105, 758, 1109], [165, 812, 1047]], RightHandMiddle: [[92, 678, 1202], [95, 716, 1195], [122, 744, 1176], [166, 742, 1148]],
+  RightHandRing: [[80, 678, 1239], [84, 712, 1232], [108, 741, 1220], [154, 744, 1202]], RightHandPinky: [[80, 678, 1243], [84, 712, 1236], [108, 741, 1224], [154, 744, 1206]],
+  RightHandThumb: [[122, 610, 1197], [149, 618, 1162], [169, 634, 1134], [163, 700, 1120]],
 };
 const FECHA = { Left: [[42, 58, 40], [44, 58, 42], [46, 58, 42], [48, 58, 42]], Right: [[26, 36, 20], [34, 42, 20], [36, 42, 20], [36, 42, 20]] };
 /** A garra grande: a linha de cada dedo, por onde a malha é feita (`base` = quanto entra na mão; `troca` = onde a carne vira unha: 1 e 2 são os pontos de DEDOS) … */
@@ -79,7 +81,28 @@ export function ajustarOssos(root) {
   })));
 }
 
-export function corpoSeptico({ J, CX, onde, troca }) {
+// ---------- pintura da folha ----------
+/** Parte do corpo a que uma face pertence na pintura; os dentes, o vão da boca e o equipamento não são pintados. */
+export const parteDe = (t) => (/^(boca|dente|gema|olho)$/.test(t.tag) || t.zona === 'sombra' ? null : t.peca === 'cabeca' ? 'cabeca' : t.tag === 'pescoco' ? 'pescoco' : /^(tronco|quadril)$/.test(t.peca) ? 'tronco' : /^(braco|antebraco)/.test(t.peca) ? 'braco' + t.peca.at(-1) : /^mao/.test(t.peca) ? t.peca : /^(coxa|canela|pe)[ED]$/.test(t.peca) ? 'perna' + t.peca.at(-1) : null);
+/** Vistas da folha: em que coluna (px) cai cada ponto. */
+const VISTAS = { F: (x) => x + MEIO, T: (x) => 779 - x, E: (x, p) => p, D: (x, p) => 3000 - p, C: (x) => x + MEIO };
+/** A vista de cima do estudo de cabeça olha de 35° acima do horizonte. */
+const alturaEm = (vista, y, p) => (vista === 'C' ? y * COS35 - p * SEN35 : y), COS35 = Math.cos(35 * Math.PI / 180), SEN35 = Math.sin(35 * Math.PI / 180);
+/** Na folha, a garra do indicador termina mais embaixo na vista da frente do que na de lado; a malha fica no meio, e a pintura de cada vista é buscada no lugar dela. */
+const desvio = (t, vista, y) => (t.indice ? (vista === 'F' || vista === 'T' ? 21 : -20) * sm(y, 700, 812) : 0);
+/** Dá a cada vértice o ponto da folha pintada visto de frente (ou de costas) e o visto de lado, com o quanto vale cada um pela direção da pele: a passagem de uma vista para a outra não tem emenda.
+ *  `folha.pecas[parte][vista]` = [x, y, escala, u, v]: px da folha → px do atlas. Saída: folha = [u, v da frente, u, v do lado], folhaK = [peso do lado, quanto a pintura cobre]. */
+function vestirFolha(tris, naFolha, folha) {
+  naFolha.marca(tris); const [W, H] = folha.tamanho, soma = new Map(), k = (t, v) => `${t.vol}|${Math.round(v.f.x * 4e3)},${Math.round(v.f.y * 4e3)},${Math.round(v.f.z * 4e3)}`;
+  for (const t of tris) { t.nF = t[1].f.clone().sub(t[0].f).cross(t[2].f.clone().sub(t[0].f)); for (const v of t) { const c = k(t, v); if (!soma.has(c)) soma.set(c, V()); soma.get(c).add(t.nF); } }
+  for (const t of tris) {
+    const vistas = folha.pecas[parteDe(t)]; if (!vistas) { t.forEach((v, i) => { t[i] = { ...v, folha: [0, 0, 0, 0], folhaK: [0, 0] }; }); continue; }
+    const m = t.reduce((s, v) => s.add(soma.get(k(t, v)).clone().normalize()), V()), frente = vistas.C && m.y > 0.72 * m.length() && m.z > -0.6 * m.length() ? 'C' : (m.z >= 0 || !vistas.T) && vistas.F ? 'F' : 'T', mao = m.x >= 0 ? 'E' : 'D', lado = vistas[mao] ? mao : 'E', uv = (n, v) => { const [x0, y0, e, u0, v0] = vistas[n], x = (v.f.x - CX) * ESC, y0f = CHAO - v.f.y * ESC, y = y0f + desvio(t, n, y0f), p = PERFIL - v.f.z * ESC; return [(u0 + (VISTAS[n](x, p) - x0) * e) / W, (v0 + (alturaEm(n, y, p) - y0) * e) / H]; };
+    t.forEach((v, i) => { const n = soma.get(k(t, v)).clone().normalize(), a = Math.abs(n.x), b = Math.abs(n.z); t[i] = { ...v, folha: [...uv(frente, v), ...uv(vistas[lado] ? lado : frente, v)], folhaK: [vistas[lado] ? sm(a / (a + b + 1e-6), 0.47, 0.6) : 0, 1] }; });
+  }
+}
+
+export function corpoSeptico({ J, CX, onde, troca, folha = null }) {
   const { tris, estado, OITO, unico, loft, placa, rocha, malha } = criarKit({ J, CX, troca, COLUNA: [[fy(545), 'Hips'], [fy(500), 'Spine'], [fy(450), 'Spine1'], [fy(395), 'Spine2'], [9, 'Spine2']] });
 
   // da pose da folha para a pose T: inverso da mistura das matrizes dos ossos
@@ -114,8 +137,8 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   };
   /** Cristal apoiado na pele: contorno e bico vistos em uma vista da folha (F, T: [x, y]; O: [p, y]); `alto` é o quanto ele sai da pele. */
   const cristalEm = (pele, vista, l, bico, alto, w) => {
-    const D = { O: V(1, 0, 0), T: V(0, 0, 1), F: V(0, 0, -1) }[vista], raio = new T.Ray(), hit = V();
-    const pousa = ([c, y], sai) => { const o = vista === 'O' ? q([MEIO, y, c]) : q([c, y, PERFIL]); o.x += CX; o.addScaledVector(D, -5 - o.dot(D)); raio.set(o, D); let m = null; for (const t of pele) if (raio.intersectTriangle(t[0].p, t[1].p, t[2].p, false, hit) && (!m || hit.distanceTo(o) < m.distanceTo(o))) m = hit.clone(); return m && m.addScaledVector(D, -sai / ESC).sub(V(CX, 0, 0)); };
+    const D = { O: V(1, 0, 0), E: V(-1, 0, 0), T: V(0, 0, 1), F: V(0, 0, -1) }[vista], raio = new T.Ray(), hit = V();
+    const pousa = ([c, y], sai) => { const o = /[OE]/.test(vista) ? q([MEIO, y, c]) : q([c, y, PERFIL]); o.x += CX; o.addScaledVector(D, -5 - o.dot(D)); raio.set(o, D); let m = null; for (const t of pele) if (raio.intersectTriangle(t[0].p, t[1].p, t[2].p, false, hit) && (!m || hit.distanceTo(o) < m.distanceTo(o))) m = hit.clone(); return m && m.addScaledVector(D, -sai / ESC).sub(V(CX, 0, 0)); };
     const volta = l.flatMap((c, i) => { const e = l[(i + 1) % l.length]; return [c, [(c[0] + e[0]) / 2, (c[1] + e[1]) / 2]]; }); // o meio de cada lado também apoia: a base não afunda na curva
     const base = volta.flatMap((c) => [pousa(c, 2.2), pousa(c, -4)]).filter(Boolean), topo = pousa(bico, alto); if (!topo || base.length < 3) throw new Error('cristal fora da pele: ' + bico);
     pinta(() => [0, 0, 0.5, 0]); estado.corta = facetas(0.17); rocha('cravos', 'gema', [...base, topo], w, unico); estado.corta = null;
@@ -130,9 +153,9 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   carne(0.42); loft('tronco', 'pescoco', [oct(0, 344, 1264, 54, 40, pescoco), oct(0, 322, 1258, 48, 36, pescoco), oct(0, 300, 1252, 41, 30, pescoco), oct(0, 275, 1243, 34, 25, pescoco), oct(0, 252, 1238, 29, 22, pescoco)], unico);
   // tendões do pescoço
   const CIMA = V(0.5, 0, 0.86);
-  pinta((d, y) => [0, 0.35, 0.5 - 0.1 * sm(y, 300, 345), 0]); tubo('tronco', 'pescoco', [[33, 266, 1235, 6, 5, pescoco], [31, 290, 1230, 7, 7, pescoco], [21, 318, 1226, 7, 7, pescoco], [9, 346, 1221, 6, 6, pescoco]], CIMA, { f: dq, par: true });
-  carne(0.58); tubo('tronco', 'pescoco', [[39, 266, 1250, 7, 6, pescoco], [41, 290, 1246, 9, 8, pescoco], [35, 318, 1238, 10, 8, pescoco], [25, 342, 1228, 9, 6, pescoco]], CIMA, { f: dq, par: true });
-  carne(0.5); tubo('tronco', 'pescoco', [[46, 276, 1262, 8, 7, pescoco], [55, 298, 1256, 11, 9, pescoco], [58, 320, 1250, 10, 8, 'Spine2'], [52, 338, 1238, 8, 6, 'Spine2']], CIMA, { f: dq, par: true });
+  pinta((d, y) => [0, 0.35, 0.5 - 0.1 * sm(y, 300, 345), 0]); tubo('tronco', 'pescoco', [[29, 272, 1248, 5, 4, pescoco], [29, 292, 1240, 6, 6, pescoco], [21, 318, 1228, 7, 7, pescoco], [9, 346, 1221, 6, 6, pescoco]], CIMA, { f: dq, par: true });
+  carne(0.58); tubo('tronco', 'pescoco', [[31, 268, 1256, 5, 5, pescoco], [33, 292, 1251, 7, 7, pescoco], [35, 316, 1241, 9, 8, pescoco], [25, 342, 1228, 9, 6, pescoco]], CIMA, { f: dq, par: true });
+  carne(0.5); tubo('tronco', 'pescoco', [[33, 280, 1266, 6, 6, pescoco], [43, 298, 1259, 9, 8, pescoco], [54, 319, 1250, 10, 8, 'Spine2'], [52, 338, 1238, 8, 6, 'Spine2']], CIMA, { f: dq, par: true });
 
   // trapézio
   const ALTO = 'Spine2:.75 Shoulder:.25';
@@ -198,58 +221,39 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   pipa(0.5, 22, 238, 256, 264, 1288, 1302, 1306, 1, 'Spine2:.6 Neck:.4'); pipa(0.5, 28, 252, 280, 293, 1318, 1374, 1362, 1, 'Spine2'); pipa(0.5, 30, 289, 320, 344, 1356, 1398, 1374, 1, 'Spine2'); pipa(0.48, 30, 340, 368, 391, 1370, 1390, 1392, 0.95, 'Spine2');
   for (const [l, y, y1, p, a] of [[27, 407, 427, 1374, 0.95], [25, 436, 456, 1366, 0.9], [22, 466, 483, 1361, 0.85], [21, 491, 504, 1358, 0.85], [20, 511, 523, 1357, 0.85]]) pipa(0.46, l, y - (y1 - y) - 9, y, y1, p - 9, p - 1, p + 3, a, coluna, p > 1370 ? 14 : 8);
 
-  // ---------- cabeça: caveira com máscara ácida ----------
-  const mascara = (d, y, p) => (1 - sm(p, 1196, 1222)) * (1 - 0.85 * sm(d, 18, 34));
-  pinta((d, y, p) => [mascara(d, y, p), 0.55 * sm(p, 1190, 1200) * sm(p, 1222, 1212) * sm(y, 238, 226), 0.5 - 0.06 * sm(p, 1215, 1240), 0]);
-  const cab = (y, l, f, t, k = 0.6) => [[[l, 0.45], [l, -0.3], [l * k, -0.92], [0, -1.02], [-l * k, -0.92], [-l, -0.3], [-l, 0.45], [-l * 0.55, 1], [0, 1.02], [l * 0.55, 1]].map(([u, v]) => dq([u, y, (f + t) / 2 + v * (t - f) / 2])), 'Head'];
-  loft('cabeca', 'cranio', [cab(205, 9, 1209, 1233), cab(210, 20, 1197, 1244), cab(219, 29, 1186, 1253), cab(232, 34, 1177, 1259), cab(245, 35.5, 1174, 1258), cab(256, 35, 1176, 1242), cab(264, 31, 1183, 1226)], unico);
-  // têmpora: faixa de carne e o recuo escuro embaixo dela
-  pinta((d, y) => [0.1, 0.75 * sm(y, 240, 226), 0.56 - 0.14 * sm(y, 230, 244), 0]); placa('cabeca', 'tempora', D([[[31, 226, 1197], [32, 218, 1222], [32, 224, 1243]], [[36, 240, 1196], [37, 230, 1222], [36.5, 236, 1250]], [[37, 252, 1202], [38, 250, 1224], [37, 250, 1248]]]), { w: 'Head', esp: 0.03, bisel: 0.003, eixo: pz(1220) });
-  // boca e vão da bochecha, escuros
-  sombra(0.08); loft('cabeca', 'boca', [cab(262, 27, 1184, 1222), cab(284, 25, 1180, 1218), cab(300, 18, 1186, 1210), cab(306, 9, 1190, 1204)], unico);
-  pinta(() => [0.3, 0.2, 0.09, 0], 'sombra'); placa('cabeca', 'orbita', D([[[6, 257, 1169], [16, 252, 1172], [30, 246, 1184]], [[8, 263, 1170], [19, 266, 1174], [31, 262, 1187]]]), { w: 'Head', esp: 0.02, bisel: 0.002 });
-  // sobrancelha em V, nariz e maçãs do rosto
-  pinta((d) => [1 - 0.55 * sm(d, 20, 34), 0, 0.52, 0]);
-  placa('cabeca', 'testa', D([[[0, 206, 1197], [8, 206, 1196], [17, 211, 1191]], [[0, 222, 1178], [14, 223, 1179], [25, 228, 1184]], [[0, 239, 1168], [15, 238, 1169], [31, 240, 1181]], [[0, 253, 1165], [13, 246, 1166], [32, 243, 1184]], [[0, 260, 1165], [8, 258, 1166], [32, 247, 1186]]]), { meio: true, w: 'Head', esp: 0.05, bisel: 0.004 });
-  acido(0.5); placa('cabeca', 'nariz', D([[[0, 257, 1165], [4, 258, 1167]], [[0, 264, 1168], [6, 265, 1170]], [[0, 274, 1166], [7, 275, 1168]], [[0, 285, 1171], [10, 286, 1172]]]), { meio: true, w: 'Head', esp: 0.05, bisel: 0.003 });
-  pinta((d) => [1 - 0.7 * sm(d, 20, 38), 0, 0.5, 0]); placa('cabeca', 'maca', D([[[8, 264, 1170], [21, 267, 1174], [40, 256, 1196]], [[9, 275, 1169], [22, 273, 1176], [36, 266, 1198]], [[10, 286, 1172], [17, 286, 1176], [27, 274, 1186]]]), { w: 'Head', esp: 0.04, bisel: 0.004 });
-  sombra(0.2); placa('cabeca', 'narina', D([[[8, 267, 1168], [11, 266, 1169]], [[3.5, 277, 1165], [5.5, 278, 1166]]]), { w: 'Head', esp: 0.012, bisel: 0.001 });
-  // queixo e lados da mandíbula
-  const queixo = (d) => [1 - 0.75 * sm(d, 14, 28), 0, 0.5, 0];
-  pinta(queixo); rocha('cabeca', 'queixo', [[13, 298, 1181], [-13, 298, 1181], [0, 300, 1178], [12, 316, 1183], [-12, 316, 1183], [0, 312, 1178], [18, 300, 1190], [-18, 300, 1190], [16, 313, 1194], [-16, 313, 1194], [0, 319, 1190], [0, 300, 1196]].map(dq), 'Head', unico);
-  placa('cabeca', 'mandibula', D([[[13, 299, 1181], [24, 291, 1194], [33, 270, 1216]], [[15, 309, 1182], [27, 300, 1196], [33, 281, 1221]], [[14, 316, 1188], [25, 305, 1202], [31, 292, 1222]]]), { w: 'Head', esp: 0.035, bisel: 0.004 });
-  // dentes
-  const dente = (d, y0, y1, p, r, t = 0.86) => { pinta(() => [0.8, 0, t, 0]); const s = Math.sign(y1 - y0); rocha('cabeca', 'dente', [[d - r, y0, p + 1], [d + r, y0, p + 1.5], [d, y0, p - 2.5], [d, y0, p + 4], [d, y0 + s * (Math.abs(y1 - y0)), p + 0.5]].map(dq), 'Head'); };
-  dente(3.2, 283, 292, 1171, 3); dente(9.4, 284, 294, 1173, 3); dente(15.4, 284, 295, 1177, 2.9); dente(20.5, 282, 293, 1182, 2.4);
-  dente(7, 302, 295, 1179, 2.6, 0.8); dente(14.5, 302, 289, 1182, 3.4, 0.8);
+  // cristais pequenos em volta da nuca e na frente do trapézio, como no estudo de cabeça
+  { const pele = tris.filter((t) => /^(carapaca|trapezio|pescoco)$/.test(t.tag)).map((t) => t.map((v) => ({ ...v, p: v.s || v.p }))), outra = pele.map((t) => t.map((v) => ({ ...v, p: V(2 * CX - v.p.x, v.p.y, v.p.z) })));
+    for (const [vista, d, y, l, h, alto, w] of [['T', 29, 259, 5, 7, 6, 'Spine2:.7 Neck:.3'], ['T', 41, 270, 6, 8.5, 7.5, 'Spine2'], ['F', 47, 311, 4.5, 6, 3.5, ALTO]]) for (const s of [1, -1]) { const x = 305 + s * d; cristalEm(s > 0 ? pele : outra, vista, [[x + s * 1.5, y - h], [x + l, y + 0.5], [x - s, y + h], [x - l, y + 0.5]], [x, y], alto, w); } }
 
+  // ---------- cabeça ----------
+  cabecaSeptico({ loft, rocha, pinta, sombra, unico, dq });
+
+  let peleAtual; const guardaPele = (f) => { estado.corta = (t) => { peleAtual = t; return t; }; f(); estado.corta = null; return peleAtual; };
   // ---------- ombros ----------
   pinta((d, y, p) => [0.18 * sm(y, 340, 312) + 0.12 * sm(p, 1300, 1330), 0.28 * sm(y, 372, 398), 0.5, 0]);
-  rocha('braco', 'ombro', comP([
+  const peleO = guardaPele(() => rocha('braco', 'ombro', comP([
     [96, 305, 1276], [114, 302, 1300], [97, 304, 1308], [126, 308, 1322], [128, 309, 1272], [104, 312, 1326],
     [82, 326, 1264], [81, 336, 1292], [87, 330, 1328], [143, 328, 1284], [141, 330, 1324], [120, 320, 1253], [94, 322, 1257],
     [154, 351, 1284], [152, 352, 1318], [131, 344, 1248], [100, 350, 1249], [83, 350, 1284], [90, 352, 1336], [124, 350, 1345], [146, 344, 1334],
     [84, 322, 1246], [86, 342, 1236], [94, 362, 1238], [108, 382, 1248], [120, 356, 1240],
     [156, 370, 1290], [152, 372, 1314], [134, 372, 1254], [104, 374, 1256], [94, 374, 1300], [100, 370, 1330], [130, 370, 1338],
     [151, 390, 1284], [148, 403, 1296], [130, 390, 1270], [124, 392, 1308], [110, 384, 1290],
-  ], 'Arm:.85 Shoulder:.15'), 'Arm:.85 Shoulder:.15');
+  ], 'Arm:.85 Shoulder:.15'), 'Arm:.85 Shoulder:.15')), peleOD = peleO.map((t) => t.map((v) => ({ ...v, p: V(2 * CX - v.p.x, v.p.y, v.p.z) })));
 
-  // ---------- braço esquerdo ----------
-  carne(0.5); loft('bracoE', 'braco', [octX(430, 385, 1302, 22, 28, 'Arm'), octX(436, 420, 1305, 25, 30, 'Arm'), octX(444, 446, 1309, 24, 29, 'Arm:.9 ForeArm:.1'), octX(458, 470, 1315, 26, 27, 'Arm:.5 ForeArm:.5'), octX(464, 492, 1311, 27, 28, 'ForeArm')], unico);
-  pinta((d, y) => [0.3 * sm(y, 420, 392), 0.35 * sm(y, 440, 462), 0.52, 0]);
-  rocha('bracoE', 'biceps', comX([[405, 392, 1285], [420, 386, 1271], [442, 390, 1266], [452, 400, 1284], [406, 418, 1285], [421, 420, 1265], [446, 420, 1264], [457, 425, 1284], [417, 444, 1286], [430, 446, 1271], [451, 448, 1271], [457, 452, 1288], [433, 463, 1287], [449, 465, 1287], [425, 400, 1306], [436, 440, 1306], [464, 392, 1297], [468, 416, 1284], [470, 436, 1286], [463, 458, 1292]], 'Arm'), 'Arm', unico);
-  pinta((d, y) => [0.45 * sm(y, 410, 385), 0.2 * sm(y, 415, 432), 0.5, 0]);
-  rocha('bracoE', 'triceps', comX([[410, 385, 1318], [426, 378, 1336], [448, 384, 1343], [461, 396, 1324], [407, 410, 1322], [424, 407, 1347], [456, 409, 1347], [469, 412, 1322], [418, 432, 1326], [436, 440, 1341], [460, 430, 1340], [470, 432, 1320], [440, 400, 1306], [448, 432, 1306], [466, 390, 1301], [472, 414, 1310], [471, 436, 1310], [465, 450, 1318]], 'Arm'), 'Arm', unico);
-  pinta(() => [0.35, 0.5, 0.62, 0]); placa('bracoE', 'tendao', F([[[439, 420, 1346], [456, 418, 1344]], [[448, 446, 1343], [464, 444, 1340]], [[455, 460, 1342], [470, 456, 1338]]]), { par: false, centro: (445 - MEIO) / ESC, eixo: pz(1305), w: 'Arm:.8 ForeArm:.2', esp: 0.05, bisel: 0.006 });
-  pinta((d, y) => [1 - 0.75 * sm(y, 468, 482), 0, 0.5, 0]);
-  rocha('bracoE', 'cotovelo', comX([[466, 450, 1338, 'Arm:.55 ForeArm:.45'], [456, 455, 1337, 'Arm:.55 ForeArm:.45'], [483, 468, 1337], [480, 474, 1346], [459, 476, 1350], [457, 484, 1338], [482, 508, 1326], [485, 490, 1330], [470, 498, 1338], [466, 470, 1318], [476, 490, 1314]], 'ForeArm:.8 Arm:.2'), 'ForeArm', unico);
-  pinta((d, y) => [0, 0.55 * sm(y, 480, 446), 0.5, 0]);
-  rocha('bracoE', 'supinador', comX([[455, 440, 1286, 'Arm'], [468, 442, 1292, 'Arm'], [462, 446, 1304, 'Arm'], [447, 462, 1284, 'Arm:.4 ForeArm:.6'], [479, 466, 1294, 'Arm:.4 ForeArm:.6'], [482, 470, 1310, 'Arm:.4 ForeArm:.6'], [462, 468, 1276, 'Arm:.4 ForeArm:.6'], [450, 498, 1280], [464, 502, 1266], [484, 500, 1276], [474, 528, 1266], [486, 520, 1288], [456, 480, 1310]], 'ForeArm'), 'ForeArm', unico);
-  // antebraço: o ácido toma conta em direção à mão
-  const DES = (y) => sm(y, 486, 572);
-  pinta((d, y, p, x) => [DES(y) * (0.92 + 0.2 * sm(p, 1300, 1262)), 0.2 * sm(y, 486, 470), 0.5, 0]);
-  loft('antebracoE', 'antebraco', [octX(468, 470, 1310, 24, 30, 'ForeArm:.75 Arm:.25'), octX(476, 492, 1303, 27, 34, 'ForeArm'), octX(479, 515, 1297, 26, 33, 'ForeArm'), octX(483, 540, 1289, 23, 28, 'ForeArm'), octX(488, 562, 1277, 19, 25, 'ForeArm'), octX(491, 580, 1267, 20, 23, 'ForeArm'), octX(491, 590, 1262, 19, 21, 'ForeArm:.6 LeftHand:.4'), octX(491, 598, 1257, 17, 19, 'LeftHand')], unico);
-  pinta((d, y) => [0.75 * DES(y + 6) + 0.1, 0.12, 0.42, 0]); loft('antebracoE', 'antebraco', [octX(447, 478, 1311, 11, 22, 'ForeArm:.85 Arm:.15'), octX(449, 498, 1305, 13, 28, 'ForeArm'), octX(454, 520, 1299, 13, 26, 'ForeArm'), octX(464, 540, 1290, 11, 19, 'ForeArm'), octX(471, 562, 1278, 7, 12, 'ForeArm')], unico);
+  // ---------- membros numa peça só, medidos nas silhuetas da folha ----------
+  /** Peso de uma cadeia de ossos: a pele passa de um osso ao outro numa faixa em volta de cada junta. l = [[osso], [osso, junta, direção, meia faixa], …]. */
+  const cadeia = (l) => (p) => { const o = p.clone(); o.x -= CX; let m = new Map([[J[l[0][0]], 1]]); for (const [n, c, d, r] of l.slice(1)) { const k = sm(o.clone().sub(c).dot(d), -r, r); if (k <= 0) break; m = new Map([...m].map(([j, x]) => [j, x * (1 - k)])); m.set(J[n], (m.get(J[n]) || 0) + k); } return new Map([...m].filter(([, x]) => x > 0.002)); };
+  const dobra = (a, b, c) => entre(a, b).normalize().add(entre(b, c).normalize()).normalize();
+  /** Membro inteiro: [y, x de um lado, x do outro, p da frente, p de trás]. Os anéis se alternam meia coluna em altura: as facetas saem em diagonal, como na folha. */
+  const membro = (peca, tag, l, w, { n = 12, e = 2.5, zig = 2.4 } = {}) => guardaPele(() => loft(peca, tag, l.map(([y, xa, xb, pf, pt], i) => [Array.from({ length: n }, (_, k) => { const a = (k + 0.5) / n * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), r = (Math.abs(c) ** e + Math.abs(s) ** e) ** (-1 / e); return q([(xa + xb) / 2 + c * r * (xb - xa) / 2, y + (i && i < l.length - 1 ? ((k + i) % 2 ? zig : -zig) : 0), (pf + pt) / 2 - s * r * (pt - pf) / 2]); }), w]), unico));
+
+  // ---------- braço esquerdo: do deltoide ao pulso ----------
+  const wE = cadeia([['LeftArm'], ['LeftForeArm', S.LeftForeArm, dobra('LeftArm', 'LeftForeArm', 'LeftHand'), 0.1], ['LeftHand', S.LeftHand, entre('LeftForeArm', 'LeftHand').normalize(), 0.045]]);
+  const DES = (y) => sm(y, 470, 572);
+  pinta((d, y) => [DES(y) * 0.95, 0.4 * sm(y, 400, 450) * sm(y, 490, 460), 0.5, 0]);
+  /** O braço é um volume só; no arquivo, a parte de baixo do cotovelo sai como antebraço. */
+  const reparte = (pele, lado) => { const v = tris.at(-1).vol; for (const t of tris) if (t.vol === v && t.reduce((m, k) => m + CHAO - k.s.y * ESC, 0) / 3 > 474) t.peca = 'antebraco' + lado; return pele; };
+  const peleAE = reparte(membro('bracoE', 'braco', [[372, 408, 456, 1270, 1334], [386, 402, 462, 1265, 1341], [402, 402, 468, 1265, 1345], [420, 404, 472, 1267, 1345], [438, 410, 475, 1271, 1343], [454, 420, 483, 1278, 1342], [470, 432, 493, 1281, 1344], [484, 436, 499, 1275, 1343], [500, 437, 501, 1268, 1337], [518, 440, 502, 1262, 1327], [534, 451, 504, 1257, 1316], [550, 462, 506, 1251, 1303], [566, 469, 507, 1245, 1290], [580, 474, 510, 1241, 1282], [592, 475, 511, 1238, 1278]], wE), 'E');
 
   // mão esquerda
   const LM = 'LeftHand';
@@ -269,29 +273,12 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   }
 
   // ---------- braço direito mutado: carne porosa, faixa de couro e cristais ----------
-  const PORO = 1, mutada = (t) => pinta(() => [0, 1, t, PORO], 'junta'), RF = 'RightForeArm';
-  mutada(0.52); loft('bracoD', 'braco', [octX(176, 384, 1301, 22, 28, 'RightArm'), octX(168, 418, 1304, 28, 32, 'RightArm'), octX(155, 446, 1309, 29, 31, 'RightArm:.9 RightForeArm:.1'), octX(143, 470, 1311, 30, 31, 'RightArm:.5 RightForeArm:.5'), octX(137, 492, 1302, 32, 33, RF)], unico);
-  pinta((d, y) => [0.3 * sm(y, 420, 392), 0.45 * sm(y, 436, 462), 0.52, 0]);
-  rocha('bracoD', 'biceps', comX([[205, 392, 1285], [190, 386, 1270], [168, 390, 1264], [152, 400, 1284], [205, 418, 1285], [189, 420, 1263], [163, 420, 1262], [147, 425, 1284], [194, 445, 1286], [178, 447, 1270], [157, 449, 1270], [151, 455, 1288], [177, 463, 1287], [160, 468, 1287], [185, 400, 1306], [175, 440, 1306], [143, 392, 1297], [134, 416, 1284], [133, 436, 1286], [138, 456, 1292]], 'RightArm'), 'RightArm', unico);
-  pinta((d, y) => [0.4 * sm(y, 410, 385), 0.25 * sm(y, 415, 432), 0.5, 0]);
-  rocha('bracoD', 'triceps', comX([[200, 385, 1318], [184, 378, 1337], [160, 384, 1345], [146, 396, 1324], [203, 410, 1322], [186, 407, 1348], [152, 409, 1349], [131, 412, 1324], [192, 432, 1326], [174, 440, 1342], [148, 430, 1342], [130, 432, 1322], [170, 400, 1306], [162, 432, 1306], [141, 390, 1301], [131, 414, 1310], [128, 434, 1310], [130, 446, 1318]], 'RightArm'), 'RightArm', unico);
-  pinta(() => [0.3, 0.6, 0.6, 0.6]); placa('bracoD', 'tendao', F([[[171, 420, 1347], [153, 418, 1346]], [[162, 446, 1345], [144, 444, 1342]], [[150, 460, 1344], [136, 456, 1340]]]), { par: false, centro: (165 - MEIO) / ESC, eixo: pz(1305), w: 'RightArm:.8 RightForeArm:.2', esp: 0.05, bisel: 0.006 });
-  pinta((d, y) => [1 - 0.7 * sm(y, 468, 484), 0, 0.5, 0]);
-  rocha('bracoD', 'cotovelo', comX([[133, 451, 1340, 'RightArm:.55 RightForeArm:.45'], [144, 453, 1340, 'RightArm:.55 RightForeArm:.45'], [117, 469, 1338], [120, 476, 1348], [136, 478, 1353], [146, 472, 1342], [119, 490, 1332], [125, 512, 1326], [144, 487, 1334], [130, 498, 1340], [134, 470, 1316], [128, 492, 1312]], 'RightForeArm:.8 RightArm:.2'), RF, unico);
-  pinta((d, y) => [0, 0.95 - 0.5 * sm(y, 456, 490), 0.52, 0.8]);
-  rocha('bracoD', 'supinador', comX([[154, 440, 1286, 'RightArm'], [140, 442, 1290, 'RightArm'], [146, 446, 1304, 'RightArm'], [160, 464, 1282, 'RightArm:.4 RightForeArm:.6'], [122, 462, 1292, 'RightArm:.4 RightForeArm:.6'], [118, 468, 1310, 'RightArm:.4 RightForeArm:.6'], [142, 468, 1272, 'RightArm:.4 RightForeArm:.6'], [152, 498, 1266], [136, 500, 1256], [116, 496, 1266], [130, 520, 1254], [150, 480, 1310]], RF), RF, unico);
-  // antebraço: uma peça só de carne, com o couro recortado por cima nas mesmas formas da folha
+  const PORO = 1, RF = 'RightForeArm';
+  const wD = cadeia([['RightArm'], ['RightForeArm', S.RightForeArm, dobra('RightArm', 'RightForeArm', 'RightHand'), 0.1], ['RightHand', S.RightHand, entre('RightForeArm', 'RightHand').normalize(), 0.06]]);
   const DEZ = [[0.05, -1, 0], [-0.6, -0.86, 5], [-1, -0.32, -4], [-0.98, 0.36, 4], [-0.55, 0.92, -5], [0.12, 1, 4], [0.66, 0.8, -5], [1, 0.25, 4], [0.95, -0.36, -3], [0.55, -0.88, 5]]; // a terceira medida desencontra as alturas: facetas em diagonal
-  const ANTE = [[458, 112, 166, 1290, 1330, 0, 'RightForeArm:.7 RightArm:.3'], [480, 92, 169, 1270, 1330, 1, RF], [503, 80, 171, 1256, 1324, -1, RF], [527, 75, 170, 1249, 1320, 1, RF], [552, 72, 151, 1238, 1312, -1, RF], [574, 70, 141, 1219, 1300, 0.6, RF], [587, 68, 139, 1204, 1293, 0, 'RightForeArm:.85 RightHand:.15'], [596, 68, 139, 1212, 1289, 0, 'RightForeArm:.7 RightHand:.3'], [610, 70, 137, 1212, 1284, 0, 'RightForeArm:.3 RightHand:.7']]
-    .map(([y, a, b, f, t, z, w]) => [DEZ.map(([u, v, d]) => [(a + b) / 2 + u * (b - a) / 2, y + d * z + (y > 580 && y < 600 && v < -0.2 ? 15 * sm(u, 0.75, -0.5) : 0), (f + t) / 2 + v * (t - f) / 2]), w]);
-  pinta((d, y) => [0, 1, 0.5 - 0.12 * sm(y, 480, 458), PORO * 0.6], 'junta');
-  const peleA = desenhado('antebracoD', 'antebraco', ANTE, { par: false, k: 0.05, manchas: [
-    // o couro de trás dá a volta por dentro e aparece na frente
-    [[['T', 176, 482], ['T', 144, 499], ['T', 123, 513], ['T', 113, 500], ['T', 102, 474], ['T', 98, 440], ['U', 3.6, 440], ['U', 3.6, 540], ['O', 1305, 563], ['O', 1291, 566], ['O', 1272, 591], ['O', 1262, 625], ['T', 72, 625], ['T', 100, 625], ['T', 104, 605], ['T', 102, 577], ['T', 121, 546], ['T', 128, 563], ['T', 137, 569], ['T', 144, 559], ['I', 1290, 532], ['F', 150, 549], ['F', 136, 557], ['F', 131, 532], ['F', 132, 515], ['F', 148, 495], ['F', 165, 485]], (d, y, p, x) => [0.1 + 0.45 * sm(y, 560, 610) * sm(x, 112, 98), 0, 0.42, 0.08], 0.55],
-    // a faixa da frente sai do cotovelo, afina no pulso e abre em pontas ácidas
-    [[['F', 119, 440], ['F', 120, 476], ['F', 128, 507], ['F', 114, 535], ['F', 110, 558], ['F', 117, 580], ['F', 138, 588], ['F', 124, 598], ['F', 108, 606], ['F', 96, 612], ['U', 1.1, 612], ['U', 1.12, 580], ['U', 1.3, 555], ['U', 1.7, 537], ['U', 2.5, 522], ['U', 2.9, 512], ['U', 2.9, 486], ['O', 1316, 459], ['U', 2.5, 440]], (d, y) => [0.16 + 0.74 * sm(y, 550, 594), 0, 0.49, 0.08], 0.55],
-    [[['F', 146, 499], ['F', 151, 516], ['F', 138, 524]], [0.95, 0, 0.54, 0]],
-  ], linhas: [[[['T', 128, 563], ['T', 121, 585], ['T', 112, 606]], 0.5], [[['F', 128, 507], ['F', 130, 535], ['F', 126, 575]], 0.5], [[['F', 119, 500], ['F', 108, 530], ['F', 104, 575]], 0.35]] });
+  const ANTE = [[372, 154, 202, 1270, 1334, 0], [386, 140, 207, 1262, 1343, -0.6], [402, 129, 207, 1258, 1346, 0.6], [420, 127, 205, 1258, 1344, -0.6], [438, 122, 197, 1263, 1342, 0.6], [456, 108, 180, 1272, 1341, -0.6], [474, 94, 170, 1270, 1334, 0.8], [492, 84, 169, 1261, 1327, -1], [510, 80, 170, 1253, 1323, 1], [528, 76, 169, 1247, 1319, -1], [546, 73, 157, 1238, 1314, 1], [562, 71, 146, 1226, 1306, -0.8], [576, 70, 140, 1215, 1299, 0.5], [588, 68, 139, 1205, 1293, 0], [600, 68, 140, 1204, 1288, 0], [612, 70, 138, 1206, 1284, 0]]
+    .map(([y, a, b, f, t, z]) => [DEZ.map(([u, v, d]) => q([(a + b) / 2 + u * (b - a) / 2, y + d * z + (y > 580 && y < 604 && v < -0.2 ? 12 * sm(u, 0.75, -0.5) : 0), (f + t) / 2 + v * (t - f) / 2])), wD]);
+  pinta((d, y) => [0, 0.9 * sm(y, 400, 450), 0.5, PORO * 0.5 * sm(y, 400, 450)]); const peleA = reparte(guardaPele(() => loft('bracoD', 'braco', ANTE, unico)), 'D');
 
   // cristais do braço direito
   const cristal = (l, bico, w = RF, op) => { pinta(() => [0, 0, 0.5, 0]); estado.corta = facetas(0.17); gema(l, bico, w, op); estado.corta = null; };
@@ -305,12 +292,7 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   // [y, fora, dentro, frente, costas, queda para a palma]: o anel desce do lado do mindinho
   const MAO = [[592, 76, 131, 1222, 1284, 3, 'RightHand:.45 RightForeArm:.55'], [612, 69, 139, 1204, 1284, 6, 'RightHand:.7 RightForeArm:.3'], [630, 67, 134, 1186, 1276, 12, RM], [652, 65, 122, 1175, 1265, 15, RM], [671, 66, 115, 1172, 1257, 15, RM], [687, 72, 110, 1178, 1250, 13, RM]]
     .map(([y, a, b, f, t, dy, w]) => [NOVE.map(([u, v]) => [(a + b) / 2 + u * (b - a) / 2, y + v * dy, (f + t) / 2 + v * (t - f) / 2]), w]);
-  pinta((d, y, p, x) => [0, 1, 0.55 - 0.1 * sm(x, 108, 128), 0.45], 'junta');
-  const peleM = desenhado('maoD', 'mao', MAO, { par: false, k: 0.1, manchas: [
-    [[['O', 1230, 590], ['O', 1206, 596], ['F', 101, 606], ['F', 97, 633], ['F', 88, 640], ['O', 1204, 636], ['O', 1226, 636], ['O', 1240, 622]], [0.32, 0.25, 0.48, 0.2], 0.45],
-    [[['O', 1247, 623], ['O', 1226, 634], ['O', 1212, 648], ['O', 1203, 666], ['O', 1207, 690], ['O', 1222, 680], ['O', 1234, 677], ['O', 1235, 648]], [0.22, 0.1, 0.45, 0.15], 0.55],
-    [[['O', 1282, 590], ['O', 1262, 600], ['O', 1259, 636], ['O', 1244, 657], ['O', 1234, 677], ['O', 1238, 692], ['O', 1259, 700], ['T', 80, 700], ['T', 72, 640], ['T', 78, 590]], [0.3, 0.05, 0.44, 0.15], 0.55],
-  ], linhas: [[[['T', 121, 616], ['T', 115, 640], ['T', 102, 662], ['T', 99, 684]], 0.6], [[['T', 137, 632], ['T', 128, 647], ['T', 116, 646]], 0.5], [[['F', 100, 640], ['F', 112, 636], ['F', 128, 640]], 0.45], [[['O', 1204, 602], ['O', 1194, 624], ['O', 1186, 640]], 0.45]] });
+  pinta(() => [0, 0.95, 0.52, 0.4]); const peleM = guardaPele(() => loft('maoD', 'mao', MAO.map(([l, w]) => [l.map(q), w]), unico));
   const pele = [...peleA, ...peleM];
   for (const [vista, l, bico, alto, w] of [
     ['O', [[1301, 484], [1276, 497], [1272, 518], [1298, 510]], [1286, 500], 10, RF], ['O', [[1302, 516], [1283, 529], [1268, 543], [1269, 556], [1293, 551]], [1283, 539], 10, RF],
@@ -333,28 +315,28 @@ export function corpoSeptico({ J, CX, onde, troca }) {
     pinta(() => F(0.45), 'junta'); estado.corta = (tris) => { const s = recortar(tris, { mapa, px: emPx, ESC, manchas: manchas.map(([l, m, fio]) => ({ g: mapa.poli(l), mix: () => m, fio })) }); riscos.push(...fitas(s.riscos, { abre: naFolha.abre, abreDir: naFolha.abreDir, par: false, CX, troca })); pele = s.tris; return facetas(0.2)(s.tris); };
     loft('maoD', 'garra', aneis, unico); estado.corta = null; return pele;
   };
-  garra(['Index'], [19, 16.5, 17], [20, 17.5, 10.5], DF, { bico: 10 });
+  garra(['Index'], [19, 16.5, 17], [20, 17.5, 10.5], DF, { bico: 10 }); { const v = tris.at(-1).vol; tris.forEach((t) => { if (t.vol === v) t.indice = true; }); }
   garra(['Middle'], [15, 12.5, 12.5], [15.5, 12.5, 7.5], DF);
   garra(['Ring', 'Pinky'], [14.5, 12, 12], [14.5, 11.5, 7], DF);
-  garra(['Thumb'], [19, 16, 13.5], [14.5, 11.5, 8], V(-0.2, 0.75, 0.6), { manchas: [[[['F', 112, 611], ['F', 139, 621], ['F', 136, 632], ['F', 118, 628]], [0.3, 0.05, 0.55, 0], 0.4], [[['F', 140, 624], ['F', 152, 614], ['F', 166, 626], ['F', 150, 645]], [0.92, 0, 0.55, 0], 0.4]] });
+  garra(['Thumb'], [19, 16, 13.5], [14.5, 11.5, 8], V(-0.2, 0.75, 0.6));
 
   // ---------- cristais do tronco e dos ombros: o lado direito é mais tomado ----------
   cristal([[260, 257, 1322], [239, 285, 1340], [211, 282, 1328], [220, 270, 1294], [250, 258, 1296]], [217, 238, 1336], 'Spine2:.8 RightShoulder:.2', { fundo: 0.3 });
   cristal([[210, 276, 1338], [207, 300, 1344], [176, 309, 1330], [182, 297, 1298], [207, 280, 1298]], [176, 273, 1337], 'Spine2:.5 RightShoulder:.5', { fundo: 0.3 });
   cristal([[357, 268, 1334], [374, 288, 1342], [391, 295, 1328], [381, 285, 1296], [358, 271, 1298]], [385, 264, 1336], 'Spine2:.6 LeftShoulder:.4', { fundo: 0.3 });
   const OD = 'RightArm:.85 RightShoulder:.15', OE = 'LeftArm:.85 LeftShoulder:.15';
-  cristal([[176, 322, 1266], [164, 308, 1284], [150, 318, 1312], [146, 338, 1306], [151, 346, 1286], [167, 336, 1270]], [143, 309, 1290], OD, { fundo: 0.6 });
+  for (const [vista, l, bico, alto] of [
+     ['O', [[1327, 330], [1319, 342], [1326, 355], [1332, 343]], [1326, 342], 9], ['O', [[1280, 352], [1276, 357], [1280, 362], [1284, 357]], [1280, 357], 4],
+  ]) cristalEm(peleOD, vista, l, bico, alto, OD);
   cristal([[194, 336, 1236], [174, 340, 1241], [166, 361, 1243], [187, 358, 1237]], [180, 349, 1227], OD);
-  cristal([[150, 350, 1274], [146, 358, 1280], [150, 364, 1276], [154, 357, 1270]], [146, 357, 1271], OD);
-  cristal([[146, 340, 1328], [150, 352, 1336], [148, 368, 1326], [146, 354, 1316]], [129, 353, 1328], OD, { fundo: 0.6 });
   cristal([[182, 324, 1340], [176, 333, 1344], [182, 340, 1345], [190, 334, 1343]], [181, 333, 1351], OD);
+  cristal([[176, 322, 1266], [164, 308, 1284], [150, 318, 1312], [146, 338, 1306], [151, 346, 1286], [167, 336, 1270]], [143, 309, 1290], OD, { fundo: 0.6 });
   cristal([[414, 305, 1288], [424, 316, 1276], [444, 328, 1292], [436, 318, 1318], [420, 306, 1314]], [435, 302, 1300], OE, { fundo: 0.6 });
-  cristal([[447, 326, 1286], [451, 336, 1300], [457, 354, 1292], [452, 340, 1278]], [463, 334, 1290], OE, { fundo: 0.6 });
-  cristal([[411, 329, 1240], [420, 334, 1242], [421, 345, 1242], [412, 340, 1240]], [417, 337, 1230], OE);
+  for (const [l, bico, alto] of [[[[1288, 324], [1278, 339], [1292, 355], [1300, 339]], [1290, 338], 14], [[[1259, 325], [1255, 334], [1260, 345], [1262, 335]], [1259, 335], 5]]) cristalEm(peleO, 'E', l, bico, alto, OE);
   // antebraço esquerdo
   const AE = 'ForeArm';
-  cristal([[498, 482, 1300], [503, 500, 1298], [500, 511, 1284], [493, 496, 1282]], [506, 496, 1288], AE); cristal([[492, 462, 1322], [500, 484, 1322], [506, 500, 1304], [494, 481, 1300]], [507, 480, 1312], AE);
-  cristal([[501, 508, 1316], [505, 526, 1312], [502, 541, 1294], [498, 527, 1292]], [509, 526, 1303], AE); rocha('cravos', 'gema', comX([[488, 474, 1326], [500, 480, 1324], [494, 508, 1326], [502, 492, 1342], [486, 494, 1336], [499, 460, 1358]], AE), AE, unico);
+  for (const [l, bico] of [[[[1299, 483], [1284, 494], [1284, 512], [1299, 501]], [1290, 497]], [[[1319, 464], [1301, 482], [1303, 500], [1319, 489]], [1311, 482]], [[[1314, 509], [1296, 524], [1293, 541], [1310, 533]], [1303, 526]]]) cristalEm(peleAE, 'E', l, bico, 8, AE);
+  estado.corta = facetas(0.17); rocha('cravos', 'gema', comX([[488, 474, 1326], [500, 480, 1324], [494, 508, 1326], [502, 492, 1342], [486, 494, 1336], [499, 460, 1358]], AE), AE, unico); estado.corta = null;
 
   // ---------- pernas ----------
   const groin = 'Hips:.5 UpLeg:.5';
@@ -363,7 +345,7 @@ export function corpoSeptico({ J, CX, onde, troca }) {
   // cada anel da perna: [frente, frente-fora, fora, costas-fora, costas, costas-dentro, dentro, frente-dentro], cada ponto [d, p, y]
   const perna = (l) => l.map(([w, ...pts]) => [pts.map(([d, p, y]) => [d, y, p]), w]), ZIG = [4, -6, 5, -5, 5, -6, 4, -5], nivel = (w, y, z, ...pts) => [w, ...pts.map(([d, p], i) => [d, p, y + ZIG[i] * z])];
   // coxa: couro na frente, por fora e atrás, terminando em V; a carne aparece por dentro, no joelho e na dobra de trás
-  pinta(() => [0, 1, 0.42, 0]);
+  pinta((d, y) => [0.1, 0.9 * sm(d, 60, 44), 0.46, 0]);
   desenhado('coxa', 'coxa', perna([
     nivel('UpLeg:.55 Hips:.45', 566, 0, [66, 1240], [86, 1250], [93, 1282], [86, 1314], [66, 1328], [40, 1322], [26, 1284], [42, 1246]),
     nivel('UpLeg:.85 Hips:.15', 612, 1, [70, 1222], [95, 1235], [105, 1276], [98, 1312], [72, 1328], [42, 1322], [24, 1280], [44, 1231]),
@@ -373,10 +355,7 @@ export function corpoSeptico({ J, CX, onde, troca }) {
     nivel('UpLeg:.75 Leg:.25', 736, 0, [75, 1241], [98, 1246], [105, 1264], [98, 1285], [81, 1297], [65, 1291], [52, 1273], [62, 1251]),
     nivel('UpLeg:.4 Leg:.6', 758, 0, [84, 1256], [99, 1258], [107, 1271], [100, 1290], [82, 1300], [67, 1293], [59, 1277], [68, 1262]),
     nivel('Leg', 786, 0, [88, 1272], [98, 1273], [102, 1284], [97, 1298], [84, 1304], [72, 1299], [68, 1287], [74, 1276]),
-  ]), { k: 0.06, manchas: [
-    [[['F', 50, 540], ['F', 51, 590], ['F', 47, 640], ['F', 43, 684], ['F', 45, 704], ['F', 57, 722], ['F', 71, 740], ['F', 80, 713], ['F', 82, 698], ['F', 101, 713], ['O', 1241, 718], ['O', 1259, 737], ['O', 1288, 737], ['T', 97, 733], ['T', 76, 709], ['T', 64, 721], ['T', 58, 710], ['T', 46, 681], ['T', 51, 652], ['T', 58, 625], ['T', 60, 540]], (d, y, p) => [0.18 * sm(p, 1280, 1235), 0, 0.5 - 0.1 * sm(y, 690, 725) - 0.07 * sm(d, 100, 110), 0], 0.8],
-    [[['F', 74, 608], ['F', 82, 618], ['F', 88, 635], ['F', 76, 631]], [0.8, 0, 0.5, 0]], [[['F', 85, 640], ['F', 89, 654], ['F', 81, 657], ['F', 80, 651]], [0.8, 0, 0.5, 0]], [[['F', 61, 682], ['F', 67, 694], ['F', 63, 705], ['F', 57, 693]], [0.6, 0, 0.5, 0]],
-  ], linhas: [[[['F', 60, 610], ['F', 66, 642], ['F', 78, 668], ['F', 90, 690]], 0.5], [[['F', 91, 640], ['F', 92, 660], ['F', 86, 686]], 0.4], [[['T', 61, 636], ['T', 68, 670], ['T', 73, 705]], 0.7], [[['O', 1286, 676], ['O', 1281, 706], ['O', 1263, 727]], 0.6], [[['T', 97, 733], ['T', 91, 745], ['T', 81, 762], ['T', 71, 748], ['T', 64, 721]], 0.7]] });
+  ]));
   // joelho: escudo de cinco lados com uma quina no meio, claro em cima e escuro embaixo
   const JO = 'UpLeg:.45 Leg:.55';
   pinta((d, y) => [0.72 - 0.3 * sm(y, 742, 750), 0, 0.55 - 0.12 * sm(y, 742, 750), 0]); estado.corta = facetas(0.09);
@@ -392,13 +371,7 @@ export function corpoSeptico({ J, CX, onde, troca }) {
     ['Leg', [103, 1270, 899], [119, 1276, 903], [128, 1302, 909], [119, 1326, 911], [100, 1334, 911], [82, 1326, 912], [73, 1302, 911], [86, 1277, 906]],
     ['Leg:.9 Foot:.1', [104, 1274, 905], [118, 1281, 913], [125, 1310, 934], [116, 1326, 926], [100, 1331, 918], [84, 1324, 928], [79, 1307, 927], [89, 1283, 919]],
     ['Leg:.8 Foot:.2', [102, 1284, 899], [111, 1288, 902], [114, 1304, 912], [109, 1314, 910], [100, 1317, 905], [91, 1314, 908], [87, 1303, 908], [93, 1289, 902]],
-  ]), { k: 0.06, manchas: [
-    [[['O', 1285, 750], ['O', 1280, 766], ['O', 1281, 784], ['O', 1319, 807], ['T', 82, 803], ['T', 61, 812], ['T', 54, 795], ['T', 60, 756], ['T', 81, 768], ['T', 105, 752]], (d, y, p) => [0.16, 0, 0.55, 0], 0.3],
-    [[['O', 1296, 838], ['O', 1313, 858], ['O', 1312, 900], ['O', 1308, 960], ['O', 1297, 918], ['O', 1294, 880]], [0, 0.85, 0.4, 0]],
-    [[['F', 82, 834], ['F', 90, 828], ['F', 93, 870], ['F', 91, 912], ['F', 81, 925], ['F', 80, 868]], [0, 0.7, 0.36, 0]],
-    [[['F', 97, 812], ['F', 107, 826], ['F', 109, 868], ['F', 108, 898], ['F', 99, 896], ['F', 98, 850]], [0.08, 0, 0.5, 0]],
-    [[['O', 1288, 811], ['O', 1297, 808], ['O', 1296, 826], ['O', 1306, 852], ['O', 1293, 832]], [0.95, 0, 0.54, 0], 0.3],
-  ], linhas: [[[['F', 60, 757], ['F', 74, 780], ['F', 86, 802], ['F', 84, 822], ['F', 74, 844]], 0.7], [[['O', 1282, 757], ['O', 1281, 794], ['O', 1290, 830], ['O', 1314, 859]], 0.7], [[['T', 81, 767], ['T', 81, 803], ['T', 87, 828]], 0.55], [[['T', 74, 843], ['T', 87, 828], ['T', 106, 845]], 0.6], [[...[905, 913, 934, 926, 918, 928, 927, 919, 905].map((y, k) => ['U', k, y - 0.4])], 1, true]] });
+  ]));
 
   // ---------- armadura escura: cinto, tasseta e saiote em camadas, com friso claro na borda ----------
   const antes = tris.length, FRISO = [0.2, 0.35, 0.7, 0];
@@ -443,14 +416,17 @@ export function corpoSeptico({ J, CX, onde, troca }) {
 
   // olhos acesos, numa peça à parte
   estado.folha = naFolha.abre; estado.mix = null; estado.zona = 'olho'; const n0 = tris.length;
-  rocha('cabeca', 'olho', [[11, 264, 1169.5], [24, 254, 1174.5], [26, 258, 1177], [21, 264, 1173.5], [14, 265.5, 1170.5], [18, 260, 1177]].map(dq), 'Head'); const olhos = tris.splice(n0); estado.folha = null;
+  rocha('cabeca', 'olho', OLHO.map(dq), 'Head'); const olhos = tris.splice(n0); estado.folha = null;
 
   // traço nos encontros de blocos, com os blocos inteiros e na pose da folha
-  const inteiros = [...tris, ...equipamento, ...cravos].map((t) => Object.assign([...t], { vol: t.vol, zona: t.zona, peca: t.peca, tag: t.tag, lado: t.reduce((s, v) => s + v.p.x, 0) })); naFolha.marca(inteiros);
-  const membro = (t) => (/^(mao|antebraco)/.test(t.peca) ? 'm' + t.peca.at(-1) : t.peca === 'cravos' && Math.abs(t.lado / 3) > 0.62 ? 'm' + (t.lado > 0 ? 'E' : 'D') : ''), braco = (t) => /^braco/.test(t.peca);
-  const tracos = tracar(inteiros, { junto: (a, b) => a.tag !== 'mancha' && b.tag !== 'mancha' && (membro(a) === membro(b) || braco(a) || braco(b)), slot: (t) => (/^(cinturao|tanga|placas|cravos)$/.test(t.peca) ? t.peca : null), largura: (a, b) => (a.tag === 'dedo' && b.tag === 'pe' || a.tag === 'pe' && b.tag === 'dedo' ? 0.4 : a.tag === 'dente' || b.tag === 'dente' ? 0.3 : a.peca === 'cabeca' ? 0.45 : /clavicula|esterno/.test(a.tag + b.tag) ? 0.3 : /pescoco|gomo|costela|peito|flanco/.test(a.tag + b.tag) && !/trapezio|ombro/.test(a.tag + b.tag) ? 0.5 : 0.85), abreDir: naFolha.abreDir });
+  const inteiros = [...tris, ...equipamento, ...cravos].map((t) => Object.assign([...t], { vol: t.vol, zona: t.zona, peca: t.peca, tag: t.tag, indice: t.indice, lado: t.reduce((s, v) => s + v.p.x, 0) })); naFolha.marca(inteiros);
+  const parte = (t) => (/^(mao|antebraco)/.test(t.peca) ? 'm' + t.peca.at(-1) : t.peca === 'cravos' && Math.abs(t.lado / 3) > 0.62 ? 'm' + (t.lado > 0 ? 'E' : 'D') : ''), braco = (t) => /^braco/.test(t.peca);
+  const PLACAS = /^(joelho|ombro|coxa|canela|pe|unha|trapezio)$/, emenda = /^(braco|antebraco|mao|garra|dedo)$/, desenho = (a, b) => parteDe(a) && emenda.test(a.tag) && emenda.test(b.tag) || parteDe(a) && parteDe(a) === parteDe(b) && !(PLACAS.test(a.tag) && PLACAS.test(b.tag) && a.tag !== b.tag); // dentro da mesma parte o traço já vem na pintura
+  const tracos = tracar(inteiros, { junto: (a, b) => a.tag !== 'mancha' && b.tag !== 'mancha' && (parte(a) === parte(b) || braco(a) || braco(b)) && !desenho(a, b) && !(a.peca === 'cabeca' && b.peca === 'cabeca'), slot: (t) => (/^(cinturao|tanga|placas|cravos)$/.test(t.peca) ? t.peca : null), largura: (a, b) => (parteDe(a) || a.peca === 'cravos') && (parteDe(b) || b.peca === 'cravos') ? 0.42 : 0.7, abreDir: naFolha.abreDir });
+  if (process.env.FOLHA) writeFileSync(process.env.FOLHA, JSON.stringify(inteiros.map((t) => [parteDe(t) || '-', t.indice ? 1 : 0, ...t.flatMap((v) => [(v.f.x - CX) * ESC, CHAO - v.f.y * ESC, PERFIL - v.f.z * ESC].map((x) => Math.round(x * 100) / 100))]))); // para scripts/folha-septico.py
   esconder(tris);
   const corpo = tris.length; tris.push(...equipamento, ...cravos); facetar(tris, 15); sombrear(tris); pincelar(tris, naFolha); tracos.push(...riscos);
+  if (folha) vestirFolha(tris.slice(0, corpo), naFolha, folha);
   facetar(olhos, 15);
   return { corpo: tris.slice(0, corpo), equipamento: tris.slice(corpo), tracos, olhos };
 }

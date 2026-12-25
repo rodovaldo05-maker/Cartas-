@@ -30,11 +30,11 @@ export async function carregarModelo(buffer) {
   return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits };
 }
 /** Atributos do traço: `suave` (normal média de cada bloco, para o contorno sair fechado) e `tom` (pequena variação de cor por face). */
-function prepara(g, relevo) { // `relevo`: detalhe miúdo (segundo canal da mistura) leva contorno fino
+function prepara(g, relevo) { // `relevo`: detalhe miúdo (segundo canal da mistura) leva contorno fino; no corpo pintado o contorno é o da folha, e os dentes quase não têm
   const P = g.attributes.position, N = g.attributes.normal, soma = new Map(), k = (i) => `${Math.round(P.getX(i) * 5e3)},${Math.round(P.getY(i) * 5e3)},${Math.round(P.getZ(i) * 5e3)}`;
   for (let i = 0; i < P.count; i++) { const c = k(i); if (!soma.has(c)) soma.set(c, []); const l = soma.get(c), n = new T.Vector3().fromBufferAttribute(N, i); if (!l.some((q) => q.dot(n) > 0.995)) l.push(n); }
   const s = new Float32Array(P.count * 3), t = new Float32Array(P.count);
-  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().multiplyScalar(relevo && g.attributes._mistura?.getY(i) > 0.5 ? 0.3 : 1).toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
+  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().multiplyScalar(relevo && g.attributes._mistura?.getY(i) > 0.5 ? 0.3 : !g.attributes._folhak ? 1 : g.attributes._folhak.getY(i) ? 0.62 : 0.22).toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
   g.setAttribute('suave', new T.BufferAttribute(s, 3)); g.setAttribute('tom', new T.BufferAttribute(t, 1));
 }
 
@@ -288,7 +288,8 @@ export class Boneco {
     // 8. por cima: pose da folha de referência (no menu), dedos, gestos e o que balança
     const folha = ativa?.folha; s.pesoFolha = folha ? (s.pesoFolha ?? 1) + (1 - (s.pesoFolha ?? 1)) * Math.min(1, dt * 9) : Math.max(0, (s.pesoFolha || 0) - dt * 7); if (folha) s.folha = folha;
     if (s.pesoFolha > 0.002) { const w = suave(s.pesoFolha); for (const n in s.folha) { const o = s.ossos[n]; if (o && !/Hand.+\d$/.test(n)) o.alvo.slerp(q2.copy(o.pre).multiply(s.folha[n]).multiply(o.pos), w); } const o = Math.sin(s.t * 1.7); s.soma('Spine1', Q(-0.9 * o * w)); s.soma('Head', Q(0.7 * o * w)); s.soma('LeftShoulder', Q(0, 0, 1.1 * o * w)); s.soma('RightShoulder', Q(0, 0, -1.1 * o * w)); }
-    for (const [o, l] of s.dedos) { let m = c[I[(l === 'Left' ? 'L' : 'R') + 'm']] - (l === 'Right' ? s.garra || 0 : 0) * 0.5; if (l === 'Right' && s.estilo.garrao) m = m * 1.3 - 0.45; /* a garra grande vive aberta: só fecha quando a pose pede de verdade */ if (m < 0) o.alvo.copy(o.aberto).slerp(o.armado, Math.min(1, -m)); else o.alvo.copy(o.fechado).slerp(o.aberto, limita(1 - m, 0, 1)); } s.garra = 0;
+    const espalma = s.modelo.garra ? suave(s.pesoFolha || 0) : 0; // na pose da folha o Séptico mostra as duas mãos abertas
+    for (const [o, l] of s.dedos) { let m = c[I[(l === 'Left' ? 'L' : 'R') + 'm']] - (l === 'Right' ? s.garra || 0 : 0) * 0.5; if (l === 'Right' && s.estilo.garrao) m = m * 1.3 - 0.45; /* a garra grande vive aberta: só fecha quando a pose pede de verdade */ else if (s.estilo.garrao && m > 0.3) m = 0.3 + (m - 0.3) * 0.55; /* e a mão menor também não vira punho: fica em garra */ m -= m * espalma; if (m < 0) o.alvo.copy(o.aberto).slerp(o.armado, Math.min(1, -m)); else o.alvo.copy(o.fechado).slerp(o.aberto, limita(1 - m, 0, 1)); } s.garra = 0;
     s.incha = Math.max(0, s.incha - dt * 0.4); if (s.tique) { s.tique.t += dt; const k = s.tique.t / s.tique.dur; if (k >= 1) s.tique = null; else s.tique.f(k, (n, x, y, z) => s.soma(n, Q(x, y, z)), s); }
     s.balancar(dt, e);
     for (const [, o] of s.lista) o.o.quaternion.copy(o.alvo);
