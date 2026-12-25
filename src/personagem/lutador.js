@@ -147,12 +147,12 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     sobePressao(onde = this.p) { const k = this.nat.vapor; this.pressao = Math.min(k.max, this.pressao + 1); this.tPressao = k.dura; som('vapor'); fx.pressao(this, onde, this.pressao); this.b.gesto('alivio'); }
     pular() { if (!this.noChao || !this.solto) return false; this.vy = 9.2; this.noChao = false; som('pulo'); fx.poeira(this.p, 8); return true; }
     /** Gesto de provocação. Qualquer comando o corta; quem o termina sem apanhar ganha energia. A do Laminar Lord rende aos poucos e amedronta (`passoAura`). */
-    provocar(gesto = this.b.visual.provoca) { if (!this.solto || !this.noChao || this.defende || this.acao) return false; const n = 'gesto_' + (gesto || 'propria'); this.b.fazer(this.b.acoes[n] ? n : 'gesto_propria'); this.vaidade = true; som('provoca'); return true; }
+    provocar(gesto = this.b.visual.provoca) { if (!this.solto || !this.noChao || this.defende || this.acao) return false; const n = 'gesto_' + (gesto || 'propria'); if (this.rival && !this.rival.morto) this.encara(99); this.b.fazer(this.b.acoes[n] ? n : 'gesto_propria'); this.vaidade = true; som('provoca'); return true; }
 
     /** Farmar aura: com a katana cravada, a energia sobe a cada instante; a figura gigante dele (a flor do Laminar Lord, a caveira do Trovão…) abre atrás e quem está por perto se encolhe de medo. */
     passoAura(dt, t) {
       const A = this.nat.terror, F = (this.florada ??= { fase: 0 }), b = this.b, vez = (quando, n) => t >= quando && F.fase < n && (F.fase = n, true); if (!dt) return;
-      if (!F.flor) { F.flor = A.figura ? fx.assombro(this, A) : fx.florada(this, A); som('aura'); } if (vez(A.crava, 1)) { som(A.sons?.[0] || 'shing'); treme(0.08); this.b.osso('RightHand', ta); fx.poeira(ta.setY(0), 8); fx.racha(ta.setY(0.02), 1, b.visual.energia); }
+      if (!F.flor) { F.flor = A.figura ? fx.assombro(this, A) : fx.florada(this, A); som('aura'); } if (vez(A.crava, 1)) { som(A.sons?.[0] || 'shing'); treme(0.08); this.b.osso(A.osso || 'RightHand', ta); fx.poeira(ta.setY(0), 8); fx.racha(ta.setY(0.02), 1, b.visual.energia); }
       if (t > A.crava && t < A.solta && this.vaidade) this.ganha(A.energia / (A.solta - A.crava) * dt);
       b.cor.acende.value.set(b.visual.energia); b.cor.acendeK.value = t > A.abre ? 1 + 0.35 * Math.sin(t * 14) : 0.9 * limita((t - A.crava) / (A.abre - A.crava), 0, 1); b.carga = Math.max(b.carga, t > A.abre ? 0.5 : 0);
       if (vez(A.abre, 2)) { som(A.sons?.[1] || 'florada'); som('terror'); treme(0.3); const r = this.rival; if (r && this.distancia() < A.raio) r.assusta(A, r.p.clone().sub(this.p).setY(0).normalize()); }

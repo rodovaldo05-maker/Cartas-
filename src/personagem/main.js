@@ -355,14 +355,14 @@ function cutuca(lado = 1, alto = 0.7) {
 }
 
 // ---------- câmera ----------
-let desvia = 0, zoom = 0, mostra = 0; const posCam = V(0, 2, 8), olho = V(0, 1.4, 0);
+let desvia = 0, zoom = 0, mostra = 0, vista = 1; const posCam = V(0, 2, 8), olho = V(0, 1.4, 0);
 function filmar(dt) {
   const retrato = camera.aspect < 1, W = innerWidth, H = innerHeight; let p, o, k = 9, dx = 0, dy = 0;
-  { const a = estado in PALCOS ? (estado === 'vs' ? null : ator()) : heroi, T_ = a?.nat.terror, sim = a?.golpe?.aura && a.b.tAcao > 0.2 && a.b.tAcao < T_.solta + 0.42; mostra += ((sim ? 1 : 0) - mostra) * amort(sim ? 3.4 : 6, dt); if (mostra < 0.002) mostra = 0; } // a flor gigante abre: a câmera dá a volta para mostrar
+  { const a = estado in PALCOS ? (estado === 'vs' ? null : ator()) : heroi, T_ = a?.nat.terror, sim = a?.golpe?.aura && a.b.tAcao > 0.2 && a.b.tAcao < T_.solta + 0.42; if (sim) vista = T_.vista || 1; mostra += ((sim ? 1 : 0) - mostra) * amort(sim ? 3.4 : 6, dt); if (mostra < 0.002) mostra = 0; } // a flor gigante abre: a câmera dá a volta para mostrar
   if (estado in PALCOS) {
     // enquadra pelo espaço livre entre os painéis da tela
     const r = $(PALCOS[estado]).getBoundingClientRect(), A = ator(), dupla = estado === 'vs' || ensaio, q = palco, larg = dupla ? 4.4 : 2.15, alt = dupla ? 3.1 : 2.95; if (q.gira) q.roda += dt * 0.7; q.vroda *= Math.exp(-3.2 * dt); if (!arrasta) q.roda += q.vroda * dt; if (q.alvo !== null) q.roda += Math.atan2(Math.sin(-q.alvo - q.roda), Math.cos(-q.alvo - q.roda)) * amort(5, dt);
-    q.py += (q.y - q.py) * amort(6, dt); q.pz += (q.z - q.pz) * amort(6, dt); const z = dupla ? 1 : q.pz, y = (dupla ? 1.35 : q.py) + 0.75 * mostra, d = Math.max(alt * H / (0.9326 * Math.max(60, r.height) * 0.92), larg * H / (0.9326 * Math.max(60, r.width))) * z * (1 + 0.62 * mostra), a = dupla ? 0 : A.dir - q.roda + (estado === 'menu' ? 0.45 : 0);
+    q.py += (q.y - q.py) * amort(6, dt); q.pz += (q.z - q.pz) * amort(6, dt); const z = dupla ? 1 : q.pz, y = (dupla ? 1.35 : q.py) + (0.75 + 1.4 * (vista - 1)) * mostra, d = Math.max(alt * H / (0.9326 * Math.max(60, r.height) * 0.92), larg * H / (0.9326 * Math.max(60, r.width))) * z * (1 + (1.62 * vista - 1) * mostra), a = dupla ? 0 : A.dir - q.roda + (estado === 'menu' ? 0.45 : 0);
     const c = estado === 'vs' ? V(0, 0, 0) : ensaio ? V((heroi.p.x + rival.p.x) / 2, 0, -0.8) : V(A.p.x, 0, A.p.z); p = c.clone().add(V(Math.sin(a) * d, y + 0.05, Math.cos(a) * d)); o = c.setY(y); k = 7; dx = 0.5 - (r.left + r.width / 2) / W; dy = 0.5 - (r.top + r.height / 2) / H;
   } else {
     const r = rival, vivo = !r.morto, L = Math.hypot(r.p.x - heroi.p.x, r.p.z - heroi.p.z);
@@ -372,7 +372,7 @@ function filmar(dt) {
     desvia += ((vivo ? (retrato ? 0.16 : 0.36 + 0.26 * (1 - limita((L - 1.4) / 3, 0, 1))) : 0.1) - desvia) * amort(4, dt);
     const f = dirDe(giro + desvia), lado = V(-f.z, 0, f.x), D = (retrato ? 6.8 : 4.05) + zoom * (retrato ? 1.2 : 1);
     o = heroi.p.clone().add(V(0, 1.42 - heroi.p.y * 0.4, 0)).addScaledVector(lado, retrato ? 0.35 : 0.95); p = o.clone().addScaledVector(f, -D); p.y += 0.62; o.addScaledVector(f, 3);
-    if (mostra) { const w = mostra * mostra * (3 - 2 * mostra), g = giro + desvia + (retrato ? 2.5 : 2.16) * w, x = dirDe(g), R = D + ((retrato ? 9.4 : 7.8) - D) * w, a = heroi.p.clone().addScaledVector(lado, (retrato ? 0.35 : 0.95) * (1 - w)).addScaledVector(x, -R); a.y = p.y + (0.85 - p.y) * w; p.lerp(a, Math.min(1, w * 6)); o.lerp(heroi.p.clone().addScaledVector(dirDe(heroi.dir), retrato || r.morto ? 0 : limita(L * 0.32, 0, 1.9)).setY(1.95), w); k = 9 + 14 * Math.min(1, w * 6); }
+    if (mostra) { const w = mostra * mostra * (3 - 2 * mostra), g = giro + desvia + (retrato ? 2.5 : 2.16) * w, x = dirDe(g), R = D + ((retrato ? 9.4 : 7.8) * vista - D) * w, a = heroi.p.clone().addScaledVector(lado, (retrato ? 0.35 : 0.95) * (1 - w)).addScaledVector(x, -R); a.y = p.y + (0.85 - p.y) * w; p.lerp(a, Math.min(1, w * 6)); o.lerp(heroi.p.clone().addScaledVector(dirDe(heroi.dir), retrato || r.morto ? 0 : limita(L * 0.32, 0, 1.9)).setY(1.95 + 1.6 * (vista - 1)), w); k = 9 + 14 * Math.min(1, w * 6); }
     const q = Math.hypot(p.x, p.z); if (q > RAIO + 1.6) { p.x *= (RAIO + 1.6) / q; p.z *= (RAIO + 1.6) / q; }
   }
   posCam.lerp(p, amort(k, dt)); olho.lerp(o, amort(k + 3, dt)); camera.position.copy(posCam); palco.dx += (dx - palco.dx) * amort(9, dt); palco.dy += (dy - palco.dy) * amort(9, dt);

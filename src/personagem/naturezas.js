@@ -54,6 +54,7 @@ export const NATUREZAS = {
     nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio', resumo: 'Talhado num tronco só. Ágil, sem ponto fraco.',
     passiva: null, ativa: ['Raízes Vivas', 'soca o chão e faz uma fileira de raízes brotar até o rival.'],
     efeitos: ['onda'], icone: 'raiz', carga: [COR.energia, COR.gelo], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
+    terror: { nome: 'Ancião da Mata', figura: 'anciao', vista: 1.2, sons: ['pedra', 'subgrave'], osso: 'RightFoot', crava: 0.42, cresce: 0.6, abre: 1.54, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'fogo', guarda: { com: 'raizes', reduz: 0.93, sobe: 6, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'erguer',
     acoes: criarAcoes(original_, KITS.original),
     conjuntos: {
@@ -82,6 +83,7 @@ export const NATUREZAS = {
     ativa: ['Impacto Terrestre', 'um soco em martelo ergue um cone de espinhos de pedra, que lança e derruba. De novo: arranca uma laje e a explode para a frente. Mais uma vez: os dois punhos descem e a pedra se levanta em toda a volta.'],
     efeitos: ['impacto', 'laje', 'desaba'], abre: [0, 1], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], vida: 12400, mitiga: 0.18, cancela: { SS: 'agarrar' }, velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
     cone: { alcance: 6.4, abertura: 0.62, empurra: 6, lanca: 9 }, desaba: { alcance: 3.6 },
+    terror: { nome: 'Colosso da Montanha', figura: 'colosso', vista: 1.1, sons: ['pisao', 'subgrave'], osso: 'RightFoot', crava: 0.36, cresce: 0.5, abre: 1.5, solta: 3.26, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'pedra', guarda: { com: 'pedra', reduz: 0.94, sobe: 8, aparo: 6, folga: 12, cor: COR.argila }, esquiva: { quadros: 22, dist: 2.7, livre: 6, encara: true, efeito: 'arrasta' }, agarra: 'giro',
     acoes: criarAcoes(bruto_, KITS.bruto),
     conjuntos: {
@@ -111,6 +113,7 @@ export const NATUREZAS = {
     acido: { max: 3, dura: 3, ritmo: 0.5, dano: 0.018, defesa: 0.1, ruptura: 90 }, // cada golpe soma uma marca (até `max`) e renova a duração; com marca, o alvo perde `dano` da vida máxima por segundo, de `ritmo` em `ritmo`; a última estoura
     varredura: { alcance: 3, abertura: 1.25 },
     poca: { dist: 2.2, raio: 1.6, dura: 4, dano: 30, ritmo: 0.5, lento: 0.75 },
+    terror: { nome: 'Hidra do Lodaçal', figura: 'hidra', vista: 1.06, sons: ['lodo', 'subgrave'], crava: 0.42, cresce: 0.55, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'acido', guarda: { com: 'membrana', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, reflete: 0.05, cor: COR.bile }, esquiva: { quadros: 19, dist: 3.5, livre: 16, efeito: 'desliza' }, agarra: 'injeta',
     acoes: criarAcoes(septico_, KITS.septico),
     conjuntos: {
@@ -140,6 +143,7 @@ export const NATUREZAS = {
     veredito: { alcance: 4.2 }, baluarte: { energia: 0.03 }, // cada ponto de dano do golpe bloqueado vira `energia`
     investida: { veloc: 21, dura: 0.3, contato: 1.55, largura: 0.35, empurra: 9, atropela: 0.1, atordoa: 1.5 },
     pulso: { alcance: 3.4, atordoa: 30 }, // `atordoa`: quadros livres depois que ele mesmo se recupera
+    terror: { nome: 'Bastião Eterno', figura: 'bastiao', vista: 1.14, sons: ['def_escudo', 'subgrave'], osso: 'LeftHand', crava: 0.32, cresce: 0.55, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'aco', guarda: { com: 'escudo', reduz: 0.95, sobe: 5, aparo: 8, folga: 12, cor: COR.aco }, esquiva: { quadros: 20, dist: 2.6, livre: 12, encara: true }, agarra: 'prensa',
     fixos: ['escudo'], // faz parte do braço: dá para mudar a cor, não para tirar
     acoes: criarAcoes(vanguarda_, KITS.vanguarda),
@@ -169,6 +173,7 @@ export const NATUREZAS = {
     haste: 1.3, // alcance a mais dos golpes com a lâmina
     fenda: { perto: 2.6, longe: 3.7, max: 3, dura: 9, energia: 15, dano: 0.04 }, // distância que conta como ponta; marcas; segundos até sumirem; energia por acerto; parte da vida do alvo na explosão
     cacada: { alcance: 3.4, passo: 1.1, salto: 2.3, raio: 3.3 },
+    terror: { nome: 'Águia do Império', figura: 'aguia', vista: 1.26, sons: ['haste', 'subgrave'], osso: 'LeftFoot', crava: 0.4, cresce: 0.55, abre: 1.52, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'aco', guarda: { com: 'haste', reduz: 0.93, sobe: 6, aparo: 6, folga: 12, cor: COR.forte, contra: true }, esquiva: { quadros: 21, dist: 2.7, livre: 10, encara: true }, agarra: 'empala', braco: 0.75, // `contra`: aparar já devolve uma estocada; `braco`: alcance a mais do agarrão
     fixos: ['lanca'], // está sempre na mão
     acoes: criarAcoes(imperial_, KITS.imperial),
@@ -197,6 +202,7 @@ export const NATUREZAS = {
     vapor: { ritmo: 0.1, dura: 4, max: 3 }, // cada esquiva que escapa de um golpe, e cada golpe de vapor que acerta, soma `ritmo` à velocidade dos socos e chutes (até `max`) e renova a duração
     jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 615, lanca: 9.4 }, // `dano`: queda simples; `lanca`: impulso para cima de quem é atingido
     alivio: { raio: 3.1 },
+    terror: { nome: 'Grande Fornalha', figura: 'fornalha', vista: 1.22, sons: ['pisao', 'subgrave'], osso: 'RightFoot', crava: 0.38, cresce: 0.55, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'vapor', guarda: { com: 'latao', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, cor: COR.ambar }, esquiva: { quadros: 19, dist: 3.7, livre: 15, encara: true, efeito: 'vapor' }, agarra: 'descarga',
     acoes: criarAcoes(automato_, KITS.automato),
     conjuntos: {
@@ -227,6 +233,7 @@ export const NATUREZAS = {
     lamina: 0.35, // alcance a mais dos golpes com lâmina
     navalha: { cada: 4, max: 2, ritmo: 0.15, sangra: 3, ritmoSangra: 0.5, danoSangra: 35 }, // a cada `cada` golpes seguidos soma `ritmo` à velocidade; `sangra`: segundos de sangramento
     vulto: { alcance: 4.6 }, execucao: { raio: 2.3, espera: 8 }, // `espera`: quadros entre a queda e a explosão
+    terror: { nome: 'Oni das Mil Lâminas', figura: 'oni', vista: 1.14, sons: ['shing', 'subgrave'], crava: 0.42, cresce: 0.55, abre: 1.52, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'lamina', guarda: { com: 'laminas', reduz: 0.92, sobe: 6, aparo: 6, folga: 14, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4, livre: 13, cancela: true, efeito: 'sombras' }, agarra: 'volta',
     acoes: criarAcoes(laminar_, KITS.laminar),
     fixos: ['laminas'], // fazem parte do antebraço: dá para mudar a cor, não para tirar
@@ -285,6 +292,7 @@ export const NATUREZAS = {
     efeitos: ['bote', 'fenda', 'dreno'], abre: [1], icone: 'garras', carga: [COR.eter, COR.nucleo], vida: 9100, mitiga: 0.1, velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
     frenesi: { max: 3, forca: 0.25, cura: 0.06 }, // cargas; dano a mais do golpe faminto; vida que ele devolve
     bote: { alcance: 4.4, alto: 0.7, gira: 0.95 }, dreno: { raio: 2.7, cura: 0.05 }, presa: { cura: 0.04 }, // `alto` e `gira`: altura do salto e do chute duplo, em metros
+    terror: { nome: 'Lua do Abismo', figura: 'lobo', vista: 1.1, sons: ['garra', 'subgrave'], crava: 0.42, cresce: 0.5, abre: 1.54, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'eter', guarda: { com: 'jade', reduz: 0.92, sobe: 6, aparo: 6, folga: 10, cor: COR.nucleo }, esquiva: { quadros: 18, dist: 4, livre: 14, cancela: true, efeito: 'espectro' }, agarra: 'presa',
     acoes: criarAcoes(lobisomem_, KITS.lobisomem),
     fixos: ['mascara'], sem: { mascara: 'Rosto descoberto' }, // faz parte dele: nos conjuntos e no sorteio vai sempre com uma; só fica sem se a pessoa escolher
