@@ -11,7 +11,10 @@ const FECHA = { L: [-6, 4, 0.52, 22, 36], R: [-14, 10, 0.47, 18, 36] };
 // encontrão com a caveira: o ombro esquerdo na frente, o braço dobrado contra o peito
 const OMBRO = { L: [-46, -30, 0.44, 90, 50], R: [30, -44, 0.62, 60, 40] };
 
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.trovao, show: SHOWS.trovao,
   massa: 1.4, sobra: 1.25, passoT: 0.19,
   guarda: { q: [0, 0.845, -0.02], qr: [8, -34, 0], t: [15, 10, 0], c: [2, 0, 0], L: [0, -1, 0.62, 28, 38], R: [-14, 7, 0.5, 22, 36], sL: 5, sR: 3, pE: [0.09, 0.25, -4, 0, 10], pD: [0.12, -0.26, 40, 10, 14] },
   parado: { q: [0, 0.95, 0], qr: [2, -8, 0], t: [4, 4, 0], c: [0, 0, 0], L: [26, -70, 0.9, 46, 20], R: [26, -70, 0.9, 46, 20], pE: [0.1, 0.05, 14, 0, 8], pD: [0.11, -0.06, 24, 0, 8] },

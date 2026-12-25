@@ -14,7 +14,10 @@ const CINTO = [44, -62, 0.6, 74, 30];
 const HASSO = { R: [26, 2, 0.46, 62, 0], L: DUAS, lan: [-150, 72], sR: 4 };
 /** O braço livre marca o passo. */
 const balanco = bracosDeCorrida({ lados: 'L', anda: [{ a: -19, f: 10, o: 10, i: 6, m: 0.4 }, { a: 21, f: 26, o: 8, i: 14, m: 0.4 }], corre: [{ a: -46, f: 62, o: 20, i: 4, m: 0.6 }, { a: 28, f: 84, o: 13, i: 32, g: 20, s: 4, m: 0.6 }] });
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.lord, show: SHOWS.lord,
   katana: true, canhoto: true, massa: 0.8, sobra: 0.65, mola: [4.4, 0.32], passoT: 0.12, passoAlto: 0.1,
   // chūdan: base larga, bacia baixa, as mãos na frente do umbigo e a ponta na garganta do rival
   guarda: { q: [0, 0.8, -0.02], qr: [9, 30, 0], t: [6, -14, 0], c: [2, 0, 0], R: [-26, -40, 0.74, 34, 0], L: DUAS, lan: [-2, 20], pD: [0.04, 0.42, 2, 0, 8], pE: [0.1, -0.36, 36, 20, 8] },

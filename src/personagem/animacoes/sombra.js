@@ -8,7 +8,10 @@ const TAU = Math.PI * 2, FRENTE = { pD: [0.06, 0.42, 0, 0, 10], pE: [0.1, -0.3, 
 /** Braço que não está batendo: a mão da frente recolhida; a de trás junto ao peito, com a palma para cima. */
 const REC = { R: [2, -8, 0.46, 34, 40], L: [-8, -16, 0.42, 34, 30] };
 
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.sombra, show: SHOWS.sombra,
   mao: 'R', canhoto: true, massa: 1, sobra: 0.75, mola: [4.2, 0.38], passoT: 0.13, passoAlto: 0.09,
   guarda: { q: [0, 0.86, -0.02], qr: [5, 32, 0], t: [5, -12, 0], c: [-6, 0, 0], R: [0, -6, 0.72, 34, 24, -16], L: [2, -30, 0.5, 40, -30], mR: 0.32, mL: 0.22, pD: [0.05, 0.34, 2, 0, 8], pE: [0.11, -0.3, 40, 14, 10] },
   parado: { q: [0, 0.96, 0], qr: [0, 6, 0], t: [-2, 0, 0], c: [-4, 0, 0], L: [26, -72, 0.9, 46, 20], R: [26, -72, 0.9, 46, 20], mL: 0.45, mR: 0.45, pE: [0.1, 0.05, 14, 0, 6], pD: [0.11, -0.06, 24, 0, 6] },

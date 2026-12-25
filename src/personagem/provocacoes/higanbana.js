@@ -3,18 +3,21 @@
 import { V, TAU, suave, passa, vai, mola, sorte, limita, peca, junta, ramo, casco, rocha, mancha, poe } from './base.js';
 
 /** Pétala que se dobra para trás: nasce em pé no eixo Y e se enrola para +Z. `L`: comprimento, `l`: meia largura, `volta`: quanto ela se enrola, em radianos. */
-function petala(L, l, volta, n, cores) {
+export function petala(L, l, volta, n, cores) {
   const P = [], c = [[0, 0]], A = (t) => volta * t ** 1.6; for (let i = 1; i <= n; i++) { const a = A((i - 0.5) / n), [y, z] = c[i - 1]; c.push([y + Math.cos(a) * L / n, z + Math.sin(a) * L / n]); }
   const larg = (t) => l * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1)) ** 0.8 * (t >= 1 ? 0 : 1), at = (i, s, e) => { const t = i / n, a = A(t), [y, z] = c[i], x = larg(t) * s * (1 + 0.1 * Math.sin(i * 2.3)), f = (s ? 0.34 * larg(t) : 0) - e * 0.05 * l * 3 * (1 - t * 0.7); return [x, y + Math.sin(a) * f, z - Math.cos(a) * f]; };
   for (let i = 0; i < n; i++) for (const [e, o] of [[0, -1], [1, 1]]) for (const [a, b] of [[-1, 0], [0, 1]]) { const p = at(i, a, e), q = at(i, b, e), r = at(i + 1, b, e), s = at(i + 1, a, e); for (const t of [[p, q, r], [p, r, s]]) P.push(...(o > 0 ? t : [t[0], t[2], t[1]]).flat()); }
   return peca(geo(P), (m, N, f, c1) => cores(m.y / L, m.x / l, N, c1));
 }
 import { BufferGeometry, Float32BufferAttribute, Color } from 'three';
+const ESC = new Color('#3a0612'), MEIO = new Color('#b3122a'), VIVO = new Color('#f0342e'), CLARO = new Color('#ff8a5a');
+/** A cor da pétala: do vinho no pé ao vermelho vivo, com o fio do meio e a ponta mais claros. */
+export const tintaDeLirio = (t, x, n, c) => { c.copy(ESC).lerp(MEIO, limita(t * 2.4)).lerp(VIVO, limita((t - 0.3) * 1.6)); if (t > 0.82) c.lerp(CLARO, (t - 0.82) * 3.4); if (Math.abs(x) < 0.3 && t > 0.12) c.lerp(CLARO, 0.24); };
 const geo = (P) => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(P, 3));
 
 export function higanbana(P) {
-  const { T, fx, lut, p0, dir, lado, rx, rz } = P, cor = '#ff5540', u = P.estado(cor, { topo: 6 }), uf = P.estado(cor, { topo: 1.2 }), rumo = Math.atan2(rx, rz), longe = Math.hypot(rx, rz), k = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), h = V(), tam = V(), ESC = new Color('#3a0612'), MEIO = new Color('#b3122a'), VIVO = new Color('#f0342e'), CLARO = new Color('#ff8a5a'); u.uBanho.value = 0.16; uf.uBanho.value = 0.2; u.uGrao.value = 6;
-  const tinta = (t, x, n, c) => { c.copy(ESC).lerp(MEIO, limita(t * 2.4)).lerp(VIVO, limita((t - 0.3) * 1.6)); if (t > 0.82) c.lerp(CLARO, (t - 0.82) * 3.4); if (Math.abs(x) < 0.3 && t > 0.12) c.lerp(CLARO, 0.24); };
+  const { T, fx, lut, p0, dir, lado, rx, rz } = P, cor = '#ff5540', u = P.estado(cor, { topo: 6 }), uf = P.estado(cor, { topo: 1.2 }), rumo = Math.atan2(rx, rz), longe = Math.hypot(rx, rz), k = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), h = V(), tam = V(); u.uBanho.value = 0.16; uf.uBanho.value = 0.2; u.uGrao.value = 6;
+  const tinta = tintaDeLirio;
   // ---------- o campo ----------
   const lirio = [peca(ramo([[0, -0.05, 0], [0.02, 0.3, 0.01], [0, 0.58, 0.03]], () => 0.013, { N: 2, lados: 3 }), '#3c4522')]; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, m = new T.Matrix4().makeRotationY(a).setPosition(0, 0.57, 0.03).multiply(new T.Matrix4().makeRotationX(0.75)); lirio.push(peca(petala(0.27, 0.034, 2.7, 4, tinta), (c, n) => (n.y > 0.1 ? '#f23a30' : '#b3142a'), { matriz: m })); if (i % 2 === 0) lirio.push(peca(ramo([[0, 0.57, 0.03], [Math.sin(a) * 0.15, 0.62, Math.cos(a) * 0.15 + 0.03], [Math.sin(a) * 0.27, 0.78, Math.cos(a) * 0.27 + 0.03]], () => 0.006, { N: 2, lados: 3 }), '#ff9a72')); }
   const N = 190, F = []; for (let i = 0; F.length < N && i < 900; i++) { const no = i % 3 === 0, a = i * 2.39996, r = 0.75 + 4.6 * Math.sqrt(sorte(i)), x = no ? (sorte(i + 3) - 0.5) * 1.7 : Math.sin(a) * r, z = no ? 0.8 + sorte(i + 7) * (longe + 0.9) : Math.cos(a) * r - 0.9; k.set(x, 0, z); if (no) k.applyAxisAngle(V(0, 1, 0), rumo); if (Math.hypot(k.x, k.z - 0.4) < 0.72 || Math.hypot(k.x - rx, k.z - rz) < 0.62) continue; F.push({ x: k.x, z: k.z, d: Math.hypot(k.x, k.z - 0.5), g: sorte(i + 1) * TAU, s: 0.62 + 0.55 * sorte(i + 5) }); }

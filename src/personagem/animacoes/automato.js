@@ -4,7 +4,10 @@ import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2, base = { pE: [0.1, 0.24, 6, 0, 12], pD: [0.13, -0.24, 38, 0, 16] }, GARRA = { mL: 0.24, mR: 0.24 };
 const degrau = (x, n = 1) => { const f = Math.floor(x * n), r = x * n - f, k = Math.min(1, r * 5); return (f + k * k * (3 - 2 * k)) / n; }; // anda aos trancos: gira depressa e para
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.automato, show: SHOWS.automato,
   massa: 1.1, sobra: 1.5, mola: [8.5, 0.13], passoT: 0.13, passoAlto: 0.09,
   guarda: { q: [0, 0.84, -0.03], qr: [6, -22, 0], t: [14, 10, 0], c: [0, 0, 0], L: [12, -24, 0.66, 66, 60], R: [34, -44, 0.62, 66, 50], ...GARRA, ...base },
   parado: { q: [0, 0.93, 0], qr: [2, -6, 0], t: [6, 4, 0], c: [0, 0, 0], L: [26, -66, 0.9, 50, 40], R: [26, -66, 0.9, 50, 40], ...GARRA, pE: [0.1, 0.05, 12, 0, 8], pD: [0.1, -0.05, 24, 0, 8] },

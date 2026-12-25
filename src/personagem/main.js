@@ -8,6 +8,7 @@ import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
 import { KITS, nomeDe, danoDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
 import { criarAbertura } from './abertura.js';
+import { criarFinal } from './final.js';
 import { ENFEITES } from './enfeites.js';
 import { criarEfeitos } from './efeitos.js';
 import { criarTelas } from './telas.js';
@@ -29,7 +30,7 @@ const $ = (s) => document.querySelector(s), corpo = document.body;
 
 // ---------- preferências e recordes ----------
 const le = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } }, grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
-const opcoes = { volume: 0.8, musica: 0.6, mudo: false, tremor: true, vibra: true, lento: false, entrada: true, botoes: 'm', canhoto: false, leve: false, hora: 'poente', nivel: 'guerreiro', ...le('arena-personagem-opcoes') };
+const opcoes = { volume: 0.8, musica: 0.6, mudo: false, tremor: true, vibra: true, lento: false, entrada: true, final: true, botoes: 'm', canhoto: false, leve: false, hora: 'poente', nivel: 'guerreiro', ...le('arena-personagem-opcoes') };
 if (!opcoes.volume && !('mudo' in le('arena-personagem-opcoes'))) { opcoes.mudo = true; opcoes.volume = 0.8; } // antes, calar era pôr o volume em zero
 const recordes = { vitorias: 0, derrotas: 0, combo: 0, torre: {}, provas: {}, relogio: {}, ...le('arena-personagem-recordes') };
 for (const id in recordes.torre) if (recordes.torre[id] >= (recordes.andares || 6)) recordes.torre[id] = 9; recordes.andares = 9; // a torre já teve seis, sete e oito andares: quem chegou ao topo continua lá
@@ -64,7 +65,7 @@ for (const e of ['pointerdown', 'keydown']) addEventListener(e, ligaSom, { captu
 let abafo = '';
 function trilha() {
   if (!audio || audio.state !== 'running') return; if (opcoes.mudo || !opcoes.musica) { if (musica.quer) musica.para(); return; }
-  const dentro = /entrada|contagem|intro|luta|fim|pausa/.test(estado), vida = Math.min(heroi.hp / heroi.nat.vida, rival.hp / rival.nat.vida), decide = alvoPts > 1 && heroi.pts === alvoPts - 1 && rival.pts === alvoPts - 1;
+  const dentro = /entrada|contagem|intro|luta|fim|finaliza|pausa/.test(estado), vida = Math.min(heroi.hp / heroi.nat.vida, rival.hp / rival.nat.vida), decide = alvoPts > 1 && heroi.pts === alvoPts - 1 && rival.pts === alvoPts - 1;
   musica.toca(dentro ? (treino ? heroi : rival).id : 'menu'); musica.nivelar(!dentro || (treino && !corrida) ? 1 : /entrada|contagem/.test(estado) ? 0 : treino ? 2 : 1 + (vida < 0.35) + decide);
   const a = estado === 'pausa' ? '420 0.5' : nocaute && nocaute.t < nocaute.dura + 0.5 ? '380 0.45' : dentro && (heroi.golpe?.aura || rival.golpe?.aura) ? '1100 0.6' : '16000 1'; if (a !== abafo) { abafo = a; musica.abafa(...a.split(' ').map(Number), nocaute ? 0.05 : 0.18); }
   musica.agenda(audio.currentTime + 0.4);
@@ -167,7 +168,7 @@ const acende = (a, on) => { const b = $(`#botoes [data-a=${a}]`); if (b) b.class
 addEventListener('keydown', (e) => {
   if (e.target.matches?.('input') || !$('#ajustes').hidden) return; if (ensaio && estado === 'luta') fimEnsaio();
   if (jogando() && /Arrow|Space/.test(e.code)) e.preventDefault();
-  if (estado === 'entrada') { if (!e.repeat) pulaEntrada(); return e.code === 'Tab' ? 0 : e.preventDefault(); }
+  if (/entrada|finaliza/.test(estado)) { if (!e.repeat) (estado === 'entrada' ? pulaEntrada : pulaFinal)(); return e.code === 'Tab' ? 0 : e.preventDefault(); }
   if (e.repeat) return; tecla.add(e.code);
   if (e.code === 'Escape' || e.code === 'KeyP') return estado === 'luta' ? pausar() : estado === 'pausa' ? continuar() : /vs|torre|resultado/.test(estado) ? abrirMenu() : estado === 'visual' && $('#pronto').click();
   if (e.code === 'KeyQ') acende('defesa', true);
@@ -181,7 +182,7 @@ function direcao() {
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
   const s = Math.sin(giro), c = Math.cos(giro); return V(s * y - c * x, 0, c * y + s * x);
 }
-$('#entrada').addEventListener('pointerdown', pulaEntrada);
+$('#entrada').addEventListener('pointerdown', () => (estado === 'finaliza' ? pulaFinal : pulaEntrada)());
 const tela = $('#jogo'); let arrasta = null;
 const area = $('#stick'), pino = $('#stick i'); let dedo = null;
 const mexe = (e) => { const r = area.getBoundingClientRect(), R = r.width * 0.36; let x = e.clientX - dedo.x, y = e.clientY - dedo.y; const l = Math.hypot(x, y) || 1, k = Math.min(1, R / l); x *= k; y *= k; pino.style.transform = `translate(${x}px,${y}px)`; const f = Math.hypot(x, y) / R; stick.x = f < 0.12 ? 0 : x / R; stick.y = f < 0.12 ? 0 : -y / R; };
@@ -278,7 +279,7 @@ let nocaute = null, vence = null;
 const TCOMBO = 2, ANDARES = CORPOS.length, treinoOp = { get on() { return treino; }, rival: 'parado' };
 const depois = (s, f) => fila.push({ s, f });
 const avisa = (t, s = 1.1) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('longo', t.length > 13); a.classList.add('on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('on'), s * 1000); };
-function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.mudo ? 'calado' : '', e].join(' '); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); if (!/luta|fim|pausa/.test(e)) nocaute = vence = null; if (e !== 'entrada') $('#entrada').className = ''; if (e !== 'contagem') $('#conta').className = ''; if (!/entrada|contagem/.test(e)) abertura.fecha(); jogo.abertura = e === 'entrada'; }
+function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.mudo ? 'calado' : '', e].join(' '); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); if (!/luta|fim|pausa/.test(e)) nocaute = vence = null; if (!/entrada|finaliza/.test(e)) $('#entrada').className = ''; if (e !== 'finaliza') final.para(); if (e !== 'contagem') $('#conta').className = ''; if (!/entrada|contagem/.test(e)) abertura.fecha(); jogo.abertura = e === 'entrada'; }
 /** Põe as preferências em prática. */
 function aplicaOpcoes() { volumes(); luzes.hora(opcoes.hora); luzes.leve(opcoes.leve); medir(); modo(estado); }
 function pontos() { [heroi, rival].forEach((l, i) => { $('#pts' + i).innerHTML = treino || alvoPts < 2 ? '' : [0, 1].map((k) => `<i class="${l.pts > k ? 'v' : ''}"></i>`).join(''); }); }
@@ -296,7 +297,7 @@ const abertura = criarAbertura({ luzes, fx, som, treme: (n) => fx.treme(n), dupl
   fim: lutem,
 } });
 function abreLuta() { fila = []; fx.limpa(); ensaio = null; jogo.parada = jogo.tremor = jogo.tTremor = 0; combo = 0; $('#combo').classList.remove('on'); modo('entrada'); abertura.comeca(); corte = true; pulando = false; }
-function pulaEntrada() { if (estado !== 'entrada' || pulando || (abertura.fase === 'portas' && abertura.t < 0.25)) return; pulando = true; corta(() => { pulando = false; if (estado === 'entrada') { fx.limpa(); abertura.pula(); } }); }
+function pulaEntrada() { if (estado !== 'entrada' || pulando || abertura.t < 0.25) return; pulando = true; corta(() => { pulando = false; if (estado === 'entrada') { fx.limpa(); abertura.pula(); } }); }
 let pulando = false;
 /** Zera o que é de cada round: combo, cabeça do rival e direção da câmera. */
 function prepara() { combo = 0; $('#combo').classList.remove('on'); ia.t = 0.8; ia.faz = 'chega'; ia.emenda = 0; ia.passo = 9; ia.caiu = ia.barrou = ia.livre = false; ia.medo = 0; ia.hp = rival.hp; giro = heroi.dir; pontos(); }
@@ -310,9 +311,16 @@ function comecarRound() {
 const festeja = (l) => { const v = l.b.visual.vitoria; l.b.fazer(!v || v === 'propria' ? 'vitoria' : 'gesto_' + v); };
 function fimRound() {
   const g = heroi.morto ? (rival.morto ? null : rival) : heroi; modo('fim'); vence = g; nocaute = { t: 0, dura: !g || g.pts + 1 >= alvoPts ? 1.15 : 0.5, perde: g ? g.rival : rival, lado: 0 }; jogo.parada = Math.min(jogo.parada, 0.02); som('nocaute'); luzes.vibra(1); som('torcida'); { const e = $('#nocaute'); e.className = ''; void e.offsetWidth; e.className = nocaute.dura > 1 ? 'vai final' : 'vai'; } for (const q of fx.pocas) q.fim = true; if (g) { g.pts++; g.defende = false; } som('gongo'); pontos();
-  avisa(!g ? 'Empate' : g === heroi && heroi.hp >= heroi.nat.vida ? 'Perfeito!' : 'K.O.', 1.6); depois(0.9, () => g && !g.morto && festeja(g));
-  depois(2.9, () => { if (g?.pts >= alvoPts) fimPartida(g); else corta(() => { round++; comecarRound(); }); });
+  avisa(!g ? 'Empate' : g === heroi && heroi.hp >= heroi.nat.vida ? 'Perfeito!' : 'K.O.', 1.6); const decide = g?.pts >= alvoPts, cena = decide && !g.morto && opcoes.final; if (!cena) depois(0.9, () => g && !g.morto && festeja(g));
+  depois(cena ? 2.1 : 2.9, () => { if (cena) corta(() => abreFinal(g)); else if (decide) fimPartida(g); else corta(() => { round++; comecarRound(); }); });
 }
+/** A finalização: quem ganhou provoca e a cena dele destrói o outro (final.js). Um toque pula para o resultado. */
+const final = criarFinal({ fx, luzes, som, festeja, retrato: () => camera.aspect < 1, avisos: {
+  cala() { $('#entrada').className = 'on cena'; }, fim: (g) => fimPartida(g),
+  nome(l, texto) { const e = $('#entrada'), eu = l === heroi; $('#e-quem').textContent = 'Finalização'; $('#e-nome').textContent = texto; $('#e-apelido').textContent = (!eu && rival.apelido) || l.nat.nome; $('#e-tipo').textContent = ''; e.className = ''; void e.offsetWidth; e.className = 'on longo ' + (eu ? 'eu' : 'ou'); },
+} });
+function abreFinal(g) { fila = []; fx.limpa(); jogo.parada = jogo.tremor = jogo.tTremor = 0; combo = 0; $('#combo').classList.remove('on'); modo('finaliza'); $('#entrada').className = 'on cena'; final.comeca(g, g.rival); corte = true; pulando = false; }
+function pulaFinal() { if (estado !== 'finaliza' || pulando || final.t < 0.25) return; pulando = true; const g = final.vencedor; corta(() => { pulando = false; if (estado === 'finaliza') { fx.limpa(); g.p.y = 0; fimPartida(g); } }); }
 const milhar = (n) => Math.round(n).toLocaleString('pt-BR');
 const relogioDe = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function fimPartida(g) {
@@ -407,7 +415,8 @@ let desvia = 0, zoom = 0, mostra = 0, cena1 = 0, cena2 = 0; const posCam = V(0, 
 function filmar(dt) {
   const retrato = camera.aspect < 1, W = innerWidth, H = innerHeight; let p, o, k = 9, dx = 0, dy = 0;
   { const a = estado in PALCOS ? (estado === 'vs' ? null : ator()) : heroi, T_ = a?.nat.terror, sim = a?.golpe?.aura && a.b.tAcao > 0.2 && a.b.tAcao < T_.solta + 0.42; if (sim) cena3 = { ...TELA, ...T_.cam }; mostra += ((sim ? 1 : 0) - mostra) * amort(sim ? 3.4 : 6, dt); if (mostra < 0.002) mostra = 0; } // a cena da provocação começa: a câmera dá a volta para mostrar
-  if (estado === 'entrada') { [p, o, dx, dy] = abertura.camera(); k = 40;
+  if (estado === 'finaliza' && final.fase) { [p, o] = final.camera(); k = 40; mostra = 0; if (final.cortou()) corte = true;
+  } else if (estado === 'entrada') { [p, o, dx, dy] = abertura.camera(); k = 40; if (abertura.cortou()) corte = true;
   } else if (estado in PALCOS) {
     // enquadra pelo espaço livre entre os painéis da tela
     const r = $(PALCOS[estado]).getBoundingClientRect(), A = ator(), dupla = estado === 'vs' || ensaio, q = palco, larg = dupla ? 4.4 : 2.15, alt = dupla ? 3.1 : 2.95; if (q.gira) q.roda += dt * 0.7; q.vroda *= Math.exp(-3.2 * dt); if (!arrasta) q.roda += q.vroda * dt; if (q.alvo !== null) q.roda += Math.atan2(Math.sin(-q.alvo - q.roda), Math.cos(-q.alvo - q.roda)) * amort(5, dt);
@@ -456,8 +465,8 @@ function passo(dt) {
   // parada no impacto: os dois congelam pelos quadros do golpe, e quem apanhou vibra
   if (jogo.parada > 0) { const k = Math.min(jogo.parada, dt); jogo.parada -= k; dt -= k; const b = jogo.abalado?.b; if (jogo.parada > 1e-6) { if (b) { b.vibra = b.vibra > 0 ? -0.03 : 0.03; b.corpo.position.x = b.vibra; } return; } jogo.parada = 0; if (b) b.corpo.position.x = 0; if (dt < 1e-5) return; }
   for (const f of fila.splice(0)) { f.s -= dt; if (f.s <= 0) f.f(); else fila.push(f); }
-  const cena0 = /entrada|contagem/.test(estado); if (cena0) abertura.passo(dt);
-  if (ensaio) passoEnsaio(dt); const lutando = /entrada|contagem|luta|intro|fim|vs/.test(estado) || !!ensaio, solo = /menu|visual|torre|resultado/.test(estado) && !ensaio;
+  const cena0 = /entrada|contagem/.test(estado); if (cena0) abertura.passo(dt); if (estado === 'finaliza') final.passo(dt);
+  if (ensaio) passoEnsaio(dt); const lutando = /entrada|contagem|luta|intro|fim|finaliza|vs/.test(estado) || !!ensaio, solo = /menu|visual|torre|resultado/.test(estado) && !ensaio;
   heroi.mov.copy(jogando() ? direcao() : ensaio ? ensaio.mov : cena0 ? abertura.mov(heroi) : V()); heroi.segura = jogando() && (forteBotao || tecla.has('KeyI')); heroi.foco = lutando; heroi.defende = jogando() && (!heroi.ocupado || heroi.corta('defesa')) && heroi.noChao && (defBotao || tecla.has('KeyQ'));
   if (treino || ensaio) {
     const modoR = ensaio ? 'parado' : treinoOp.rival; if (modoR === 'luta') pensar(dt); else { rival.mov.set(0, 0, 0); rival.foco = true; rival.defende = modoR === 'defende' && !rival.ocupado; if (modoR === 'defende' && rival.eras < -1.5) rival.en = Math.min(100, rival.en + 60 * dt); }
@@ -489,7 +498,7 @@ let antes = performance.now();
 function quadro(agora) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora; relogio += dt;
-  if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : heroi.p); chaoPalco(relogio); hud(dt); trilha(); render.render(cena, camera);
+  if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, estado === 'finaliza' ? final.foco() : /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : heroi.p); chaoPalco(relogio); hud(dt); trilha(); render.render(cena, camera);
 }
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
@@ -520,4 +529,4 @@ telas = criarTelas({
 });
 aplicaOpcoes(); abrirMenu();
 requestAnimationFrame(quadro);
-window.__arena = { abertura, get musica() { return musica; }, get audio() { return audio; }, luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes
+window.__arena = { abertura, final, abreFinal, festeja, corta, get estado_() { return estado; }, get musica() { return musica; }, get audio() { return audio; }, luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes

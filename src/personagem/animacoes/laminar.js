@@ -6,7 +6,10 @@ import { I } from '../motor.js';
 const PE = { membro: 'Pe', lado: 'Right' }, LAM = { lamina: true }, TAU = Math.PI * 2;
 /** Andando, as lâminas balançam baixas. */
 const balanco = bracosDeCorrida({ anda: [{ a: -17, f: 12, o: 16, i: 8, g: 20 }, { a: 18, f: 26, o: 14, i: 12, g: 24 }], corre: [{}, {}] });
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.laminar, show: SHOWS.laminar,
   ponta: { Right: 0.3, Left: 0.3 }, // a lâmina corta antes de o punho chegar
   massa: 0.75, sobra: 0.6, mola: [4.4, 0.3], passoT: 0.12, passoAlto: 0.1,
   guarda: { q: [0, 0.88, -0.05], qr: [6, -56, 0], t: [10, 20, 0], c: [2, 0, 0], L: [-2, -14, 0.74, 24, 60], R: [40, 22, 0.44, 86, 80], sR: 6, pE: [0.0, 0.3, -6, 14, 2], pD: [0.05, -0.26, 58, 24, 6] },

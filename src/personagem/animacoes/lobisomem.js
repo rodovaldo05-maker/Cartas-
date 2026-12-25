@@ -6,7 +6,10 @@ import { I } from '../motor.js';
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2;
 /** Garra armada: dedos abertos em leque, pontas dobradas. Abaixo de zero ela se arma; acima, relaxa e fecha. */
 const GARRA = { mL: -0.8, mR: -0.8 };
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.lobisomem, show: SHOWS.lobisomem,
   ponta: { Right: 0.16, Left: 0.16 }, // as unhas chegam antes do punho
   massa: 0.8, sobra: 0.7, mola: [4, 0.32], passoT: 0.13, passoAlto: 0.12,
   // pose de luta: a guarda de todo lutador. De lado, pé esquerdo à frente, joelhos soltos; a garra da frente mede a distância e a de trás protege o queixo

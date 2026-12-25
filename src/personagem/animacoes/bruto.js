@@ -5,7 +5,10 @@ import { I } from '../motor.js';
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2, base = { pE: [0.17, 0.22, 14, 0, 16], pD: [0.19, -0.24, 34, 0, 18] };
 /** As duas mãos juntas no meio: `a` acima da cabeça, `b` à frente e embaixo. */
 const juntas = (az, el, r, c = 40, g = 40) => ({ L: [az, el, r, c, g], R: [az, el, r, c, g] });
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.bruto, show: SHOWS.bruto,
   massa: 1.9, sobra: 1.7, mola: [2.5, 0.42], passoT: 0.22, passoAlto: 0.1,
   guarda: { q: [0, 0.82, -0.02], qr: [10, -14, 0], t: [18, 6, 0], c: [-2, 0, 0], L: [26, -50, 0.8, 72, 30], R: [36, -58, 0.8, 72, 30], sL: 4, sR: 4, ...base },
   parado: { q: [0, 0.9, 0], qr: [4, -4, 0], t: [10, 2, 0], c: [-4, 0, 0], L: [34, -62, 0.86, 54, 30], R: [34, -62, 0.86, 54, 30], pE: [0.13, 0.04, 16, 0, 12], pD: [0.13, -0.04, 22, 0, 12] },

@@ -202,9 +202,10 @@ export class Boneco {
 
   /** Voltas completas do corpo: `giro` em volta de si mesmo e `mortal` por cima da cabeça. Terminam de frente para o alvo; se o golpe é interrompido no meio, o que faltava se desfaz. */
   voltas(dt) {
+    const soma = (l, x) => l.reduce((n, [de, ate, v]) => n + (x > de && x < ate ? v * suave((x - de) / (ate - de)) : 0), 0) * Math.PI * 2 % (Math.PI * 2); // na entrada: janelas de [de, até, quantas voltas]
     const a = this.acao && !this.saindo ? this.acao : null, t = this.tAcao, TAU = Math.PI * 2, resto = (x) => { x = Math.atan2(Math.sin(x), Math.cos(x)) * Math.exp(-15 * dt); return Math.abs(x) < 0.01 ? 0 : x; };
-    if (a?.giro && a.cronometrado) { const x = limita(t / (a.acerto[0] * 1.04), 0, 1), k = x < 0.2 ? 0 : (x - 0.2) / 0.8; this.volta = TAU * Math.max(1, Math.round(Math.abs(a.giro) / 360)) * k * k * (3 - 2 * k) * Math.sign(a.giro) % TAU; if (x >= 1) this.volta = 0; } else if (a?.girando) this.volta = TAU * suave((t - a.girando[0]) / (a.girando[1] - a.girando[0])) * (a.girando[2] || 1); else this.volta = resto(this.volta);
-    if (a?.mortal) this.cambota = TAU * suave((t - a.janela[0]) / (a.janela[1] - a.janela[0])) * Math.sign(a.mortal); else this.cambota = resto(this.cambota);
+    if (a?.giro && a.cronometrado) { const x = limita(t / (a.acerto[0] * 1.04), 0, 1), k = x < 0.2 ? 0 : (x - 0.2) / 0.8; this.volta = TAU * Math.max(1, Math.round(Math.abs(a.giro) / 360)) * k * k * (3 - 2 * k) * Math.sign(a.giro) % TAU; if (x >= 1) this.volta = 0; } else if (a?.voltas) this.volta = soma(a.voltas, t); else if (a?.girando) this.volta = TAU * suave((t - a.girando[0]) / (a.girando[1] - a.girando[0])) * (a.girando[2] || 1); else this.volta = resto(this.volta);
+    if (a?.cambalhotas) this.cambota = soma(a.cambalhotas, t); else if (a?.mortal) this.cambota = TAU * suave((t - a.janela[0]) / (a.janela[1] - a.janela[0])) * Math.sign(a.mortal); else this.cambota = resto(this.cambota);
     if (Math.abs(this.volta) > TAU - 1e-4) this.volta = 0; if (Math.abs(this.cambota) > TAU - 1e-4) this.cambota = 0;
   }
 
@@ -343,7 +344,7 @@ export class Boneco {
     const L = this.lobo, s = this, h = Math.min(dt, 0.04), bate = ativa?.cronometrado, corre = s.corre || 0, menu = s.pesoFolha || 0;
     // mandíbula: arfa parado e correndo; nos golpes, abre na preparação e fecha no impacto
     if (bate && ativa.boca) { const [t0, t1] = ativa.acerto, t = s.tAcao; s.abreBoca = Math.max(s.abreBoca, ativa.boca * (t < t0 ? suave(t / t0 * 1.2) : 1 - suave((t - t0) / Math.max(0.03, (t1 - t0) * 0.6)))); }
-    if (ativa?.uiva && s.tAcao > ativa.uiva[0] && s.tAcao < ativa.uiva[1]) { s.abreBoca = Math.max(s.abreBoca, 34); s.ourica = Math.max(s.ourica, 0.8); }
+    if (ativa?.uiva && [ativa.uiva].flat(2).some((x, i, l) => i % 2 === 0 && s.tAcao > x && s.tAcao < l[i + 1])) { s.abreBoca = Math.max(s.abreBoca, 34); s.ourica = Math.max(s.ourica, 0.8); }
     const arfa = (4 + 5 * corre + 3 * s.pesoLuta) * (0.5 + 0.5 * Math.sin(s.t * (corre > 0.4 ? 14.5 : 6.73))) * (1 - menu), dor = /^(dano|tombo|voo|queda|atordoado|preso|carregado)/.test(s.nomeAcao || '') && !s.saindo ? 1 : 0, quer = Math.max(arfa + (s.pecas.cara?.lobo.mostra ? 13 : 0), s.abreBoca, 16 * dor); // de cara limpa, rosna o tempo todo
     L.boca.a += (quer - L.boca.a) * Math.min(1, h * 38); s.abreBoca *= Math.exp(-13 * h); L.boca.o.quaternion.copy(L.boca.aberto).multiply(tmp.setFromAxisAngle(L.boca.x, L.boca.a * RAD));
     // orelhas: em pé e à escuta; deitam para trás na corrida, no golpe e na dor. De vez em quando uma delas vira

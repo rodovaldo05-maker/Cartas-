@@ -5,7 +5,10 @@ import { I } from '../motor.js';
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2;
 /** O braço livre marca o passo. */
 const balanco = bracosDeCorrida({ lados: 'L', anda: [{ a: -20, f: 24, o: 14, i: 16, m: 0.45 }, { a: 24, f: 44, o: 12, i: 28, m: 0.45 }], corre: [{ a: -40, f: 74, o: 20, i: 10, g: 14, m: 0.7 }, { a: 40, f: 92, o: 14, i: 34, g: 30, s: 5, m: 0.7 }] });
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.septico, show: SHOWS.septico,
   ponta: { Right: 0.34, Left: 0.08 }, // quanto a garra passa do punho
   massa: 0.95, sobra: 1.2, mola: [3.6, 0.28], passoT: 0.15,
   garra: true,

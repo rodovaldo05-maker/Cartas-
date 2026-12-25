@@ -57,8 +57,8 @@ export function trilha(longe, l0, l1, onda = 0.2, N = 16) { const f = Array.from
 const TONS = new T.DataTexture(new Uint8Array([78, 136, 210, 255]), 4, 1, T.RedFormat); TONS.minFilter = TONS.magFilter = T.NearestFilter; TONS.needsUpdate = true;
 /** O que uma peça sabe fazer enquanto vive. some: 0 inteira a 1 desfeita, em blocos, de baixo para cima; cresce: até que idade já brotou; banho: força da luz da energia nas beiradas; escuro: 1 à luz do dia. */
 export const estado = (lume, { topo = 4 } = {}) => ({ uSome: { value: 0 }, uLume: { value: new T.Color(lume) }, uBanho: { value: 0.5 }, uCresce: { value: 99 }, uEscuro: { value: 1 }, uTopo: { value: topo }, uTom: { value: new T.Color('#000') }, uTinge: { value: 0 }, uGrao: { value: 7 } });
-const NOS = 'uniform float uSome,uBanho,uCresce,uEscuro,uTopo,uTinge,uGrao;uniform vec3 uLume,uTom;varying vec3 vPd;varying float vAltP;', SOME = 'float rGrao=fract(sin(dot(floor(vPd*uGrao+.013),vec3(12.9898,78.233,37.719)))*43758.5453),rCorte=rGrao*.6+clamp(vAltP,0.,1.)*.4;if(uSome>0.&&rCorte<uSome*1.02)discard;float rFio=uSome>0.?1.-smoothstep(0.,.09,rCorte-uSome*1.02):0.;';
-const ONDE = '\nvPd=position;{vec4 mu=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmu=instanceMatrix*mu;vPd+=instanceMatrix[3].xyz;\n#endif\nvAltP=(modelMatrix*mu).y/uTopo;}', BROTA = 'float viva=idade<0.?1.:smoothstep(idade,idade+.16,uCresce);transformed=mix(eixo,transformed,viva);';
+export const NOS = 'uniform float uSome,uBanho,uCresce,uEscuro,uTopo,uTinge,uGrao;uniform vec3 uLume,uTom;varying vec3 vPd;varying float vAltP;', SOME = 'float rGrao=fract(sin(dot(floor(vPd*uGrao+.013),vec3(12.9898,78.233,37.719)))*43758.5453),rCorte=rGrao*.6+clamp(vAltP,0.,1.)*.4;if(uSome>0.&&rCorte<uSome*1.02)discard;float rFio=uSome>0.?1.-smoothstep(0.,.09,rCorte-uSome*1.02):0.;';
+export const ONDE = '\nvPd=position;{vec4 mu=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmu=instanceMatrix*mu;vPd+=instanceMatrix[3].xyz;\n#endif\nvAltP=(modelMatrix*mu).y/uTopo;}', BROTA = 'float viva=idade<0.?1.:smoothstep(idade,idade+.16,uCresce);transformed=mix(eixo,transformed,viva);';
 /** Material das peças: quatro tons, faces de cima claras, de baixo frias, e a energia da cena nas beiradas. */
 export function cel(u, { cresce = false, dupla = false } = {}) {
   const m = new T.MeshToonMaterial({ vertexColors: true, gradientMap: TONS, side: dupla ? T.DoubleSide : T.FrontSide });
@@ -79,13 +79,13 @@ export function contorno(u, larg = 0.025, { cresce = false, cor = '#0b0912' } = 
 }
 
 // ---------- réplica ----------
-const M2 = new T.Matrix4(), PARTES = new WeakMap(), slotDe = (m) => { while (m && !m.userData.slot) m = m.parent; return m?.userData.slot; };
+const M2 = new T.Matrix4(), PARTES = new WeakMap(); export const slotDe = (m) => { while (m && !m.userData.slot) m = m.parent; return m?.userData.slot; };
 /** Só os triângulos presos a certos ossos (a mão e o antebraço, por exemplo). Fica guardado: a mesma parte serve para sempre. */
 function parte(m, chave, quais) {
   const g = m.geometry; let l = PARTES.get(g); if (!l) PARTES.set(g, l = {}); if (l[chave] !== undefined) return l[chave]; const J = g.attributes.skinIndex, W = g.attributes.skinWeight, I = g.index, B = m.skeleton.bones.map((b) => quais.test(b.name.replace(/^mixamorig:?/, ''))), dono = (v) => { let k = 0, w = -1; for (let i = 0; i < 4; i++) { const x = W.getComponent(v, i); if (x > w) { w = x; k = J.getComponent(v, i); } } return B[k]; }, L = [];
   const total = I ? I.count : J.count, de = (i) => (I ? I.getX(i) : i); for (let i = 0; i < total; i += 3) { const a = de(i), b = de(i + 1), c = de(i + 2); if (dono(a) && dono(b) && dono(c)) L.push(a, b, c); } if (!L.length) return l[chave] = null; const o = new T.BufferGeometry(); for (const n in g.attributes) o.setAttribute(n, g.attributes[n]); o.setIndex(L); return l[chave] = o;
 }
-const NORMAL = `{vec3 nW=inverseTransformDirection(normal,viewMatrix);float bd=1.-abs(dot(normalize(vViewPosition),normal));outgoingLight=mix(outgoingLight*uEscuro,uTom,uTinge)+uLume*uBanho*(.75*smoothstep(.52,.95,bd)+.3*smoothstep(.1,-.9,nW.y));}`;
+export const NORMAL = `{vec3 nW=inverseTransformDirection(normal,viewMatrix);float bd=1.-abs(dot(normalize(vViewPosition),normal));outgoingLight=mix(outgoingLight*uEscuro,uTom,uTinge)+uLume*uBanho*(.75*smoothstep(.52,.95,bd)+.3*smoothstep(.1,-.9,nW.y));}`;
 /** O próprio lutador outra vez, com a roupa e a luz dele, em qualquer lugar e tamanho. `matriz` diz para onde vai cada ponto do mundo. `ossos`: expressão com os ossos que entram (sem ela, o corpo todo). `parado`: guarda a pose deste instante em vez de seguir a dele. `n`: quantas cópias de uma vez, todas no mesmo compasso (aí a conta de cada uma vai em `poeN`). */
 export function replica(b, u, { ossos = null, slots = null, parado = false, traco = true, ordem = 0, n = 0, sombra = true } = {}) {
   const raiz = new T.Group(), M = new T.Matrix4(), malhas = [], fotos = new Map(); raiz.matrixAutoUpdate = false; if (parado) b.raiz.updateMatrixWorld(true);

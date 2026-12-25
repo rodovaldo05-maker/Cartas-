@@ -202,6 +202,9 @@ export function criarAcoes(e, kit) {
   if (e.katana) for (const n in comuns) if (!e.acoes[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { R: e.parado.R, lan: e.parado.lan, mR: 1, sR: 0, L: p.L || p.R } : {}) } : { ...p, lan: null, mR: 1, ...(p.L ? {} : { L: e.parado.L }) }, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
   if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, Math.max(0.12, e.guarda.mL)), mR: Math.min(p.mR ?? 1, Math.max(0.12, e.guarda.mR)) }, s]) };
+  // o remate é a provocação dele com outro fim (./remates.js)
+  if (e.show) lib.show = e.show;
+  if (e.remate) { const { de, quadros, ...op } = e.remate, G0 = lib.gesto_propria; lib.remate = { ...G0, ...op, remate: true, quadros: [...G0.quadros.filter(([t]) => t < de), ...quadros, [op.dur, {}]] }; }
   const pronta = (q) => {
     if (!q.quadros) return q; let ks = q.quadros; if (q.cronometrado && !ks.some((k) => k[2])) { const i = ks.findIndex((k) => k[0] >= q.acerto[0] - 1e-4); ks = ks.map((k, j) => (j === i ? [k[0], k[1], 1] : k)); }
     const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, pose(p), s]), G), atraso: q.cronometrado ? cadeia(q) : null };

@@ -125,7 +125,7 @@ export function criarTelas(J) {
     c.replaceChildren(
       corre('Música', 'musica'), corre('Efeitos', 'volume'), escolhe('Hora do dia', 'hora', Object.entries(HORAS).map(([k, h]) => [k, h.nome])), escolhe('Imagem', 'leve', [[false, 'Completa'], [true, 'Leve']]),
       ...(J.toque() ? [escolhe('Botões', 'botoes', [['p', 'Pequenos'], ['m', 'Médios'], ['g', 'Grandes']]), liga('Controles para canhoto', 'canhoto', 'canhoto'), ...(navigator.vibrate ? [liga('Vibrar nos golpes', 'vibra', 'vibra')] : [])] : []),
-      liga('Tremor da tela', 'tremor', 'tremor'), liga('Câmera lenta', 'lento', 'lento'), liga('Entrada dos lutadores', 'entrada', 'cena-entrada'),
+      liga('Tremor da tela', 'tremor', 'tremor'), liga('Câmera lenta', 'lento', 'lento'), liga('Entrada dos lutadores', 'entrada', 'cena-entrada'), liga('Finalização', 'final', 'cena-final'),
       ...(J.toque() ? [] : [el('h3', {}, 'Teclado'), el('dl', { id: 'teclas' }, [['W A S D', 'mover'], ['J ou clique', 'soco'], ['K', 'chute'], ['I ou botão do meio', 'golpe forte (segure para carregar)'], ['L', 'habilidade'], ['U', 'agarrar'], ['Q ou botão direito', 'defesa'], ['Shift', 'esquiva'], ['Espaço', 'pular'], ['E', 'trocar de arma (Sombra)'], ['T', 'provocar'], ['P ou Esc', 'pausar']].map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))))]));
     c.scrollTop = y; if (era) $('#aj-fecha').focus({ preventScroll: true });
   }

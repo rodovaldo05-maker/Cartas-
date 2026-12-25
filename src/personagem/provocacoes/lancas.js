@@ -1,6 +1,6 @@
 // VANGUARDA IMPERIAL · Ele ergue a lança e o céu responde com um exército delas: um selo de ouro se abre no alto e as lanças descem dele, em roda, de ponta para baixo.
 // Quando ele aponta, todas viram para o rival de uma vez; as primeiras caem em volta dele e fecham a gaiola.
-import { V, TAU, suave, passa, vai, mola, sorte, peca, junta, casco, bloco, poe } from './base.js';
+import { V, TAU, suave, passa, vai, mola, sorte, limita, peca, junta, casco, bloco, poe } from './base.js';
 
 export function lancas(P) {
   const { T, fx, lut, dir, lado, p0 } = P, cor = '#ffc247', u = P.estado(cor, { topo: 8 }), uc = P.estado(cor, { topo: 4 }), alvo = P.alvo(V()), foco = alvo.clone().sub(p0), rx = foco.dot(lado), rz = foco.dot(dir), h = V(), h2 = V(), Y = V(0, 1, 0), q1 = new T.Quaternion(), q2 = new T.Quaternion(), d = V(), o = V();
@@ -19,13 +19,14 @@ export function lancas(P) {
       [1.5, () => { P.som('shing'); P.som('terror'); fx.treme(0.3); lut.b.haste(h2, h); fx.clarao(h, cor, 2.4); fx.clarao(h, '#ffffff', 1.1); fx.anel(p0, cor, 0.8, 8, 0.8, { chao: true, fino: true }); }], [1.62, () => P.som('shing')], [1.78, () => P.som('shing')], [1.94, () => P.som('shing')],
       [3.3, () => { P.som('haste'); P.som('shing'); }], ...[0, 1, 2].map((i) => [3.52 + i * 0.05, () => { P.som('aco'); fx.treme(i ? 0.12 : 0.3); for (let n = i * 3; n < i * 3 + 3; n++) { const [x, z] = R[cai[n]].alvo, c = P.mundo(x, 0.06, z); fx.clarao(c.clone().setY(0.3), cor, 0.9); fx.anel(c, cor, 0.15, 0.95, 0.35, { chao: true }); fx.racha(c, 0.8, cor); fx.pedras(c, 4, ['#8b8178', '#6b635e'], { f: 4, cima: 2, t: 0.1, d: 0.6, g: 11 }); } }])],
     anda({ t, dt, relogio, vivo, fim }) {
-      const some = suave(fim), abre = vai(t, 0.75, 1.5) * (1 - some), vira = vai(t, 3.18, 3.38); u.uSome.value = some; lut.b.haste(h2, h); const pt = h.clone().sub(p0), px = pt.dot(lado), pz = pt.dot(dir);
+      const X = P.mata, some = Math.max(suave(fim), X?.some || 0), abre = vai(t, 0.75, 1.5) * (1 - some), vira = vai(t, 3.18, 3.38); u.uSome.value = some; lut.b.haste(h2, h); const pt = h.clone().sub(p0), px = pt.dot(lado), pz = pt.dot(dir);
       selo.scale.setScalar(Math.max(1e-3, abre * (1 + 0.02 * Math.sin(relogio * 3)))); for (const q of pecas) { q.m.rotation.y += dt * q.w; q.m.material.opacity = q.op * (0.75 + 0.25 * Math.sin(relogio * 4 + q.w * 9)) * abre; }
       const f = t > 1.44 ? vai(t, 1.44, 1.52) * (1 - vira) * (1 - some) : 0; feixe.visible = f > 0.01; feixe.position.set(px, pt.y, pz); feixe.scale.set(f, Math.max(0.05, (6.9 - pt.y) / 6.2), f); feixe.material.opacity = 0.16 + 0.06 * Math.sin(relogio * 11);
       R.forEach((q, i) => {
         const t0 = 1.5 + q.k * 0.15 + q.j * 0.012, k = mola((t - t0) / 0.3, 1.2), a = q.a + relogio * (q.k % 2 ? -0.16 : 0.16) * (1 - vira), x = Math.sin(a) * q.r, z = Math.cos(a) * q.r - 0.4, y = q.y + 0.09 * Math.sin(relogio * 2 + i) + 1.6 * (1 - k);
         q1.setFromAxisAngle(V(1, 0, 0), Math.PI); d.set(rx - x, 1 - y, rz - z).normalize(); q2.setFromUnitVectors(Y, d); q1.slerp(q2, vira); o.set(x, y, z).addScaledVector(d, -0.5 * vai(t, 3.3, 3.45) * vira);
         if (q.cai) { const c = vai(t, 3.4 + Math.floor(q.n / 3) * 0.05, 3.52 + Math.floor(q.n / 3) * 0.05); if (c > 0) { const [ax, az, ga] = q.alvo; o.lerp(V(ax, 1.15, az), c * c); d.set(-Math.sin(ga) * 0.24, -1, -Math.cos(ga) * 0.24).normalize(); q2.setFromUnitVectors(Y, d); q1.slerp(q2, c); if (c === 1) o.y += 0.0; } }
+        else if (X) { const n = R.slice(0, i).filter((x) => !x.cai).length, c = limita((t - X.chuva - n * 0.017) / 0.13), ga = n * 2.39996; if (c > 0) { const h1 = 0.45 + 1.15 * sorte(n + 3), L = 0.95 + 0.25 * sorte(n); d.set(-Math.sin(ga) * 0.75, -1, -Math.cos(ga) * 0.75).normalize(); o.lerp(V(rx, h1 + 0.5, rz).addScaledVector(d, -L), c * c); q2.setFromUnitVectors(Y, d); q1.slerp(q2, Math.min(1, c * 2)); } }
         poe(exercito, i, o, null, k > 0 && t > t0 ? q.s * Math.max(0.01, k) : 0, q1);
       });
       brasa -= dt; if (vivo && t > 1 && brasa < 0) { brasa = 0.03; const a = Math.random() * TAU, r = 1 + Math.random() * 4; fx.estilhaca(P.mundo(Math.sin(a) * r, 6.6, Math.cos(a) * r), 1, [cor, '#fff0c2', '#e05a2a'], { f: 0.4, g: 1.6, t: 0.09, d: 1.4, alonga: 1.8 }); }

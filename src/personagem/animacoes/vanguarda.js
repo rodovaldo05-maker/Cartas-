@@ -7,7 +7,10 @@ const PE = { membro: 'Pe', lado: 'Right' }, ESC = { membro: 'Left', escudo: true
 const muro = [-26, -40, 0.72, 140, 0]; // escudo em pé, à frente do corpo
 /** O braço livre marca o passo. */
 const balanco = bracosDeCorrida({ lados: 'R', anda: [{ a: -22, f: 12, o: 10, i: 6, m: 0.8 }, { a: 24, f: 30, o: 8, i: 14, m: 0.8 }], corre: [{ a: -54, f: 78, o: 17, i: 4 }, { a: 30, f: 96, o: 11, i: 28, g: 16, s: 5 }] });
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.vanguarda, show: SHOWS.vanguarda,
   massa: 1.35, sobra: 1.1, mola: [4, 0.5], escudo: 'Left', fixo: { Left: 1, Right: 0.55 }, passoT: 0.18, passoAlto: 0.08,
   guarda: { q: [0, 0.83, -0.04], qr: [6, -26, 0], t: [13, 12, 0], c: [2, 0, 0], L: muro, R: [18, -26, 0.5, 40, 30], sL: 8, ...base },
   parado: { q: [0, 0.94, 0], qr: [1, -8, 0], t: [3, 4, 0], c: [0, 0, 0], L: [30, -66, 0.9, 60, 60], R: [22, -74, 0.92, 36, 14], pE: [0.09, 0.05, 12, 0, 6], pD: [0.1, -0.05, 24, 0, 6] },

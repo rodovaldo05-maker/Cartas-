@@ -3,7 +3,10 @@ import { fases, cena, bracosDeCorrida, veste, VOADORA, MERGULHO, RASTEIRA, COSTA
 import { I } from '../motor.js';
 
 const PE = { membro: 'Pe', lado: 'Right' };
+import { REMATES } from './remates.js';
+import { SHOWS } from './shows.js';
 export default {
+  remate: REMATES.original, show: SHOWS.original,
   guarda: { q: [0, 0.91, -0.02], qr: [4, -36, 0], t: [10, 12, 0], c: [4, 0, 0], L: [-8, 16, 0.6, 14, 30], R: [-22, 24, 0.46, 12, 30], pE: [0.05, 0.24, -4, 0, 4], pD: [0.09, -0.26, 40, 14, 8] },
   parado: { q: [0, 0.975, 0], qr: [0, -8, 0], t: [2, 4, 0], c: [0, 0, 0], L: [20, -74, 0.92, 30, 10], R: [20, -74, 0.92, 30, 10], pE: [0.05, 0.04, 10, 0, 4], pD: [0.06, -0.05, 22, 0, 4] },
   pose: { q: [0, 0.975, 0], qr: [-2, 0, 0], t: [-3, 0, 0], c: [2, 0, 0], olho: 0.4, L: [22, -72, 0.93, 34, 14], R: [22, -72, 0.93, 34, 14], pE: [0.07, 0.03, 12, 0, 6], pD: [0.07, 0, 12, 0, 6] },

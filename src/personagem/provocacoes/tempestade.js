@@ -20,7 +20,7 @@ export function tempestade(P) {
     anda({ t, dt, relogio, vivo, fim }) {
       const some = suave(fim), nasce = vai(t, 0.85, 1.35), junto = vai(t, 0.2, 1.2) * (1 - some); clar = Math.max(0, clar - dt * 3.6); u.uSome.value = Math.max(1 - nasce, some); u.uBanho.value = 0.7 + clar * 1.3; un.uBanho.value = 0.05 + 0.6 * clar;
       // os punhos saem da nuvem e ficam às costas dele, maiores que ele; a cada batida afundam um pouco
-      P.osso('Spine2', de); para.copy(p0).addScaledVector(dir, passa(-1.9, -1.25, vai(t, 2.4, 2.62))); para.y = passa(7.4, 3.85, vai(t, 0.8, 1.4)) - 0.75 * vai(t, 2.4, 2.62) + 0.06 * Math.sin(relogio * 2.4) + 2.4 * some; punhos.poe(amplia(de, para, S, 0, M));
+      P.osso('Spine2', de); para.copy(p0).addScaledVector(dir, passa(-1.9, -1.25, vai(t, 2.4, 2.62)) + (P.mata?.avanca || 0)); para.y = passa(7.4, 3.85, vai(t, 0.8, 1.4)) - 0.75 * vai(t, 2.4, 2.62) + 0.06 * Math.sin(relogio * 2.4) + 2.4 * some + (P.mata?.ergue || 0); punhos.poe(amplia(de, para, S, 0, M));
       for (const [n, v] of [['LeftHand', e1], ['RightHand', e2]]) P.osso(n, v).applyMatrix4(M);
       g.forEach((q, i) => { const a = q.a + relogio * q.w * 0.5, s = q.s * mola(limita(junto * 1.7 - i / N * 0.7), 0.8); poe(nuvem, i, [Math.sin(a) * q.r, q.y + 0.12 * Math.sin(relogio * 1.3 + i) + (1 - junto) * 1.5, Math.cos(a) * q.r - 1.6], [0, a, 0], s); });
       // nuvem enrolada em cada cotovelo: é dela que o braço sai
