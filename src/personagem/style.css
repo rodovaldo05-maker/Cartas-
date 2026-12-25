@@ -104,7 +104,7 @@ header.topo{display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px #0b0a1
 
 /* início */
 #menu{grid-template:"marca palco ficha" auto "acoes palco ficha" 1fr "elenco elenco ficha" auto/clamp(158px,18vw,236px) minmax(0,1fr) clamp(262px,29vw,372px)}
-.marca{grid-area:marca;display:grid;gap:4px}.marca p{font-size:15px;line-height:1.25;text-shadow:0 1px 4px #0b0a1c}
+header.marca{grid-area:marca;display:grid;gap:4px}header.marca p{font-size:15px;line-height:1.25;text-shadow:0 1px 4px #0b0a1c}
 #menu .acoes{grid-area:acoes;align-self:center;display:grid;gap:10px}#menu .palco{grid-area:palco}#ficha{grid-area:ficha;margin-top:clamp(50px,7.4vh,58px)}#elenco{grid-area:elenco}
 #menu .acoes button{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 18px 8px 22px}#menu .acoes svg{width:24px;flex:none}#menu .acoes .forte{min-height:62px;font-size:24px}#menu .acoes .forte svg{width:32px}
 #dica{position:absolute;left:50%;bottom:4px;translate:-50% 0;width:max-content;max-width:100%;text-align:center;font-size:14px;color:#dfe6ee;text-shadow:0 1px 4px #0b0a1c;transition:opacity .4s}#dica.foi{opacity:0}
@@ -127,7 +127,9 @@ header.topo{display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px #0b0a1
 .alterna{min-height:44px;padding:4px 16px;color:#f3f6fa;background:#1c1d38b3;border:1px solid var(--linha);font-size:15px}.alterna:hover{background:#32356acc}#vs-nota{max-width:46ch;font-size:14px;line-height:1.3}#vs-nota[hidden]{display:none}
 .retrato.j0{--c:var(--ciano)}.retrato.j1{--c:#ff9a4c}.retrato.j0.j1 i{background:linear-gradient(90deg,var(--ciano) 50%,#ff9a4c 50%)}#vs.dois .retrato:is(.j0,.j1) i::before{background:linear-gradient(#3b5a88,#1e2f55)}#vs.dois .retrato.j1:not(.j0) i::before{background:linear-gradient(#885a3b,#553018)}
 .duelo{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(14px,3vw,40px);align-items:center;width:min(760px,100%)}.duelo b{display:block;font:italic 800 clamp(24px,3.4vw,42px)/1 Saira,sans-serif;text-transform:uppercase}.duelo span{font-size:15px;color:#ccd4e0}.duelo div:first-child{text-align:right}.duelo i{font:italic 800 clamp(26px,3.6vw,46px)/1 Saira,sans-serif;color:var(--ouro)}.duelo div:first-child b{color:#bfeeff}.duelo div:last-child b{color:#ffc79a}
-#vs .elenco{justify-content:center;width:100%}.surpresa i::before{background:linear-gradient(#5a4320,#2a1f14)!important}
+#vs .elenco{justify-content:center;width:100%}
+/* as duas metades da tela do rival: um risco dourado no meio, com tinta dos lados, e a luz de cada um */
+#vs .palco::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#6fe6ff2e,#6fe6ff00 34% 66%,#ff9a4c2e)}#vs .palco::after{content:"";position:fixed;top:0;bottom:0;left:50%;width:9px;translate:-50% 0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#12132a 3px,#ffc65a 3px 6px,#12132a 6px);-webkit-mask:linear-gradient(#000 45%,#0000 72%);mask:linear-gradient(#000 45%,#0000 72%)}.surpresa i::before{background:linear-gradient(#5a4320,#2a1f14)!important}
 .base{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.seg{display:flex;border:1px solid var(--linha)}.seg[hidden]{display:none}#armario .seg{width:max-content;margin-bottom:4px}.seg button{min-height:44px;padding:4px 14px;color:#ccd4e0;background:#1c1d38b3;font-size:15px}.seg button+button{border-left:1px solid #6a739180}.seg button[aria-pressed=true]{background:#1e4a63;color:#fff}.seg button:hover{color:#fff}.seg button:focus-visible{outline-offset:-3px}
 #comecar,#subir{min-height:50px;padding-inline:34px}
 
@@ -157,7 +159,7 @@ header.topo{display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px #0b0a1
 /* corte de tinta entre as cenas */
 #corte{position:fixed;inset:-10% -60%;z-index:9;visibility:hidden;pointer-events:none;background:linear-gradient(90deg,#46e4ff 0 1.2%,#0d0e20 1.2% 98.8%,#ff9a2e 98.8%);transform:translateX(-110%) skewX(-16deg)}#corte.vai{animation:corte .4s linear both}@keyframes corte{0%{visibility:visible;transform:translateX(-110%) skewX(-16deg)}38%,58%{transform:translateX(0) skewX(-16deg)}99%{visibility:visible}100%{visibility:hidden;transform:translateX(110%) skewX(-16deg)}}
 /* na cena do golpe final só ficam as barras de vida */
-body.fim #aviso{top:13%}#hud>button,#botoes,#stick,#combo{transition:opacity .2s}.fim #hud>button,.fim #botoes,.fim #stick,.fim #combo{opacity:0;pointer-events:none}.fim #botoes *,.fim #stick *{pointer-events:none}
+body.fim #aviso{top:auto;bottom:9%}#hud>button,#botoes,#stick,#combo{transition:opacity .2s}.fim #hud>button,.fim #botoes,.fim #stick,.fim #combo{opacity:0;pointer-events:none}.fim #botoes *,.fim #stick *{pointer-events:none}
 /* golpe final: riscos de tinta que apontam para o impacto */
 #nocaute{position:fixed;inset:0;pointer-events:none;visibility:hidden;background:repeating-conic-gradient(from 3deg at 50% 52%,#fff1b8 0 .9deg,#0000 .9deg 5deg,#ff9a2e 5deg 6.6deg,#0000 6.6deg 11deg,#0d0e20 11deg 13deg,#0000 13deg 17deg);-webkit-mask:radial-gradient(ellipse at 50% 52%,#0000 46%,#000 78%);mask:radial-gradient(ellipse at 50% 52%,#0000 46%,#000 78%)}
 #nocaute.vai{animation:nocaute .42s steps(5) both}#nocaute.final{animation-duration:.95s;animation-timing-function:steps(9)}@keyframes nocaute{0%{visibility:visible;opacity:1;transform:scale(1.05) rotate(0)}70%{opacity:.75}99%{visibility:visible}100%{visibility:hidden;opacity:0;transform:scale(1.5) rotate(5deg)}}
@@ -187,7 +189,7 @@ body.fim #aviso{top:13%}#hud>button,#botoes,#stick,#combo{transition:opacity .2s
 #entrada .nome,#entrada.eu .nome{left:18px;right:18px;max-width:none;bottom:clamp(76px,14vh,150px)}#entrada b{font-size:clamp(48px,17vw,120px)}#entrada.medio b{font-size:clamp(42px,14vw,104px)}#entrada.longo b{font-size:clamp(34px,11.5vw,84px)}
 :root{--s:2.05vw}
 #combo{top:calc(var(--h)*15)}.fita{top:calc(var(--h)*11)}.fita+.fita{top:calc(var(--h)*20);left:50%;translate:-50% 0}.treino #combo{top:calc(var(--h)*26)}#vs .retrato span{display:none}
-#menu{grid-template:"marca" auto "palco" minmax(0,1fr) "elenco" auto "ficha" minmax(0,min(27vh,250px)) "acoes" auto/minmax(0,1fr);gap:10px}.marca{padding-right:100px}.marca p{max-width:26ch}#ficha{margin:0;padding:10px 14px;gap:4px 10px}#ficha>#nome.longo{font-size:23px}#ficha>#folha{align-self:stretch;min-height:0}#elenco{justify-content:space-between}.retrato{flex-basis:15%}
+#menu{grid-template:"marca" auto "palco" minmax(0,1fr) "elenco" auto "ficha" minmax(0,min(27vh,250px)) "acoes" auto/minmax(0,1fr);gap:10px}header.marca{padding-right:100px}header.marca p{max-width:26ch}#ficha{margin:0;padding:10px 14px;gap:4px 10px}#ficha>#nome.longo{font-size:23px}#ficha>#folha{align-self:stretch;min-height:0}#elenco{justify-content:space-between}.retrato{flex-basis:15%}
 #menu .acoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#menu .acoes button{padding:6px 10px;justify-content:center;font-size:16px;gap:7px}#menu .acoes svg{width:20px}#menu .acoes .forte{grid-column:1/-1;min-height:54px}
 #torre{grid-template:"topo" auto "palco" minmax(0,1fr) "painel" auto/minmax(0,1fr)}#resultado{grid-template:"palco" minmax(0,1fr) "painel" auto/minmax(0,1fr)}
 #roupas{grid-template:"palco" minmax(0,1fr) "ferr" auto "painel" 50%/minmax(0,1fr);padding-inline:0}#roupas>.painel{border-width:2px 0 0}
@@ -196,7 +198,7 @@ body.fim #aviso{top:13%}#hud>button,#botoes,#stick,#combo{transition:opacity .2s
 }
 /* deitado e baixo: celulares */
 @media(max-height:480px) and (min-aspect-ratio:1/1){
-.tela{gap:8px;padding-block:10px calc(8px + var(--baixo))}h1{font-size:24px}.marca p{font-size:14px}h2{font-size:25px}
+.tela{gap:8px;padding-block:10px calc(8px + var(--baixo))}h1{font-size:24px}header.marca p{font-size:14px}h2{font-size:25px}
 #menu{grid-template-columns:clamp(150px,21vw,190px) minmax(0,1fr) clamp(236px,34vw,300px)}#menu .acoes{gap:4px}#menu .acoes button{min-height:38px;font-size:16px;padding-block:3px}#menu .acoes .forte{min-height:45px;font-size:20px}#menu .acoes .forte svg{width:26px}#ficha{margin-top:44px;padding:10px 12px}.retrato{flex-basis:clamp(48px,6.6vw,58px)}.barras{gap:4px}#folha{gap:9px}#cantos{top:4px}
 #torre,#resultado{gap:4px 12px}#torre .painel{gap:7px;padding:10px 14px;align-self:stretch}#torre{grid-template-rows:auto minmax(0,1fr)}#torre>.painel{grid-row:1/3;grid-column:2}#torre>header{grid-column:1}#subir{min-height:44px;font-size:16px}#andares button{min-height:44px}
 #vs{gap:5px}#vs>header{position:absolute;top:8px;left:calc(16px + var(--esq))}#vs .retrato span{display:none}#vs .retrato{flex-basis:54px}#comecar{min-height:44px;font-size:17px}.duelo span{font-size:14px}

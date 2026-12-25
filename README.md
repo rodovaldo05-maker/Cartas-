@@ -251,6 +251,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **Música:** um tema para as telas e um para cada lutador; na luta toca o de quem está do outro lado e, no treino, o seu. Entra mais percussão quando alguém fica com menos de 35% da vida e no round que decide; abafa na pausa, no golpe final e durante uma provocação. Em Opções, **Música** e **Efeitos** têm volumes separados.
 - **Sons:** golpes, defesas, passos, pousos, quedas e voz são gravações: uma pancada limpa por golpe e, no máximo, mais uma camada (o ar do golpe ou a matéria de quem apanha: madeira, pedra, carne, metal, vapor…), sem mudar muito o tom. Golpe leve não tem voz. Cada lutador tem voz e passo próprios, e o som vem do lado em que ele está. A arquibancada só se mexe: não faz barulho.
 - **Visual:** sete a onze conjuntos prontos por corpo e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
+- **Enquadramento por lutador:** cada um dos onze tem câmera própria (ângulo, altura, lente e distância) no início e na torre, na tela do rival, na luta de costas e na vitória. O Bruto é visto do chão com lente aberta; o Imperial e o Lord, de baixo, com a arma inteira no quadro; o Laminar, quase de perfil; a Sombra, de frente; o Séptico e o Lobisomem, com a câmera inclinada. Na tela do rival, os dois aparecem em meio-corpo, cada um numa metade. Os valores ficam em `quadros.js`; a distância é calculada para caber no espaço livre da tela, deitada ou em pé. No guarda-roupa a câmera é neutra, para comparar as peças.
 - **Opções:** volume, hora do dia (pôr do sol, noite de lua, amanhecer), imagem leve, tamanho dos botões, controles para canhoto, vibração, tremor da tela e câmera lenta.
 
 | Lutador | A entrada |
@@ -335,6 +336,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/provocacoes/finais.js`, `animacoes/remates.js` | uma finalização por lutador: o que a cena faz com o rival e o gesto de quem venceu |
 | `src/personagem/controle.js`, `jogadores.js` | leitura dos controles, troca de botões, e quem joga com o quê |
 | `src/personagem/visoes.js` | as câmeras Panorâmica e Lateral |
+| `src/personagem/quadros.js` | o enquadramento de cada lutador: palco, tela do rival, luta e vitória |
 | `src/personagem/sons.js` | receitas dos sons: que gravações tocam em cada golpe, matéria, arma, voz e passo, e em que volume |
 | `src/personagem/provocacoes/base.js` | o que as cenas de provocação têm em comum: escultura low-poly com contorno, réplica do corpo com esqueleto e roupa, partículas, céu, roteiro de sons e saída |
 | `src/personagem/provocacoes/*.js` | uma cena por lutador: `floresta`, `rochedo`, `pantano`, `falange`, `lancas`, `expresso`, `cortes`, `higanbana`, `alcateia`, `tempestade` e `vulto` |

@@ -1,5 +1,6 @@
 // O fim de cada luta: quem ganhou provoca, e a provocação destrói quem perdeu. A cena de cada um está em provocacoes/finais.js; aqui ficam o lugar dos dois, os planos de câmera e a hora de acabar.
 import * as T from 'three';
+import { QUADROS, inteiro } from './quadros.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), limita = T.MathUtils.clamp, macio = (x) => { x = limita(x, 0, 1); return x * x * (3 - 2 * x); };
 const ATRAS = -2.2, FRENTE = 1.8, POSE = 2.1; // onde fica quem venceu, onde fica o outro e quantos segundos dura a pose depois
@@ -31,7 +32,9 @@ export function criarFinal({ fx, luzes, som, retrato, meia, festeja, avisos }) {
     cortou() { const c = corte; corte = false; return c; },
     /** Câmera da cena: [lugar, para onde olha]. */
     camera() {
-      const em = retrato(); if (fase === 'pose') { const k = 0.9 + 0.35 * g.nat.raio, z = -1, a = 0.5 - 0.25 * macio(t / POSE), R = (em ? 5.6 : 3.7) * k; return [v1.set(g.p.x - Math.sin(a) * R, 0.75 * k, g.p.z + z * Math.cos(a) * R).clone(), v2.set(g.p.x, 1.3 * k, g.p.z).clone()]; }
+      const em = retrato(); if (fase === 'pose') { // o enquadramento de quem venceu (quadros.js)
+        const Q = QUADROS[g.id].vitoria, a = Q.a + (Q.a < 0 ? -0.22 : 0.22) * (1 - macio(t / POSE)), { d: R, y } = inteiro(Q, em ? 58 : 50, 0.86, 0.9, Math.tan(meia()) / Math.tan((em ? 29 : 25) * Math.PI / 180), true); return [v1.set(g.p.x - Math.sin(a) * R, Q.cam, g.p.z - Math.cos(a) * R).clone(), v2.set(g.p.x, y, g.p.z).clone()];
+      }
       const L = planos(); let i = 0; while (i < L.length - 1 && t >= L[i + 1][0]) i++; if (i !== plano) { plano = i; corte = true; } const [q, a, b, c, d, s] = L[i], k = macio((t - q) / s * 0.5 + 0.25) * 1.45 - 0.225, o = por(b).lerp(por(d, v2), k), r = por(a).lerp(por(c, v1), k); if (em) { r.sub(o).multiplyScalar(1.42).add(o).setY(Math.max(0.5, r.y)); cabem(r, o); } return [r, o];
     },
   };
