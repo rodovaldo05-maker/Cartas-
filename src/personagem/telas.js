@@ -121,9 +121,9 @@ export function criarTelas(J) {
   const liga = (nome, chave, id) => el('label', { class: 'opcao' }, el('span', {}, nome), el('input', { type: 'checkbox', id, checked: opcoes[chave], onchange: (e) => { opcoes[chave] = e.target.checked; J.salvaOpcoes(); som('toque'); } }));
   function ajustes(abre) {
     const a = $('#ajustes'), era = a.hidden; a.hidden = !abre; if (!abre) { $(document.body.classList.contains('pausa') ? '#p-ajustes' : '#ajustar').focus({ preventScroll: true }); return; }
-    const c = $('#aj-corpo'), y = c.scrollTop, vol = el('input', { type: 'range', min: 0, max: 100, value: opcoes.volume * 100, 'aria-label': 'Volume', oninput: (e) => { opcoes.volume = e.target.value / 100; J.salvaOpcoes(); }, onchange: () => som('toque') });
+    const c = $('#aj-corpo'), y = c.scrollTop, corre = (nome, chave) => el('div', { class: 'opcao' }, el('span', {}, nome), el('input', { type: 'range', min: 0, max: 100, value: opcoes[chave] * 100, 'aria-label': nome, oninput: (e) => { opcoes[chave] = e.target.value / 100; opcoes.mudo = false; J.salvaOpcoes(); }, onchange: () => som('toque') }));
     c.replaceChildren(
-      el('div', { class: 'opcao' }, el('span', {}, 'Volume'), vol), escolhe('Hora do dia', 'hora', Object.entries(HORAS).map(([k, h]) => [k, h.nome])), escolhe('Imagem', 'leve', [[false, 'Completa'], [true, 'Leve']]),
+      corre('Música', 'musica'), corre('Efeitos', 'volume'), escolhe('Hora do dia', 'hora', Object.entries(HORAS).map(([k, h]) => [k, h.nome])), escolhe('Imagem', 'leve', [[false, 'Completa'], [true, 'Leve']]),
       ...(J.toque() ? [escolhe('Botões', 'botoes', [['p', 'Pequenos'], ['m', 'Médios'], ['g', 'Grandes']]), liga('Controles para canhoto', 'canhoto', 'canhoto'), ...(navigator.vibrate ? [liga('Vibrar nos golpes', 'vibra', 'vibra')] : [])] : []),
       liga('Tremor da tela', 'tremor', 'tremor'), liga('Câmera lenta', 'lento', 'lento'), liga('Entrada dos lutadores', 'entrada', 'cena-entrada'),
       ...(J.toque() ? [] : [el('h3', {}, 'Teclado'), el('dl', { id: 'teclas' }, [['W A S D', 'mover'], ['J ou clique', 'soco'], ['K', 'chute'], ['I ou botão do meio', 'golpe forte (segure para carregar)'], ['L', 'habilidade'], ['U', 'agarrar'], ['Q ou botão direito', 'defesa'], ['Shift', 'esquiva'], ['Espaço', 'pular'], ['E', 'trocar de arma (Sombra)'], ['T', 'provocar'], ['P ou Esc', 'pausar']].map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))))]));
@@ -133,7 +133,7 @@ export function criarTelas(J) {
   $('#ajustes').addEventListener('keydown', (e) => { // o foco não sai da janela aberta
     if (e.code === 'Escape') { e.stopPropagation(); ajustes(false); } if (e.key !== 'Tab') return; const f = [...$('#ajustes').querySelectorAll('button,input')], i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
   });
-  $('#mudo').onclick = () => { opcoes.volume = opcoes.volume > 0 ? 0 : 0.8; J.salvaOpcoes(); som('toque'); };
+  $('#mudo').onclick = () => { opcoes.mudo = !opcoes.mudo; J.salvaOpcoes(); som('toque'); };
 
   // ---------- guarda-roupa ----------
   let grupo = 'conjuntos', aba = 'topo', volta = 'menu', historia = [], fila = [], pontos = []; const fotos = new Map();

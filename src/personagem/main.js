@@ -1,6 +1,5 @@
 // Arena do Personagem: combate 3D em terceira pessoa, com câmera de costas, contra um rival, na torre ou em treino.
 // Aqui ficam a cena, os comandos, a partida e a câmera; as telas estão em telas.js e as regras da luta, em lutador.js.
-import { SONS_DE_CENA } from './provocacoes/sons.js';
 import * as T from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { carregarModelo } from './boneco.js';
@@ -11,6 +10,8 @@ import { criarArena, RAIO } from './arena.js';
 import { ENFEITES } from './enfeites.js';
 import { criarEfeitos } from './efeitos.js';
 import { criarTelas } from './telas.js';
+import { SONS_DE_CENA } from './provocacoes/sons.js';
+import { criarMusica } from './musica.js';
 import glbOriginal from '../../assets/personagem/personagem-blocos.glb';
 import glbBruto from '../../assets/personagem/personagem-bruto.glb';
 import glbSeptico from '../../assets/personagem/personagem-septico.glb';
@@ -27,7 +28,8 @@ const $ = (s) => document.querySelector(s), corpo = document.body;
 
 // ---------- preferências e recordes ----------
 const le = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } }, grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
-const opcoes = { volume: 0.8, tremor: true, vibra: true, lento: false, entrada: true, botoes: 'm', canhoto: false, leve: false, hora: 'poente', nivel: 'guerreiro', ...le('arena-personagem-opcoes') };
+const opcoes = { volume: 0.8, musica: 0.6, mudo: false, tremor: true, vibra: true, lento: false, entrada: true, botoes: 'm', canhoto: false, leve: false, hora: 'poente', nivel: 'guerreiro', ...le('arena-personagem-opcoes') };
+if (!opcoes.volume && !('mudo' in le('arena-personagem-opcoes'))) { opcoes.mudo = true; opcoes.volume = 0.8; } // antes, calar era pôr o volume em zero
 const recordes = { vitorias: 0, derrotas: 0, combo: 0, torre: {}, provas: {}, relogio: {}, ...le('arena-personagem-recordes') };
 for (const id in recordes.torre) if (recordes.torre[id] >= (recordes.andares || 6)) recordes.torre[id] = 9; recordes.andares = 9; // a torre já teve seis, sete e oito andares: quem chegou ao topo continua lá
 if (!recordes.escala) { for (const id in recordes.relogio) recordes.relogio[id] = Math.round(recordes.relogio[id] * 40); recordes.escala = 1; } // a vida era 100 para todos; hoje passa de 7 mil
@@ -45,12 +47,29 @@ function medir() {
 addEventListener('resize', medir);
 
 // ---------- som ----------
-let audio, mestre;
+let audio, mestre, saida, musica;
 /** O navegador só libera o som depois do primeiro toque. */
-function ligaSom() { if (audio) return audio.resume(); try { audio = new (window.AudioContext || window.webkitAudioContext)(); mestre = audio.createGain(); mestre.gain.value = opcoes.volume; mestre.connect(audio.destination); } catch { audio = null; } }
-for (const e of ['pointerdown', 'keydown']) addEventListener(e, ligaSom, { capture: true, once: true });
+function ligaSom() {
+  if (audio) { if (audio.state !== 'running' && !document.hidden) audio.resume().catch(() => {}); return; }
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)(); saida = audio.createGain(); mestre = audio.createGain(); musica = criarMusica(audio, saida); mestre.connect(saida);
+    const teto = audio.createDynamicsCompressor(), volta = audio.createGain(); Object.entries({ threshold: -4, knee: 4, ratio: 20, attack: 0.002, release: 0.14 }).forEach(([k, v]) => { teto[k].value = v; }); volta.gain.value = 0.76; saida.connect(teto).connect(volta).connect(audio.destination); // golpe por cima de música não estoura: o limitador segura, e `volta` desfaz o ganho que ele soma
+    volumes();
+  } catch { audio = null; }
+}
+function volumes() { if (!audio) return; saida.gain.value = opcoes.mudo ? 0 : 1; mestre.gain.value = opcoes.volume; musica.volume(opcoes.musica); musica.eco(!opcoes.leve); }
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, ligaSom, { capture: true });
+/** A música segue a partida: o tema do menu nas telas e, na arena, o de quem está do outro lado (no treino, o do próprio lutador). Cresce com pouca vida e no round que decide; abafa na pausa, no golpe final e durante uma provocação. */
+let abafo = '';
+function trilha() {
+  if (!audio || audio.state !== 'running') return; if (opcoes.mudo || !opcoes.musica) { if (musica.quer) musica.para(); return; }
+  const dentro = /entrada|intro|luta|fim|pausa/.test(estado), vida = Math.min(heroi.hp / heroi.nat.vida, rival.hp / rival.nat.vida), decide = alvoPts > 1 && heroi.pts === alvoPts - 1 && rival.pts === alvoPts - 1;
+  musica.toca(dentro ? (treino ? heroi : rival).id : 'menu'); musica.nivelar(!dentro || (treino && !corrida) ? 1 : estado === 'entrada' ? 0 : treino ? 2 : 1 + (vida < 0.35) + decide);
+  const a = estado === 'pausa' ? '420 0.5' : nocaute && nocaute.t < nocaute.dura + 0.5 ? '380 0.45' : dentro && (heroi.golpe?.aura || rival.golpe?.aura) ? '1100 0.6' : '16000 1'; if (a !== abafo) { abafo = a; musica.abafa(...a.split(' ').map(Number), nocaute ? 0.05 : 0.18); }
+  musica.agenda(audio.currentTime + 0.4);
+}
 function som(tipo) {
-  if (!audio || !opcoes.volume) return; if (SONS_DE_CENA[tipo]) return SONS_DE_CENA[tipo](audio, mestre);
+  if (!audio || opcoes.mudo || !opcoes.volume) return; if (SONS_DE_CENA[tipo]) return SONS_DE_CENA[tipo](audio, mestre);
   const t = audio.currentTime, g = audio.createGain(); g.connect(mestre);
   const env = (v, d) => { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); };
   const tom = (f1, f2, d, forma = 'sine') => { const o = audio.createOscillator(); o.type = forma; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); o.connect(g); o.start(t); o.stop(t + d); };
@@ -258,9 +277,9 @@ let chegando = null, nocaute = null, apresentado = '', vence = null;
 const TCOMBO = 2, ANDARES = CORPOS.length, treinoOp = { get on() { return treino; }, rival: 'parado' };
 const depois = (s, f) => fila.push({ s, f });
 const avisa = (t, s = 1.1) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('longo', t.length > 13); a.classList.add('on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('on'), s * 1000); };
-function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.volume ? '' : 'calado', e].join(' '); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); if (!/luta|fim|pausa/.test(e)) nocaute = vence = null; if (e !== 'entrada') { chegando = null; $('#entrada').className = ''; } }
+function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.mudo ? 'calado' : '', e].join(' '); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); if (!/luta|fim|pausa/.test(e)) nocaute = vence = null; if (e !== 'entrada') { chegando = null; $('#entrada').className = ''; } }
 /** Põe as preferências em prática. */
-function aplicaOpcoes() { if (mestre) mestre.gain.value = opcoes.volume; luzes.hora(opcoes.hora); luzes.leve(opcoes.leve); medir(); modo(estado); }
+function aplicaOpcoes() { volumes(); luzes.hora(opcoes.hora); luzes.leve(opcoes.leve); medir(); modo(estado); }
 function pontos() { [heroi, rival].forEach((l, i) => { $('#pts' + i).innerHTML = treino || alvoPts < 2 ? '' : [0, 1].map((k) => `<i class="${l.pts > k ? 'v' : ''}"></i>`).join(''); }); }
 /** Faixa de tinta que atravessa a tela: tapa tudo, `f` troca a cena por baixo e a câmera recomeça já no lugar. */
 function corta(f) { const c = $('#corte'); c.className = ''; void c.offsetWidth; c.className = 'vai'; depois(0.17, () => { f(); corte = true; }); }
@@ -301,7 +320,7 @@ function fimPartida(g) {
     botoes = [venceu && !topo ? ['Próximo andar', () => iniciar('torre', andar + 1)] : [venceu ? 'Outra vez' : 'Tentar de novo', () => iniciar('torre', andar)], ['Torre', () => { abrirMenu(); $('#torre-b').click(); }], ['Início', de]]; if (topo && feitos < ANDARES) botoes.unshift(['Vestir ouro', () => { visuais[id].acabamento = 'ouro'; heroi.b.vestir(visuais[id]); guarda(); abrirMenu(); $('#visual').click(); }]);
   }
   grava('arena-personagem-recordes', recordes); telas.resultado({ venceu, titulo, sub, dados: [['Dano', milhar(conta.dano)], ['Maior combo', 'x' + conta.maior + (novoCombo ? ' recorde' : ''), novoCombo], ['Aparos', conta.aparos], ['Tempo', relogioDe(conta.tempo)]], botoes });
-  Object.assign(palco, { roda: 0, vroda: 0, gira: false, y: 1.35, z: 1, alvo: 0.35 }); modo('resultado');
+  Object.assign(palco, { roda: 0, vroda: 0, gira: false, y: 1.35, z: 1, alvo: 0.35 }); modo('resultado'); if (musica?.quer) musica.fecha(venceu);
 }
 /** Os andares da torre: um para cada um dos outros corpos e, no topo, a sombra de quem está subindo. */
 function andares(id) {
@@ -467,9 +486,9 @@ let antes = performance.now();
 function quadro(agora) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora; relogio += dt;
-  if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, chegando?.l ? chegando.l.casa : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : heroi.p); chaoPalco(relogio); hud(dt); render.render(cena, camera);
+  if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, chegando?.l ? chegando.l.casa : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : heroi.p); chaoPalco(relogio); hud(dt); trilha(); render.render(cena, camera);
 }
-addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); });
+addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
 /** Os modelos vêm compactados (gzip). Navegador sem DecompressionStream abre pela biblioteca. */
 const abre = async (z) => carregarModelo(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
@@ -498,4 +517,4 @@ telas = criarTelas({
 });
 aplicaOpcoes(); abrirMenu();
 requestAnimationFrame(quadro);
-window.__arena = { luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes
+window.__arena = { get musica() { return musica; }, get audio() { return audio; }, luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes
