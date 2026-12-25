@@ -23,6 +23,9 @@ const ESPINHO = (() => { const g = new T.ConeGeometry(0.17, 1, 4, 2); g.translat
 /** Dedo da garra que sobe do chão: três gomos que se curvam para dentro (−x). */
 const GARRA = (() => { const pts = [[0, 0], [0.16, 0.5], [0.1, 1], [-0.2, 1.42], [-0.42, 1.5]], r = [0.15, 0.13, 0.1, 0.06, 0.003], P = [], at = (i, j) => { const a = j / 5 * TAU; return [pts[i][0] + Math.cos(a) * r[i], pts[i][1], Math.sin(a) * r[i]]; }; for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { const a = at(i, j), b = at(i, (j + 1) % 5), c = at(i + 1, j), d = at(i + 1, (j + 1) % 5); P.push(...a, ...c, ...b, ...b, ...c, ...d); } return facetas(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(P, 3))); })();
 
+/** Poça de sombra: um disco torto deitado no chão. */
+const POCA = (() => { const g = new T.CircleGeometry(1, 11), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const r = 1 + 0.16 * Math.sin(((i - 1) % 11) * 2.3); p.setXY(i, p.getX(i) * r, p.getY(i) * r); } return g.rotateX(-Math.PI / 2); })();
+
 export function criarSombras({ cena, camera, nasce, veu, luz, estilhaca, octas, pedras, clarao, anel, escurece }) {
   const m4 = new T.Matrix4(), q = new T.Quaternion(), giro = new T.Quaternion(), esc = V(), a = V(), b_ = V(), c0 = new T.Color(), ZERO = new T.Matrix4().makeScale(0, 0, 0), osso = (b, n, o = V()) => { b.osso(n, o); return o; };
   /** [fundo, energia, clara] a partir da cor de energia de quem luta. */
@@ -157,6 +160,8 @@ export function criarSombras({ cena, camera, nasce, veu, luz, estilhaca, octas, 
         if (dt && Math.random() < 0.8) nevoa(alvo.clone().add(V(acaso(-0.4, 0.4), acaso(-0.5, 0.6), acaso(-0.4, 0.4))), 1, { f: 0.7, r: 0.14, d: 0.45, cor: c[1] }); });
     },
     /** Preparação da habilidade: a sombra do chão corre para ele e sobe em espiral. */
+    /** Mancha que abre no chão e se fecha: o caminho de quem anda por baixo dele. */
+    mancha(b, p, raio, dur) { const c = tons(b), o = new T.Group(), m = new T.Mesh(POCA, veu({ color: '#0b0814' })), e = new T.Mesh(POCA, veu({ color: c[1] })); e.scale.setScalar(1.09); m.position.y = 0.012; m.renderOrder = 3; e.renderOrder = 2; o.add(e, m); o.position.set(p.x, 0.03, p.z); o.rotation.y = Math.random() * TAU; nasce(o, dur, (k) => o.scale.setScalar(Math.max(0.001, raio * Math.sin(Math.min(1, k * 1.15 + 0.12) * Math.PI) ** 0.6))); nevoa(p.clone().setY(0.15), 2, { f: 0.7, r: 0.2, d: 0.6, raio: raio * 0.6, cor: c[1] }); },
     juntaSombra(b, dur) { const c = tons(b), p = b.raiz.position, o = new T.Group(); let n = 0; anel(p, c[1], 2.6, 0.4, dur, { chao: true }); for (const l of ['Left', 'Right']) escorre(b, l, c, dur + 0.08); nasce(o, dur, (k, dt) => { if (!dt) return; while (n < 26 * k) { n++; const g = n * 0.9, R = 1.5 * (1 - k) + 0.45; nevoa(V(p.x + Math.cos(g) * R, 0.1 + k * 1.4, p.z + Math.sin(g) * R), 1, { f: 1.8, r: 0.2, d: 0.42, dir: V(-Math.sin(g), 0.7, Math.cos(g)), abre: 0.2, cor: c[1] }); if (n % 3 === 0) cristais(V(p.x + Math.cos(g) * R, 0.2, p.z + Math.sin(g) * R), 1, c, { f: 2, dir: CIMA, g: -2 }); } }); },
     /** Passo do Véu: o corpo se desmancha em fumaça e volta a se juntar. */
     desfaz(b) { const c = tons(b); for (const [n, k] of [['Head', 3], ['Spine2', 5], ['Hips', 4], ['LeftArm', 2], ['RightArm', 2], ['LeftLeg', 3], ['RightLeg', 3]]) nevoa(osso(b, n), k, { f: 1.2, r: 0.27, d: 0.55, raio: 0.22, cor: c[1] }); anel(b.raiz.position, c[1], 0.3, 1.5, 0.34, { chao: true }); cristais(osso(b, 'Spine2'), 7, c, { f: 4 }); },

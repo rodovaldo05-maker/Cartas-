@@ -7,6 +7,7 @@ import { criarLutador, limita, V, dirDe, difAng, amort, CUSTO, GOLPE } from './l
 import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
 import { KITS, nomeDe, danoDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
+import { criarAbertura } from './abertura.js';
 import { ENFEITES } from './enfeites.js';
 import { criarEfeitos } from './efeitos.js';
 import { criarTelas } from './telas.js';
@@ -63,8 +64,8 @@ for (const e of ['pointerdown', 'keydown']) addEventListener(e, ligaSom, { captu
 let abafo = '';
 function trilha() {
   if (!audio || audio.state !== 'running') return; if (opcoes.mudo || !opcoes.musica) { if (musica.quer) musica.para(); return; }
-  const dentro = /entrada|intro|luta|fim|pausa/.test(estado), vida = Math.min(heroi.hp / heroi.nat.vida, rival.hp / rival.nat.vida), decide = alvoPts > 1 && heroi.pts === alvoPts - 1 && rival.pts === alvoPts - 1;
-  musica.toca(dentro ? (treino ? heroi : rival).id : 'menu'); musica.nivelar(!dentro || (treino && !corrida) ? 1 : estado === 'entrada' ? 0 : treino ? 2 : 1 + (vida < 0.35) + decide);
+  const dentro = /entrada|contagem|intro|luta|fim|pausa/.test(estado), vida = Math.min(heroi.hp / heroi.nat.vida, rival.hp / rival.nat.vida), decide = alvoPts > 1 && heroi.pts === alvoPts - 1 && rival.pts === alvoPts - 1;
+  musica.toca(dentro ? (treino ? heroi : rival).id : 'menu'); musica.nivelar(!dentro || (treino && !corrida) ? 1 : /entrada|contagem/.test(estado) ? 0 : treino ? 2 : 1 + (vida < 0.35) + decide);
   const a = estado === 'pausa' ? '420 0.5' : nocaute && nocaute.t < nocaute.dura + 0.5 ? '380 0.45' : dentro && (heroi.golpe?.aura || rival.golpe?.aura) ? '1100 0.6' : '16000 1'; if (a !== abafo) { abafo = a; musica.abafa(...a.split(' ').map(Number), nocaute ? 0.05 : 0.18); }
   musica.agenda(audio.currentTime + 0.4);
 }
@@ -273,38 +274,42 @@ function pensar(dt) {
 const jogo = { tremor: 0, tTremor: 0, parada: 0, abalado: null, treino: false, heroi: null, dano: 0.7 };
 let estado = 'menu', tipo = 'luta', treino = false, andar = 0, round = 1, alvoPts = 2, relogio = 0, combo = 0, tCombo = 0, heroi, rival, telas, fila = [], ensaio = null, corrida = null, conta = {}, vencedor = null;
 /** Cena de entrada em andamento ({ lista, i, l, t }), golpe final em câmera lenta ({ t, dura, decide, perde }) e o último par que se apresentou. */
-let chegando = null, nocaute = null, apresentado = '', vence = null;
+let nocaute = null, vence = null;
 const TCOMBO = 2, ANDARES = CORPOS.length, treinoOp = { get on() { return treino; }, rival: 'parado' };
 const depois = (s, f) => fila.push({ s, f });
 const avisa = (t, s = 1.1) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('longo', t.length > 13); a.classList.add('on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('on'), s * 1000); };
-function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.mudo ? 'calado' : '', e].join(' '); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); if (!/luta|fim|pausa/.test(e)) nocaute = vence = null; if (e !== 'entrada') { chegando = null; $('#entrada').className = ''; } }
+function modo(e) { estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.mudo ? 'calado' : '', e].join(' '); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); if (!/luta|fim|pausa/.test(e)) nocaute = vence = null; if (e !== 'entrada') $('#entrada').className = ''; if (e !== 'contagem') $('#conta').className = ''; if (!/entrada|contagem/.test(e)) abertura.fecha(); jogo.abertura = e === 'entrada'; }
 /** Põe as preferências em prática. */
 function aplicaOpcoes() { volumes(); luzes.hora(opcoes.hora); luzes.leve(opcoes.leve); medir(); modo(estado); }
 function pontos() { [heroi, rival].forEach((l, i) => { $('#pts' + i).innerHTML = treino || alvoPts < 2 ? '' : [0, 1].map((k) => `<i class="${l.pts > k ? 'v' : ''}"></i>`).join(''); }); }
 /** Faixa de tinta que atravessa a tela: tapa tudo, `f` troca a cena por baixo e a câmera recomeça já no lugar. */
 function corta(f) { const c = $('#corte'); c.className = ''; void c.offsetWidth; c.className = 'vai'; depois(0.17, () => { f(); corte = true; }); }
 let corte = false;
-/** Antes do primeiro round, cada lutador da `lista` chega à arena do jeito dele, com o nome na tela. Um toque pula. */
-function apresenta(lista) {
-  fila = []; fx.limpa(); ensaio = null; jogo.parada = jogo.tremor = jogo.tTremor = 0; combo = 0; $('#combo').classList.remove('on'); heroi.nasce(0, -3, 0); rival.nasce(0, 3, Math.PI); modo('entrada'); chegando = { lista, i: 0, l: null, t: 0, sai: false }; vez();
-}
-function vez() {
-  const c = chegando, l = c.lista[c.i], eu = l === heroi, n = l.nat, e = $('#entrada'); fx.limpa(); for (const x of [heroi, rival]) x.b.raiz.visible = false; Object.assign(c, { l, t: 0, sai: false }); l.chega(); corte = true;
-  $('#e-quem').textContent = eu ? 'Você' : tipo === 'torre' ? `${andar + 1}º andar` : 'Rival'; $('#e-nome').textContent = (!eu && rival.apelido) || n.nome; $('#e-apelido').textContent = n.apelido; $('#e-tipo').textContent = n.tipo; e.className = ''; void e.offsetWidth; e.className = 'on ' + (eu ? 'eu' : 'ou') + ($('#e-nome').textContent.length > 11 ? ' longo' : $('#e-nome').textContent.length > 7 ? ' medio' : '');
-}
-function passoEntrada(dt) {
-  const c = chegando; c.t += dt; if (c.sai || c.t < c.l.b.acoes.entrada.dur - 0.1) return; c.sai = true; corta(() => (++c.i < c.lista.length ? vez() : comecarRound()));
-}
-function pulaEntrada() { const c = chegando; if (!c || (c.sai && c.i >= c.lista.length - 1) || (c.i === 0 && c.t < 0.25)) return; c.i = c.lista.length; if (!c.sai) { c.sai = true; corta(comecarRound); } }
+/** A cinemática de antes da luta (abertura.js): aqui, só o que aparece por cima da cena. Um toque pula para a contagem. */
+const abertura = criarAbertura({ luzes, fx, som, treme: (n) => fx.treme(n), dupla: () => [heroi, rival], retrato: () => camera.aspect < 1, avisos: {
+  cala() { $('#entrada').className = 'on cena'; },
+  nome(l) {
+    const eu = l === heroi, n = l.nat, e = $('#entrada'), nome = (!eu && rival.apelido) || n.nome; $('#e-quem').textContent = eu ? 'Você' : tipo === 'torre' ? `${andar + 1}º andar` : 'Rival'; $('#e-nome').textContent = nome; $('#e-apelido').textContent = n.apelido; $('#e-tipo').textContent = n.tipo;
+    e.className = ''; void e.offsetWidth; e.className = 'on ' + (eu ? 'eu' : 'ou') + (nome.length > 11 ? ' longo' : nome.length > 7 ? ' medio' : '');
+  },
+  conta(n) { if (estado !== 'contagem') { prepara(); modo('contagem'); } const e = $('#conta'); $('#conta small').textContent = tipo === 'torre' ? andar + 1 + 'º andar' : 'Round ' + round; $('#conta b').textContent = n; e.className = ''; void e.offsetWidth; e.className = 'on' + (n === 3 ? ' um' : ''); },
+  fim: lutem,
+} });
+function abreLuta() { fila = []; fx.limpa(); ensaio = null; jogo.parada = jogo.tremor = jogo.tTremor = 0; combo = 0; $('#combo').classList.remove('on'); modo('entrada'); abertura.comeca(); corte = true; pulando = false; }
+function pulaEntrada() { if (estado !== 'entrada' || pulando || (abertura.fase === 'portas' && abertura.t < 0.25)) return; pulando = true; corta(() => { pulando = false; if (estado === 'entrada') { fx.limpa(); abertura.pula(); } }); }
+let pulando = false;
+/** Zera o que é de cada round: combo, cabeça do rival e direção da câmera. */
+function prepara() { combo = 0; $('#combo').classList.remove('on'); ia.t = 0.8; ia.faz = 'chega'; ia.emenda = 0; ia.passo = 9; ia.caiu = ia.barrou = ia.livre = false; ia.medo = 0; ia.hp = rival.hp; giro = heroi.dir; pontos(); }
+function lutem() { modo('luta'); som('gongo'); if (!treino) avisa('Lute!', 0.7); }
 function comecarRound() {
   fila = []; fx.limpa(); ensaio = null; jogo.parada = jogo.tremor = jogo.tTremor = 0; heroi.nasce(1, -3, 0); rival.nasce(-0.6, 3, Math.PI); heroi.encara(99); rival.encara(99);
-  combo = 0; $('#combo').classList.remove('on'); ia.t = 0.8; ia.faz = 'chega'; ia.emenda = 0; ia.passo = 9; ia.caiu = ia.barrou = ia.livre = false; ia.medo = 0; ia.hp = rival.hp; giro = heroi.dir; pontos(); modo('intro');
-  avisa(treino ? 'Treino' : tipo === 'torre' ? andar + 1 + 'º andar' : 'Round ' + round, 1.2); depois(treino ? 0.6 : 1.4, () => { modo('luta'); som('gongo'); if (!treino) avisa('Lute!', 0.7); });
+  prepara(); modo('intro');
+  avisa(treino ? 'Treino' : tipo === 'torre' ? andar + 1 + 'º andar' : 'Round ' + round, 1.2); depois(treino ? 0.6 : 1.4, lutem);
 }
 /** Comemoração de quem venceu: a marca registrada ou o gesto escolhido no guarda-roupa. */
 const festeja = (l) => { const v = l.b.visual.vitoria; l.b.fazer(!v || v === 'propria' ? 'vitoria' : 'gesto_' + v); };
 function fimRound() {
-  const g = heroi.morto ? (rival.morto ? null : rival) : heroi; modo('fim'); vence = g; nocaute = { t: 0, dura: !g || g.pts + 1 >= alvoPts ? 1.15 : 0.5, perde: g ? g.rival : rival, lado: 0 }; jogo.parada = Math.min(jogo.parada, 0.02); som('nocaute'); { const e = $('#nocaute'); e.className = ''; void e.offsetWidth; e.className = nocaute.dura > 1 ? 'vai final' : 'vai'; } for (const q of fx.pocas) q.fim = true; if (g) { g.pts++; g.defende = false; } som('gongo'); pontos();
+  const g = heroi.morto ? (rival.morto ? null : rival) : heroi; modo('fim'); vence = g; nocaute = { t: 0, dura: !g || g.pts + 1 >= alvoPts ? 1.15 : 0.5, perde: g ? g.rival : rival, lado: 0 }; jogo.parada = Math.min(jogo.parada, 0.02); som('nocaute'); luzes.vibra(1); som('torcida'); { const e = $('#nocaute'); e.className = ''; void e.offsetWidth; e.className = nocaute.dura > 1 ? 'vai final' : 'vai'; } for (const q of fx.pocas) q.fim = true; if (g) { g.pts++; g.defende = false; } som('gongo'); pontos();
   avisa(!g ? 'Empate' : g === heroi && heroi.hp >= heroi.nat.vida ? 'Perfeito!' : 'K.O.', 1.6); depois(0.9, () => g && !g.morto && festeja(g));
   depois(2.9, () => { if (g?.pts >= alvoPts) fimPartida(g); else corta(() => { round++; comecarRound(); }); });
 }
@@ -333,11 +338,10 @@ function iniciar(t, n = 0) {
   ligaSom(); if (corpo.classList.contains('toque')) { try { document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch { /* sem tela cheia */ } }
   tipo = t; andar = n; treino = jogo.treino = t === 'treino'; alvoPts = t === 'torre' ? 1 : 2; const a = t === 'torre' ? andares(escolha.eu)[n] : { id: escolha.rival, visual: NATUREZAS[escolha.rival].rival }; rival.vira(a.id, a.visual); rival.apelido = a.nome;
   ia.nivel = t === 'torre' ? nivelDoAndar(n) : NIVEIS[opcoes.nivel]; jogo.dano = ia.nivel.dano * (treino ? 1 : TEMPERAMENTO[a.id][2]); round = 1; heroi.pts = rival.pts = 0; conta = { dano: 0, maior: 0, aparos: 0, tempo: 0 }; corrida = null; heroi.b.raiz.visible = rival.b.raiz.visible = true; if (treino) { treinoOp.rival = 'parado'; telas.provas(); }
-  // quem acabou de se apresentar não se apresenta de novo: na revanche a luta já começa, e no andar seguinte da torre só o rival chega
-  const eu = 'eu:' + escolha.eu, par = `${eu}|${t}|${a.id}${n}`, lista = treino || !opcoes.entrada || par === apresentado ? [] : t === 'torre' && n > 0 && apresentado.startsWith(eu + '|torre') ? [rival] : [rival, heroi]; if (!treino) apresentado = par; if (lista.length) apresenta(lista); else comecarRound();
+  if (treino || !opcoes.entrada) comecarRound(); else abreLuta();
 }
 function abrirMenu(txt) {
-  treino = jogo.treino = false; ensaio = corrida = chegando = null; fila = []; fx.limpa(); jogo.parada = jogo.tremor = 0; rival.vira(escolha.rival, NATUREZAS[escolha.rival].rival); rival.apelido = null; Object.assign(palco, { roda: 0, vroda: 0, gira: false, y: 1.35, z: 1, alvo: null }); modo('menu'); noPalco(heroi);
+  treino = jogo.treino = false; ensaio = corrida = null; fila = []; fx.limpa(); jogo.parada = jogo.tremor = 0; rival.vira(escolha.rival, NATUREZAS[escolha.rival].rival); rival.apelido = null; Object.assign(palco, { roda: 0, vroda: 0, gira: false, y: 1.35, z: 1, alvo: null }); modo('menu'); noPalco(heroi);
   telas.inicio(txt || (recordes.vitorias ? `${recordes.vitorias} ${recordes.vitorias > 1 ? 'vitórias' : 'vitória'}, maior combo x${recordes.combo}` : 'Escolha um lutador.'));
 }
 /** Deixa só um dos dois no palco, na pose de repouso. */
@@ -403,9 +407,7 @@ let desvia = 0, zoom = 0, mostra = 0, cena1 = 0, cena2 = 0; const posCam = V(0, 
 function filmar(dt) {
   const retrato = camera.aspect < 1, W = innerWidth, H = innerHeight; let p, o, k = 9, dx = 0, dy = 0;
   { const a = estado in PALCOS ? (estado === 'vs' ? null : ator()) : heroi, T_ = a?.nat.terror, sim = a?.golpe?.aura && a.b.tAcao > 0.2 && a.b.tAcao < T_.solta + 0.42; if (sim) cena3 = { ...TELA, ...T_.cam }; mostra += ((sim ? 1 : 0) - mostra) * amort(sim ? 3.4 : 6, dt); if (mostra < 0.002) mostra = 0; } // a cena da provocação começa: a câmera dá a volta para mostrar
-  if (chegando?.l) { // entrada: de baixo e de frente, chegando perto, com o nome do outro lado da tela
-    const l = chegando.l, t = chegando.t, s = l === heroi ? -1 : 1, a = l.dir + s * (0.5 - 0.13 * t), u = (0.72 + 0.4 * l.nat.raio / 0.64) * (l.nat.haste ? 1.14 : 1), R = ((retrato ? 6.9 : 4.25) - 0.34 * t) * u, alto = limita(l.p.y, -0.6, 3.4) * 0.5;
-    p = V(l.casa.x + Math.sin(a) * R, 0.62 + 0.1 * t, l.casa.z + Math.cos(a) * R); o = V(l.casa.x, 1.28 * u + alto, l.casa.z); dx = retrato ? 0 : s * -0.185; dy = retrato ? 0.08 : 0.02; k = 12;
+  if (estado === 'entrada') { [p, o, dx, dy] = abertura.camera(); k = 40;
   } else if (estado in PALCOS) {
     // enquadra pelo espaço livre entre os painéis da tela
     const r = $(PALCOS[estado]).getBoundingClientRect(), A = ator(), dupla = estado === 'vs' || ensaio, q = palco, larg = dupla ? 4.4 : 2.15, alt = dupla ? 3.1 : 2.95; if (q.gira) q.roda += dt * 0.7; q.vroda *= Math.exp(-3.2 * dt); if (!arrasta) q.roda += q.vroda * dt; if (q.alvo !== null) q.roda += Math.atan2(Math.sin(-q.alvo - q.roda), Math.cos(-q.alvo - q.roda)) * amort(5, dt);
@@ -428,11 +430,12 @@ function filmar(dt) {
       if (cena2 > 0.002) { const v = vence, b = v.dir + 0.8 * n.lado, D2 = retrato ? 6.6 : 4.2; p.lerp(V(v.p.x + Math.sin(b) * D2, 0.95, v.p.z + Math.cos(b) * D2), cena2); o.lerp(V(v.p.x, 1.3, v.p.z), cena2); }
     }
     const q = Math.hypot(p.x, p.z); if (q > RAIO + 1.6) { p.x *= (RAIO + 1.6) / q; p.z *= (RAIO + 1.6) / q; }
+    if (estado === 'contagem') { abertura.camera([p, o]); k = 40; } // a câmera da cena vai virando a da luta
   }
   if (corte) { corte = false; posCam.copy(p); olho.copy(o); palco.dx = dx; palco.dy = dy; cena1 = cena2 = 0; }
   posCam.lerp(p, amort(k, dt)); olho.lerp(o, amort(k + 3, dt)); camera.position.copy(posCam); palco.dx += (dx - palco.dx) * amort(9, dt); palco.dy += (dy - palco.dy) * amort(9, dt);
   let sx = 0, sy = 0; if (jogo.tTremor > 0) { jogo.tTremor -= dt; if (opcoes.tremor) { const a = Math.random() * 6.283; sx = Math.cos(a) * jogo.tremor; sy = Math.sin(a) * jogo.tremor; } } else jogo.tremor = 0;
-  camera.fov = retrato && !(estado in PALCOS) ? 58 : 50; camera.setViewOffset(W, H, palco.dx * W + sx, palco.dy * H + sy, W, H); camera.lookAt(olho); camera.updateMatrixWorld();
+  camera.fov = !retrato || estado in PALCOS ? 50 : /entrada|contagem/.test(estado) ? abertura.lente : 58; camera.setViewOffset(W, H, palco.dx * W + sx, palco.dy * H + sy, W, H); camera.lookAt(olho); camera.updateMatrixWorld();
 }
 
 // ---------- fotos ----------
@@ -453,13 +456,13 @@ function passo(dt) {
   // parada no impacto: os dois congelam pelos quadros do golpe, e quem apanhou vibra
   if (jogo.parada > 0) { const k = Math.min(jogo.parada, dt); jogo.parada -= k; dt -= k; const b = jogo.abalado?.b; if (jogo.parada > 1e-6) { if (b) { b.vibra = b.vibra > 0 ? -0.03 : 0.03; b.corpo.position.x = b.vibra; } return; } jogo.parada = 0; if (b) b.corpo.position.x = 0; if (dt < 1e-5) return; }
   for (const f of fila.splice(0)) { f.s -= dt; if (f.s <= 0) f.f(); else fila.push(f); }
-  if (estado === 'entrada') passoEntrada(dt);
-  if (ensaio) passoEnsaio(dt); const lutando = /luta|intro|fim|vs/.test(estado) || !!ensaio, solo = /menu|visual|torre|resultado/.test(estado) && !ensaio;
-  heroi.mov.copy(jogando() ? direcao() : ensaio ? ensaio.mov : V()); heroi.segura = jogando() && (forteBotao || tecla.has('KeyI')); heroi.foco = lutando; heroi.defende = jogando() && (!heroi.ocupado || heroi.corta('defesa')) && heroi.noChao && (defBotao || tecla.has('KeyQ'));
+  const cena0 = /entrada|contagem/.test(estado); if (cena0) abertura.passo(dt);
+  if (ensaio) passoEnsaio(dt); const lutando = /entrada|contagem|luta|intro|fim|vs/.test(estado) || !!ensaio, solo = /menu|visual|torre|resultado/.test(estado) && !ensaio;
+  heroi.mov.copy(jogando() ? direcao() : ensaio ? ensaio.mov : cena0 ? abertura.mov(heroi) : V()); heroi.segura = jogando() && (forteBotao || tecla.has('KeyI')); heroi.foco = lutando; heroi.defende = jogando() && (!heroi.ocupado || heroi.corta('defesa')) && heroi.noChao && (defBotao || tecla.has('KeyQ'));
   if (treino || ensaio) {
     const modoR = ensaio ? 'parado' : treinoOp.rival; if (modoR === 'luta') pensar(dt); else { rival.mov.set(0, 0, 0); rival.foco = true; rival.defende = modoR === 'defende' && !rival.ocupado; if (modoR === 'defende' && rival.eras < -1.5) rival.en = Math.min(100, rival.en + 60 * dt); }
     if (rival.eras < -1.5 && !rival.marcas && !rival.poca) rival.hp = Math.min(rival.nat.vida, rival.hp + rival.nat.vida * 0.4 * dt); const piso = rival.nat.vida * (corrida ? 0.7 : 0.25); if (rival.hp < piso) rival.hp = piso; heroi.en = Math.min(100, heroi.en + 14 * dt); if (modoR === 'luta' && heroi.hp < heroi.nat.vida * 0.3) heroi.hp = heroi.nat.vida;
-  } else pensar(dt);
+  } else pensar(dt); if (cena0) rival.mov.copy(abertura.mov(rival));
   const vida = rival.hp; heroi.passo(dt); rival.passo(dt); heroi.aura.passo(dt, heroi); rival.aura.passo(dt, rival); const dano = Math.max(0, vida - rival.hp);
   if (estado === 'luta') { conta.tempo += dt; conta.dano += dano; if (corrida && !ensaio) { corrida.dano += dano; passoRelogio(dt); } }
   if (solo) { const a = ator(); if (a && !a.morto && !a.tonto && !a.b.acao) { if (estado === 'resultado') { if ((a.descanso = (a.descanso || 0) + dt) > 1.6) { a.descanso = 0; festeja(a); } } else a.b.fazer('pose'); } if (a && estado !== 'resultado') { const v = a.acao === 'pose' ? amort(5, dt) : 0; a.p.x -= a.p.x * v; a.p.z += (-0.8 - a.p.z) * v; a.dir += difAng(0, a.dir) * v; } }
@@ -479,14 +482,14 @@ function hud(dt) {
 function cameraLenta(dt) { const n = nocaute; if (!n || estado !== 'fim') return 1; n.t += dt; const x = limita((n.t - n.dura) / 0.4, 0, 1); return 0.16 + 0.1 * limita(n.t / n.dura, 0, 1) + 0.74 * x * x * (3 - 2 * x); }
 /** Um quadro de jogo, com a câmera lenta do treino e a do golpe final. A câmera anda sempre no tempo normal. */
 function avanca(dt) {
-  const ds = (opcoes.lento && estado !== 'entrada' && !(estado in PALCOS && !ensaio) ? dt * 0.25 : dt) * cameraLenta(dt), preso = jogo.parada > 0;
+  const ds = (opcoes.lento && !/entrada|contagem/.test(estado) && !(estado in PALCOS && !ensaio) ? dt * 0.25 : dt) * cameraLenta(dt), preso = jogo.parada > 0;
   passo(ds); fx.passo(estado === 'pausa' ? 0 : preso ? ds * 0.35 : ds, RAIO + 1); filmar(dt);
 }
 let antes = performance.now();
 function quadro(agora) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora; relogio += dt;
-  if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, chegando?.l ? chegando.l.casa : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : heroi.p); chaoPalco(relogio); hud(dt); trilha(); render.render(cena, camera);
+  if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : heroi.p); chaoPalco(relogio); hud(dt); trilha(); render.render(cena, camera);
 }
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
@@ -517,4 +520,4 @@ telas = criarTelas({
 });
 aplicaOpcoes(); abrirMenu();
 requestAnimationFrame(quadro);
-window.__arena = { get musica() { return musica; }, get audio() { return audio; }, luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes
+window.__arena = { abertura, get musica() { return musica; }, get audio() { return audio; }, luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes

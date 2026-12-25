@@ -11,7 +11,7 @@ svg{display:block;overflow:visible}
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;transition:opacity .25s}
-body:not(.luta,.intro,.fim) #hud{opacity:0;visibility:hidden}
+body:not(.luta,.intro,.fim,.contagem) #hud{opacity:0;visibility:hidden}
 .bt-p,.bt-g{--b:calc(clamp(8.2px,var(--s),13px)*var(--t))}.bt-p{--t:.86}.bt-g{--t:1.14}
 .q{fill:#1c1d3866;stroke:#d5dbe6;stroke-width:2.5;stroke-opacity:.75}.q2{fill:#c9cfe04d;stroke:#eef2f7;stroke-width:1.5;stroke-opacity:.5}.risco{fill:#e6ebf359}
 .barra{transform-box:fill-box;transform-origin:0 50%}.barra.hp{fill:#f3f6fa}.barra.at{fill:#ff8a4c}.barra.en{fill:#9beaff}.barra.fi{fill:#d9e2ee;opacity:0;transition:opacity .3s}.barra.fi.on{opacity:.9}.barra.hp.corroi,#alvo .hp.corroi{fill:#cfe04a}
@@ -123,14 +123,21 @@ header.topo{display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px #0b0a1
 #pausado{place-items:center;background:#12132a8c}#pausado .painel{width:min(620px,100%);max-height:100%}#pausado .acoes button{flex:1 1 auto;padding-inline:18px;font-size:17px}#p-golpes .golpes{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 
 /* entrada dos lutadores: faixas de tinta em cima e embaixo, e o nome do lado livre da tela */
-#entrada{position:fixed;inset:0;z-index:7;visibility:hidden;overflow:hidden;--c:var(--ouro);--lado:1}#entrada.on{visibility:visible;cursor:pointer}#entrada.eu{--c:var(--ciano);--lado:-1}
-#entrada::before,#entrada::after{content:"";position:absolute;left:-4%;right:-4%;height:clamp(26px,8.5vh,84px);background:#0d0e20;transform:skewY(calc(-.7deg*var(--lado)))}#entrada::before{top:-10px;border-bottom:3px solid var(--c)}#entrada::after{bottom:-10px;border-top:3px solid var(--c)}
+#entrada{position:fixed;inset:0;z-index:7;visibility:hidden;overflow:hidden;--c:var(--ouro);--lado:1;transition:visibility 0s .5s}#entrada.on{visibility:visible;cursor:pointer;transition:none}#entrada.eu{--c:var(--ciano);--lado:-1}
+#entrada::before,#entrada::after{content:"";position:absolute;left:-4%;right:-4%;height:clamp(26px,8.5vh,84px);background:#0d0e20;transform:translateY(var(--foge)) skewY(calc(-.7deg*var(--lado)));transition:transform .45s ease-in,border-color .3s}#entrada.on::before,#entrada.on::after{transform:skewY(calc(-.7deg*var(--lado)));transition-timing-function:ease-out}#entrada::before{--foge:-130%;top:-10px;border-bottom:3px solid var(--c)}#entrada::after{--foge:130%;bottom:-10px;border-top:3px solid var(--c)}#entrada.cena{--c:#6a7391;--lado:0}#entrada:not(.on) .pula,#entrada.cena .nome{visibility:hidden}
 #entrada .nome{position:absolute;left:calc(clamp(18px,5vw,90px) + var(--esq));bottom:clamp(46px,17vh,170px);max-width:54vw;display:grid;justify-items:start;font-style:italic;text-shadow:0 2px 0 #0d0e20,0 0 18px #0d0e2099}#entrada.eu .nome{left:auto;right:calc(clamp(18px,5vw,90px) + var(--dir));justify-items:end;text-align:right}
 #entrada .nome>*{opacity:0}#entrada.on .nome>*{animation:nome .42s cubic-bezier(.16,.9,.3,1) both}#entrada.on small{animation-delay:.5s}#entrada.on b{animation-delay:.56s}#entrada.on i{animation-delay:.68s}#entrada.on .nome span{animation-delay:.78s}@keyframes nome{from{opacity:0;transform:translateX(calc(-70px*var(--lado)))}to{opacity:1;transform:none}}
 #entrada small{padding:2px 16px;background:var(--c);color:#14152e;font:italic 800 clamp(14px,1.7vw,24px)/1.35 Saira,sans-serif;text-transform:uppercase;text-shadow:none;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
 #entrada b{font:italic 800 clamp(48px,9.6vw,150px)/.92 Saira,sans-serif;text-transform:uppercase;color:#fff6de;letter-spacing:-.01em;margin:6px 0 4px;-webkit-text-stroke:clamp(4px,.7vw,10px) #0d0e20;paint-order:stroke fill}#entrada.medio b{font-size:clamp(38px,7.7vw,122px)}#entrada.longo b{font-size:clamp(34px,6.4vw,98px)}
 #entrada i{font:italic 800 clamp(18px,2.5vw,38px)/1.2 Saira,sans-serif;color:var(--c)}#entrada .nome span{font:600 clamp(14px,1.35vw,20px)/1.4 Saira,sans-serif;color:#dfe6ee}
 #entrada .pula{position:absolute;z-index:1;right:calc(18px + var(--dir));bottom:calc(6px + var(--baixo));font:600 14px/1.4 Saira,sans-serif;color:#c3cad8}#entrada.eu .pula{right:auto;left:calc(18px + var(--esq))}
+/* contagem: o número bate no meio da tela enquanto as barras, o analógico e os botões vão aparecendo */
+#conta{position:fixed;inset:20% 0 auto;z-index:8;display:grid;justify-items:center;pointer-events:none;visibility:hidden;font-style:italic}#conta.on{visibility:visible}
+#conta small{padding:2px 18px;background:var(--ouro);color:#14152e;font:italic 800 clamp(15px,1.9vw,26px)/1.35 Saira,sans-serif;text-transform:uppercase;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}#conta.um small{animation:surge .3s ease-out both}
+#conta b{font:italic 800 clamp(96px,21vh,230px)/1 Saira,sans-serif;color:#fff6de;-webkit-text-stroke:clamp(6px,1vw,14px) #0d0e20;paint-order:stroke fill;animation:numero .98s both}@keyframes numero{0%{opacity:0;transform:scale(1.9)}16%{opacity:1;transform:scale(.94)}26%{transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
+.contagem :is(.vida,#pts0,#pr0,#pausa,#provoca){animation:surge .4s .25s ease-out both}.contagem #stick{animation:surge .45s .85s ease-out both}
+.contagem #botoes button{animation:surge .4s ease-out both;animation-delay:calc(1.2s + var(--i,0)*.14s)}@keyframes surge{from{opacity:0;scale:.72}to{scale:1}}
+.contagem #botoes [data-a=forte]{--i:1}.contagem #botoes [data-a=chute]{--i:2}.contagem #botoes [data-a=defesa]{--i:3}.contagem #botoes [data-a=esquiva]{--i:4}.contagem #botoes [data-a=agarrar]{--i:5}.contagem #botoes [data-a=habilidade]{--i:6}.contagem #botoes [data-a=pulo]{--i:7}.contagem #botoes [data-a=troca]{--i:8}
 /* corte de tinta entre as cenas */
 #corte{position:fixed;inset:-10% -60%;z-index:9;visibility:hidden;pointer-events:none;background:linear-gradient(90deg,#46e4ff 0 1.2%,#0d0e20 1.2% 98.8%,#ff9a2e 98.8%);transform:translateX(-110%) skewX(-16deg)}#corte.vai{animation:corte .4s linear both}@keyframes corte{0%{visibility:visible;transform:translateX(-110%) skewX(-16deg)}38%,58%{transform:translateX(0) skewX(-16deg)}99%{visibility:visible}100%{visibility:hidden;transform:translateX(110%) skewX(-16deg)}}
 /* na cena do golpe final só ficam as barras de vida */
@@ -177,4 +184,4 @@ body.fim #aviso{top:13%}#hud>button,#botoes,#stick,#combo{transition:opacity .2s
 }
 @media(max-width:760px) and (min-aspect-ratio:1/1){.fita:not(.fita+.fita){left:55%}.alvo-prova{min-width:158px;padding-inline:8px}}
 @media(max-height:380px) and (min-aspect-ratio:1/1){#menu .retrato span{display:none}#menu{gap:6px}}
-@media(prefers-reduced-motion:reduce){#aviso,#combo,#botoes button,.carta canvas{transition:none}#combo.bate i,.vida.falta,#nocaute.vai{animation:none}#entrada.on .nome>*{animation:none;opacity:1}#corte{inset:0;transform:none}#corte.vai{animation:some .4s linear both}@keyframes some{0%,100%{visibility:visible;opacity:0}40%,58%{opacity:1}}}
+@media(prefers-reduced-motion:reduce){#aviso,#combo,#botoes button,.carta canvas{transition:none}#combo.bate i,.vida.falta,#nocaute.vai{animation:none}#entrada.on .nome>*{animation:none;opacity:1}#entrada::before,#entrada::after{transition:none}#conta b,#conta.um small,.contagem #hud *{animation:none}#corte{inset:0;transform:none}#corte.vai{animation:some .4s linear both}@keyframes some{0%,100%{visibility:visible;opacity:0}40%,58%{opacity:1}}}

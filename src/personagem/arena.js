@@ -2,6 +2,7 @@
 // Tudo é gerado aqui e juntado em poucas malhas, para rodar leve no celular.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { pedrasDoColiseu, vidaDoColiseu } from './coliseu.js';
 
 export const RAIO = 13.7; // até onde dá para andar: área 30% maior que a antiga, de raio 12
 const SOL = new T.Vector3(-0.86, 0.62, 0.3).normalize();
@@ -57,7 +58,7 @@ function lajes() {
 const neutro = (m, quanto = 0.55) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float cz=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(outgoingLight,cz*vec3(.985,1.,1.045),${quanto.toFixed(2)});\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'neutro' + quanto; return m; };
 
 // ---------- pedra ----------
-const partes = [], M = new T.Matrix4(), E = new T.Euler(), Qt = new T.Quaternion();
+let desvio = null; const partes = [], M = new T.Matrix4(), E = new T.Euler(), Qt = new T.Quaternion();
 /** Guarda uma pedra: faces chapadas com leve variação de tom, base mais escura e normal média para o contorno. */
 function poe(geo, cor, x, y, z, ry = 0, rx = 0, rz = 0, tinta = true) {
   geo.applyMatrix4(M.compose(new T.Vector3(x, y, z), Qt.setFromEuler(E.set(rx, ry, rz, 'YXZ')), new T.Vector3(1, 1, 1)));
@@ -65,8 +66,10 @@ function poe(geo, cor, x, y, z, ry = 0, rx = 0, rz = 0, tinta = true) {
   const P = g.attributes.position, N = g.attributes.normal, soma = new Map(), k = (i) => [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 200)).join(), c = new Float32Array(P.count * 3), s = new Float32Array(P.count * 3), base = new T.Color(cor), v = new T.Vector3();
   for (let i = 0; i < P.count; i++) { const q = k(i); if (!soma.has(q)) soma.set(q, new T.Vector3()); soma.get(q).add(v.fromBufferAttribute(N, i)); }
   for (let i = 0; i < P.count; i += 3) { const b = entre(0.9, 1.08) + N.getY(i) * 0.08; for (let j = 0; j < 3; j++) { const pe = tinta ? 0.68 + 0.32 * rampa(-0.1, 1.4, P.getY(i + j)) : 1; c.set([base.r * b * pe, base.g * b * pe, base.b * b * pe], (i + j) * 3); v.copy(soma.get(k(i + j))).normalize().toArray(s, (i + j) * 3); } }
-  g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('suave', new T.BufferAttribute(s, 3)); (tinta ? partes : longe).push(g);
+  g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('suave', new T.BufferAttribute(s, 3)); (desvio || (tinta ? partes : longe)).push(g);
 }
+/** Junta numa geometria só o que `f` montar com `poe`, sem entrar na malha das ruínas. */
+const junta = (f) => { desvio = []; f(); const g = mergeGeometries(desvio); desvio = null; return g; };
 const longe = [], CINZA = ['#8a8a8a', '#74767c', '#98948c', '#80807f'], pedra = () => CINZA[Math.floor(rnd() * 4)];
 /** Prisma facetado por anéis [altura, raio]; `solto` desloca os vértices e `corte` inclina o topo. */
 function prisma(n, aneis, solto = 0, corte = 0) {
@@ -114,19 +117,21 @@ export function criarArena(cena) {
 
   // ruínas em volta do ringue
   const R = RAIO + 2.6, em = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
-  for (const [a, r, n, cap] of [[0.42, R, 3, 1], [-0.34, R + 1.6, 2, 0], [-0.78, R + 0.4, 4, 1], [1.02, R + 1.4, 2, 0], [1.6, R, 4, 1], [2.1, R + 1, 2, 0], [2.72, R + 0.2, 4, 1], [-1.5, R + 0.6, 3, 0], [-2.15, R, 4, 1], [-2.7, R + 1.2, 2, 0]]) coluna(...em(a, r), n, cap);
-  arco(...em(-0.06, R + 6), 0.05); arco(...em(2.4, R + 6.5), 2.45); arco(...em(-1.85, R + 6), -1.8);
-  for (const [a, r, c, h] of [[0.78, R + 3.4, 7, 5], [-0.58, R + 5, 8, 6], [1.3, R + 4.4, 8, 6], [1.9, R + 3.4, 6, 4], [2.95, R + 3.6, 8, 5], [-1.18, R + 3.2, 7, 4], [-2.45, R + 4, 8, 6], [0.24, R + 9, 9, 7]]) { const [x, z] = em(a, r); muro(x, z, a + entre(-0.25, 0.25), c, h); }
-  for (let i = 0; i < 46; i++) { const a = rnd() * 7, r = entre(RAIO + 1.6, RAIO + 12), [x, z] = em(a, r), t = entre(0.18, 0.75); if (rnd() < 0.55) poe(rocha(t), pedra(), x, t * 0.3, z, rnd() * 6); else poe(bloco(t * 1.9, t * 1.1, t * 1.4, 0.08), pedra(), x, -0.05, z, rnd() * 6, entre(-0.25, 0.25), entre(-0.3, 0.3)); }
+  for (const [a, r, n, cap] of [[0.62, R + 1, 4, 1], [-0.6, R + 1.2, 3, 0], [2.5, R + 1, 3, 0], [-2.52, R + 1, 4, 1]]) coluna(...em(a, r), n, cap);
+  arco(...em(-0.5, R + 9), -0.5); arco(...em(2.58, R + 9), 2.6);
+  for (const [a, r, c, h] of [[0.56, R + 5, 7, 6], [-0.52, R + 4.4, 7, 5], [2.62, R + 4.6, 7, 5], [-2.6, R + 5, 7, 6]]) { const [x, z] = em(a, r); muro(x, z, a + entre(-0.25, 0.25), c, h); }
+  for (let i = 0; i < 46; i++) { const a = rnd() * 7, r = entre(RAIO + 1.6, RAIO + 12), [x, z] = em(a, r), t = entre(0.18, 0.75); if ((Math.abs(x) > Math.abs(z) * 0.92 && r > RAIO + 2.4) || Math.abs(x) < 5) continue; if (rnd() < 0.55) poe(rocha(t), pedra(), x, t * 0.3, z, rnd() * 6); else poe(bloco(t * 1.9, t * 1.1, t * 1.4, 0.08), pedra(), x, -0.05, z, rnd() * 6, entre(-0.25, 0.25), entre(-0.3, 0.3)); }
   // capim ralo
   for (let i = 0; i < 26; i++) { const [x, z] = em(rnd() * 7, entre(RAIO + 1.2, RAIO + 8)); for (let k = 0; k < 6; k++) poe(new T.ConeGeometry(0.035, entre(0.25, 0.55), 3).translate(0, 0.2, 0), rnd() < 0.5 ? '#6f7048' : '#5d6546', x + entre(-0.15, 0.15), 0, z + entre(-0.15, 0.15), rnd() * 6, entre(-0.5, 0.5), entre(-0.5, 0.5)); }
   // mesas ao longe
   for (let i = 0; i < 15; i++) { const a = i / 15 * 2 * PI + entre(-0.12, 0.12), [x, z] = em(a, entre(58, 96)), h = entre(18, 50), r = entre(9, 17); poe(prisma(9, [[-1, r * 1.5], [h * 0.22, r * 1.18], [h * 0.26, r * 1.02], [h * 0.62, r * 0.92], [h * 0.66, r * 0.78], [h, r * 0.64]], 0.13), ['#545664', '#5e5c66', '#4b4e5e'][i % 3], x, 0, z, 0, 0, 0, false); }
 
+  const lugares = pedrasDoColiseu({ poe, bloco, prisma, coluna, pedra, entre, rnd });
   const gr = mergeGeometries(partes), tons = new T.DataTexture(new Uint8Array([88, 128, 200, 255]), 4, 1, T.RedFormat); tons.minFilter = tons.magFilter = T.NearestFilter; tons.needsUpdate = true;
   const mr = neutro(new T.MeshToonMaterial({ vertexColors: true, gradientMap: tons })), ruinas = new T.Mesh(gr, mr); ruinas.receiveShadow = true; cena.add(ruinas, new T.Mesh(mergeGeometries(longe), mr));
   const mt = new T.MeshBasicMaterial({ color: '#1d1820', side: T.BackSide }); mt.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suave;').replace('#include <begin_vertex>', 'vec3 transformed=position+suave*clamp(-(viewMatrix*vec4(position,1.)).z*.0016,.008,.05);'); };
   cena.add(new T.Mesh(gr, mt));
+  const vivo = vidaDoColiseu({ cena, poe, junta, bloco, prisma, tons, mr, mt, neutro }, lugares); let antes = 0;
 
   // névoa baixa entre as ruínas
   const cn = document.createElement('canvas'); cn.width = 256; cn.height = 96; { const g = cn.getContext('2d'); for (let i = 0; i < 16; i++) { const x = entre(50, 206), y = entre(40, 62), r = entre(22, 46), d = g.createRadialGradient(x, y, 1, x, y, r); d.addColorStop(0, '#ffffff2e'); d.addColorStop(1, '#ffffff00'); g.fillStyle = d; g.fillRect(0, 0, 256, 96); } }
@@ -139,7 +144,7 @@ export function criarArena(cena) {
   Object.assign(luz.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 1, far: 40 }); luz.shadow.bias = -0.0006; luz.shadow.normalBias = 0.03;
   cena.add(luz, luz.target);
   const ceus = { poente: abobada.material.map }; let atual = 'poente';
-  const anda = (t, foco) => { tempo();
+  const anda = (t, foco) => { tempo(); vivo.passo(Math.min(0.1, Math.max(0, t - antes)), t); antes = t;
     for (const s of nevoas) { const a = s.userData.a + t * s.userData.v; s.position.x = Math.sin(a) * s.userData.r; s.position.z = Math.cos(a) * s.userData.r; }
     luz.target.position.copy(foco); luz.position.copy(foco).addScaledVector(SOL, 18);
   };
@@ -148,9 +153,13 @@ export function criarArena(cena) {
     const h = HORAS[nome]; if (!h || nome === atual) return; atual = nome; if (!ceus[nome]) { semente = 11; ceus[nome] = ceu(h); }
     abobada.material.map = ceus[nome]; cena.fog.color.set(h.nevoa); cena.background.set(h.nevoa); luz.color.set(h.luz[0]); luz.intensity = h.luz[1]; hemi.color.set(h.ceu[0]); hemi.groundColor.set(h.ceu[1]); hemi.intensity = h.ceu[2]; nevoas.forEach((s, i) => s.material.color.set(h.bruma[i % 2 ? 0 : 1]));
   };
-  /** Tempo de uma provocação por cima da hora do dia: `c` = { ceu (tinge o céu), nevoa, luz, sol (força), hemi, claro (força), estrelas }, com peso `k` de 0 a 1. Vale por um quadro: quem parou de pedir devolve o céu ao que era. */
+  /** Tempo de uma provocação por cima da hora do dia: `c` = { ceu (tinge o céu), nevoa, luz, sol (força), hemi, claro (força), estrelas }, com peso `k` de 0 a 1. Vale por um quadro: quem parou de pedir devolve o céu ao que era. Dois pedidos no mesmo quadro se misturam. */
   let pesa = 0, pede = null, sujo = false, astros = null; const branco = new T.Color('#fff'), cx = new T.Color();
-  anda.clima = (c, k) => { if (k > pesa) { pesa = k; pede = c; } };
+  const tinta = (a, b, x) => '#' + new T.Color(a).lerp(cx.set(b), x).getHexString();
+  anda.clima = (c, k) => {
+    if (!pesa) { pesa = k; pede = c; return; } const h = HORAS[atual], x = k / (pesa + k), a = pede, cor = (n, padrao) => tinta(a[n] ?? padrao, c[n] ?? padrao, x), num = (n) => (a[n] ?? 1) + ((c[n] ?? 1) - (a[n] ?? 1)) * x;
+    pede = { ceu: cor('ceu', '#fff'), nevoa: cor('nevoa', h.nevoa), luz: cor('luz', h.luz[0]), hemi: cor('hemi', h.ceu[0]), sol: num('sol'), claro: num('claro'), estrelas: a.estrelas || c.estrelas }; pesa = Math.max(pesa, k);
+  };
   const tempo = () => {
     if (!pesa && !sujo) return; const h = HORAS[atual], c = pede, k = pesa; sujo = k > 0; pesa = 0; if (!k) { abobada.material.color.set('#fff'); atual = ''; anda.hora(Object.keys(HORAS).find((n) => HORAS[n] === h)); if (astros) astros.visible = false; return; }
     const mix = (de, ate) => cx.set(de).lerp(new T.Color(ate ?? de), k); abobada.material.color.copy(branco).lerp(new T.Color(c.ceu), k); cena.fog.color.copy(mix(h.nevoa, c.nevoa)); luz.color.copy(mix(h.luz[0], c.luz)); luz.intensity = h.luz[1] * (1 + ((c.sol ?? 1) - 1) * k); hemi.color.copy(mix(h.ceu[0], c.hemi)); hemi.intensity = h.ceu[2] * (1 + ((c.claro ?? 1) - 1) * k); nevoas.forEach((s, i) => s.material.color.copy(mix(h.bruma[i % 2 ? 0 : 1], c.nevoa)));
@@ -158,6 +167,7 @@ export function criarArena(cena) {
     if (astros) { astros.visible = !!c.estrelas; astros.material.opacity = 0.9 * k; }
   };
   /** Sombra mais simples, para celulares fracos. */
-  anda.leve = (sim) => { const n = sim ? 512 : 1024; if (luz.shadow.mapSize.x === n) return; luz.shadow.mapSize.set(n, n); luz.shadow.map?.dispose(); luz.shadow.map = null; };
+  anda.portas = vivo.portas; anda.vibra = vivo.vibra;
+  anda.leve = (sim) => { vivo.leve(sim); const n = sim ? 512 : 1024; if (luz.shadow.mapSize.x === n) return; luz.shadow.mapSize.set(n, n); luz.shadow.map?.dispose(); luz.shadow.map = null; };
   return anda;
 }

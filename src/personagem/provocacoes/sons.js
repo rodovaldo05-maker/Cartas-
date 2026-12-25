@@ -1,4 +1,4 @@
-// Os sons das provocações, todos sintetizados na hora. Cada um é uma pequena partitura: quando, que timbre, que altura.
+// Os sons das provocações e da abertura das lutas, todos sintetizados na hora. Cada um é uma pequena partitura: quando, que timbre, que altura.
 /** Voz com altura que muda no tempo. `f`: [[segundo, Hz]…]; `v`: [[segundo, volume]…]. */
 function voz(c, s, { f, v, forma = 'sawtooth', corta = 0, q = 0.7, treme = 0, passo = 0, ronca = 0, t0 = 0 }) {
   const t = c.currentTime + t0, fim = v[v.length - 1][0], o = c.createOscillator(), g = c.createGain(); o.type = forma; o.frequency.setValueAtTime(f[0][1], t); for (const [x, h] of f.slice(1)) o.frequency.exponentialRampToValueAtTime(h, t + x); g.gain.setValueAtTime(0.0001, t); for (const [x, h] of v) g.gain.linearRampToValueAtTime(Math.max(0.0001, h), t + x);
@@ -35,4 +35,10 @@ export const SONS_DE_CENA = {
   // um uivo comprido; e a alcateia que responde, cada um na sua altura
   uivo_longo(c, s) { uivo(c, s, 0, 1, 0.3, 1.5); }, alcateia(c, s) { [[0, 0.86, 0.17], [0.12, 1.12, 0.13], [0.24, 0.74, 0.16], [0.33, 1.28, 0.09], [0.45, 0.94, 0.12]].forEach(([t, h, v], i) => uivo(c, s, t, h, v, 1.25 + 0.1 * i)); },
   rosnado(c, s) { voz(c, s, { f: [[0, 74], [0.4, 92], [0.95, 58]], v: [[0.1, 0.5], [0.7, 0.42], [0.95, 0]], corta: 700, q: 4, ronca: 27 }); voz(c, s, { f: [[0, 111], [0.4, 138], [0.95, 88]], v: [[0.1, 0.26], [0.7, 0.2], [0.95, 0]], corta: 1500, q: 3, ronca: 33 }); sopro(c, s, { f: [700, 420], q: 1, v: [[0.1, 0.2], [0.7, 0.16], [0.95, 0]] }); },
+  // o portão: a tranca solta, a madeira pesada range e as folhas batem no fim do curso
+  portao(c, s) { sopro(c, s, { f: [1500, 700], q: 2, v: bate(0.6, 0.12) }); voz(c, s, { f: [[0, 46], [0.6, 62], [1.05, 40]], v: [[0.15, 0.3], [0.8, 0.24], [1.05, 0]], corta: 300, ronca: 19 }); voz(c, s, { t0: 0.06, f: [[0, 190], [0.4, 262], [0.85, 176]], v: [[0.1, 0.05], [0.6, 0.06], [0.85, 0]], corta: 1300, q: 7, ronca: 37 }); sopro(c, s, { t0: 0.1, f: [320, 210], q: 0.7, v: [[0.2, 0.34], [0.7, 0.26], [0.95, 0]] }); voz(c, s, { t0: 0.98, forma: 'sine', f: [[0, 118], [0.3, 38]], v: bate(0.8, 0.4) }); sopro(c, s, { t0: 0.98, f: [700, 260], q: 0.7, v: bate(0.5, 0.2) }); },
+  // a torcida: vozes de muitas alturas por cima de um chiado que sobe e desce
+  torcida(c, s) { for (const [f, v] of [[620, 0.66], [1150, 0.38], [2500, 0.1]]) sopro(c, s, { f: [f * 0.86, f * 1.08], q: 1.3, v: [[0.35, v], [0.9, v * 0.8], [1.9, 0]] }); N(12, () => { const h = 150 + Math.random() * 330, t0 = Math.random() * 0.4, d = 0.7 + Math.random() * 0.7; voz(c, s, { t0, f: [[0, h * 0.8], [d * 0.35, h * 1.12], [d, h * 0.84]], v: [[0.12, 0.045], [d * 0.6, 0.036], [d, 0]], corta: 1100, q: 2, treme: h * 0.02, passo: 6 }); }); },
+  // cada número da contagem: um tambor e um toque de metal
+  conta(c, s) { voz(c, s, { forma: 'sine', f: [[0, 168], [0.3, 54]], v: bate(0.85, 0.42) }); sopro(c, s, { f: [1300, 420], q: 0.8, v: bate(0.4, 0.1) }); voz(c, s, { forma: 'triangle', f: [[0, 587], [0.5, 585]], v: bate(0.16, 0.5) }); voz(c, s, { forma: 'sine', f: [[0, 1174], [0.4, 1171]], v: bate(0.07, 0.4) }); },
 };

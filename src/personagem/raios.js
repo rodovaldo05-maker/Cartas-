@@ -86,6 +86,8 @@ export function criarRaios({ cena, camera, nasce, veu, luz, estilhaca, pedras, c
     estatica(v, dir, alvo, cores) { for (let i = 0; i < 4; i++) raio(v, perto(osso(alvo, PARTES[i * 2 % PARTES.length]), 0.12), { cores, larg: 0.06, dur: 0.24, ramos: 1 }); anel(v, cores[0], 0.2, 1.8, 0.34); placa(v, dir, cores[1], 0.2, 1, 0.26); percorre(alvo, cores, 3); chispa(v, 14, [...cores, '#ffffff'], { f: 8, dir }); },
     /** O céu responde ao punho erguido. */
     raioDoCeu(v, cores) { escurece(0.4, 0.24); for (let i = 0; i < 2; i++) raio(V(v.x + acaso(-1.4, 1.4), v.y + 8, v.z + acaso(-1.4, 1.4)), v, { cores, larg: i ? 0.1 : 0.2, dur: 0.34, torto: 0.24, ramos: 4 }); clarao(v, cores[0], 1.8); clarao(v, '#ffffff', 0.8); anel(v, cores[1], 0.2, 1.7, 0.4); chispa(v, 26, [...cores, '#ffffff'], { f: 8, g: 8, t: 0.14, d: 0.7 }); anel(V(v.x, 0.05, v.z), cores[0], 0.4, 2.6, 0.5, { chao: true }); },
+    /** Raio de um ponto a outro, com galhos. */
+    relampago(a, b, cores) { raio(a, b, { cores, larg: 0.13, dur: 0.3, torto: 0.26, ramos: 2 }); },
     percorre,
   };
 }

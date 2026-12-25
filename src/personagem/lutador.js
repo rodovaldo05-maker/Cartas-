@@ -161,7 +161,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       if (vez(A.abre, 2)) { treme(0.3); const r = this.rival; if (r && this.distancia() < A.raio) r.assusta(A, r.p.clone().sub(this.p).setY(0).normalize()); }
     }
     /** Medo: larga o que não for golpe, se encolhe e, por uns segundos, anda mais devagar e bate mais fraco. */
-    assusta(A, dir) { if (this.morto || !this.b.raiz.visible) return; this.medo = A.dura; this.lento = A.lento; this.fraco = A.fraco; if (this.ocupado || !this.noChao) return; this.defende = false; this.b.fazer('gesto_susto'); this.vaidade = false; this.emp.addScaledVector(dir, 5); som('susto'); }
+    assusta(A, dir) { if (this.morto || !this.b.raiz.visible || jogo.abertura) return; this.medo = A.dura; this.lento = A.lento; this.fraco = A.fraco; if (this.ocupado || !this.noChao) return; this.defende = false; this.b.fazer('gesto_susto'); this.vaidade = false; this.emp.addScaledVector(dir, 5); som('susto'); }
 
     // ---------- levar golpe ----------
     /** `fisico`: soco ou chute, o que dá para aparar e o que a armadura do Bruto aguenta.
@@ -479,10 +479,17 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
 
     // ---------- um passo ----------
     /** Chega à arena do jeito dele, até o lugar em que está agora. O roteiro está em entradas.js. */
-    chega() { this.casa = this.p.clone(); this.chegada = { t: 0, n: 0, ...ENTRADAS[this.id] }; this.b.fazer('entrada'); this.b.trocou = 0; this.passoChegada(0); }
+    chega() { this.casa = this.p.clone(); const c = this.chegada = { t: this.b.acoes.entrada.comeca || 0, n: 0, v: 0, ...ENTRADAS[this.id] }; if (!c.vem) { this.b.fazer('entrada'); this.b.trocou = 0; } this.passoChegada(0); }
+    /** A entrada dele tem um caminho antes (andando ou só o rastro), que dá tempo de a câmera chegar. */
+    get vemAntes() { return !!ENTRADAS[this.id].vem; }
     passoChegada(dt) {
-      const c = this.chegada, b = this.b, f = dirDe(this.dir), [frente, alto, lado] = c.onde(c.t += dt); this.p.set(this.casa.x + f.x * frente + f.z * lado, alto, this.casa.z + f.z * frente - f.x * lado);
-      b.raiz.visible = c.t >= (c.some || 0); b.raiz.rotation.y = this.dir; b.luta = 1; b.atualizar(dt, { vel: 0, angulo: 0, noChao: true, vy: 0, vmax: 5.6, alvo: null, fundo: alto < -0.01 }); this.sombra(b.raiz.visible && alto > -1.6);
+      const c = this.chegada, b = this.b, f = dirDe(this.dir), pes = { angulo: 0, noChao: true, vy: 0, vmax: 5.6, alvo: null };
+      if (c.vem && c.v < c.vem.dura) { // o caminho da porta até o ponto em que a entrada começa: andando ou, sem `anda`, só pelo rastro
+        const w = c.vem; c.v += dt; const k = Math.min(1, c.v / w.dura); this.p.copy(this.casa).addScaledVector(f, w.de + ((w.ate || 0) - w.de) * k); b.raiz.visible = !!w.anda; b.raiz.rotation.y = this.dir; b.luta = 1; b.atualizar(dt, { ...pes, vel: w.anda ? ((w.ate || 0) - w.de) / w.dura : 0 }); this.sombra(b.raiz.visible); if (dt) w.sempre?.(this, k);
+        if (k < 1) return; b.fazer('entrada'); if (!w.anda) b.trocou = 0; dt = 0;
+      }
+      const [frente, alto, lado] = c.onde(c.t += dt); this.p.set(this.casa.x + f.x * frente + f.z * lado, alto, this.casa.z + f.z * frente - f.x * lado);
+      b.raiz.visible = c.t >= (c.some || 0); b.raiz.rotation.y = this.dir; b.luta = 1; b.atualizar(dt, { ...pes, vel: 0, fundo: alto < -0.01 }); this.sombra(b.raiz.visible && alto > -1.6);
       while (c.marcos[c.n]?.[0] <= c.t) c.marcos[c.n++][1](this); c.sempre?.(this, c.t, dt);
       if (c.t >= b.acoes.entrada.dur) { this.p.copy(this.casa); this.chegada = null; }
     }

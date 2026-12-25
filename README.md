@@ -216,6 +216,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **Lutar:** escolha do rival e do nível (Aprendiz, Guerreiro ou Mestre), melhor de três rounds.
 - **Torre:** nove andares de um round, cada um mais difícil: os outros oito corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
 - **Treino:** sequências para cumprir, botão **Ver**, rival parado, na defensiva ou lutando, e desafio de dano em 30 segundos.
+- **Abertura:** antes de cada luta e de cada andar da torre, a câmera mostra a arena de lado e do alto, da beira do ringue junto à arquibancada. As duas portas se abrem, cada lutador sai por uma com a entrada dele, os dois se encontram no meio e provocam ao mesmo tempo. Na contagem de três segundos a câmera desce para trás do seu lutador, as portas se fecham e as barras, o analógico e os botões aparecem um a um. Um toque ou qualquer tecla pula para a contagem; em Opções, **Entrada dos lutadores** desliga a cena.
 - **Música:** um tema para as telas e um para cada lutador; na luta toca o de quem está do outro lado e, no treino, o seu. Entra mais percussão quando alguém fica com menos de 35% da vida e no round que decide; abafa na pausa, no golpe final e durante uma provocação. Em Opções, **Música** e **Efeitos** têm volumes separados.
 - **Visual:** sete a onze conjuntos prontos por corpo e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
 - **Opções:** volume, hora do dia (pôr do sol, noite de lua, amanhecer), imagem leve, tamanho dos botões, controles para canhoto, vibração, tremor da tela e câmera lenta.
@@ -264,7 +265,10 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`, `trovao.js`, `sombra.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
 | `src/personagem/defesas.js` | a defesa de cada lutador: o que aparece ao erguer, segurar um golpe, aparar e quebrar |
 | `src/personagem/auras.js` | auras |
-| `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia |
+| `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia; mistura os climas quando dois provocam juntos |
+| `src/personagem/coliseu.js` | a arquibancada, a torcida, os dois portões e a luz que sai deles |
+| `src/personagem/abertura.js` | a cinemática de antes da luta: roteiro, planos de câmera e contagem |
+| `src/personagem/entradas.js` | como cada lutador sai pelo portão: caminho, marcas e efeitos |
 | `src/personagem/provocacoes/base.js` | o que as cenas de provocação têm em comum: escultura low-poly com contorno, réplica do corpo com esqueleto e roupa, partículas, céu, roteiro de sons e saída |
 | `src/personagem/provocacoes/*.js` | uma cena por lutador: `floresta`, `rochedo`, `pantano`, `falange`, `lancas`, `expresso`, `cortes`, `higanbana`, `alcateia`, `tempestade` e `vulto` |
 | `src/personagem/provocacoes/sons.js` | os sons das cenas, sintetizados na hora: madeira, aço, locomotiva, uivo, brado |
