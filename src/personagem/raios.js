@@ -2,7 +2,7 @@
 import * as T from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), CIMA = V(0, 1, 0), limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), acaso = (a, b) => a + Math.random() * (b - a);
-const NEGRO = new T.Color('#050816');
+const NEGRO = new T.Color('#050816'), TELA = new T.PlaneGeometry(2, 2);
 
 /** Coluna em pé, torta e facetada, de um metro de altura: os anéis se desencontram como num raio. */
 const COLUNA = (() => {
@@ -32,10 +32,13 @@ export function criarRaios({ cena, camera, nasce, veu, luz, estilhaca, pedras, c
     };
     let rel = 0; gera(); return nasce(m, dur, (k, dt) => { rel += dt; if (rel > 0.045) { rel = 0; gera(); } m.material.opacity = k < 0.6 ? 1 : (1 - k) / 0.4; });
   }
-  /** Contraste: a tela escurece por um instante e só o raio continua claro. */
+  /** O corpo do pilar: miolo negro, duas bordas e o clarão por fora. */
+  const camadas = (cores) => [[new T.MeshBasicMaterial({ vertexColors: true, fog: false }), 1, 2], [new T.MeshBasicMaterial({ color: cores[0], side: T.BackSide, fog: false }), 1.24, 1], [new T.MeshBasicMaterial({ color: cores[1], side: T.BackSide, fog: false }), 1.36, 0], [luz({ color: cores[0], side: T.BackSide, opacity: 0.4 }), 1.9, 4]].map(([mat, k, ordem]) => { const m = new T.Mesh(COLUNA, mat); m.userData.k = k; m.renderOrder = ordem; m.frustumCulled = false; return m; });
+  const noite = () => new T.Mesh(TELA, new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { uK: { value: 0 } }, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform float uK;void main(){gl_FragColor=vec4(.016,.024,.102,uK);}' }));
+  /** Contraste: a tela escurece por um instante e só o raio continua claro. Cobre a vista inteira de qualquer câmera, sem depender de onde ela está: na tela dividida, as duas metades. */
   function escurece(forca = 0.5, dur = 0.2) {
-    const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#04061a', transparent: true, depthTest: false, depthWrite: false, fog: false })); m.userData.proprio = true; m.renderOrder = 3; m.frustumCulled = false;
-    nasce(m, dur, (k) => { const D = Math.max(0.5, camera.near * 2), h = 2.4 * D * Math.tan(camera.fov * Math.PI / 360); m.position.copy(camera.position).addScaledVector(camera.getWorldDirection(p), D); m.quaternion.copy(camera.quaternion); m.scale.set(h * camera.aspect * 1.6, h * 1.3, 1); m.material.opacity = forca * (k < 0.25 ? 1 : ((1 - k) / 0.75) ** 1.5); });
+    const m = noite(); m.renderOrder = 3; m.frustumCulled = false;
+    nasce(m, dur, (k) => { m.material.uniforms.uK.value = forca * (k < 0.25 ? 1 : ((1 - k) / 0.75) ** 1.5); });
   }
   const perto = (v, r) => V().copy(v).add(V().randomDirection().multiplyScalar(r)), osso = (b, n) => { const v = V(); b.osso(n, v); return v; };
   /** Do cotovelo ao punho, um pouco para fora: por cima das folhas da manopla. */
@@ -46,7 +49,7 @@ export function criarRaios({ cena, camera, nasce, veu, luz, estilhaca, pedras, c
   const chispa = (v, n, cores, op) => estilhaca(v, n, cores, { f: 5, g: 3, t: 0.1, d: 0.34, alonga: 2, ...op });
 
   return {
-    raio, escurece,
+    raio, escurece, /** Uma peça de cada tipo que só este arquivo usa, para `prepara` (efeitos.js). */ amostraRaio: () => [noite(), ...camadas(['#fff', '#fff'])],
     /** Faísca solta: antebraços sempre que houver carga; crista e caveira quando estiver cheio. */
     faisca(b, cores, k) {
       const s = Math.random(), l = Math.random() < 0.5 ? 'Left' : 'Right'; if (k > 0.9 && s < 0.28) { const a = osso(b, 'Head').add(V(0, 0.2, 0)); raio(a, perto(a, 0.3).add(V(0, 0.16, 0)), { cores, larg: 0.032, dur: 0.13 }); return; }
@@ -70,7 +73,7 @@ export function criarRaios({ cena, camera, nasce, veu, luz, estilhaca, pedras, c
     },
     /** O pilar: raio negro que sobe do punho, com galhos pelo piso em todas as direções. */
     pilar(p0, R, cores, cheio) {
-      const o2 = new T.Group(), alto = 11, r0 = cheio ? 0.5 : 0.4, hulls = [[new T.MeshBasicMaterial({ vertexColors: true, fog: false }), 1, 2], [new T.MeshBasicMaterial({ color: cores[0], side: T.BackSide, fog: false }), 1.24, 1], [new T.MeshBasicMaterial({ color: cores[1], side: T.BackSide, fog: false }), 1.36, 0], [luz({ color: cores[0], side: T.BackSide, opacity: 0.4 }), 1.9, 4]].map(([mat, k, ordem]) => { const m = new T.Mesh(COLUNA, mat); m.userData.k = k; m.renderOrder = ordem; m.frustumCulled = false; o2.add(m); return m; });
+      const o2 = new T.Group(), alto = 11, r0 = cheio ? 0.5 : 0.4, hulls = camadas(cores); o2.add(...hulls);
       o2.position.set(p0.x, 0, p0.z); let troca = 0; const dur = cheio ? 0.85 : 0.72; nasce(o2, dur, (k, dt) => { troca -= dt; if (troca <= 0) { troca = 0.05; o2.rotation.y = Math.random() * 6.283; o2.userData.r = acaso(0.86, 1.14); } const sobe = limita(k / 0.12), some = k < 0.55 ? 1 : ((1 - k) / 0.45) ** 1.6; for (const m of hulls) { const r = r0 * m.userData.k * o2.userData.r * (0.25 + 0.75 * some) * (m.userData.k > 1.5 ? some : 1); m.scale.set(r, alto * sobe, r); } hulls[3].material.opacity = 0.4 * some; o2.visible = k < 0.97; });
       escurece(cheio ? 0.62 : 0.52, 0.26); clarao(V(p0.x, 0.9, p0.z), cores[0], 2.6); clarao(V(p0.x, 0.5, p0.z), '#ffffff', 1.3);
       for (let i = 0; i < (cheio ? 6 : 4); i++) { const a = Math.random() * 6.283, r = acaso(0.5, 1); raio(V(p0.x + Math.cos(a) * r, alto * 0.8, p0.z + Math.sin(a) * r), V(p0.x + Math.cos(a) * r * 0.5, 0.05, p0.z + Math.sin(a) * r * 0.5), { cores, larg: 0.12, dur: acaso(0.3, 0.6), torto: 0.26, ramos: 2 }); }

@@ -46,7 +46,7 @@ if (!recordes.escala) { for (const id in recordes.relogio) recordes.relogio[id] 
 const render = new T.WebGLRenderer({ canvas: $('#jogo'), antialias: true, powerPreference: 'high-performance' }); render.localClippingEnabled = true;
 render.shadowMap.enabled = true; render.shadowMap.type = T.PCFShadowMap;
 const cena = new T.Scene(), camera = new T.PerspectiveCamera(50, 1, 0.1, 400), camera2 = new T.PerspectiveCamera(50, 1, 0.1, 400); // a segunda só na tela dividida, para o jogador 2
-const luzes = criarArena(cena), fx = criarEfeitos(cena, camera); fx.som = som; fx.clima = luzes.clima;
+const luzes = criarArena(cena), fx = criarEfeitos(cena, camera, render); fx.som = som; fx.clima = luzes.clima;
 function medir() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return;
   render.setPixelRatio(Math.min(devicePixelRatio, opcoes.leve ? 1 : 1.75)); render.setSize(w, h, false);
@@ -317,7 +317,7 @@ function iniciar(t, n = 0) {
   ligaSom(); if (corpo.classList.contains('toque')) { try { document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch { /* sem tela cheia */ } }
   tipo = t; andar = n; dupla = t === 'dupla'; treino = jogo.treino = t === 'treino'; alvoPts = t === 'torre' ? 1 : 2; const a = t === 'torre' ? andares(escolha.eu)[n] : { id: escolha.rival, visual: NATUREZAS[escolha.rival].rival }; rival.vira(a.id, a.visual); rival.apelido = a.nome;
   ia.nivel = t === 'torre' ? nivelDoAndar(n) : NIVEIS[opcoes.nivel]; jogo.dano = dupla ? 1 : ia.nivel.dano * (treino ? 1 : TEMPERAMENTO[a.id][2]); round = 1; heroi.pts = rival.pts = 0; conta = { dano: 0, maior: 0, maior2: 0, aparos: 0, tempo: 0 }; corrida = null; heroi.b.raiz.visible = rival.b.raiz.visible = true; if (treino) { treinoOp.rival = 'parado'; telas.provas(); }
-  if (treino || !opcoes.entrada) comecarRound(); else abreLuta();
+  fx.prepara(); if (treino || !opcoes.entrada) comecarRound(); else abreLuta();
 }
 function abrirMenu(txt) {
   dupla = false; serie = [0, 0]; treino = jogo.treino = false; ensaio = corrida = null; fila = []; fx.limpa(); jogo.parada = jogo.tremor = 0; rival.vira(escolha.rival, NATUREZAS[escolha.rival].rival); rival.apelido = null; Object.assign(palco, { roda: 0, vroda: 0, gira: false, y: 1.35, z: 1, alvo: null }); modo('menu'); noPalco(heroi);

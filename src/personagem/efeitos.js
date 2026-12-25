@@ -10,11 +10,11 @@ import { criarFogo } from './fogo.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
 export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753', acido: '#b9cc34', bile: '#e6f27c', lodo: '#66771d', vapor: '#f3e2c2', ambar: '#ffb648', brasa: '#ff8a2a', prata: '#e9edf4', carmesim: '#e0303c', sangue: '#8f1822', aco: '#7fb2ea', eter: '#a94cff', magenta: '#ff52e0', abismo: '#3b2466', nucleo: '#48e6ec', cobalto: '#2f6bff', raio: '#a9d4ff', negro: '#070b1c' };
-const luz = (op) => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, ...op });
+const luz = (op) => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, blending: T.AdditiveBlending, fog: false, ...op });
 
 const veu = (op) => luz({ blending: T.NormalBlending, ...op }); // translúcido chapado: mantém o laranja também sobre fundo claro
 
-export function criarEfeitos(cena, camera) {
+export function criarEfeitos(cena, camera, render) {
   const vivos = [], q = new T.Quaternion(), m4 = new T.Matrix4(), esc = V(), c = new T.Color(), Y = V(0, 1, 0);
 
   // ---------- estilhaços: triângulos, lascas tetraédricas de pedra e centelhas retangulares de metal ----------
@@ -43,7 +43,7 @@ export function criarEfeitos(cena, camera) {
       },
     };
   }
-  const caco = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0, 1, 0, 0.3, -0.25, 0, -0.22, -0.55, 0], 3)), chapado = (op = {}) => new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, fog: false, ...op });
+  const caco = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0, 1, 0, 0.3, -0.25, 0, -0.22, -0.55, 0], 3)), chapado = (op = {}) => new T.MeshBasicMaterial({ side: T.DoubleSide, forceSinglePass: true, transparent: true, opacity: 0.95, depthWrite: false, fog: false, ...op });
   /** Sólido facetado com um tom por face, para ler o volume sem luz. */
   const facetas = (g, tons = [1.12, 0.8, 0.58]) => { if (g.index) g = g.toNonIndexed(); const P = g.attributes.position, C = new Float32Array(P.count * 3), a = V(), b = V(), d = V(); for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); d.fromBufferAttribute(P, i + 2).sub(a); const y = b.cross(d).normalize().y, t = tons[y > 0.3 ? 0 : y > -0.4 ? 1 : 2] * (0.93 + (i % 9) * 0.018); C.fill(t, i * 3, i * 3 + 9); } g.setAttribute('color', new T.BufferAttribute(C, 3)); return g; };
   const cacos = reserva(caco, 320, chapado()), pedras = reserva(facetas(new T.TetrahedronGeometry(0.8, 0)), 110, chapado({ vertexColors: true, opacity: 1, depthWrite: true })), centelhas = reserva(new T.PlaneGeometry(0.34, 1), 90, chapado()), octas = reserva(facetas(new T.OctahedronGeometry(1, 0), [1.5, 0.95, 0.6]), 90, chapado({ vertexColors: true, opacity: 1, depthWrite: true })), estilhaca = cacos.solta;
@@ -75,7 +75,9 @@ export function criarEfeitos(cena, camera) {
 
   // ---------- peças que nascem, animam e somem ----------
   /** `anda(k, dt)` recebe k de 0 a 1. */
-  const descarta = (r) => { cena.remove(r); r.traverse((o) => { o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); };
+  // O último material de cada tipo fica guardado: sem nenhum, o programa dele some da placa de vídeo e o próximo golpe trava o jogo para montar outro igual.
+  const unico = (m) => [...render.properties.get(m).programs?.values() ?? []].some((p) => p.usedTimes < 2);
+  const descarta = (r) => { cena.remove(r); r.traverse((o) => { if (o.material && !unico(o.material)) o.material.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); };
   const nasce = (o, dur, anda, fim) => { cena.add(o); vivos.push({ o, t: 0, dur, anda, fim }); anda(0, 0); return o; };
   const HEX = new T.RingGeometry(0.86, 1, 6, 1), HEXF = new T.RingGeometry(0.95, 1, 6, 1), HEXC = new T.CircleGeometry(1, 6), OITO = new T.RingGeometry(0.8, 1, 8, 1);
   /** Anel de impacto poligonal, de frente para a câmera ou deitado no chão. */
@@ -507,6 +509,14 @@ export function criarEfeitos(cena, camera) {
   Object.assign(fx, criarRaios({ cena, camera, nasce, veu, luz, estilhaca, pedras: pedras.solta, clarao, anel, racha, placa: fx.placa })); // o raio negro do Trovão
   Object.assign(fx, criarSombras({ cena, camera, nasce, veu, luz, estilhaca, octas: octas.solta, pedras: pedras.solta, clarao, anel, escurece: fx.escurece })); // o manto do Guerreiro das Sombras
   Object.assign(fx, criarFogo({ cena, camera, nasce, veu, luz, estilhaca, pedras: pedras.solta, vapor, clarao, anel, racha, cratera: fx.cratera, fantasma: fx.fantasma, escurece: fx.escurece })); // o fogo do Guerreiro das Chamas
+  /** Manda a placa de vídeo montar já, enquanto os lutadores entram, os programas que só apareceriam no primeiro golpe de cada tipo: no meio da luta isso trava o jogo por um instante. Vale para a sessão inteira. */
+  let pronto = false; fx.prepara = () => {
+    if (pronto) return; pronto = true; const g = new T.Group(), pinta = (o, n) => o.clone().setAttribute('color', new T.Float32BufferAttribute(new Float32Array(o.attributes.position.count * n), n));
+    const cheio = new T.OctahedronGeometry(1, 0), tinta = pinta(caco, 3), avesso = () => new T.MeshBasicMaterial({ side: T.BackSide, fog: false }), vivo = { vertexColors: true };
+    for (const [o, m] of [[caco, luz()], [tinta, luz()], [HEX, luz()], [tinta, luz(vivo)], [pinta(caco, 4), luz(vivo)]]) g.add(new T.Mesh(o, m));
+    for (const [o, m] of [[caco, luz()], [caco, luz({ side: T.FrontSide })], [tinta, luz()], [HEX, luz()], [tinta, luz(vivo)], [tinta, luz({ side: T.BackSide })], [cheio, avesso()], [cheio, new T.MeshToonMaterial()], [pinta(cheio, 3), avesso()], [pinta(cheio, 3), new T.MeshToonMaterial({ ...vivo, side: T.DoubleSide })]]) g.add(new T.InstancedMesh(o, m, 1));
+    g.add(...fx.amostraRaio(), ...fx.amostraFogo()); render.compile(g, camera, cena);
+  };
   fx.defesa = criarDefesas(fx, COR); // a defesa própria de cada lutador: escudo de magia, corpo ou arma
   fx.provoca = criarCena({ cena, vivos, fx: Object.assign(Object.create(fx), { camera, veu, luz, anel, clarao, estilhaca, racha, petalas, vapor, centelhas: centelhas.solta, octas: octas.solta, pedras: pedras.solta }), ceu: (c, k) => fx.clima?.(c, k) }); // as provocações: uma cena por lutador
   return fx;

@@ -48,7 +48,7 @@ const RAIZES = (() => {
 })();
 
 export function criarDefesas(fx, COR) {
-  const p = V(), q = V(), r = V(), MADEIRA = ['#6a5140', '#8a6a4c', '#4c392e'], FOLHAS = ['#8fbf4f', '#6f9a45'], LODOS = [COR.acido, COR.bile, COR.lodo], luz = (op) => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, ...op });
+  const p = V(), q = V(), r = V(), MADEIRA = ['#6a5140', '#8a6a4c', '#4c392e'], FOLHAS = ['#8fbf4f', '#6f9a45'], LODOS = [COR.acido, COR.bile, COR.lodo], luz = (op) => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, blending: T.AdditiveBlending, fog: false, ...op });
 
   /** Magia do Cerne. */
   function raizes(b) {

@@ -359,7 +359,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/labaredas.js` | as línguas de fogo da cabeça, dos braços e das mãos do Chamas: nascem na raiz, sobem, dançam e se soltam |
 | `src/personagem/fogo.js`, `fogareu.js`, `brasa.js` | os efeitos do Chamas (labaredas, lava, gêiser, cinzas, calor no ar, canhão), as bolas, jorros e feixes de fogo, e as cores do fogo, que seguem a cor da energia |
 | `src/personagem/sombras.js` | névoa negra, cristais, rachaduras, tentáculos, a troca de arma e o Arsenal do Abismo |
-| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato |
+| `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato; monta os programas de vídeo dos efeitos enquanto os lutadores entram e guarda um de cada, para nenhum golpe travar o jogo |
 | `src/personagem/main.js` | cena, comandos, rival, partida, torre, treino e câmera |
 | `src/personagem/telas.js`, `index.html`, `style.css` | telas, HUD e guarda-roupa |
 

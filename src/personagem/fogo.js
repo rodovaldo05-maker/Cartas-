@@ -44,10 +44,13 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
   // ---------- calor no ar ----------
   /** Onda de calor: a imagem atrás dela treme, como em cima de uma fogueira. Copia a tela pronta para uma textura e a desenha de novo fora do lugar. */
   const tela = new T.FramebufferTexture(4, 4); tela.minFilter = tela.magFilter = T.LinearFilter; let larg = 4, alt = 4; const tam = new T.Vector2(), QUAD = new T.PlaneGeometry(1, 1, 1, 12).translate(0, 0.5, 0);
-  function calor(dur, forca, onde) {
+  const miragem = () => {
     const m = new T.Mesh(QUAD, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uTela: { value: tela }, uTam: { value: tam }, uT: { value: 0 }, uF: { value: 0 }, uOk: { value: 0 } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: 'uniform sampler2D uTela;uniform vec2 uTam;uniform float uT,uF,uOk;varying vec2 vU;void main(){vec2 s=gl_FragCoord.xy/uTam;float b=smoothstep(0.,.18,vU.x)*smoothstep(1.,.82,vU.x)*smoothstep(0.,.12,vU.y)*smoothstep(1.,.6,vU.y);float a=sin(vU.y*34.-uT*17.)+.6*sin(vU.y*61.+vU.x*13.-uT*29.)+.5*sin(vU.x*27.+uT*11.);vec2 o=vec2(a,.5*a)*.0062*uF*b;gl_FragColor=vec4(texture2D(uTela,s+o).rgb*(1.+.05*b*uF),b*uOk);}' }));
-    m.frustumCulled = false; m.renderOrder = 50; m.onBeforeRender = (r) => { r.getDrawingBufferSize(tam); const na = !r.getRenderTarget(); m.material.uniforms.uOk.value = na ? 1 : 0; if (!na) return; if (larg !== tam.x || alt !== tam.y) { larg = tam.x; alt = tam.y; tela.dispose(); tela.image.width = larg; tela.image.height = alt; } r.copyFramebufferToTexture(tela); };
+    m.frustumCulled = false; m.renderOrder = 50; m.onBeforeRender = (r) => { r.getDrawingBufferSize(tam); const na = !r.getRenderTarget(); m.material.uniforms.uOk.value = na ? 1 : 0; if (!na) return; if (larg !== tam.x || alt !== tam.y) { larg = tam.x; alt = tam.y; tela.dispose(); tela.image.width = larg; tela.image.height = alt; } r.copyFramebufferToTexture(tela); }; return m;
+  };
+  function calor(dur, forca, onde) {
+    const m = miragem();
     return nasce(m, dur, (k, dt) => { m.material.uniforms.uT.value += dt; m.material.uniforms.uF.value = forca * Math.min(1, k * 8, (1 - k) * 4); onde(m, k); });
   }
 
@@ -90,6 +93,8 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
     tinge(l) { A = paleta(donoDoFogo(l)?.b.visual.energia); }, tinta: (hex) => A.q(hex),
     chama, brasas, cinzas, fumaca, lava, geiser, explode, calor, correntes, colunaDeFogo, riscoDeFogo: risco, passoFogo: passo,
     /** Apaga todas as labaredas de uma vez (troca de tela). */
+    /** Uma peça de cada tipo que só este arquivo usa, para `prepara` (efeitos.js). */
+    amostraFogo() { const elo = new T.InstancedMesh(ELO, new T.MeshBasicMaterial({ vertexColors: true, fog: false }), 1); elo.setColorAt(0, cor); return [bolaDeFogo(1).g, jorroDeLava().g, solVivo().g, feixeDeFogo().g, miragem(), elo]; },
     apagaFogo() { for (const e of L) e.vida = Math.min(e.vida, 0.001); passo(0.01); },
     /** Impacto comum dele: labaredas na direção do golpe e gotas de lava. */
     impactoDeFogo(o, dir, forte) { chama(o, forte ? 12 : 6, { f: forte ? 4.4 : 3.2, dir: dir.clone().multiplyScalar(0.8), abre: 0.8, t: forte ? 0.22 : 0.16, d: 0.36, atrito: 4.5 }); lava(o, forte ? 5 : 2, { f: 4, dir, t: 0.07, cima: 1 }); if (forte) fumaca(o, 2, { r: 0.13, dir }); },

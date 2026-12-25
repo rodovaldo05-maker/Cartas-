@@ -29,5 +29,5 @@ export class Aura {
     this.k += ((lut.morto ? 0 : 1) - this.k) * Math.min(1, dt * 4); m.position.copy(lut.p); m.scale.setScalar(Math.max(0.001, this.k));
     for (let i = 0; i < tipo.n; i++) { tipo.poe(this.o, i, this.t, lut.nat.raio * 0.62 + 0.24); this.o.updateMatrix(); m.setMatrixAt(i, this.o.matrix); } m.instanceMatrix.needsUpdate = true;
   }
-  faz(tipo) { const m = new T.InstancedMesh(tipo.geo(), new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, opacity: tipo.opaca || 0.92, fog: false, depthWrite: false }), tipo.n); m.frustumCulled = false; m.renderOrder = 3; this.cena.add(m); return m; }
+  faz(tipo) { const m = new T.InstancedMesh(tipo.geo(), new T.MeshBasicMaterial({ side: T.DoubleSide, forceSinglePass: true, transparent: true, opacity: tipo.opaca || 0.92, fog: false, depthWrite: false }), tipo.n); m.frustumCulled = false; m.renderOrder = 3; this.cena.add(m); return m; }
 }
