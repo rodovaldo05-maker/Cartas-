@@ -321,14 +321,14 @@ export const NATUREZAS = {
     acoes: criarAcoes(trovao_, KITS.trovao),
     conjuntos: {
       Trovão: trovao(),
-      Tempestade: trovao({ pele: '#3c4250', rosto: '#7d8798', junta: '#262a33', energia: '#7ac8ff', pano: '#1c2a4a' }),
-      Bronze: trovao({ pele: '#4a4038', rosto: '#9a7244', junta: '#33281f', energia: '#ffb648', pano: '#5a2a1c' }),
-      Abismo: trovao({ pele: '#2a2833', rosto: '#453f58', junta: '#1e1b26', energia: '#a45cff', pano: '#33205a', aura: ['brasas'] }),
-      Marfim: trovao({ pele: '#a49f95', rosto: '#8d8778', junta: '#4a4038', energia: '#5fd0ff', pano: '#2f5d86', acabamento: 'polido' }),
-      Carrasco: trovao({ pele: '#33343a', rosto: '#5a3a3a', junta: '#241f1f', energia: '#ff4a4a', pano: '#5c1a20', provoca: 'pescoco' }),
-      Jade: trovao({ pele: '#46534e', rosto: '#6f8a72', junta: '#2a302c', energia: '#5cffb0', pano: '#1f4a3a' }),
+      Tempestade: trovao({ pele: '#3c4250', rosto: '#7d8798', junta: '#262a33', energia: '#7ac8ff', pano: '#1c2a4a', crina: ['coriscos'], ombreira: ['bobina'], capa: ['condutores'], joelheiras: ['esporoes'], aura: ['raios'] }),
+      Bronze: trovao({ pele: '#4a4038', rosto: '#9a7244', junta: '#33281f', energia: '#ffb648', pano: '#5a2a1c', crina: ['touro'], capa: ['martelo'], cinturao: ['campeao'], tabardo: ['couro'] }),
+      Abismo: trovao({ pele: '#2a2833', rosto: '#453f58', junta: '#1e1b26', energia: '#a45cff', pano: '#33205a', crina: ['coriscos'], ombreira: ['laminas'], placas: ['escamas'], joelheiras: ['esporoes'], aura: ['brasas'] }),
+      Marfim: trovao({ pele: '#a49f95', rosto: '#8d8778', junta: '#4a4038', energia: '#5fd0ff', pano: '#2f5d86', acabamento: 'polido', crina: ['coroa', '#b08a4c'], ombreira: ['pele'], capa: ['peles'], cinturao: ['campeao'] }),
+      Carrasco: trovao({ pele: '#33343a', rosto: '#5a3a3a', junta: '#241f1f', energia: '#ff4a4a', pano: '#5c1a20', crina: ['touro', '#4a3f3c'], ombreira: ['laminas'], cinturao: ['correntes'], tabardo: ['couro'], joelheiras: ['caveiras'], provoca: 'pescoco' }),
+      Jade: trovao({ pele: '#46534e', rosto: '#6f8a72', junta: '#2a302c', energia: '#5cffb0', pano: '#1f4a3a', crina: ['rabo', '#1f4a3a'], capa: ['tambores'], tabardo: ['faixa'], placas: ['escamas'] }),
     },
-    rival: { ...trovao({ pele: '#584038', rosto: '#7d5a40', junta: '#33262a', energia: '#ff9a3a', pano: '#6a2a1a', provoca: 'peito' }), contra: QUENTE },
+    rival: { ...trovao({ pele: '#584038', rosto: '#7d5a40', junta: '#33262a', energia: '#ff9a3a', pano: '#6a2a1a', crina: ['touro'], ombreira: ['pele', '#5a4236'], cinturao: ['correntes'], provoca: 'peito' }), contra: QUENTE },
     abas: { pele: 'Aço', rosto: 'Bordas', junta: 'Couro', energia: 'Raio', pano: 'Pano', carne: 'Pele', crina: 'Crista', ombreira: 'Ombreira', capa: 'Capa', tabardo: 'Tabardo', cinturao: 'Cinto', placas: 'Tassetas', joelheiras: 'Joelhos' },
     paletas: {
       pele: ['#505967', '#3c4250', '#2a2833', '#4a4038', '#a49f95', '#33343a', '#46534e', '#584038'], rosto: ['#566070', '#7d8798', '#9a7244', '#453f58', '#8d8778', '#5a3a3a', '#6f8a72', '#33353c'], junta: ['#312f2f', '#262a33', '#33281f', '#4a4038', '#241f1f', '#2a302c'],
@@ -353,16 +353,17 @@ export const NATUREZAS = {
     terror: { nome: 'Ceifador do Véu', figura: 'ceifador', sons: ['nevoa', 'subgrave'], crava: 0.42, cresce: 0.6, abre: 1.6, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'sombra', velocidade: 1.18, alcance: 0, guarda: { com: 'veu', reduz: 0.944, sobe: 6, aparo: 6, folga: 11, cor: COR.eter, rende: 10 }, esquiva: { quadros: 17, dist: 4.2, livre: 11, efeito: 'veu' }, agarra: 'veu', braco: 0.5, // `rende`: energia que o aparo devolve
     acoes: Object.assign(criarAcoes(sombra_, KITS.sombra), { posturas: [null, criarAcoes(sombraEspada_, KITS.sombra_espada), criarAcoes(sombraMachado_, KITS.sombra_machado)] }),
+    fixos: ['capuz', 'espada', 'escudo', 'machado'], // o capuz carrega os adornos da cabeça, e as armas são moldadas por ele: dá para trocar a forma e a cor, não para tirar
     conjuntos: {
       Sombra: sombra(),
-      Obsidiana: sombra({ pele: '#23262e', rosto: '#4d5566', junta: '#1c1e26', energia: '#7a5cff', pano: '#15171f', carne: '#8f9db4', acabamento: 'polido' }),
-      Marfim: sombra({ pele: '#a29c92', rosto: '#7d7466', junta: '#4a443c', energia: '#ffb648', pano: '#6b5a48', carne: '#f2ead8' }),
-      Carmesim: sombra({ pele: '#3a2a30', rosto: '#8f7076', junta: '#241a1f', energia: '#ff3f5a', pano: '#4a1420', carne: '#f0d8d4' }),
-      Abissal: sombra({ pele: '#24404a', rosto: '#7fa0a6', junta: '#18272e', energia: '#3fe6d0', pano: '#123038', carne: '#c8f0ea' }),
-      Ouro: sombra({ pele: '#3b352c', rosto: '#b8924e', junta: '#29231c', energia: '#ffd24a', pano: '#2a2418', carne: '#f4dfae' }),
-      Espectro: sombra({ pele: '#5a6580', rosto: '#b4c0d8', junta: '#3a4258', energia: '#7ac8ff', pano: '#3a4766', carne: '#eaf4ff', acabamento: 'perolado' }),
+      Obsidiana: sombra({ pele: '#23262e', rosto: '#4d5566', junta: '#1c1e26', energia: '#7a5cff', pano: '#15171f', carne: '#8f9db4', acabamento: 'polido', topo: ['aureola'], dorso: ['laminas'], ombreiras: ['cristais'], cinturao: ['lanterna'], espada: ['estilhaco'], escudo: ['esquife'], machado: ['cristal'], aura: ['estilhacos'] }),
+      Marfim: sombra({ pele: '#a29c92', rosto: '#7d7466', junta: '#4a443c', energia: '#ffb648', pano: '#6b5a48', carne: '#f2ead8', topo: ['coroa', '#b08a4c'], flanco: ['correntes', '#b08a4c'], ombreiras: ['cranios', '#b08a4c'], cinturao: ['caveira'], joelheiras: ['cranio'], machado: ['foice'], provoca: 'peito' }),
+      Carmesim: sombra({ pele: '#3a2a30', rosto: '#8f7076', junta: '#241a1f', energia: '#ff3f5a', pano: '#4a1420', carne: '#f0d8d4', topo: ['chifres'], dorso: ['foices'], cinturao: ['caveira'], tabardo: ['tiras'], joelheiras: ['laminas'], espada: ['lua'], machado: ['foice'], aura: ['brasas'] }),
+      Abissal: sombra({ pele: '#24404a', rosto: '#7fa0a6', junta: '#18272e', energia: '#3fe6d0', pano: '#123038', carne: '#c8f0ea', topo: ['veuPrata'], cinturao: ['lanterna'], tabardo: ['tiras'], ombreiras: ['cristais'], escudo: ['eclipse'], espada: ['lua'], aura: ['raios'] }),
+      Ouro: sombra({ pele: '#3b352c', rosto: '#b8924e', junta: '#29231c', energia: '#ffd24a', pano: '#2a2418', carne: '#f4dfae', topo: ['coroa'], dorso: ['manto'], escudo: ['eclipse'], joelheiras: ['laminas'], tabardo: ['penduricalhos', '#8a6a34'], acabamento: 'polido', vitoria: 'bracos' }),
+      Espectro: sombra({ pele: '#5a6580', rosto: '#b4c0d8', junta: '#3a4258', energia: '#7ac8ff', pano: '#3a4766', carne: '#eaf4ff', acabamento: 'perolado', dorso: ['asas'], topo: ['veuPrata'], espada: ['estilhaco'], machado: ['cristal'], escudo: ['eclipse'], tabardo: ['penduricalhos'], aura: ['runas'] }),
     },
-    rival: { ...sombra({ pele: '#4a3834', rosto: '#a07a54', junta: '#2c2220', energia: '#ff8a3a', pano: '#4a2018', carne: '#f0dcc0' }), contra: QUENTE },
+    rival: { ...sombra({ pele: '#4a3834', rosto: '#a07a54', junta: '#2c2220', energia: '#ff8a3a', pano: '#4a2018', carne: '#f0dcc0', ombreiras: ['penas'], flanco: ['corvo'], cinturao: ['caveira'], tabardo: ['penduricalhos'], machado: ['foice'] }), contra: QUENTE },
     abas: { pele: 'Aço', rosto: 'Bordas', junta: 'Couro', energia: 'Sombra', pano: 'Pano', carne: 'Máscara', capuz: 'Capuz', ombreiras: 'Ombreiras', tabardo: 'Tabardo', saiote: 'Saiote', cinturao: 'Cinto', placas: 'Tassetas', joelheiras: 'Joelhos', espada: 'Espada', escudo: 'Escudo', machado: 'Machado' },
     paletas: {
       pele: ['#343d4b', '#23262e', '#3a2a30', '#24404a', '#3b352c', '#5a6580', '#a29c92', '#4a3834'], rosto: ['#8494a8', '#4d5566', '#b8924e', '#8f7076', '#7fa0a6', '#b4c0d8', '#a07a54', '#7d7466'], junta: ['#282c37', '#1c1e26', '#241a1f', '#18272e', '#29231c', '#4a443c'],

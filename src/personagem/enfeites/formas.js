@@ -10,7 +10,7 @@ export const lados = (f) => { f(1, 'Left'); f(-1, 'Right'); };
 /** Sorteio que dá sempre o mesmo resultado para a mesma semente. */
 export const sorte = (s) => { let q = s * 7919 + 13; return () => (q = (q * 16807) % 2147483647) / 2147483647; };
 /** Duas direções perpendiculares a `d`. */
-export function eixos(d, perto = Math.abs(d.y) > 0.9 ? Z : Y) { const w = d.clone().normalize(), u = perto.clone().addScaledVector(w, -perto.dot(w)).normalize(); return [u, w.clone().cross(u), w]; }
+export function eixos(d, perto = Math.abs(d.y) > 0.9 * d.length() ? Z : Y) { const w = d.clone().normalize(), u = perto.clone().addScaledVector(w, -perto.dot(w)).normalize(); return [u, w.clone().cross(u), w]; }
 export const veio = (g, o, d, e) => { g.userData.veio = { o, d: d.clone().normalize(), e }; return g; };
 
 const VIRA = new T.Quaternion();

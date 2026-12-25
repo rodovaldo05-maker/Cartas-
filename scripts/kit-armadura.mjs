@@ -1,4 +1,4 @@
-// Ferramentas de armadura: chapas com moldura, frisos, cravos, mechas e fitas que acompanham o corpo. Usado por corpo-imperial.mjs, corpo-lord.mjs e corpo-trovao.mjs.
+// Ferramentas de armadura: chapas com moldura, frisos, cravos, mechas e fitas que acompanham o corpo. Usado por corpo-imperial.mjs, corpo-lord.mjs, corpo-trovao.mjs e corpo-sombra.mjs.
 // Os pontos são os da folha de cada um, [d, y, p]; `medida` diz como levá-los para metros.
 import * as T from 'three';
 import { V } from './kit-blocos.mjs';

@@ -16,8 +16,9 @@ import lobisomem from '../../assets/personagem/retratos/lobisomem.webp';
 import imperial from '../../assets/personagem/retratos/imperial.webp';
 import lord from '../../assets/personagem/retratos/lord.webp';
 import trovao from '../../assets/personagem/retratos/trovao.webp';
+import retratoSombra from '../../assets/personagem/retratos/sombra.webp';
 
-const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord, trovao, sombra: trovao }, IDS = Object.keys(NATUREZAS);
+const RETRATO = { original, bruto, septico, vanguarda, automato, laminar, lobisomem, imperial, lord, trovao, sombra: retratoSombra }, IDS = Object.keys(NATUREZAS);
 const $ = (s) => document.querySelector(s), copia = (o) => JSON.parse(JSON.stringify(o)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 /** Cria um elemento. Chaves com hífen e `role` viram atributos; o resto, propriedades. */
 const el = (nome, p = {}, ...filhos) => { const e = document.createElement(nome); for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) { if (k === 'class') e.className = v; else if (/-|role/.test(k)) e.setAttribute(k, v); else e[k] = v; } e.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false)); return e; };
@@ -142,7 +143,7 @@ export function criarTelas(J) {
   /** Muda o visual, guardando o anterior para desfazer. */
   function muda(f, foco) { const antes = copia(visual()); f(visual()); if (igual(antes, visual())) return; historia.push(antes); if (historia.length > 40) historia.shift(); veste(); if (foco) olha(foco); desenha(); }
   const veste = () => { J.heroi.b.vestir(visual()); J.guarda(); };
-  const olha = (s) => { const [y, z, a] = FOCO[s] || [1.35, 1, 0.35]; Object.assign(J.palco, { y, z, alvo: a }); J.arma({ espada: 1, escudo: 1, machado: 2 }[s] || 0); };
+  let posando = 0; const olha = (s) => { const [y, z, a] = FOCO[s] || [1.35, 1, 0.35]; Object.assign(J.palco, { y, z, alvo: a }); if (J.arma({ espada: 1, escudo: 1, machado: 2 }[s] || 0)) posando = 0.7; }; // as fotos esperam a arma se formar
   /** Cor da peça ou da zona: amostras prontas, a de fábrica e uma livre. */
   function cores(nome, lista, atual, poe, fabrica) {
     const livre = el('input', { type: 'color', value: atual || '#888888', 'aria-label': 'Outra cor para ' + nome.toLowerCase(), oninput: (e) => { poe(visual(), e.target.value); J.heroi.b.vestir(visual()); }, onchange: () => { J.guarda(); desenha(); } }); livre.onpointerdown = () => historia.push(copia(visual()));
@@ -151,7 +152,7 @@ export function criarTelas(J) {
   /** Cartão com a foto do lutador usando aquilo. */
   function carta(rotulo, on, f, v, foco, extra) {
     const c = el('canvas', { width: 132, height: 132 }), [y, z, a] = foco, chave = eu() + z + '|' + a + JSON.stringify(v); const b = el('button', { class: 'carta', 'aria-pressed': on, onclick: toca(f) }, v ? c : el('i', { class: 'vazio' }, icone(extra || 'nada')), el('span', {}, rotulo));
-    if (v) { if (fotos.has(chave)) c.getContext('2d').drawImage(fotos.get(chave), 0, 0); else fila.push({ c, v, chave, foco: { y, d: 6.7 * z, a } }); } return b;
+    if (v) { if (fotos.has(chave)) { c.getContext('2d').drawImage(fotos.get(chave), 0, 0); c.classList.add('ok'); } else fila.push({ c, v, chave, foco: { y, d: 6.7 * z, a } }); } return b;
   }
   const com = (f) => { const v = copia(visual()); f(v); return v; }, limpa = (v) => { for (const s of ['aura']) v[s] = { op: null, cor: null }; return v; };
   function desenha(novo) {
@@ -217,7 +218,7 @@ export function criarTelas(J) {
   const ponto = J.vetor();
   function passo(dt) {
     if (J.estado === 'visual') {
-      if (fila.length) { const f = fila.shift(); J.fotografa(f.c, f.v, f.foco); const g = el('canvas', { width: 132, height: 132 }); g.getContext('2d').drawImage(f.c, 0, 0); fotos.set(f.chave, g); if (fotos.size > 160) fotos.delete(fotos.keys().next().value); f.c.classList.add('ok'); }
+      if ((posando -= dt) <= 0 && fila.length) { const f = fila.shift(); J.fotografa(f.c, f.v, f.foco); const g = el('canvas', { width: 132, height: 132 }); g.getContext('2d').drawImage(f.c, 0, 0); fotos.set(f.chave, g); if (fotos.size > 160) fotos.delete(fotos.keys().next().value); f.c.classList.add('ok'); }
       const r = pontos.length && $('#roupas .palco').getBoundingClientRect(); for (const { osso, b } of pontos) { J.heroi.b.osso(osso, ponto); if (osso === 'RightArm') ponto.y += 0.3; const q = J.naTela(ponto); b.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; b.style.visibility = q.y > r.top + 4 && q.y < r.bottom - 4 && q.x > r.left && q.x < r.right ? '' : 'hidden'; }
     }
     if (J.estado === 'luta' && J.treino.on) {

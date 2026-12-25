@@ -137,10 +137,10 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, oito lutadores (dois deles com um segundo traje, que luta de outro jeito), luta contra um rival, torre, treino e guarda-roupa.
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, nove lutadores (dois deles com um segundo traje, que luta de outro jeito), luta contra um rival, torre, treino e guarda-roupa.
 
 ```bash
-npm run personagem:modelo   # refaz os dez modelos a partir do esqueleto base
+npm run personagem:modelo   # refaz os onze modelos a partir do esqueleto base
 npm run personagem          # gera ArenaPersonagem.html
 NODE_PATH=$(npm root -g) node scripts/retratos.mjs   # refaz as fotos do menu (depois de gerar o jogo; precisa do Playwright)
 ```
@@ -161,6 +161,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | **Vanguarda Imperial**, o Deus da Guerra (traje **Lança** do Vanguarda; alcance) | **Imposição Imperial:** a ponta da lança crava Fendas Rúnicas; com três, a próxima estocada as explode por 4% da vida do alvo | **Lança Caçadora de Demônios:** três empalamentos, um salto e a lança cravada no chão, com uma onda em volta |
 | **Laminar Lord**, o Demônio das Flores (traje **Katana** do Laminar; corte, precisão) | **Desabrochar Carmesim:** cada corte deixa uma Pétala Maldita; com cinco, ou ao usar a habilidade, elas explodem por 5% da vida do alvo e o prendem por um instante | **Jardim do Lord Demônio:** crava a katana, a tempestade de pétalas fecha o alvo, cinco cortes que ninguém vê, e a flor carmesim explode embaixo dele |
 | **Trovão**, o Punho Negro (pugilista de aço, raio) | **Condutor do Abismo:** cada soco pesado ou emendado, e cada aparo, guarda uma carga nas manoplas; com três, os dedos acendem, a caveira do ombro solta faíscas e o próximo soco ou a habilidade fere 18% mais e prende o rival por mais 6 quadros | **Punho do Trovão Negro:** corre com hiper-armadura, crava o punho, e um pilar de raio negro sobe com uma onda em volta. Com três cargas, o dano vai de 1.680 a 1.920 |
+| **Sombra**, o Guerreiro das Sombras (três armas, versátil) | **Arsenal das Sombras:** luta de punhos e magia, de espada e escudo ou de machado, e troca na hora (tecla **E** ou o botão com a próxima arma), até no fim de um golpe. A sequência continua com a arma nova, e trocar no meio de um combo deixa o próximo golpe 10% mais rápido | **Arsenal do Abismo:** dois socos e um estouro de magia, investida de escudo com corte que sobe, e um machado gigante que racha o chão. Custa 60 de energia e nada o interrompe depois que arma |
 
 | Lutador | Vida | Dano que o corpo segura | Defesa |
 |---|---|---|---|
@@ -174,10 +175,11 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | Laminar Lord | 8.100 | 8% | a katana atravessada diante do rosto, com a palma firmando a lâmina; no aparo, desfaz-se em pétalas e reaparece atrás do atacante |
 | Lobisomem | 9.100 | 10% | braceletes de jade cruzados |
 | Trovão | 10.600 | 13% | manoplas juntas que soltam faíscas; no aparo, a descarga empurra o atacante |
+| Sombra | 10.400 | 13% (17% com espada e escudo) | o manto vira uma barreira viva de névoa e cristal; no aparo, devolve 10 de energia e a troca de arma sai de graça, com vantagem |
 
-Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os dois trajes e o Trovão têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
+Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os dois trajes, o Trovão e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
 
-Soco, chute e golpe forte formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início): de 12 a 19 por lutador. A sequência espera 14 quadros depois de cada golpe pelo próximo comando, e trocar de botão no meio muda o final. O golpe forte muda conforme a hora:
+Soco, chute e golpe forte formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início): de 12 a 19 por lutador; a Sombra tem 63 caminhos, contando as três armas e as sequências que trocam de arma no meio (**T** na lista). A sequência espera 14 quadros depois de cada golpe pelo próximo comando, e trocar de botão no meio muda o final. O golpe forte muda conforme a hora:
 
 | Quando | O que sai |
 |---|---|
@@ -187,22 +189,22 @@ Soco, chute e golpe forte formam sequências com nome e final próprios (lista e
 | Logo depois da esquiva (0,3 s) | contra-ataque rápido |
 | No pulo | mergulho com onda de choque. O chute no pulo é a voadora, e ela emenda no golpe forte ao pousar |
 
-Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. O Laminar Lord faz diferente: na **Florada do Terror** ele crava a katana, junta 34 de energia aos poucos e, depois de 1,4 s, uma flor gigante abre nas costas dele. O rival que estiver a menos de 9 m leva um susto e, por 4,5 s, anda 28% mais devagar e bate 15% mais fraco; a IA recua. Se ele andar ou apanhar antes disso, a flor murcha sem assustar ninguém. O Trovão faz o mesmo com a **Caveira da Tempestade**: bate os punhos no peito, e uma caveira de nuvem e raio cresce atrás dele. Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
+Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. O Laminar Lord faz diferente: na **Florada do Terror** ele crava a katana, junta 34 de energia aos poucos e, depois de 1,4 s, uma flor gigante abre nas costas dele. O rival que estiver a menos de 9 m leva um susto e, por 4,5 s, anda 28% mais devagar e bate 15% mais fraco; a IA recua. Se ele andar ou apanhar antes disso, a flor murcha sem assustar ninguém. O Trovão faz o mesmo com a **Caveira da Tempestade**: bate os punhos no peito, e uma caveira de nuvem e raio cresce atrás dele. A Sombra ergue o **Ceifador do Véu**, um gigante de capuz e machado feito de bruma. Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
 
 Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e volta), esquiva 18, entrada na defesa 6. Cancelamentos principais: S2 → C e H1 → H2 → H3.
 
 ### Telas
 
-- **Início:** os oito lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira. Vanguarda e Laminar têm um botão de traje ao lado do nome.
+- **Início:** os nove lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira. Vanguarda e Laminar têm um botão de traje ao lado do nome.
 - **Lutar:** escolha do rival e do nível (Aprendiz, Guerreiro ou Mestre), melhor de três rounds.
-- **Torre:** oito andares de um round, cada um mais difícil: os outros sete corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
+- **Torre:** nove andares de um round, cada um mais difícil: os outros oito corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
 - **Treino:** sequências para cumprir, botão **Ver**, rival parado, na defensiva ou lutando, e desafio de dano em 30 segundos.
 - **Visual:** sete a onze conjuntos prontos por corpo e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
 - **Opções:** volume, hora do dia (pôr do sol, noite de lua, amanhecer), imagem leve, tamanho dos botões, controles para canhoto, vibração, tremor da tela e câmera lenta.
 
 Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chaves `arena-personagem-…`).
 
-**Teclado:** WASD ou setas anda, **J** soco, **K** chute, **I** golpe forte (segurar carrega), **L** habilidade, **U** agarrar, **Q** defesa, **Shift** esquiva, **Espaço** pulo, **T** provocar, **Esc** pausa. No mouse: botão esquerdo soco, do meio golpe forte, direito defesa. Na tela de toque, **Forte** e **Pulo** têm botão próprio.
+**Teclado:** WASD ou setas anda, **J** soco, **K** chute, **I** golpe forte (segurar carrega), **L** habilidade, **U** agarrar, **Q** defesa, **Shift** esquiva, **Espaço** pulo, **E** troca de arma (Sombra), **T** provocar, **Esc** pausa. No mouse: botão esquerdo soco, do meio golpe forte, direito defesa. Na tela de toque, **Forte** e **Pulo** têm botão próprio.
 
 ### Para acrescentar coisas
 
@@ -219,7 +221,7 @@ Vale para tudo o que for criado neste jogo:
 
 - **Estilo:** low poly com cel-shading sutil e contorno escuro a tinta. Corpo musculoso em placas facetadas, superfícies foscas, sem textura realista.
 - **Herói:** o Cerne é talhado em madeira clara, com veios, anéis de crescimento na testa, casca nos ombros e seiva em ciano nas fendas; luz de contorno nos ombros e costas e sombra de contato nos pés. **Adversário:** terracota e carmesim, com fendas em âmbar. **Bruto:** cinza-rocha escuro com juntas em laranja-argila fosco. A pedra dele leva manchas de pincel angulosas, faces de baixo em ardósia escura, quinas claras e linha de tinta entre os blocos. **Séptico:** verde-oliva escuro com amarelo-ácido fosco, carne porosa exposta e armadura preta; os efeitos de ácido usam esse mesmo amarelo-esverdeado. **Vanguarda:** azul-aço escuro com molduras em bronze fosco e juntas em cinza-ferro; a guarda e a corrida são em ciano, a pancada em dourado. **Autômato:** latão e cobre oxidado com azinhavre, vapor em âmbar e branco-acinzentado. **Laminar:** aço claro, carmesim e grafite, com rastros de corte finos. **Lobisomem:** pelo roxo-escuro facetado com marcas em magenta-violeta, ouro velho, jade e núcleo ciano; os arcos dele são finos, serrilhados, em magenta com ponta branco-ciano.
-- **Enfeites:** cada corpo só usa o que combina com a matéria dele. Cerne: galhos, folhas, casca, corda e bambu. Bruto: cristal, laje, runa, corrente e lava. Séptico: quitina, membrana, osso e fungo. Vanguarda: aço rebitado, bronze, crina e armas. Autômato: caldeira, mostrador, válvula e vidro aceso. Laminar: lâminas, placas atadas e pano ao vento. Lobisomem: ouro rachado, osso, ferro partido, trapos e cristal do abismo; a máscara faz parte dele, e o rosto só fica à mostra quando alguém escolhe **Rosto descoberto**. Trovão: aço forjado, coriscos, tambores do trovão, bobina de cobre, chifre e pele. Os dois trajes (Imperial e Lord) já vêm com a armadura inteira e trocam só as peças dela.
+- **Enfeites:** cada corpo só usa o que combina com a matéria dele. Cerne: galhos, folhas, casca, corda e bambu. Bruto: cristal, laje, runa, corrente e lava. Séptico: quitina, membrana, osso e fungo. Vanguarda: aço rebitado, bronze, crina e armas. Autômato: caldeira, mostrador, válvula e vidro aceso. Laminar: lâminas, placas atadas e pano ao vento. Lobisomem: ouro rachado, osso, ferro partido, trapos e cristal do abismo; a máscara faz parte dele, e o rosto só fica à mostra quando alguém escolhe **Rosto descoberto**. Trovão: aço forjado, coriscos, tambores do trovão, bobina de cobre, chifre e pele. Sombra: chifres, asas, foices, penas de corvo, caveiras, cristal e correntes, e outras formas para a espada, o escudo e o machado; o capuz e as armas trocam de forma e de cor, mas não saem. Os dois trajes (Imperial e Lord) já vêm com a armadura inteira e trocam só as peças dela.
 - **Cenário:** ruínas geométricas em pedra e areia dessaturadas, céu de índigo a dourado, luz lateral quente e névoa baixa.
 - **Efeitos:** geometria chapada (arcos translúcidos, estilhaços triangulares, anéis hexagonais). Golpe e impacto em laranja/dourado; energia, defesa e esquiva em ciano.
 - **HUD:** hexágonos translúcidos com borda fina. Vida e energia no alto à esquerda, combo no alto à direita, analógico embaixo à esquerda e ações em arco embaixo à direita. As telas usam os mesmos hexágonos e cantos chanfrados, com dourado para a ação principal e ciano para o que está escolhido.
@@ -232,6 +234,7 @@ Vale para tudo o que for criado neste jogo:
 | `scripts/separar-personagem.mjs`, `scripts/montar-*.mjs` | juntam corpo, equipamento e esqueleto em `assets/personagem/personagem-*.glb` |
 | `scripts/recortes.mjs` | manchas de borda dura e riscos a tinta desenhados na superfície dos blocos |
 | `scripts/kit-blocos.mjs`, `scripts/glb-blocos.mjs` | ferramentas comuns aos corpos: blocos, placas, molduras, facetas, pesos dos ossos e gravação do GLB |
+| `scripts/kit-armadura.mjs`, `scripts/armas-sombra.mjs` | chapas com moldura, frisos, mechas e fitas das armaduras; a espada, o escudo e o machado da Sombra |
 | `scripts/retratos.mjs` | fotos dos lutadores para o menu, em `assets/personagem/retratos` |
 | `src/personagem/naturezas.js` | os lutadores: passiva, ativa, números, conjuntos, cores e encaixes do guarda-roupa |
 | `src/personagem/golpes.js` | sequências de cada corpo: dano, quadros de acerto e efeito de cada golpe |
@@ -240,13 +243,14 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/animacoes/` | movimentos comuns (`comum.js`) e o estilo de cada corpo |
 | `src/personagem/boneco.js` | monta o boneco, veste as peças e aplica a pose |
 | `src/personagem/materiais.js` | cel-shading, contorno a tinta, matérias, pinturas e acabamentos |
-| `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`, `trovao.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
+| `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`, `trovao.js`, `sombra.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
 | `src/personagem/defesas.js` | a defesa de cada lutador: o que aparece ao erguer, segurar um golpe, aparar e quebrar |
 | `src/personagem/auras.js` | auras |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia |
 | `src/personagem/palco.js` | o que as provocações gigantes têm em comum: a energia que sobe, os halos, as labaredas e a redoma que escurece o fundo |
-| `src/personagem/assombro.js` | as figuras gigantes das provocações, como a caveira do Trovão |
+| `src/personagem/assombro.js` | as figuras gigantes das provocações, como a caveira do Trovão e o Ceifador da Sombra |
 | `src/personagem/raios.js` | raios negros de borda azul: descargas, pilar, faíscas e o raio que cai do céu |
+| `src/personagem/sombras.js` | névoa negra, cristais, rachaduras, tentáculos, a troca de arma e o Arsenal do Abismo |
 | `src/personagem/florada.js` | a flor gigante da provocação do Laminar Lord: botão, pétalas, estames, cipós e a redoma que escurece o fundo; as cores saem da energia do conjunto |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato |
 | `src/personagem/main.js` | cena, comandos, rival, partida, torre, treino e câmera |
@@ -271,6 +275,8 @@ Vale para tudo o que for criado neste jogo:
 `personagem-lobisomem.glb` tem 65 ossos: os 52 e um para a mandíbula, cada orelha, a juba, a coleira, três elos da corrente e cinco da cauda. A cabeça foi esculpida em tamanho maior e entra na proporção do corpo pela escala do osso `Head` (`TAMANHO`, em `montar-lobisomem.mjs`), que leva junto máscaras e enfeites. O rosto fica em slots próprios (`cara`, `pelame` e `crista`), que somem quando uma peça com `tapa` os cobre. O equipamento são os slots `mascara` (nucleo, elmo, cranio, lua e rubra), `coleira` (espinhos), `algemas` (jade), `cinto` (tanga) e `tornozeleiras` (bronze).
 
 `personagem-trovao.glb` tem 71 ossos: os 52, doze da capa (três cordas de quatro), três da crina, dois do pano da frente e as tassetas. Os slots são `crina` (laminas), `ombreira` (caveira), `cinturao` (adaga), `placas` (tassetas), `tabardo` (chamas), `capa` (rasgada) e `joelheiras` (cunha). Aço, couro, pele e o azul dos dedos vêm do atributo `_MISTURA`, e os dedos acendem com a passiva.
+
+`personagem-sombra.glb` tem 70 ossos: os 52, doze da capa em três cordas, dois do pano da frente, as tassetas e um para cada arma (`Lanca`, na mão direita, e `Escudo`, no antebraço esquerdo). Os slots são `capuz` (manto), `ombreiras` (aro), `cinturao` (vertice), `placas` (tassetas), `tabardo` (estandarte), `saiote` (rasgado), `joelheiras` (bloco), `espada`, `escudo` e `machado` (sombra). As armas só aparecem na postura delas.
 
 Os materiais têm nome de zona (`principal`, `junta`, `brilho`…), então dá para trocar a cor de cada zona.
 
