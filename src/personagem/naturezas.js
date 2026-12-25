@@ -14,11 +14,13 @@ import laminar_ from './animacoes/laminar.js';
 import lord_ from './animacoes/lord.js';
 import lobisomem_ from './animacoes/lobisomem.js';
 import trovao_ from './animacoes/trovao.js';
+import chamas_ from './animacoes/chamas.js';
 import sombra_ from './animacoes/sombra.js';
 import sombraEspada_ from './animacoes/sombra-espada.js';
 import sombraMachado_ from './animacoes/sombra-machado.js';
 import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
+import { BRASA } from './fogo.js';
 
 /** Monta um visual: cada slot vira { op, cor }; as cores soltas (pele, junta…) ficam na raiz. `slot: null` tira a peça que viria de fábrica. */
 const vis = (slots, cores) => (o = {}) => ({ acabamento: 'fosco', provoca: 'propria', vitoria: 'propria', ...Object.fromEntries(Object.entries({ ...slots, ...EXTRAS }).map(([s, op]) => [s, { op: null, cor: null, ...(o[s] ? { op: o[s][0], cor: o[s][1] || null } : op && o[s] !== null ? { op } : {}) }])), ...cores, ...Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string')) });
@@ -45,6 +47,8 @@ const lobisomem = vis({ mascara: 'nucleo', coleira: 'espinhos', algemas: 'jade',
 const trovao = vis({ crina: 'laminas', ombreira: 'caveira', cinturao: 'adaga', placas: 'tassetas', tabardo: 'chamas', capa: 'rasgada', joelheiras: 'cunha' }, { pele: '#505967', rosto: '#566070', junta: '#312f2f', energia: '#4aa0ff', pano: '#28467e', carne: '#e6b496' });
 
 const sombra = vis({ capuz: 'manto', ombreiras: 'aro', cinturao: 'vertice', placas: 'tassetas', tabardo: 'estandarte', saiote: 'rasgado', joelheiras: 'bloco', espada: 'sombra', escudo: 'sombra', machado: 'sombra' }, { pele: '#343d4b', rosto: '#8494a8', junta: '#282c37', energia: '#a850ff', pano: '#1e2631', carne: '#c6d8ec' });
+
+const chamas = vis({ crista: 'fogo', ombreiras: 'cranio', cinturao: 'bola', tanga: 'rasgada', placas: 'saiote', correntes: 'ferro' }, { pele: '#56504f', rosto: '#8f8a88', junta: '#704a36', energia: '#ff7a1e' });
 
 /** Cores de energia de quem não tem uma lista própria. */
 export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', '#b48aff', '#ff8ad0', '#ffffff'];
@@ -343,6 +347,28 @@ export const NATUREZAS = {
       energia: ['#4aa0ff', '#7ac8ff', '#a45cff', '#ff4a4a', '#ffb648', '#5cffb0', '#ff5cc8', '#ffffff'], carne: ['#e6b496', '#f0c8ac', '#c98f6a', '#a06a48', '#7a4c34', '#54362a', '#8f9aa8', '#7a8a6a'],
       ...Object.fromEntries(['pano', 'capa', 'crina', 'tabardo'].map((s) => [s, ['#28467e', '#1c2a4a', '#5c1a20', '#33205a', '#1f4a3a', '#5a2a1c', '#d8d2c4', '#26262c']])),
       '': ['#505967', '#7d8798', '#9a7244', '#33343a', '#a49f95', '#5a3a3a', '#28467e'],
+    },
+  },
+  chamas: {
+    nome: 'Chamas', apelido: 'Guerreiro das Chamas', tipo: 'Fogo · Pugilista', resumo: 'Rocha viva com lava por dentro. Veloz nas explosões, bate curto, alcança longe e deixa tudo queimando.',
+    passiva: ['Ignição Acanista', 'cada ataque que entra acumula Calor, até 100%, e as rachaduras do corpo acendem com ele. Cheio, explode a Supernova por 6 s: 20% mais dano, os golpes estouram em volta e deixam o rival queimando (1,5% da vida por segundo, por 3 s).'],
+    ativa: ['Catástrofe Solar: Canhão de Supernova', 'recua os braços, faz crescer uma bola de fogo gigante entre as mãos e a dispara num feixe que atravessa a arena: doze golpes e uma explosão no fim. Depois que arma o golpe, nada o interrompe. Custa 60 de energia.'],
+    efeitos: ['canhao'], icone: 'chama', carga: [BRASA.fogo, BRASA.sol], brilho: [BRASA.magma, BRASA.fogo, BRASA.sol], vida: 9800, mitiga: 0.12, custoH: 60, escala: [1, 0.84, 0.7, 0.58, 0.48, 0.3], cancela: { SS: 'esquiva' }, velocidade: 1.12, armadura: false, raio: 0.7, alcance: 0.05,
+    calor: { golpe: 9, forte: 14, magia: 2.5, nova: 6, dano: 0.2, area: 0.6, queima: 0.015, dura: 3, ritmo: 0.5 }, // Calor por golpe leve, pesado e por golpe da habilidade; segundos da Supernova; dano a mais nela; quanto os golpes alcançam a mais (m); parte da vida que queima por segundo, por quantos segundos e de quanto em quanto
+    canhao: { sai: 4, fim: 66, golpes: 12, cada: 4.9, parte: 0.6, larg: 0.85, mira: 2.2, raio: 3.1 }, // quadros em que o feixe sai e acaba; golpes e de quantos em quantos quadros; parte do dano no feixe (o resto é da explosão); meia largura; quanto ele acompanha o rival; raio da explosão
+    terror: { nome: 'O Vulcão Desperta', cena: 'vulcao', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.42, cresce: 0.3, abre: 2.2, solta: 3.6, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    estilo: 'chamas', guarda: { com: 'fogo', reduz: 0.7, sobe: 6, aparo: 6, folga: 11, cor: BRASA.sol, explode: 420, sopra: 11 }, esquiva: { quadros: 23, dist: 4.4, livre: 15, efeito: 'cinzas' }, agarra: 'fornalha', braco: 0.75, // `explode` e `sopra`: dano e empurrão da explosão do aparo; `braco`: até onde as correntes chegam a mais (m)
+    acoes: criarAcoes(chamas_, KITS.chamas),
+    conjuntos: {
+      Chamas: chamas(),
+    },
+    rival: { ...chamas({ pele: '#4a4a56', rosto: '#8a8ea0', junta: '#4a4458', energia: '#4ab4ff' }), contra: QUENTE },
+    abas: { pele: 'Rocha', rosto: 'Bordas', junta: 'Couro', energia: 'Fogo', crista: 'Cabelo', ombreiras: 'Ombreiras', correntes: 'Correntes', cinturao: 'Cinto', tanga: 'Tabardo', placas: 'Saiote' },
+    paletas: {
+      pele: ['#56504f', '#3a3739', '#2b2a30', '#5a4038', '#6e6a68', '#a49a8c', '#3c4a4a', '#4a4a56'], rosto: ['#8f8a88', '#6b6462', '#b08a4c', '#8a5a48', '#c4b8a4', '#8a8ea0', '#7f9a90', '#5a4a58'], junta: ['#704a36', '#4a3328', '#2f2a2c', '#5a1f1a', '#7a6a50', '#4a4458'],
+      energia: ['#ff7a1e', '#ff4a1c', '#ffb02e', '#4ab4ff', '#6dff8a', '#c45cff', '#ff5ca0', '#ffffff'],
+      ...Object.fromEntries(['tanga', 'placas'].map((s) => [s, ['#704a36', '#4a3328', '#5a1f1a', '#2f2a2c', '#6a5a40', '#2c3a4a', '#3a2a4a', '#8a7a64']])),
+      '': ['#56504f', '#8f8a88', '#3a3739', '#b08a4c', '#704a36', '#8a5a48', '#2b2a30'],
     },
   },
   sombra: {

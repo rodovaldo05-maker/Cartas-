@@ -6,6 +6,7 @@ import { clone as clonar } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { medir, construir, corDe, materiaDe, naPerna } from './enfeites/montagem.js';
 import { tinta, halo, TINTA, TRACO_FINO, TRACO_FORTE, PINTURAS, ACABAMENTOS, COR_PINTURA } from './materiais.js';
+import { Fogueira, medeChama, espalha } from './labaredas.js';
 import { Esqueleto, Emenda, Molas, Pes, RESOLVIDOS, I, N, ehBaixo, le, passada } from './motor.js';
 
 const RAD = Math.PI / 180;
@@ -20,21 +21,26 @@ export async function carregarModelo(buffer) {
   const g = await new GLTFLoader().parseAsync(buffer, ''), catalogo = {}, malhas = [], corpo = [];
   g.scene.updateMatrixWorld(true);
   g.scene.traverse((o) => { const u = o.userData; if (u.slot) { (catalogo[u.slot] ??= []).push(u); if (u.slot === 'corpo') corpo.push(o); } if (o.isSkinnedMesh) malhas.push(o); });
-  for (const m of malhas) prepara(m.geometry, g.scene.userData.imperio);
+  for (const m of malhas) prepara(m.geometry, g.scene.userData.imperio, g.scene.userData.magma);
+  let fogo = null; if (g.scene.userData.magma) { // para onde cada chama sobe: no cabelo é o alto; no braço, o alto da pose da folha, contado no braço esticado em que o corpo foi montado
+    const P = g.scene.userData.pose, sobe = (n) => { const q = new T.Quaternion(), L = []; for (let o = g.scene.getObjectByName('mixamorig' + n); o; o = o.parent) { const k = P[o.name.replace(/^mixamorig:?/, '')]; if (k) L.unshift(k); } for (const k of L) q.multiply(new T.Quaternion(...k)); return EIXO_Y.clone().applyQuaternion(q.invert()); };
+    fogo = { ForeArm: sobe('RightForeArm'), Hand: sobe('LeftHand'), pontos: [] };
+    for (const m of malhas) { let n = m; while (!n.userData.slot) n = n.parent; const s = n.userData.slot; if (/^(crista|labaredas)$/.test(s)) fogo.pontos.push(...medeChama(m.geometry, m.skeleton.bones, s === 'crista' ? [{ de: /./, cima: EIXO_Y }] : [{ de: /^RightFogo/, cima: fogo.ForeArm }, { de: /^LeftFogo/, cima: fogo.Hand }]).map((l) => ({ s, l }))); }
+  }
   // as 15 peças do corpo viram uma malha só no jogo: menos trabalho para o celular. `rosto` guarda a zona de cor: 0 placas, 1 rosto, 2 juntas
-  const { pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits } = g.scene.userData;
+  const { pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits, magma } = g.scene.userData;
   const pele = malhas.filter((m) => corpo.some((n) => { let q = m; while (q && q !== n) q = q.parent; return q; }));
   for (const m of pele) { let n = m; while (!n.userData.slot) n = n.parent; const G = m.geometry, N = G.attributes.normal, P = G.attributes.position, rosto = new Float32Array(N.count).fill({ junta: 2, sombra: 3 }[m.material.name] || 0); if (n.userData.opcao === 'cabeca' && !pose) for (let i = 0; i < N.count; i++) rosto[i] = P.getZ(i) > 0.12 && Math.abs(P.getX(i)) < 0.15 ? 1 : 0; G.setAttribute('rosto', new T.BufferAttribute(rosto, 1)); }
   const tudo = new T.SkinnedMesh(mergeGeometries(pele.map((m) => m.geometry)), pele[0].material); tudo.name = 'corpo_inteiro'; tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo' };
   const pai = corpo[0].parent; pai.add(tudo); tudo.bind(pele[0].skeleton, pele[0].bindMatrix); corpo.forEach((n) => n.removeFromParent());
-  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits };
+  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits, magma, fogo };
 }
 /** Atributos do traço: `suave` (normal média de cada bloco, para o contorno sair fechado) e `tom` (pequena variação de cor por face). */
-function prepara(g, relevo) { // `relevo`: detalhe miúdo (segundo canal da mistura) leva contorno fino; no corpo pintado o contorno é o da folha, e os dentes quase não têm
+function prepara(g, relevo, magma) { // `relevo`: detalhe miúdo (segundo canal da mistura) leva contorno fino; no corpo pintado o contorno é o da folha, e os dentes quase não têm
   const P = g.attributes.position, N = g.attributes.normal, soma = new Map(), k = (i) => `${Math.round(P.getX(i) * 5e3)},${Math.round(P.getY(i) * 5e3)},${Math.round(P.getZ(i) * 5e3)}`;
   for (let i = 0; i < P.count; i++) { const c = k(i); if (!soma.has(c)) soma.set(c, []); const l = soma.get(c), n = new T.Vector3().fromBufferAttribute(N, i); if (!l.some((q) => q.dot(n) > 0.995)) l.push(n); }
   const s = new Float32Array(P.count * 3), t = new Float32Array(P.count);
-  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().multiplyScalar(relevo && g.attributes._mistura?.getY(i) > 0.5 ? 0.3 : !g.attributes._folhak ? 1 : g.attributes._folhak.getY(i) ? 0.62 : 0.22).toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
+  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().multiplyScalar(magma && g.attributes._mistura?.getX(i) > 0.75 ? 0 : /* fogo não tem contorno a tinta */ relevo && g.attributes._mistura?.getY(i) > 0.5 ? 0.3 : !g.attributes._folhak ? 1 : g.attributes._folhak.getY(i) ? 0.62 : 0.22).toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
   g.setAttribute('suave', new T.BufferAttribute(s, 3)); g.setAttribute('tom', new T.BufferAttribute(t, 1));
 }
 
@@ -61,7 +67,7 @@ export class Boneco {
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
     this.pecas = {}; this.brilho = 0; this.carga = 0;
-    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, pano: { value: new T.Color('#7a1a24') }, carne: { value: new T.Color('#d39a78') }, aco: modelo.imperio === 'aco', aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, breu: { value: 0 }, corpo: modelo.patina ? 'latao' : modelo.polido ? 'lamina' : modelo.fosco ? 'aco' : modelo.garra ? 'quitina' : modelo.pelo ? 'pelo' : modelo.imperio ? 'imperio' : modelo.pose ? 'pedra' : 'madeira', padrao: { value: 0 }, tinta2: { value: new T.Color(COR_PINTURA) }, acabado: { value: 0 }, pressao: { value: 0 } };
+    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, pano: { value: new T.Color('#7a1a24') }, carne: { value: new T.Color('#d39a78') }, aco: modelo.imperio === 'aco', aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, chama: { value: new T.Vector4() }, breu: { value: 0 }, corpo: modelo.magma ? 'magma' : modelo.patina ? 'latao' : modelo.polido ? 'lamina' : modelo.fosco ? 'aco' : modelo.garra ? 'quitina' : modelo.pelo ? 'pelo' : modelo.imperio ? 'imperio' : modelo.pose ? 'pedra' : 'madeira', padrao: { value: 0 }, tinta2: { value: new T.Color(COR_PINTURA) }, acabado: { value: 0 }, pressao: { value: 0 } };
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
     this.corpoInteiro = malhas.find((m) => m.userData.slot === 'corpo'); const esqueleto = this.esqueleto = this.corpoInteiro.skeleton;
@@ -73,7 +79,7 @@ export class Boneco {
       m.frustumCulled = false;
       if (slot === 'fendas') { m.material = new T.MeshBasicMaterial({ fog: false }); filha(halo(this.cor, modelo.lanca?.mao || modelo.kits ? '.0035' : modelo.patina || modelo.imperio ? '.009' : '.02'), 2); }
       else if (zona === 'tinta') m.material = TINTA;
-      else { m.material = tinta(m, zona, this.cor); m.castShadow = m.receiveShadow = true; filha(TRACO_FINO); filha(TRACO_FORTE); }
+      else { m.material = tinta(m, zona, this.cor); if (!m.geometry.attributes.chama) { m.castShadow = m.receiveShadow = true; filha(TRACO_FINO); filha(TRACO_FORTE); } } // fogo não faz sombra nem tem contorno a tinta
       const peca = ((this.pecas[slot] ??= {})[opcao] ??= { nos: [], zonas: {}, info: no.userData });
       peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao };
     }
@@ -98,7 +104,7 @@ export class Boneco {
         for (let i = 0; i < I.count; i += 3) { a.fromBufferAttribute(p, I.getX(i)); b.fromBufferAttribute(p, I.getX(i + 1)); c.fromBufferAttribute(p, I.getX(i + 2)); const g = a.clone().add(b).add(c).divideScalar(3), n = b.sub(a).cross(c.sub(a)), s = n.length(); if (n.y < 0.5 * s) continue; n.divideScalar(s); const k = m[n.toArray().map((x) => x.toFixed(1))] ??= { s: 0, g: new T.Vector3(), n: new T.Vector3() }; k.s += s; k.g.addScaledVector(g, s); k.n.addScaledVector(n, s); }
         const f = Object.values(m).sort((x, y) => y.s - x.s)[0]; this.sk.escudoFace = { o: f.g.divideScalar(f.s), n: f.n.normalize() };
       }
-      const solta = malhas.filter((m) => { let n = m; while (n && !n.userData.slot) n = n.parent; return SOLTA.test(n?.userData.slot) && m.material !== TINTA; }), so = (g) => { const q = new T.BufferGeometry(); for (const n of ['position', 'suave', 'skinIndex', 'skinWeight']) { const a = g.attributes[n], t = a.itemSize, l = new Float32Array(a.count * t); for (let i = 0; i < l.length; i++) l[i] = a.getComponent((i / t) | 0, i % t); q.setAttribute(n, new T.BufferAttribute(l, t)); } return q.setIndex(g.index); };
+      const solta = malhas.filter((m) => { let n = m; while (n && !n.userData.slot) n = n.parent; return SOLTA.test(n?.userData.slot) && !modelo.magma && m.material !== TINTA; }), so = (g) => { const q = new T.BufferGeometry(); for (const n of ['position', 'suave', 'skinIndex', 'skinWeight']) { const a = g.attributes[n], t = a.itemSize, l = new Float32Array(a.count * t); for (let i = 0; i < l.length; i++) l[i] = a.getComponent((i / t) | 0, i % t); q.setAttribute(n, new T.BufferAttribute(l, t)); } return q.setIndex(g.index); };
       modelo.medidas = medir(solta.length ? { geometry: mergeGeometries([this.corpoInteiro, ...solta].map((m) => so(m.geometry))) } : this.corpoInteiro, esqueleto, this.sk); // os enfeites se medem pelo corpo todo, com a cara, as orelhas e a juba
     }
     if (modelo.lanca) this.montaLanca(modelo.lanca); if (modelo.kits) this.montaArmas(modelo.kits);
@@ -120,7 +126,7 @@ export class Boneco {
     this.fio = modelo.fio && Object.fromEntries(['Left', 'Right'].map((l) => { const o = this.corpo.getObjectByName(l + 'Lamina'), m = o.matrixWorld.clone().invert(); return [l, { o, p: modelo.fio[l].map((k) => new T.Vector3(...k).applyMatrix4(m)) }]; })); // o fio de cada lâmina: base, meio e ponta
     this.canos = ['Left', 'Right'].map((l) => this.corpo.getObjectByName(l + 'Cano')).filter(Boolean).map((o, i) => ({ l: i ? -1 : 1, ...solto(o.name) })); this.tombo = 0; // escapamentos: inclinam para trás no impulso
     this.bocas = modelo.bocas && modelo.bocas.canos.map(([x, y, z, a, b, c], i) => { const o = this.canos[i].o, m = o.matrixWorld.clone().invert(); return { o, p: new T.Vector3(x, y, z).applyMatrix4(m), d: new T.Vector3(a, b, c).transformDirection(m) }; }); // por onde sai o vapor
-    this.abreBoca = 0; this.ourica = 0; this.furia = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa();
+    this.abreBoca = 0; this.ourica = 0; this.furia = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); if (modelo.magma) this.magma = this.criaMagma(); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa();
     this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0; this.andaP = 0; this.curva = 0; this.arranca = 0; this.trocou = 0; this.volta = 0; this.cambota = 0;
     this.acao = null; this.tAcao = 0; this.ritmo = 1; this.luta = 0; this.pesoLuta = 0;
     this.vestir(visual);
@@ -134,7 +140,7 @@ export class Boneco {
     if (visual.contra) { c.frio.value.set(visual.contra[0]); c.quente.value.set(visual.contra[1]); c.sombra.value.set(visual.contra[2]); }
     const tapa = new Set(); for (const [slot, ops] of Object.entries(this.pecas)) for (const t of ops[visual[slot]?.op]?.info?.tapa || []) tapa.add(t); // a máscara cobre a cara; o elmo, também as orelhas
     for (const [slot, ops] of Object.entries(this.pecas)) for (const [id, p] of Object.entries(ops)) {
-      const v = visual[slot] || {}, mostra = slot === 'corpo' || slot === 'tracos' || slot === 'fendas' || (SOLTA.test(slot) ? !tapa.has(slot) : v.op === id && !tapa.has(slot));
+      const v = visual[slot] || {}, mostra = /^(corpo|tracos|fendas|labaredas)$/.test(slot) || (SOLTA.test(slot) && !this.magma ? !tapa.has(slot) : v.op === id && !tapa.has(slot));
       p.quer = mostra; p.nos.forEach((n) => { n.visible = mostra; }); p.mostra = mostra;
       for (const [zona, z] of Object.entries(p.zonas)) {
         if (zona === 'tinta') continue;
@@ -309,12 +315,12 @@ export class Boneco {
     s.raiz.updateMatrixWorld(true);
     if (s.pesoFolha > 0.99) { let baixo = Infinity; for (const p of s.solas) baixo = Math.min(baixo, v.setFromMatrixPosition(p.o.matrixWorld).y - s.raiz.position.y - p.y); s.yFolha = (s.yFolha || 0) - baixo; s.corpo.position.y -= baixo; s.raiz.updateMatrixWorld(true); }
 
-    if (sk.lanca?.bainha) s.vivaBainha(dt); if (s.lobo) s.vivaLobo(dt, ativa); if (s.capa) s.vivaCapa(dt);
+    if (sk.lanca?.bainha) s.vivaBainha(dt); if (s.lobo) s.vivaLobo(dt, ativa); if (s.magma) s.vivaMagma(dt, ativa, e); if (s.capa) s.vivaCapa(dt);
     this.quadroPernas = null; for (const e of s.vivos) if (e.peca.mostra) e.f(e.o, s.t, s, dt, e); // enfeites que balançam, giram e flutuam; por último, porque os da cintura precisam saber onde as coxas pararam
 
     // clarão ao levar dano; as fendas pulsam e acendem com a carga
     s.brilho = Math.max(0, s.brilho - dt * 9); s.carga = Math.max(0, s.carga - dt * 2.2);
-    const clarao = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = s.cor.aco ? forca * s.cor.pressao.value : forca; if (s.cor.aco && !s.agulha) s.cor.pressao.value += (Math.min(1, s.pressao / 3) - s.cor.pressao.value) * Math.min(1, dt * 8);
+    const clarao = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = s.cor.aco ? forca * s.cor.pressao.value : forca; if ((s.cor.aco || s.magma) && !s.agulha) s.cor.pressao.value += (Math.min(1, s.pressao / 3) - s.cor.pressao.value) * Math.min(1, dt * 8);
     s.cor.aceso.value += (s.armadura - s.cor.aceso.value) * Math.min(1, dt * 14);
     if (s.miolo) s.miolo.mat.color.copy(s.miolo.base).lerp(CLARO, (s.modelo.pose ? 0.12 : 0.45) + Math.min(0.45, s.carga * 0.45)).multiplyScalar(s.cor.aco ? 0.03 + 0.97 * s.cor.pressao.value : 1);
     if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(clarao).multiplyScalar(s.brilho * 0.2); }
@@ -364,6 +370,52 @@ export class Boneco {
     L.cauda.passo(h, (i, v) => { v.x += Math.sin(f - i * 1.15) * amp * i; v.y += Math.sin(f * 2 - i * 0.9) * amp * 0.22 * i + ergue * i + alto * i * (6 + i); }, menu);
     L.corrente.passo(h, null, menu);
   }
+
+  /** Ossos do Guerreiro das Chamas que se mexem sozinhos: o cabelo de fogo e as labaredas dos braços, o crânio da ombreira (que morde), a bola de ferro, as correntes e o pano de trás. */
+  criaMagma() {
+    const solto = (n, x = {}) => { const o = this.corpo.getObjectByName(n), w = o.getWorldQuaternion(new T.Quaternion()).invert(); return { n, o, aberto: o.quaternion.clone(), x: new T.Vector3(1, 0, 0).applyQuaternion(w), z: new T.Vector3(0, 0, 1).applyQuaternion(w), a: 0, va: 0, b: 0, vb: 0, fase: Math.random() * 6, ...x }; };
+    // fogueiras: as línguas que nascem no cabelo, no antebraço direito e na mão esquerda. Cada uma guarda a velocidade do osso, para o fogo ficar para trás no movimento
+    const F = this.modelo.fogo, B = this.esqueleto, qual = (n) => B.bones.findIndex((o) => o.name.replace(/^mixamorig:?/, '') === n), eixo = (n) => new T.Vector3().setFromMatrixPosition(B.boneInverses[qual(n)].clone().invert()), varia = (i, a, b) => a + (b - a) * ((i * 0.618) % 1);
+    const acesa = (n, raizes, cabelo = false) => { const i = qual(n), osso = B.bones[i], inv = B.boneInverses[i]; return { osso, inv, cabelo, f: new Fogueira(osso, inv, this.cor, raizes), antes: new T.Vector3(1e3, 0, 0), v: new T.Vector3(), cima: new T.Vector3(0, 1, 0) }; };
+    const pontos = F.pontos.map((l) => l.l), [cab, dir, esq] = F.pontos[0].s === 'crista' ? pontos : [pontos[2], pontos[0], pontos[1]], meio = cab.reduce((m, q) => m.add(q.p), new T.Vector3()).divideScalar(cab.length);
+    const r0 = (p) => 1 - Math.min(1, Math.hypot(p.x - meio.x, p.z - meio.z) / 0.17), doCabelo = (q, dentro) => { const r = q.p.clone().sub(meio).setY(0).normalize(); return { p: q.p.clone().addScaledVector(r, -dentro), rumo: r.multiplyScalar(0.4).add(EIXO_Y).setZ(r.z - 0.35).normalize(), perto: r0(q.p) }; }; // o cabelo da folha é penteado para trás
+    const doBraco = (q, o, dentro) => { const r = q.p.clone().sub(o).setX(0).normalize(); return { p: q.p.clone().addScaledVector(r, -dentro), rumo: r }; }; // o corpo foi montado de braços abertos: o eixo do braço é x
+    const linguas = (l, n, de, ate, faz, [t0, t1], [d0, d1], brasa) => espalha(l, n, de, ate).map((q, i) => { const o = faz(q); return { ...o, t: varia(i, t0, t1) * (0.7 + 0.45 * (o.perto ?? 0.67)), d: varia(i + 5, d0, d1), brasa }; }), noBraco = (l, n, osso) => { const o = eixo(osso); return [...linguas(l, n, 0, 0.75, (q) => doBraco(q, o, 0.03), [0.09, 0.14], [0.5, 0.75]), ...linguas(l, n - 1, 0.1, 1, (q) => doBraco(q, o, 0), [0.006, 0.01], [0.9, 1.5], true)]; };
+    return {
+      ombros: ['Left', 'Right'].map((l) => ({ ...solto(l + 'Ombreira'), braco: this.ossos[l + 'Arm'] })), queixo: solto('Queixo'), raiz: solto('Fogo'), calor: 0, morde: 0,
+      linguas: [['FogoTopo', 5.2, 1], ['FogoFrente', 6, 0.75], ['FogoEsq', 6.6, 1], ['FogoDir', 7.1, 1], ['FogoOrelhaEsq', 7.8, 0.9], ['FogoOrelhaDir', 8.3, 0.9], ['FogoTras', 5.7, 1]].map(([n, w, x]) => solto(n, { w, k: x })),
+      braseiros: [['RightFogoBraco', 'RightForeArm', F.ForeArm], ['LeftFogoMao', 'LeftHand', F.Hand]].map(([n, pai, cima]) => { const o = this.corpo.getObjectByName(n), p = o.parent.getWorldQuaternion(new T.Quaternion()); return { o, pai, repouso: cima, pre: p.clone().invert(), pos: p.multiply(o.quaternion), fase: Math.random() * 6 }; }),
+      cabeca: { osso: B.bones[qual('Head')], inv: B.boneInverses[qual('Head')], alto: new T.Vector3() },
+      fogueiras: [acesa('Fogo', [...linguas(cab.filter((q) => q.p.z < meio.z + 0.07), 17, 0.32, 0.88, (q) => doCabelo(q, 0.045), [0.13, 0.22], [0.7, 1.05]), ...linguas(cab, 9, 0.2, 0.9, (q) => doCabelo(q, 0), [0.006, 0.0105], [1.1, 1.9], true)], true), acesa('RightForeArm', noBraco(dir, 5, 'RightForeArm')), acesa('LeftHand', noBraco(esq, 5, 'LeftHand'))],
+      pendem: [solto('Bola', { f: 2.1, k: 1 }), solto('CorrenteQ', { f: 2.6, k: 0.5 }), solto('CorrenteC', { f: 2.3, k: 0.6 }), solto('BarraT', { f: 3.2, k: 0.4 })],
+    };
+  }
+  vivaMagma(dt, ativa, e) {
+    const G = this.magma, s = this, h = Math.min(dt, 0.04), menu = s.pesoFolha || 0, corre = s.corre || 0, t = s.t, bate = ativa?.cronometrado; G.calor += (Math.max(s.cor.pressao.value, Math.min(1, s.carga * 0.8)) - G.calor) * Math.min(1, h * 6); const q = G.calor;
+    const gira = (o, a, b) => o.o.quaternion.copy(o.aberto).multiply(tmp.setFromAxisAngle(o.x, a * RAD)).multiply(q2.setFromAxisAngle(o.z, b * RAD));
+    for (const o of G.ombros) { tmp.copy(o.braco.alvo).multiply(q2.copy(o.braco.aberto).invert()); q2.identity().slerp(tmp, 0.5); o.o.quaternion.copy(q2).multiply(o.aberto); } // a ombreira acompanha metade do braço
+    // o crânio rosna: entreabre na respiração, escancara na preparação do golpe forte e fecha no impacto
+    if (bate && (ativa.forte || ativa.ruge)) { const [t0, t1] = ativa.acerto; s.abreBoca = Math.max(s.abreBoca, 24 * (s.tAcao < t0 ? suave(s.tAcao / t0 * 1.2) : 1 - suave((s.tAcao - t0) / Math.max(0.03, (t1 - t0) * 0.8)))); }
+    const boca = Math.max(s.abreBoca, (2.2 + 4 * q) * (0.5 + 0.5 * Math.sin(t * 3.1)) * (1 - menu)); G.queixo.a += (boca - G.queixo.a) * Math.min(1, h * 32); s.abreBoca *= Math.exp(-9 * h); gira(G.queixo, 0, -G.queixo.a); s.ourica = Math.max(0, s.ourica - h * 2.4);
+    // fogo: nunca fica parado, em tela nenhuma. Sobe sempre para o alto do mundo, fica para trás no movimento e cresce com o Calor
+    const C = s.cor.chama.value, R = G.raiz, tf = C.x += dt * (1 + 0.55 * q + 0.35 * Math.min(1, s.ourica)); C.y = Math.min(1.5, q + 0.5 * s.ourica);
+    const noOsso = (osso, inv, o) => o.copy(pb).applyQuaternion(tmp.setFromRotationMatrix(MH.extractRotation(MI.multiplyMatrices(osso.matrixWorld, inv))).invert()); // o alto, visto do osso
+    for (const f of G.fogueiras) {
+      v.setFromMatrixPosition(f.osso.matrixWorld); pa.copy(v).sub(f.antes); f.antes.copy(v); if (h > 1e-4 && pa.length() < 0.7) f.v.lerp(pa.divideScalar(h), Math.min(1, h * 16)); else if (h > 1e-4) f.v.set(0, 0, 0);
+      pb.copy(f.v).multiplyScalar(f.cabelo ? -0.13 : -0.2); if (pb.length() > 1.3) pb.setLength(1.3); pb.y = Math.max(-0.7, pb.y) + 1; pb.normalize(); // o alto do mundo, puxado pelo vento do movimento
+      noOsso(f.osso, f.inv, f.cima); f.f.cima.copy(f.cima); f.f.forca.value = 1 + 0.3 * Math.min(1, s.ourica); if (f.cabelo) { f.f.malha.visible = !!s.pecas.crista?.fogo?.mostra; noOsso(G.cabeca.osso, G.cabeca.inv, G.cabeca.alto); }
+    }
+    const u = G.cabeca.alto, lx = limita(Math.atan2(u.z, Math.max(0.05, u.y)) / RAD, -46, 46), lz = limita(-Math.atan2(u.x, Math.max(0.05, Math.hypot(u.y, u.z))) / RAD, -40, 40); // o cabelo inteiro deita para o alto do mundo
+    R.va += ((lx - R.a) * 120 - R.va * 13) * h; R.a += R.va * h; R.vb += ((lz - R.b) * 120 - R.vb * 13) * h; R.b += R.vb * h;
+    gira(R, R.a * 0.42 + Math.sin(tf * 3.1) * 1.6, R.b * 0.42 + Math.sin(tf * 2.5 + 1) * 1.8); R.o.scale.set(1 + 0.05 * q, (1 + 0.16 * q + 0.1 * s.ourica) * (1 + 0.03 * Math.sin(tf * 7.3) + 0.02 * Math.sin(tf * 12.1)), 1 + 0.05 * q);
+    for (const l of G.linguas) { const f = tf * l.w + l.fase, y = 1 + (0.34 * q + 0.22 * s.ourica) * l.k + (0.13 * Math.sin(f * 1.27) + 0.08 * Math.sin(f * 2.3 + 1)) * l.k; gira(l, R.a * 0.5 * l.k + (Math.sin(f) * 7.5 + Math.sin(f * 1.7) * 3.5) * l.k, R.b * 0.5 * l.k + (Math.cos(f * 0.8) * 8 + Math.sin(f * 2.1) * 3) * l.k); l.o.scale.set(1 + 0.1 * q, y, 1 + 0.1 * q); }
+    // as labaredas dos braços giram em volta da raiz para continuar subindo, seja qual for a posição do braço
+    G.braseiros.forEach((l, i) => { const f = tf * 7 + l.fase, y = 1 + 0.3 * q + 0.1 * Math.sin(f * 1.3) + 0.07 * Math.sin(f * 2.4); tmp.setFromUnitVectors(l.repouso, G.fogueiras[i + 1].cima); q2.setFromAxisAngle(l.repouso, 0.16 * Math.sin(f * 0.6)); l.o.quaternion.copy(l.pre).multiply(tmp).multiply(q2).multiply(l.pos); l.o.scale.setScalar(y); });
+    // ferro pendurado: pêndulos que atrasam no passo, no giro e na queda
+    const p = s.pano; for (const o of G.pendem) { const w = 2 * Math.PI * o.f, alvoA = limita(p.x * 0.55 + Math.max(0, o.n === 'Bola' ? -(p.f || 0) * 0.9 : (p.t || 0) * 0.5) + Math.sin(s.fase * 2) * 5 * corre, -60, 60) * o.k * (1 - menu), alvoB = limita(p.z * 0.7 + Math.sin(s.fase) * 7 * corre, -40, 40) * o.k * (1 - menu); o.va += ((alvoA - o.a) * w * w - o.va * w * 0.36) * h; o.a += o.va * h; o.vb += ((alvoB - o.b) * w * w - o.vb * w * 0.36) * h; o.b += o.vb * h; gira(o, o.a + Math.sin(t * 1.9 + o.fase) * 0.8, o.b); }
+  }
+  /** Boca do crânio da ombreira, no mundo: posição em `p`, sentido em `d`. */
+  cranio(p, d) { const o = this.magma.queixo.o; o.getWorldPosition(p); d.set(1, 0.05, 0).applyQuaternion(tmp.setFromRotationMatrix(o.parent.matrixWorld).multiply(q2.copy(this.magma.queixo.aberto))); p.addScaledVector(d, 0.14); return p; }
 
   // ---------- posturas: três jeitos de lutar no mesmo corpo ----------
   /** O que cada postura muda no esqueleto: quanto os punhos ficam firmes, o braço do escudo e as palmas. */

@@ -118,6 +118,19 @@ export const KITS = {
     // <<<
     H: [g('habilidade', [18, 26, 30], 1680, 8, 0, -12, { armadura: 7, hiper: true })], A: [14, 6, 26], danoA: 920,
   },
+  chamas: { // Guerreiro das Chamas. `jorra`: labaredas que o golpe solta (fogo.js). `geiser`: a coluna de lava que sobe do chão na frente dele
+    S: g('gancho', [6, 4, 11], 360, 4, 4, -2), SS: g('cruzado', [8, 5, 13], 420, 4, 4, -3), SSS: g('impacto', [11, 6, 16], 580, 7, 0, -6, { alc: 0.3, derruba: true, empurra: 13, jorra: 'estouro' }), // Punhos de Lava
+    C: g('pata', [10, 5, 15], 480, 5, 3, -4, { lanca: 5.2, malabares: 4, jorra: 'geiser' }), CC: g('meiaLua', [10, 6, 19], 440, 5, 0, -6, { derruba: true, jorra: 'rastro' }), CS: g('cruzado', [8, 5, 14], 420, 4, 4, -3), CSS: g('uper', [11, 6, 19], 540, 6, 0, -8, { lanca: 7.4, jorra: 'coluna' }), // Boca do Vulcão
+    SC: g('pata', [10, 5, 16], 440, 5, 3, -4, { lanca: 5, malabares: 4, jorra: 'geiser' }), SSC: g('meiaLua', [11, 6, 20], 480, 6, 0, -7, { parede: true, empurra: 12, jorra: 'rastro' }), // Roda de Fogo
+    // >>> forte
+    F: g('marreta', [17, 6, 26], 660, 7, 0, -9, { carrega: true, derruba: true, jorra: 'fenda' }), SF: g('cotovelo', [13, 5, 22], 440, 6, 0, -6, { tonteia: 0.75 }), // Cotovelo em Brasa
+    SSF: g('metralha', [26, 6, 25], 720, 6, 0, -9, { alc: 0.2, parede: true, empurra: 13, jorra: 'estouro' }), CF: g('mordida', [15, 6, 25], 560, 7, 0, -9, { quebra: true, derruba: true, empurra: 8, jorra: 'cranio' }), // Mordida do Crânio
+    SCF: g('marreta', [15, 6, 26], 560, 7, 0, -9, { derruba: true, jorra: 'fenda' }), CSF: g('mordida', [15, 6, 26], 540, 7, 0, -9, { quebra: true, tonteia: 0.8, jorra: 'cranio' }), // Rosnado de Lava
+    DF: g('meteoro', [15, 7, 25], 640, 7, 0, -8, { avanca: 11, derruba: true, empurra: 10, jorra: 'estouro' }), EF: g('renasce', [9, 6, 21], 460, 5, 0, -6, { avanca: 13, lanca: 7, jorra: 'coluna' }), // Meteoro Rasante, Fênix
+    PC: g('voadora', [7, 9, 14], 350, 4, 6, -2), PF: g('queda_sol', [14, 6, 28], 620, 8, 0, -10, { derruba: true, jorra: 'fenda' }), PCF: g('queda_sol', [12, 6, 28], 530, 8, 0, -10, { derruba: true, jorra: 'fenda' }), // Queda do Sol
+    // <<<
+    H: [g('habilidade', [22, 74, 28], 1820, 5, 0, -12, { armadura: 6, hiper: true })], A: [14, 6, 26], danoA: 920,
+  },
   // Guerreiro das Sombras: uma tabela por arma, com os mesmos caminhos, para a sequência continuar quando ele troca no meio. `dardo`: em vez de bater com a mão, solta uma lança de sombra que voa até `alcance` metros. `recuo`: quanto empurra quem defende
   sombra: { // Punhos e magia
     S: g('jab', [6, 4, 11], 340, 3, 5, -1, { alc: 0.22 }), SS: g('chicote', [8, 5, 13], 390, 4, 4, -2, { alc: 0.5 }), SSS: g('impacto', [10, 6, 16], 510, 6, 0, -5, { alc: 0.3, derruba: true, empurra: 14 }), // Três Véus
@@ -182,6 +195,7 @@ export const SEQUENCIAS = {
   lord: [['SSSS', 'Florada de Aço'], ['SSC', 'Pétala ao Vento'], ['CSS', 'Dança da Flor'], ['H', 'Jardim do Lord Demônio'], ['SF', 'Punho do Lótus'], ['SSF', 'Três Pétalas'], ['CF', 'Queda da Flor'], ['CSF', 'Corte da Lua Partida'], ['F', 'Iai do Demônio'], ['DF', 'Travessia Rubra'], ['EF', 'Eco da Pétala'], ['PF', 'Lua que Cai']],
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo'], ['SF', 'Rasga e Morde'], ['SSF', 'Fúria da Matilha'], ['CF', 'Lua Cheia'], ['CSF', 'Quarto Minguante'], ['F', 'Dilacera'], ['DF', 'Caçada'], ['EF', 'Cauda de Fuga'], ['PF', 'Eclipse']],
   trovao: [['SSS', 'Três Trovões'], ['SSC', 'Encontrão da Caveira'], ['CSS', 'Quebra-Postura'], ['H', 'Punho do Trovão Negro'], ['SF', 'Punho Reverso'], ['SSF', 'Tempestade de Punhos'], ['CF', 'Sobremão'], ['SCF', 'Martelada Dupla'], ['CSF', 'Chifrada'], ['F', 'Martelo da Tempestade'], ['DF', 'Punho Cadente'], ['EF', 'Troco Relâmpago'], ['PF', 'Queda do Raio']],
+  chamas: [['SSS', 'Punhos de Lava'], ['C', 'Erupção de Pata'], ['CC', 'Roda de Fogo'], ['SSC', 'Anel de Brasa'], ['CSS', 'Boca do Vulcão'], ['H', 'Catástrofe Solar'], ['SF', 'Cotovelo em Brasa'], ['SSF', 'Metralha de Magma'], ['CF', 'Mordida do Crânio'], ['CSF', 'Rosnado de Lava'], ['F', 'Marreta do Vulcão'], ['DF', 'Meteoro Rasante'], ['EF', 'Volta da Fênix'], ['PF', 'Queda do Sol']],
   sombra: [['SSS', 'Três Véus'], ['SSC', 'Garra que Sobe'], ['CSS', 'Maré Escura'], ['CC', 'Meia-Lua do Véu'], ['H', 'Arsenal do Abismo'], ['SF', 'Estalo do Véu'], ['SSF', 'Enxame de Punhos'], ['CSF', 'Véu Partido'], ['F', 'Lança do Véu'], ['DF', 'Cometa Negro'], ['EF', 'Emboscada'], ['PF', 'Queda do Véu'], ['STSTS', 'Três Formas'], ['CTSTF', 'Véu, Aço e Ruína']],
   sombra_espada: [['SSS', 'Muralha Negra'], ['SSC', 'Corte Ascendente'], ['CSS', 'Marcha do Eclipse'], ['CC', 'Batida de Aro'], ['SF', 'Aro do Véu'], ['SSF', 'Três Cortes do Eclipse'], ['CF', 'Lâmina do Eclipse'], ['CSF', 'Portão Fechado'], ['F', 'Giro da Coroa Negra'], ['DF', 'Investida do Véu'], ['EF', 'Troco Escuro'], ['PF', 'Lâmina Cravada']],
   sombra_machado: [['SSS', 'Ceifa das Sombras'], ['SSC', 'Gancho do Abismo'], ['CSS', 'Lua Negra'], ['SF', 'Cabo do Carrasco'], ['SSF', 'Moinho das Sombras'], ['CF', 'Ceifa Rasa'], ['CSF', 'Racha-Guarda'], ['F', 'Racha-Mundo'], ['DF', 'Salto do Carrasco'], ['EF', 'Troco do Cabo'], ['PF', 'Machado que Tomba']],

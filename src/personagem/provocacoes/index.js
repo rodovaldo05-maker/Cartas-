@@ -11,9 +11,10 @@ import { cortes } from './cortes.js';
 import { higanbana } from './higanbana.js';
 import { alcateia } from './alcateia.js';
 import { expresso } from './expresso.js';
+import { vulcao } from './vulcao.js';
 import { desfaz } from './desfaz.js';
 import { fecha, FINAIS, MIOLO } from './finais.js';
-export const CENAS = { vulto, tempestade, pantano, falange, lancas, rochedo, floresta, cortes, higanbana, alcateia, expresso };
+export const CENAS = { vulto, tempestade, pantano, falange, lancas, rochedo, floresta, cortes, higanbana, alcateia, expresso, vulcao };
 /** A provocação que não para no susto: a mesma cena, com o rival pronto para se desfazer e o fim que cabe a ela (finais.js). `avisa`: recebe o nome e os planos de câmera. */
 export const remate = (nome, avisa) => (P) => {
   const X = P.mata = {}, r = P.lut.rival, c = CENAS[nome](P), D = desfaz(P, r, { miolo: MIOLO[r.id], planos: FINAIS[nome].planos }), f = fecha(P, D, r, X); avisa(f);

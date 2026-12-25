@@ -79,16 +79,17 @@ export function criarKit({ J, CX, troca, COLUNA }) {
     for (const t of novos) { t.vol = volumes; t.osso = principal(t[0].w); t.peca = peca + (par ? 'E' : ''); t.tag = tag; t.zona = estado.zona; tris.push(t); }
     if (par) for (const t of novos) { const e = [...t].reverse().map(espelho); e.zona = estado.zona; e.peca = (/^(tronco|quadril|cabeca|cinturao|tanga|placas|cravos|frisos|joelheiras|engrenagens|canos|alcas|laminas|ombreiras|aletas|cauda|cara|pelame|crista|mascara|elmo|mcranio|mlua|mrubra|coleira|algemas|cinto|tornozeleiras)$/.test(peca) ? peca : peca + 'D'); if (e.peca === peca) t.peca = peca; e.tag = tag; e.vol = -volumes; e.osso = principal(e[0].w); tris.push(e); }
   }
-  /** Volume entre anéis de pontos livres (x a partir do eixo do corpo). `uv` marca as arestas para a textura de linhas; `u` é a coluna do anel, usada nos recortes. */
-  function loft(peca, tag, aneis, { par = true } = {}) {
+  /** `cinta`: correia ou manga em que um anel fica dentro do outro quase na mesma altura. Aí o sentido das faces vem do conjunto, e não do meio de cada par de anéis.
+   *  Volume entre anéis de pontos livres (x a partir do eixo do corpo). `uv` marca as arestas para a textura de linhas; `u` é a coluna do anel, usada nos recortes. */
+  function loft(peca, tag, aneis, { par = true, cinta = false } = {}) {
     const g = aneis.map(([pts, w]) => { const v = pts.map((q) => { const p = V(q.x + CX, q.y, q.z); return q.mix ? { p, w: peso(w, p), mix: q.mix } : { p, w: peso(w, p) }; }), o = V(); v.forEach((q) => o.addScaledVector(q.p, 1 / v.length)); return { o, v }; });
-    const novos = [], n = g[0].v.length;
-    const poe = (vs, uvs, dentro, k) => { let t = vs.map((v, i) => (k === undefined ? { ...v, uv: uvs[i] } : { ...v, uv: uvs[i], u: k + uvs[i][0] })); const f = t[1].p.clone().sub(t[0].p).cross(t[2].p.clone().sub(t[0].p)); if (f.lengthSq() < 1e-14) return; if (f.dot(t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3).sub(dentro)) < 0) t = t.reverse(); novos.push(t); };
+    const novos = [], n = g[0].v.length; let soma = 0;
+    const poe = (vs, uvs, dentro, k) => { let t = vs.map((v, i) => (k === undefined ? { ...v, uv: uvs[i] } : { ...v, uv: uvs[i], u: k + uvs[i][0] })); const f = t[1].p.clone().sub(t[0].p).cross(t[2].p.clone().sub(t[0].p)); if (f.lengthSq() < 1e-14) return; const fora = f.dot(t[0].p.clone().add(t[1].p).add(t[2].p).divideScalar(3).sub(dentro)); if (cinta) soma += fora; else if (fora < 0) t = t.reverse(); novos.push(t); };
     for (let i = 1; i < g.length; i++) for (let k = 0; k < n; k++) {
       const q = (k + 1) % n, a = g[i - 1].v[k], b = g[i - 1].v[q], c = g[i].v[q], d = g[i].v[k], m = g[i - 1].o.clone().lerp(g[i].o, 0.5);
       poe([a, b, c], [[0, 0], [1, 0], [1, 1]], m, k); poe([a, c, d], [[0, 0], [1, 1], [0, 1]], m, k);
     }
-    for (const [e, viz] of [[g[0], g[1]], [g.at(-1), g.at(-2)]]) for (let k = 0; k < n; k++) poe([{ p: e.o, w: e.v[0].w }, e.v[k], e.v[(k + 1) % n]], [[0.5, 0.5], [0, 0], [1, 0]], viz.o);
+    if (cinta) { for (const [e, u] of [[g[0], 1], [g.at(-1), 0]]) for (let k = 0; k < n; k++) { const q = (k + 1) % n; poe([{ p: e.o, w: e.v[0].w }, e.v[u ? q : k], e.v[u ? k : q]], [[0.5, 0.5], [0, 0], [1, 0]], e.o); } if (soma < 0) novos.forEach((t) => t.reverse()); } else for (const [e, viz] of [[g[0], g[1]], [g.at(-1), g.at(-2)]]) for (let k = 0; k < n; k++) poe([{ p: e.o, w: e.v[0].w }, e.v[k], e.v[(k + 1) % n]], [[0.5, 0.5], [0, 0], [1, 0]], viz.o);
     guarda(peca, tag, novos, par);
   }
   /** Volume entre anéis [centro, meia largura em U, meia altura em W, pesos]. `corte(x, y)` desloca a ponta do anel ao longo do eixo D. */
