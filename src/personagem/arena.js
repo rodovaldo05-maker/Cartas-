@@ -139,7 +139,7 @@ export function criarArena(cena) {
   Object.assign(luz.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 1, far: 40 }); luz.shadow.bias = -0.0006; luz.shadow.normalBias = 0.03;
   cena.add(luz, luz.target);
   const ceus = { poente: abobada.material.map }; let atual = 'poente';
-  const anda = (t, foco) => {
+  const anda = (t, foco) => { tempo();
     for (const s of nevoas) { const a = s.userData.a + t * s.userData.v; s.position.x = Math.sin(a) * s.userData.r; s.position.z = Math.cos(a) * s.userData.r; }
     luz.target.position.copy(foco); luz.position.copy(foco).addScaledVector(SOL, 18);
   };
@@ -147,6 +147,15 @@ export function criarArena(cena) {
   anda.hora = (nome) => {
     const h = HORAS[nome]; if (!h || nome === atual) return; atual = nome; if (!ceus[nome]) { semente = 11; ceus[nome] = ceu(h); }
     abobada.material.map = ceus[nome]; cena.fog.color.set(h.nevoa); cena.background.set(h.nevoa); luz.color.set(h.luz[0]); luz.intensity = h.luz[1]; hemi.color.set(h.ceu[0]); hemi.groundColor.set(h.ceu[1]); hemi.intensity = h.ceu[2]; nevoas.forEach((s, i) => s.material.color.set(h.bruma[i % 2 ? 0 : 1]));
+  };
+  /** Tempo de uma provocação por cima da hora do dia: `c` = { ceu (tinge o céu), nevoa, luz, sol (força), hemi, claro (força), estrelas }, com peso `k` de 0 a 1. Vale por um quadro: quem parou de pedir devolve o céu ao que era. */
+  let pesa = 0, pede = null, sujo = false, astros = null; const branco = new T.Color('#fff'), cx = new T.Color();
+  anda.clima = (c, k) => { if (k > pesa) { pesa = k; pede = c; } };
+  const tempo = () => {
+    if (!pesa && !sujo) return; const h = HORAS[atual], c = pede, k = pesa; sujo = k > 0; pesa = 0; if (!k) { abobada.material.color.set('#fff'); atual = ''; anda.hora(Object.keys(HORAS).find((n) => HORAS[n] === h)); if (astros) astros.visible = false; return; }
+    const mix = (de, ate) => cx.set(de).lerp(new T.Color(ate ?? de), k); abobada.material.color.copy(branco).lerp(new T.Color(c.ceu), k); cena.fog.color.copy(mix(h.nevoa, c.nevoa)); luz.color.copy(mix(h.luz[0], c.luz)); luz.intensity = h.luz[1] * (1 + ((c.sol ?? 1) - 1) * k); hemi.color.copy(mix(h.ceu[0], c.hemi)); hemi.intensity = h.ceu[2] * (1 + ((c.claro ?? 1) - 1) * k); nevoas.forEach((s, i) => s.material.color.copy(mix(h.bruma[i % 2 ? 0 : 1], c.nevoa)));
+    if (c.estrelas && !astros) { const P = [], C = [], sorte = (n) => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5; return x - Math.floor(x); }; for (let i = 0; i < 520; i++) { const a = sorte(i) * 6.283, y = 0.05 + 0.93 * sorte(i + 700), r = Math.sqrt(1 - y * y), b = 0.25 + 0.75 * sorte(i + 1400) ** 2; P.push(Math.cos(a) * r * 150, y * 150, Math.sin(a) * r * 150); C.push(b, b, b); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); astros = new T.Points(g, new T.PointsMaterial({ color: '#dfe8ff', vertexColors: true, blending: T.AdditiveBlending, size: 2.2, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false })); astros.renderOrder = -1; astros.frustumCulled = false; cena.add(astros); }
+    if (astros) { astros.visible = !!c.estrelas; astros.material.opacity = 0.9 * k; }
   };
   /** Sombra mais simples, para celulares fracos. */
   anda.leve = (sim) => { const n = sim ? 512 : 1024; if (luz.shadow.mapSize.x === n) return; luz.shadow.mapSize.set(n, n); luz.shadow.map?.dispose(); luz.shadow.map = null; };

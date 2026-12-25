@@ -153,7 +153,7 @@ export default {
       [0.43, { q: [0, 0.78, 0.24], qr: [22, -56, 8], t: [12, -8, 8], c: [6, 0, 4], L: [-30, -30, 0.7, 148, -4], R: [60, -30, 0.66, 40, 30], mR: 0.4, sL: 20, pE: [0.08, 0.52, -6, 0, 12], pD: [0.12, -0.36, 48, 46, 6] }, 1],
       [0.56, { q: [0, 0.78, 0.26], qr: [20, -54, 8], t: [12, -6, 6], c: [4, 0, 4], L: [-28, -30, 0.7, 148, -4], R: [62, -34, 0.66, 40, 30], sL: 16, pE: [0.08, 0.52, -6, 0, 12], pD: [0.12, -0.36, 48, 44, 6] }], [0.85, {}]),
     // bate o punho na face do escudo, como quem chama o próximo
-    // provocação dele: bate a manopla três vezes no escudo, crava-o no chão e ergue o punho com a muralha atrás. A figura está em ../figuras/bastiao.js
+    // provocação dele: bate a manopla três vezes no escudo, crava-o no chão e ergue o punho com a falange às costas. A figura está em ../provocacoes/falange.js
     gesto_propria: cena(4, { aura: true },
       [0.16, { q: [0, 0.9, -0.02], qr: [0, -16, 0], t: [2, 10, 0], c: [-4, 0, 0], olho: 0.6, L: [-10, -32, 0.76, 126, -30], R: [50, 2, 0.72, 60, 30], pE: [0.1, 0.14, 8, 0, 10], pD: [0.12, -0.16, 32, 0, 10] }],
       ...[[0.32, 1], [0.48, 0], [0.62, 1], [0.78, 0], [0.92, 1]].map(([t, bate]) => [t, bate ? { q: [0.01, 0.88, 0], qr: [4, -6, 0], t: [6, 22, 0], c: [-6, 0, 0], olho: 0.6, L: [-14, -34, 0.74, 126, -36], R: [-34, -4, 0.7, 50, 60], pE: [0.1, 0.14, 8, 0, 10], pD: [0.12, -0.16, 32, 6, 10] } : { q: [0, 0.9, -0.02], qr: [0, -16, 0], t: [1, 8, 0], c: [-6, 0, 0], olho: 0.6, L: [-10, -32, 0.76, 126, -30], R: [48, 4, 0.72, 60, 30], pE: [0.1, 0.14, 8, 0, 10], pD: [0.12, -0.16, 32, 0, 10] }, bate]),

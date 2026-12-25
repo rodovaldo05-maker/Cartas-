@@ -165,7 +165,7 @@ export default {
       [1.35, { q: [0, 0.94, 0], qr: [0, 16, 0], t: [0, -10, 0], c: [2, 0, 0], olho: 0.3, R: [-10, 4, 0.56, 50, 0], L: CINTO, lan: [0, 88], mL: 0.6, pD: [0.05, 0.18, 4, 0, 5], pE: [0.08, -0.14, 40, 0, 7] }],
       [1.75, { q: [0, 0.94, 0], qr: [0, 16, 0], t: [0, -10, 0], c: [2, 0, 0], olho: 0.3, R: [-10, 4, 0.56, 50, 0], L: CINTO, lan: [0, 88], mL: 0.6 }],
       [2.2, { q: [0, 0.95, 0], qr: [-2, 22, 0], t: [-4, -14, 0], c: [-6, -6, 0], olho: 0.2, R: [16, -20, 0.5, 40, 0], L: CINTO, lan: [-166, 38], mL: 0.6, pD: [0.05, 0.18, 4, 0, 5], pE: [0.08, -0.14, 40, 0, 7] }]),
-    // provocação dele: ergue a katana, crava-a no chão e baixa a cabeça; quando levanta os olhos, a flor gigante abre atrás dele. No fim, aponta a lâmina para o rival. A flor está em `passoAura` (../lutador.js)
+    // provocação dele: ergue a katana, crava-a no chão e baixa a cabeça; quando levanta os olhos, a flor gigante abre atrás dele. No fim, aponta a lâmina para o rival. A flor está em ../provocacoes/higanbana.js
     gesto_propria: cena(3.9, { aura: true },
       [0.24, { q: [0, 0.94, -0.02], qr: [-3, 12, 0], t: [-5, -6, 0], c: [-4, 0, 0], olho: 0.3, R: [-14, 30, 0.7, 56, 0], L: DUAS, lan: [0, 86], sL: 6, sR: 6, pD: [0.08, 0.16, 8, 6, 6], pE: [0.1, -0.12, 30, 6, 8] }],
       [0.46, { q: [0, 0.72, 0], qr: [12, 4, 0], t: [16, -2, 0], c: [18, 0, 0], olho: 0, R: [-22, -44, 0.76, 60, 0], L: DUAS, lan: [0, -88], pD: [0.2, 0.14, 22, 0, 18], pE: [0.2, -0.1, 30, 0, 18] }, 1],

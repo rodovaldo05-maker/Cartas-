@@ -1,0 +1,30 @@
+// GUERREIRO DAS SOMBRAS · A própria sombra dele se estica pelo chão, descola da pedra e se levanta às costas, três vezes maior.
+// É ele mesmo, osso por osso: quando ele abre os braços, ela abre; quando ele fecha a mão no rival, a dela se fecha em cima dos dois.
+import { V, TAU, limita, suave, passa, vai, mola, sorte, peca, junta, casco, poe } from './base.js';
+
+export function vulto(P) {
+  const { T, fx, lut, b, dir, lado, p0 } = P, cor = P.lume, u = P.estado(cor, { topo: 7 }), eu = P.replica({ u }), M = new T.Matrix4(), A = new T.Matrix4(), B = new T.Matrix4(), x = V(), y = V(), z = V(), em = V(), h = V(), alvo = P.alvo(V());
+  u.uGrao.value = 9; u.uTom.value.set('#050308'); u.uTinge.value = 1;
+  // a mancha no chão: um borrão de pontas compridas, com um braço que corre até o rival
+  const pontas = 23, S = new T.Shape(), rumo = Math.atan2(alvo.x - p0.x, alvo.z - p0.z) - lut.dir, longe = alvo.distanceTo(p0); for (let i = 0; i < pontas * 2; i++) { const a = i / (pontas * 2) * TAU, r = i % 2 ? 0.95 + 0.2 * sorte(i) : 1.5 + 0.75 * sorte(i * 3); S[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, -Math.cos(a) * r); }
+  const chao = P.veu(new T.ShapeGeometry(S).rotateX(-Math.PI / 2), '#07040d', { soma: false, op: 0.86, ordem: 1 }), beira = P.veu(chao.geometry, cor, { op: 0.5, ordem: 0 }); chao.position.y = 0.026; beira.position.y = 0.02;
+  const faixa = []; for (let i = 0; i <= 14; i++) { const t = i / 14, l = (0.62 * (1 - t) + 0.16) * (i === 14 ? 0 : 1) * (i % 2 ? 1.25 : 0.8), d = t * (longe + 0.5), s = Math.sin(t * 9) * 0.22 * t; faixa.push([d, s + l, s - l]); } const F = []; for (let i = 0; i < 14; i++) { const [a, b1, c1] = faixa[i], [d, e, f] = faixa[i + 1]; F.push(b1, 0, a, c1, 0, a, e, 0, d, c1, 0, a, f, 0, d, e, 0, d); }
+  const fita = P.veu(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(F, 3)), '#07040d', { soma: false, op: 0.86, ordem: 1 }); fita.rotation.y = rumo; fita.position.y = 0.024;
+  // dentes de sombra que fecham o cerco no rival
+  const dente = junta(peca(casco([[0.2, 0, 0.14], [-0.22, 0, 0.12], [0.03, 0, -0.24], [0.12, 0.7, 0.12], [-0.1, 0.62, 0.08], [0, 0.7, -0.1], [0.02, 1.55, 0.36]]), '#17101f', { tom: 0.25 })), N = 9, u2 = P.estado(cor, { topo: 3 }); u2.uBanho.value = 0.9; const cerco = P.malha(dente, { n: N, u: u2, larg: 0.02, onde: P.raiz });
+  // os olhos
+  const FENDA = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([-1, 0.25, 0, 0, 0.16, 0.02, -0.1, -0.28, 0.02, -0.1, -0.28, 0.02, 0, 0.16, 0.02, 1, -0.2, 0], 3)), olhos = [1, -1].map((s) => { const o = P.veu(FENDA, '#ffffff', { onde: P.raiz, ordem: 8 }), a = P.veu(FENDA, cor, { onde: P.raiz, ordem: 7 }); return { s, o, a }; }); let gota = 0;
+  return { clima: { ceu: '#5a4690', nevoa: '#3a2c5c', luz: '#b9a2ff', sol: 0.62, hemi: '#7c6cba', claro: 0.85 }, quando: [0.2, 1.4], resto: 0.95,
+    marcos: [[0.3, () => { P.som('veu'); P.som('aura'); }], [0.82, () => { P.som('nevoa'); fx.fissuras?.(P.mundo(0, 0, -0.9), 1.7, ['#1a1028', cor, '#ffffff'], 2.6); }], [1.5, () => { P.som('terror'); P.osso('Head', h); fx.clarao(h, cor, 0.9); fx.anel(p0, cor, 0.6, 7, 0.8, { chao: true, fino: true }); }], [2.62, () => { P.som('estouro'); fx.treme?.(0.12); }]],
+    anda({ t, dt, relogio, vivo, fim }) {
+      const estica = vai(t, 0.12, 0.72), ergue = t < 0.8 ? 0 : mola((t - 0.8) / 0.72, 1.1), alto = passa(2.4 * estica, 3.05, vai(t, 0.8, 1.5)), larg = passa(1, 3.05, vai(t, 0.5, 1.5)), fase = ergue * Math.PI / 2, some = suave(fim), bafo = 1 + 0.012 * Math.sin(relogio * 2.1), tomba = 0.1 * vai(t, 2.5, 2.75) + 0.02 * Math.sin(relogio * 1.3);
+      // de deitada (de barriga para cima, atrás dele) a em pé: a mesma conta, girando no calcanhar
+      const f = fase + tomba; y.copy(dir).multiplyScalar(-Math.cos(f)).addScaledVector(V(0, 1, 0), Math.sin(f)).multiplyScalar(Math.max(1e-3, alto * bafo)); z.copy(dir).multiplyScalar(Math.sin(f)).addScaledVector(V(0, 1, 0), Math.cos(f)).multiplyScalar(passa(0.02, 3.05, vai(t, 0.86, 1.4))); x.copy(lado).multiplyScalar(larg);
+      em.copy(p0).addScaledVector(dir, -1.75 * vai(t, 0.6, 1.4)); em.y = 0.035 - 2.4 * some * some; A.makeBasis(x, y, z).setPosition(em); B.makeBasis(lado, V(0, 1, 0), dir).transpose(); M.copy(A).multiply(B).multiply(new T.Matrix4().makeTranslation(-lut.p.x, -lut.p.y, -lut.p.z)); eu.poe(M);
+      u.uTinge.value = passa(1, 0.8, vai(t, 0.95, 1.6)); u.uBanho.value = 0.62 * vai(t, 0.8, 1.35); u.uSome.value = some; u.uEscuro.value = 0.8;
+      const m = Math.max(1e-3, (0.25 + 0.95 * vai(t, 0.05, 0.6)) * (1 + 0.55 * vai(t, 0.8, 1.5)) * (1 - some)); chao.scale.setScalar(m); beira.scale.setScalar(m * 1.045); chao.rotation.y = beira.rotation.y = 0.05 * Math.sin(relogio * 0.9); fita.scale.set(1, 1, Math.max(1e-3, vai(t, 1.5, 2.2) * (1 - some))); beira.material.opacity = 0.42 + 0.12 * Math.sin(relogio * 5);
+      P.osso('Head', h); const cab = h.clone().addScaledVector(dir, 0.135); cab.y += 0.075; for (const { s, o, a } of olhos) { const q = cab.clone().addScaledVector(lado, s * 0.052).applyMatrix4(M), k = mola((t - 1.42) / 0.16) * (1 - vai(t, 3.1 + 9, 13)) * (1 - some), pisca = relogio % 2.3 < 0.07 ? 0.1 : 1; for (const [e, g] of [[o, 1], [a, 1.9]]) { e.position.copy(q); e.rotation.set(0, lut.dir, 0); e.scale.set(-s * 0.13 * g * k || 1e-4, 0.2 * g * k * pisca || 1e-4, 1); } }
+      for (let i = 0; i < N; i++) { const a = i / N * TAU + 0.2, q = mola((t - 1.95 - i * 0.028) / 0.2) * (1 - some), r = 1.35 + 0.18 * (i % 2); poe(cerco, i, [alvo.x + Math.sin(a) * r, -0.05, alvo.z + Math.cos(a) * r], [0.1 + 0.22 * vai(t, 2.6, 2.78), a + Math.PI, 0], [q * (0.8 + 0.4 * sorte(i)), q * (0.75 + 0.5 * sorte(i + 5)), q]); }
+      gota -= dt; if (vivo && t > 0.5) while (gota < 0) { gota += 0.035; const a = Math.random() * TAU, r = 0.5 + Math.random() * 1.9; fx.nevoa(P.mundo(Math.cos(a) * r, 0.1, Math.sin(a) * r - 0.9), 1, { f: 0.3, r: 0.16 + 0.12 * Math.random(), d: 0.9, sobe: 1.3, cor }); if (Math.random() < 0.4) fx.estilhaca(P.mundo(Math.cos(a) * r * 1.4, 0.1, Math.sin(a) * r * 1.4 - 0.6), 1, [cor, '#ffffff', '#3a2466'], { f: 0.5, g: -3.4, cima: 2, d: 1, t: 0.07, raio: 0.05, alonga: 1.4 }); }
+    } };
+}

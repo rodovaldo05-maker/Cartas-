@@ -166,7 +166,7 @@ export default {
       [0.44, { mL: 0.6, mR: 0.6, q: [0, 0.73, 0], qr: [9, 24, 0], t: [16, 20, 0], c: [0, 0, 0], L: [4, -4, 0.8, 60, 70], R: [-20, -4, 0.74, 60, 70], pE: { ar: [150, -72, 0.84], ponta: 10, j: 16 }, pD: { ar: [20, -70, 0.84], ponta: 10, j: 16 } }],
       [0.54, { mL: 0, mR: 0, q: [0, 0.75, 0.12], qr: [17, 6, 0], t: [22, 12, 0], c: [-6, 0, 0], L: [18, 4, 0.96, 60, 70], R: [-10, 4, 0.96, 60, 70], pE: [0.13, 0.46, 6, 0, 15], pD: [0.15, -0.36, 30, 32, 10] }, 1],
       [0.68, { ...GARRA, q: [0, 0.66, 0.12], qr: [21, 14, 0], t: [30, 16, 0], c: [-10, 0, 0], L: [60, -20, 0.9, 60, 70], R: [-30, -24, 0.9, 60, 70], pE: [0.14, 0.46, 8, 0, 16], pD: [0.16, -0.36, 34, 30, 13] }], [0.9, {}]),
-    // provocação dele: crava as garras no chão, uiva para a lua junto com o lobo gigante e, quando ele baixa a cabeça, rosna de garras abertas. A figura está em ../figuras/lobo.js
+    // provocação dele: crava as garras no chão, uiva para a lua junto com o lobo gigante e, quando ele baixa a cabeça, rosna de garras abertas. A alcateia está em ../provocacoes/alcateia.js
     gesto_propria: cena(4, { aura: true, uiva: [0.86, 1.62] },
       [0.2, { ...GARRA, q: [0, 0.92, 0], qr: [-4, 8, 0], t: [-8, 0, 0], c: [-12, 0, 0], olho: 0.3, L: [40, 50, 0.9, 60, 70], R: [40, 50, 0.9, 60, 70], sL: 12, sR: 12, pE: [0.14, 0.14, 14, 0, 9], pD: [0.16, -0.14, 34, 6, 9] }],
       [0.42, { ...GARRA, q: [0, 0.56, 0.04], qr: [34, 0, 0], t: [36, 0, 0], c: [-24, 0, 0], olho: 0.6, L: [14, -58, 0.97, 60, 70], R: [14, -58, 0.97, 60, 70], pE: [0.17, 0.2, 14, 0, 24], pD: [0.18, -0.24, 34, 30, 22] }, 1],

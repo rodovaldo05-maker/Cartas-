@@ -6,6 +6,7 @@ import { KITS, nomeDe } from './golpes.js';
 import { RAIO } from './arena.js';
 import { COR } from './efeitos.js';
 import { Aura } from './auras.js';
+import { CENAS } from './provocacoes/index.js';
 import { criarEntradas } from './entradas.js';
 
 export const limita = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -30,6 +31,7 @@ const suave = (x) => { x = limita(x, 0, 1); return x * x * (3 - 2 * x); };
 export function criarLutador({ cena, fx, som, jogo, modelos }) {
   /** Tremor da tela, em pixels: golpe leve não treme; pesado, 2 px por 4 quadros; última habilidade, guarda rompida e borda, 4 px por 8. */
   const treme = (x) => { const [px, q] = x >= 0.27 ? [4, 8] : x >= 0.12 ? [2, 4] : x === 0.035 ? [1, 2] : [0, 0]; if (px && (px >= jogo.tremor || jogo.tTremor <= 0)) { jogo.tremor = px; jogo.tTremor = q * Q; } }, para = (quadros) => { jogo.parada = Math.max(jogo.parada, quadros * Q); }, ta = V(), tb = V(), tc = V(), td = V(), ENTRADAS = criarEntradas({ fx, som, treme });
+  fx.treme = treme;
 
   class Lutador {
     constructor(id, visual) { this.corpos = {}; this.pts = 0; this.rastro = new fx.Rastro(COR.golpe, COR.claro); this.rastro2 = new fx.Rastro(COR.golpe, COR.claro); this.fuga = new fx.Rastro(COR.energia, COR.gelo, 12); this.aura = new Aura(cena); this.vira(id, visual); }
@@ -147,16 +149,16 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     /** Pressão Constante: mais um nível no manômetro. */
     sobePressao(onde = this.p) { const k = this.nat.vapor; this.pressao = Math.min(k.max, this.pressao + 1); this.tPressao = k.dura; som('vapor'); fx.pressao(this, onde, this.pressao); this.b.gesto('alivio'); }
     pular() { if (!this.noChao || !this.solto) return false; this.vy = 9.2; this.noChao = false; som('pulo'); fx.poeira(this.p, 8); return true; }
-    /** Gesto de provocação. Qualquer comando o corta; quem o termina sem apanhar ganha energia. A do Laminar Lord rende aos poucos e amedronta (`passoAura`). */
+    /** Gesto de provocação. Qualquer comando o corta; quem o termina sem apanhar ganha energia. A própria de cada um rende aos poucos e amedronta (`passoAura`). */
     provocar(gesto = this.b.visual.provoca) { if (!this.solto || !this.noChao || this.defende || this.acao) return false; const n = 'gesto_' + (gesto || 'propria'); if (this.rival && !this.rival.morto) this.encara(99); this.b.fazer(this.b.acoes[n] ? n : 'gesto_propria'); this.vaidade = true; som('provoca'); return true; }
 
-    /** Farmar aura: com a katana cravada, a energia sobe a cada instante; a figura gigante dele (a flor do Laminar Lord, a caveira do Trovão…) abre atrás e quem está por perto se encolhe de medo. */
+    /** Provocação: a energia sobe a cada instante enquanto a cena dele acontece (../provocacoes); em `abre`, quem está por perto se encolhe de medo. */
     passoAura(dt, t) {
-      const A = this.nat.terror, F = (this.florada ??= { fase: 0 }), b = this.b, vez = (quando, n) => t >= quando && F.fase < n && (F.fase = n, true); if (!dt) return;
-      if (!F.flor) { F.flor = A.figura ? fx.assombro(this, A) : fx.florada(this, A); som('aura'); } if (vez(A.crava, 1)) { som(A.sons?.[0] || 'shing'); treme(0.08); this.b.osso(A.osso || 'RightHand', ta); fx.poeira(ta.setY(0), 8); fx.racha(ta.setY(0.02), 1, b.visual.energia); }
+      const A = this.nat.terror, F = (this.cena ??= { fase: 0 }), b = this.b, vez = (quando, n) => t >= quando && F.fase < n && (F.fase = n, true); if (!dt) return;
+      if (vez(0, 1)) fx.provoca(this, A, CENAS[A.cena]);
       if (t > A.crava && t < A.solta && this.vaidade) this.ganha(A.energia / (A.solta - A.crava) * dt);
-      b.cor.acende.value.set(b.visual.energia); b.cor.acendeK.value = t > A.abre ? 1 + 0.35 * Math.sin(t * 14) : 0.9 * limita((t - A.crava) / (A.abre - A.crava), 0, 1); b.carga = Math.max(b.carga, t > A.abre ? 0.5 : 0);
-      if (vez(A.abre, 2)) { som(A.sons?.[1] || 'florada'); som('terror'); treme(0.3); const r = this.rival; if (r && this.distancia() < A.raio) r.assusta(A, r.p.clone().sub(this.p).setY(0).normalize()); }
+      b.cor.acende.value.set(A.lume || b.visual.energia); b.cor.acendeK.value = t > A.abre ? 0.5 + 0.18 * Math.sin(t * 14) : 0.45 * limita((t - A.crava) / (A.abre - A.crava), 0, 1); b.carga = Math.max(b.carga, t > A.abre ? 0.5 : 0);
+      if (vez(A.abre, 2)) { treme(0.3); const r = this.rival; if (r && this.distancia() < A.raio) r.assusta(A, r.p.clone().sub(this.p).setY(0).normalize()); }
     }
     /** Medo: larga o que não for golpe, se encolhe e, por uns segundos, anda mais devagar e bate mais fraco. */
     assusta(A, dir) { if (this.morto || !this.b.raiz.visible) return; this.medo = A.dura; this.lento = A.lento; this.fraco = A.fraco; if (this.ocupado || !this.noChao) return; this.defende = false; this.b.fazer('gesto_susto'); this.vaidade = false; this.emp.addScaledVector(dir, 5); som('susto'); }
@@ -502,7 +504,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       // defesa: nos primeiros quadros ela apara; depois segura
       if (this.defende && (!this.ocupado || this.corta('defesa')) && this.noChao) { if (a !== 'defesa') b.fazer('defesa', 1); } else { if (a === 'defesa') b.soltar(); if (this.ocupado) this.defende = false; }
       if (this.defende) { this.tGuarda += dt; this.foraGuarda = 0; } else { this.foraGuarda += dt; this.tGuarda = this.foraGuarda > 0.33 ? 0 : 1; }
-      b.medo = this.agarrado && r.nat.agarra === 'choque' ? 1 : this.medo; if (g?.aura) this.passoAura(dt, t); else this.florada = null;
+      b.medo = this.agarrado && r.nat.agarra === 'choque' ? 1 : this.medo; if (g?.aura) this.passoAura(dt, t); else this.cena = null;
       if (/^gesto/.test(a || '')) { if ((this.mov.lengthSq() > 0.04 && !g.anda) || this.defende) b.soltar(); else if (this.vaidade && !g.aura && t > g.dur * 0.88) { this.vaidade = false; this.ganha(15); fx.anel(this.p, b.cor.energia.value, 0.4, 1.5, 0.5, { chao: true }); fx.anel(this.p.clone().setY(1.3), b.cor.energia.value, 0.9, 0.3, 0.4, { fino: true }); } }
       if (g?.acerto) this.passoGolpe(a, g, t, f, r);
       if (a === 'arremessar' && this.pego) this.passoAgarrao(t); else if (this.pego && this.acao !== 'arremessar') { this.pego = false; b.segura = null; this.vitima.p.y = 0; }
@@ -521,7 +523,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       // direção: sempre encara o rival; sem rival, olha para onde anda
       if (!this.ocupado) { if (this.foco && r && !r.fora && !r.morto) this.dir = Math.atan2(r.p.x - this.p.x, r.p.z - this.p.z); else if (alvo.lengthSq() > 0.1) this.dir = Math.atan2(alvo.x, alvo.z); }
       b.raiz.rotation.y += difAng(this.dir, b.raiz.rotation.y) * amort(18, dt); b.luta = this.foco && !this.morto ? 1 : 0; b.armadura = this.blindado ? 1 : 0; b.tombo = this.jato || !this.noChao || this.tDash > 0 ? 1 : 0;
-      b.erica = n.acido && /^habilidade/.test(a || '') && t < g.acerto[0] ? 1 : 0; b.acendeFixo = !!this.florada || this.carregado || this.faminto || (n.fenda && r?.fendas >= n.fenda.max) || (n.petala && (r?.petalas >= n.petala.avisa || !!this.jardim)); b.flor = n.petala ? (this.jardim ? 1 : (r?.petalas || 0) / n.petala.max) : 0; if (b.acendeFixo && !this.florada) { b.cor.acende.value.set(this.carregado ? COR.aco : n.fenda ? COR.forte : n.petala ? '#ff3626' : COR.magenta); if (n.fenda && dt && Math.random() < 0.3) { b.osso('RightArm', ta); fx.estilhaca(ta, 1, n.brilho, { f: 0.7, g: -2, t: 0.08, d: 0.5, raio: 0.3 }); } b.cor.acendeK.value = 0.6 + 0.25 * Math.sin(b.t * 7); } b.furia = this.nat.frenesi ? this.frenesi / this.nat.frenesi.max : 0;
+      b.erica = n.acido && /^habilidade/.test(a || '') && t < g.acerto[0] ? 1 : 0; b.acendeFixo = !!this.cena || this.carregado || this.faminto || (n.fenda && r?.fendas >= n.fenda.max) || (n.petala && (r?.petalas >= n.petala.avisa || !!this.jardim)); b.flor = n.petala ? (this.jardim ? 1 : (r?.petalas || 0) / n.petala.max) : 0; if (b.acendeFixo && !this.cena) { b.cor.acende.value.set(this.carregado ? COR.aco : n.fenda ? COR.forte : n.petala ? '#ff3626' : COR.magenta); if (n.fenda && dt && Math.random() < 0.3) { b.osso('RightArm', ta); fx.estilhaca(ta, 1, n.brilho, { f: 0.7, g: -2, t: 0.08, d: 0.5, raio: 0.3 }); } b.cor.acendeK.value = 0.6 + 0.25 * Math.sin(b.t * 7); } b.furia = this.nat.frenesi ? this.frenesi / this.nat.frenesi.max : 0;
       const v2 = Math.hypot(this.v.x, this.v.z); b.atualizar(dt, { vel: this.noChao ? v2 : 0, angulo: v2 > 0.3 ? difAng(Math.atan2(this.v.x, this.v.z), b.raiz.rotation.y) : 0, noChao: this.noChao, vy: this.vy, vmax: 5.6 * n.velocidade, alvo: this.foco && r && !r.fora && (!r.morto || this.pego) ? r.b : null });
       this.passoEfeitos(dt, a, g, t, v);
     }

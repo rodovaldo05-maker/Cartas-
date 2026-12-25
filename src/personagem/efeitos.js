@@ -3,10 +3,8 @@
 import * as T from 'three';
 import { tubo } from './enfeites/formas.js';
 import { criarDefesas } from './defesas.js';
-import { criarPalco } from './palco.js';
-import { criarFlorada } from './florada.js';
-import { criarAssombro } from './assombro.js';
 import { criarRaios } from './raios.js';
+import { criarCena } from './provocacoes/index.js';
 import { criarSombras } from './sombras.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
@@ -76,6 +74,7 @@ export function criarEfeitos(cena, camera) {
 
   // ---------- peças que nascem, animam e somem ----------
   /** `anda(k, dt)` recebe k de 0 a 1. */
+  const descarta = (r) => { cena.remove(r); r.traverse((o) => { o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); };
   const nasce = (o, dur, anda, fim) => { cena.add(o); vivos.push({ o, t: 0, dur, anda, fim }); anda(0, 0); return o; };
   const HEX = new T.RingGeometry(0.86, 1, 6, 1), HEXF = new T.RingGeometry(0.95, 1, 6, 1), HEXC = new T.CircleGeometry(1, 6), OITO = new T.RingGeometry(0.8, 1, 8, 1);
   /** Anel de impacto poligonal, de frente para a câmera ou deitado no chão. */
@@ -495,15 +494,15 @@ export function criarEfeitos(cena, camera) {
     mergulho(p) { estilhaca(V(p.x, p.y + 2, p.z), 2, [COR.ambar, COR.claro, COR.vapor], { f: 0.6, g: -14, t: 0.12, d: 0.22, raio: 0.45, alonga: 5, cima: 3 }); },
     esquiva(p, dir) { anel(p, COR.energia, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [COR.energia, COR.gelo], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },
-    limpa() { pocas.length = marcas.length = 0; for (const r of [cacos, pedras, centelhas, octas, folhas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) cena.remove(v.o); for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); fx.limpaNevoa(); },
+    limpa() { pocas.length = marcas.length = 0; for (const r of [cacos, pedras, centelhas, octas, folhas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) { v.solta?.(); descarta(v.o); } for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); fx.limpaNevoa(); },
     passo(dt, limite) {
       borda = limite;      for (const r of [cacos, pedras, centelhas, octas, folhas]) r.passo(dt); passoVapor(dt); fx.passoNevoa(dt); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
-      for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); cena.remove(v.o); v.o.traverse((o) => { o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
+      for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); descarta(v.o); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
     },
   };
   Object.assign(fx, criarRaios({ cena, camera, nasce, veu, luz, estilhaca, pedras: pedras.solta, clarao, anel, racha, placa: fx.placa })); // o raio negro do Trovão
   Object.assign(fx, criarSombras({ cena, camera, nasce, veu, luz, estilhaca, octas: octas.solta, pedras: pedras.solta, clarao, anel, escurece: fx.escurece })); // o manto do Guerreiro das Sombras
   fx.defesa = criarDefesas(fx, COR); // a defesa própria de cada lutador: escudo de magia, corpo ou arma
-  const palco = criarPalco({ cena, vivos, veu, luz }); // as provocações: a flor gigante do Laminar Lord e as figuras dos outros
-  fx.florada = criarFlorada({ palco, petalas, anel, clarao, estilhaca, racha }); fx.assombro = criarAssombro(Object.assign(Object.create(fx), { veu, luz, anel, clarao, estilhaca, racha, petalas, centelhas: centelhas.solta, octas: octas.solta, pedras: pedras.solta }), palco); return fx;
+  fx.provoca = criarCena({ cena, vivos, fx: Object.assign(Object.create(fx), { camera, veu, luz, anel, clarao, estilhaca, racha, petalas, vapor, centelhas: centelhas.solta, octas: octas.solta, pedras: pedras.solta }), ceu: (c, k) => fx.clima?.(c, k) }); // as provocações: uma cena por lutador
+  return fx;
 }

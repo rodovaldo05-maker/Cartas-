@@ -1,0 +1,24 @@
+// LAMINAR · Seis golpes que ninguém vê: só ficam as imagens dele paradas em volta do rival e os cortes pendurados no ar, brancos, sem som.
+// O mundo perde a cor enquanto ele junta as lâminas. No estalo, todos os cortes acontecem de uma vez.
+import { V, TAU, suave, passa, vai, mola, sorte, limita, amplia, poe } from './base.js';
+
+export const GOLPES = [0.3, 0.46, 0.62, 0.78, 0.94, 1.1], ESTALO = 2.02;
+export function cortes(P) {
+  const { T, fx, lut, dir, lado, p0, rx, rz, meta } = P, RUBRO = '#ff3b48', M = new T.Matrix4(), v = V(), w = V(), q = new T.Quaternion(), Y = V(0, 1, 0), imagens = []; let estourou = 0;
+  // o corte: uma lasca de luz de mais de quatro metros, fina como papel
+  const LAM = new T.OctahedronGeometry(1).scale(1, 1, 0.35), N = 18, L = Array.from({ length: N }, (_, i) => { const k = Math.floor(i / 3), g = sorte(i * 7) * TAU, e = (sorte(i * 3 + 1) - 0.5) * 2.1, d = V(Math.sin(g) * Math.cos(e), Math.sin(e), Math.cos(g) * Math.cos(e)); return { d, p: V(rx + (sorte(i + 5) - 0.5) * 1.9, 1.15 + (sorte(i + 9) - 0.5) * 1.4, rz + (sorte(i + 13) - 0.5) * 1.9), t: GOLPES[k] + 0.03 * (i % 3), l: 2 + 1.5 * sorte(i + 21) }; }), claro = P.veus(LAM, '#ffffff', N, { ordem: 7 }), rubro = P.veus(LAM, '#8fa3c8', N, { ordem: 6, op: 0.75 });
+  // riscos no chão, de um lado ao outro do rival
+  const risco = P.veus(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), '#0a0a10', 7, { soma: false, op: 0.85, ordem: 1 }), brasa = P.veus(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), RUBRO, 7, { ordem: 2 });
+  const golpe = (i) => () => { P.som(i % 2 ? 'shing' : 'corte'); const u = P.estado('#ffffff', { topo: 2.6 }); u.uGrao.value = 11; u.uTom.value.set('#20232e'); u.uTinge.value = 0.5; u.uBanho.value = 0.75; const a = 0.25 + [3, 0, 5, 2, 4, 1][i] / 5 * 4, r = 2 + 0.25 * (i % 2), x = rx + Math.sin(a) * r, z = rz + Math.cos(a) * r, eu = P.replica({ u, parado: true, sombra: false }), para = P.mundo(x, 0, z), giro = Math.atan2(meta.x - para.x, meta.z - para.z) - lut.dir; eu.poe(amplia(v.copy(lut.p), para, 1, giro, M)); imagens.push({ u, eu, t: 0, M: M.clone(), sai: V(Math.sin(a), 0, Math.cos(a)) }); fx.poeira(para, 4, 2); fx.fio?.(lut.b, ['#ffffff', '#c9cedd']); if (i === 5) fx.treme(0.05); };
+  return { clima: { ceu: '#4a4d58', nevoa: '#41444e', luz: '#e4e8f4', sol: 0.6, hemi: '#8a90a4', claro: 0.8 }, quando: [0.3, 1.2], resto: 0.7,
+    marcos: [...GOLPES.map((t, i) => [t, golpe(i)]), [1.3, () => { P.som('zumbe'); }],
+      [ESTALO, () => { estourou = 1; P.som('trava'); P.som('estouro'); P.som('terror'); fx.treme(0.3); P.osso('Spine2', v); fx.clarao(v, '#ffffff', 1.4); rubro.material.color.set(RUBRO); for (const l of L) { P.mundo(l.p.x, l.p.y, l.p.z, v); w.copy(l.d).applyQuaternion(P.base.quaternion); fx.risco(v.clone().addScaledVector(w, -l.l * 1.2), v.clone().addScaledVector(w, l.l * 1.2), RUBRO, 0.3); } fx.clarao(meta.clone().setY(1.2), RUBRO, 3.4); fx.clarao(meta.clone().setY(1.2), '#ffffff', 1.6); fx.anel(meta, RUBRO, 0.6, 5.2, 0.5, { chao: true }); fx.anel(meta.clone().setY(1.2), '#ffffff', 0.4, 3.4, 0.35, { fino: true });
+        for (const m of imagens) { m.u.uLume.value.set(RUBRO); const c = P.mundo(rx + m.sai.x * 2.1, 1.1, rz + m.sai.z * 2.1); fx.estilhaca(c, 9, [RUBRO, '#ffffff', '#8a90a4'], { f: 5, g: 6, t: 0.15, d: 0.7, alonga: 2.2, raio: 0.5 }); } }],
+      [2.12, () => P.som('corte')], [2.22, () => P.som('shing')], [3.32, () => { P.som('shing'); }]],
+    anda({ t, dt, relogio, fim }) {
+      const some = suave(fim), depois = Math.max(0, t - ESTALO);
+      for (const m of imagens) { m.t += dt; m.u.uSome.value = estourou ? Math.min(1.02, 0.05 + depois * 1.5 + some) : some; m.u.uBanho.value = estourou ? 1.4 : 0.6 + 0.9 * Math.exp(-m.t * 9); m.u.uTinge.value = passa(0, 0.55, limita(m.t / 0.2)); if (estourou) m.eu.poe(m.eu.M.copy(m.M).premultiply(new T.Matrix4().makeTranslation((lado.x * m.sai.x + dir.x * m.sai.z) * depois * 0.5, depois * 0.12, (lado.z * m.sai.x + dir.z * m.sai.z) * depois * 0.5))); }
+      L.forEach((l, i) => { const k = limita((t - l.t) / 0.07), f = estourou ? Math.max(0, 1 - depois / 0.5) : 1, g = estourou ? 1 + 5 * Math.max(0, 1 - depois / 0.12) : 1 + 0.25 * Math.sin(relogio * 7 + i); q.setFromUnitVectors(Y, l.d); v.copy(l.p).addScaledVector(l.d, -l.l * (1 - k)); for (const [m, s] of [[claro, 0.011], [rubro, 0.034]]) poe(m, i, v, null, k && f * (1 - some) > 0 ? [s * g * f, l.l * k * (1 - some), s * g * f] : 0, q); });
+      for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.3, k = vai(t, ESTALO + 0.02 * i, ESTALO + 0.02 * i + 0.09), l = 3.2 + 2 * sorte(i), x = rx + (sorte(i + 2) - 0.5) * 1.6, z = rz + (sorte(i + 6) - 0.5) * 1.6; poe(risco, i, [x, 0.022, z], [0, a, 0], k ? [0.07 * (1 - some), 1, l * k] : 0); poe(brasa, i, [x, 0.026, z], [0, a, 0], k ? [0.035 * (1 - some) * (0.35 + 0.65 * Math.exp(-depois * 1.3)), 1, l * k] : 0); }
+    } };
+}

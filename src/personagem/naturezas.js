@@ -54,7 +54,7 @@ export const NATUREZAS = {
     nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio', resumo: 'Talhado num tronco só. Ágil, sem ponto fraco.',
     passiva: null, ativa: ['Raízes Vivas', 'soca o chão e faz uma fileira de raízes brotar até o rival.'],
     efeitos: ['onda'], icone: 'raiz', carga: [COR.energia, COR.gelo], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
-    terror: { nome: 'Ancião da Mata', figura: 'anciao', vista: 1.2, sons: ['pedra', 'subgrave'], osso: 'RightFoot', crava: 0.42, cresce: 0.6, abre: 1.54, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'A Mata Acorda', cena: 'floresta', lume: '#a6e04a', cam: { r: 10.2, y: 0.8, mira: 2.6 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'fogo', guarda: { com: 'raizes', reduz: 0.93, sobe: 6, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'erguer',
     acoes: criarAcoes(original_, KITS.original),
     conjuntos: {
@@ -83,7 +83,7 @@ export const NATUREZAS = {
     ativa: ['Impacto Terrestre', 'um soco em martelo ergue um cone de espinhos de pedra, que lança e derruba. De novo: arranca uma laje e a explode para a frente. Mais uma vez: os dois punhos descem e a pedra se levanta em toda a volta.'],
     efeitos: ['impacto', 'laje', 'desaba'], abre: [0, 1], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], vida: 12400, mitiga: 0.18, cancela: { SS: 'agarrar' }, velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
     cone: { alcance: 6.4, abertura: 0.62, empurra: 6, lanca: 9 }, desaba: { alcance: 3.6 },
-    terror: { nome: 'Colosso da Montanha', figura: 'colosso', vista: 1.1, sons: ['pisao', 'subgrave'], osso: 'RightFoot', crava: 0.36, cresce: 0.5, abre: 1.5, solta: 3.26, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Arranca-Montanha', cena: 'rochedo', cam: { r: 9.6, y: 0.7, mira: 2.4 }, crava: 0.4, cresce: 0.5, abre: 1.5, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'pedra', guarda: { com: 'pedra', reduz: 0.94, sobe: 8, aparo: 6, folga: 12, cor: COR.argila }, esquiva: { quadros: 22, dist: 2.7, livre: 6, encara: true, efeito: 'arrasta' }, agarra: 'giro',
     acoes: criarAcoes(bruto_, KITS.bruto),
     conjuntos: {
@@ -113,7 +113,7 @@ export const NATUREZAS = {
     acido: { max: 3, dura: 3, ritmo: 0.5, dano: 0.018, defesa: 0.1, ruptura: 90 }, // cada golpe soma uma marca (até `max`) e renova a duração; com marca, o alvo perde `dano` da vida máxima por segundo, de `ritmo` em `ritmo`; a última estoura
     varredura: { alcance: 3, abertura: 1.25 },
     poca: { dist: 2.2, raio: 1.6, dura: 4, dano: 30, ritmo: 0.5, lento: 0.75 },
-    terror: { nome: 'Hidra do Lodaçal', figura: 'hidra', vista: 1.06, sons: ['lodo', 'subgrave'], crava: 0.42, cresce: 0.55, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Garra do Pântano', cena: 'pantano', lume: '#c4d650', cam: { r: 9.6, y: 0.8, mira: 2.4 }, crava: 0.42, cresce: 0.4, abre: 1.5, solta: 3.72, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'acido', guarda: { com: 'membrana', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, reflete: 0.05, cor: COR.bile }, esquiva: { quadros: 19, dist: 3.5, livre: 16, efeito: 'desliza' }, agarra: 'injeta',
     acoes: criarAcoes(septico_, KITS.septico),
     conjuntos: {
@@ -143,7 +143,7 @@ export const NATUREZAS = {
     veredito: { alcance: 4.2 }, baluarte: { energia: 0.03 }, // cada ponto de dano do golpe bloqueado vira `energia`
     investida: { veloc: 21, dura: 0.3, contato: 1.55, largura: 0.35, empurra: 9, atropela: 0.1, atordoa: 1.5 },
     pulso: { alcance: 3.4, atordoa: 30 }, // `atordoa`: quadros livres depois que ele mesmo se recupera
-    terror: { nome: 'Bastião Eterno', figura: 'bastiao', vista: 1.14, sons: ['def_escudo', 'subgrave'], osso: 'LeftHand', crava: 0.32, cresce: 0.55, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Falange de Aço', cena: 'falange', cam: { r: 9.8, y: 1.1, mira: 2.05 }, crava: 0.32, cresce: 0.3, abre: 1.5, solta: 3.72, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'aco', guarda: { com: 'escudo', reduz: 0.95, sobe: 5, aparo: 8, folga: 12, cor: COR.aco }, esquiva: { quadros: 20, dist: 2.6, livre: 12, encara: true }, agarra: 'prensa',
     fixos: ['escudo'], // faz parte do braço: dá para mudar a cor, não para tirar
     acoes: criarAcoes(vanguarda_, KITS.vanguarda),
@@ -173,7 +173,7 @@ export const NATUREZAS = {
     haste: 1.3, // alcance a mais dos golpes com a lâmina
     fenda: { perto: 2.6, longe: 3.7, max: 3, dura: 9, energia: 15, dano: 0.04 }, // distância que conta como ponta; marcas; segundos até sumirem; energia por acerto; parte da vida do alvo na explosão
     cacada: { alcance: 3.4, passo: 1.1, salto: 2.3, raio: 3.3 },
-    terror: { nome: 'Águia do Império', figura: 'aguia', vista: 1.26, sons: ['haste', 'subgrave'], osso: 'LeftFoot', crava: 0.4, cresce: 0.55, abre: 1.52, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Mil Lanças do Império', cena: 'lancas', cam: { r: 10.8, y: 0.6, mira: 3.1 }, crava: 0.4, cresce: 0.5, abre: 1.52, solta: 3.78, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'aco', guarda: { com: 'haste', reduz: 0.93, sobe: 6, aparo: 6, folga: 12, cor: COR.forte, contra: true }, esquiva: { quadros: 21, dist: 2.7, livre: 10, encara: true }, agarra: 'empala', braco: 0.75, // `contra`: aparar já devolve uma estocada; `braco`: alcance a mais do agarrão
     fixos: ['lanca'], // está sempre na mão
     acoes: criarAcoes(imperial_, KITS.imperial),
@@ -202,7 +202,7 @@ export const NATUREZAS = {
     vapor: { ritmo: 0.1, dura: 4, max: 3 }, // cada esquiva que escapa de um golpe, e cada golpe de vapor que acerta, soma `ritmo` à velocidade dos socos e chutes (até `max`) e renova a duração
     jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 615, lanca: 9.4 }, // `dano`: queda simples; `lanca`: impulso para cima de quem é atingido
     alivio: { raio: 3.1 },
-    terror: { nome: 'Grande Fornalha', figura: 'fornalha', vista: 1.22, sons: ['pisao', 'subgrave'], osso: 'RightFoot', crava: 0.38, cresce: 0.55, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Expresso das Caldeiras', cena: 'expresso', cam: { r: 10.4, y: 0.8, mira: 2.5 }, crava: 0.38, cresce: 0.5, abre: 1.5, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'vapor', guarda: { com: 'latao', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, cor: COR.ambar }, esquiva: { quadros: 19, dist: 3.7, livre: 15, encara: true, efeito: 'vapor' }, agarra: 'descarga',
     acoes: criarAcoes(automato_, KITS.automato),
     conjuntos: {
@@ -233,7 +233,7 @@ export const NATUREZAS = {
     lamina: 0.35, // alcance a mais dos golpes com lâmina
     navalha: { cada: 4, max: 2, ritmo: 0.15, sangra: 3, ritmoSangra: 0.5, danoSangra: 35 }, // a cada `cada` golpes seguidos soma `ritmo` à velocidade; `sangra`: segundos de sangramento
     vulto: { alcance: 4.6 }, execucao: { raio: 2.3, espera: 8 }, // `espera`: quadros entre a queda e a explosão
-    terror: { nome: 'Oni das Mil Lâminas', figura: 'oni', vista: 1.14, sons: ['shing', 'subgrave'], crava: 0.42, cresce: 0.55, abre: 1.52, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Seis Cortes Mudos', cena: 'cortes', cam: { r: 9.2, y: 0.9, mira: 1.75, foco: 0.55 }, crava: 0.3, cresce: 0.3, abre: 2.02, solta: 3.66, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'lamina', guarda: { com: 'laminas', reduz: 0.92, sobe: 6, aparo: 6, folga: 14, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4, livre: 13, cancela: true, efeito: 'sombras' }, agarra: 'volta',
     acoes: criarAcoes(laminar_, KITS.laminar),
     fixos: ['laminas'], // fazem parte do antebraço: dá para mudar a cor, não para tirar
@@ -262,7 +262,7 @@ export const NATUREZAS = {
     ativa: ['Jardim do Lord Demônio', 'crava a katana, e uma tempestade de pétalas fecha o alvo. Cinco cortes que ninguém vê, e a flor carmesim desabrocha e explode embaixo dele. Custa 60 de energia.'],
     efeitos: ['jardim'], icone: 'katana', carga: [COR.carmesim, '#ffd9d2'], brilho: [COR.carmesim, '#ff5a52', '#ffe9e4'], vida: 8100, mitiga: 0.08, custoH: 60, escala: [1, 0.88, 0.76, 0.65, 0.52, 0.42, 0.3], velocidade: 1.28, armadura: false, raio: 0.62, alcance: 0,
     haste: 0.24, // alcance a mais dos golpes com a katana
-    terror: { nome: 'Florada do Terror', crava: 0.46, cresce: 0.5, abre: 1.36, solta: 3.2, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação: quando a katana crava, o botão nasce, a flor abre e solta as pétalas (s); energia que rende até o fim; até onde assusta; por quanto tempo, quanto o rival anda e quanto do golpe dele sobra
+    terror: { nome: 'Florada do Terror', cena: 'higanbana', lume: '#ff4a3a', cam: { r: 9.8, y: 0.7, mira: 2.55 }, crava: 0.46, cresce: 0.5, abre: 1.36, solta: 3.62, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação: quando a katana crava, o botão nasce, a flor abre e solta as pétalas (s); energia que rende até o fim; até onde assusta; por quanto tempo, quanto o rival anda e quanto do golpe dele sobra
     petala: { max: 5, avisa: 4, dura: 9, dano: 0.05, trava: 16 }, // quantas explodem; a partir de quantas a flor do peito pulsa; segundos até caírem; parte da vida do alvo; quadros em que ele fica preso
     jardim: { raio: 4.2, fecha: 9, saca: 20, passo: 6, guarda: 46, abre: 58, corte: 0.1, final: 0.45, flor: 2.6 }, // raio da tempestade; quadros de cada momento; parte do dano em cada corte e na flor
     estilo: 'flor', guarda: { com: 'katana', reduz: 0.92, sobe: 6, aparo: 7, folga: 12, some: 6, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4.5, livre: 12, cancela: true, efeito: 'petalas' }, agarra: 'lotus', braco: 0.55, // `some`: quadros desfeito em pétalas depois do aparo
@@ -292,7 +292,7 @@ export const NATUREZAS = {
     efeitos: ['bote', 'fenda', 'dreno'], abre: [1], icone: 'garras', carga: [COR.eter, COR.nucleo], vida: 9100, mitiga: 0.1, velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
     frenesi: { max: 3, forca: 0.25, cura: 0.06 }, // cargas; dano a mais do golpe faminto; vida que ele devolve
     bote: { alcance: 4.4, alto: 0.7, gira: 0.95 }, dreno: { raio: 2.7, cura: 0.05 }, presa: { cura: 0.04 }, // `alto` e `gira`: altura do salto e do chute duplo, em metros
-    terror: { nome: 'Lua do Abismo', figura: 'lobo', vista: 1.1, sons: ['garra', 'subgrave'], crava: 0.42, cresce: 0.5, abre: 1.54, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Lua do Abismo', cena: 'alcateia', cam: { r: 9.6, y: 0.7, mira: 2.4 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.72, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'eter', guarda: { com: 'jade', reduz: 0.92, sobe: 6, aparo: 6, folga: 10, cor: COR.nucleo }, esquiva: { quadros: 18, dist: 4, livre: 14, cancela: true, efeito: 'espectro' }, agarra: 'presa',
     acoes: criarAcoes(lobisomem_, KITS.lobisomem),
     fixos: ['mascara'], sem: { mascara: 'Rosto descoberto' }, // faz parte dele: nos conjuntos e no sorteio vai sempre com uma; só fica sem se a pessoa escolher
@@ -324,7 +324,7 @@ export const NATUREZAS = {
     efeitos: ['trovoada'], icone: 'trovao', carga: [COR.cobalto, COR.raio], brilho: [COR.cobalto, COR.raio, '#ffffff'], vida: 10600, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'esquiva' }, velocidade: 1.02, armadura: false, raio: 0.7, alcance: 0.05,
     condutor: { max: 3, dura: 12, dano: 0.18, trava: 6 }, // cargas; segundos até se perderem; dano a mais da descarga; quadros a mais que o rival fica travado
     trovoada: { alcance: 5, corre: 10, soco: 11, pilar: 17, raio: 3.4, parte: 0.45, cheio: 1920 }, // até onde o avanço chega (m); quadros da corrida, do punho e do pilar; raio da onda; parte do dano no punho (o resto é do pilar); dano com as três cargas
-    terror: { nome: 'Caveira da Tempestade', figura: 'caveira', sons: ['manoplas', 'subgrave'], crava: 0.4, cresce: 0.62, abre: 1.56, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Punhos da Tempestade', cena: 'tempestade', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.38, cresce: 0.25, abre: 1.56, solta: 3.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'trovao', guarda: { com: 'manoplas', reduz: 0.93, sobe: 6, aparo: 6, folga: 11, cor: COR.raio, choca: 6.5 }, esquiva: { quadros: 17, dist: 4.1, livre: 10, efeito: 'raio' }, agarra: 'choque', // `choca`: o aparo solta a estática e empurra quem bateu
     acoes: criarAcoes(trovao_, KITS.trovao),
     conjuntos: {
@@ -358,7 +358,7 @@ export const NATUREZAS = {
     ],
     troca: { espera: 18, embalo: 0.1, janela: 0.5, brinde: 10 }, // quadros até poder trocar de novo; velocidade a mais do primeiro golpe quando a troca é no combo; segundos depois do aparo em que a troca é de graça, e os quadros de vantagem que ela rende
     arsenal: { socos: [0, 9], estouro: 20, escudo: 37, corte: 48, machado: 76, alcance: 5.2, raio: 3, parte: [0.09, 0.09, 0.18, 0.16, 0.18, 0.3], gigante: 1.75 }, // quadros de cada impacto, contados do fim da preparação; até onde ele persegue (m); raio das rachaduras; parte do dano de cada um; tamanho do machado
-    terror: { nome: 'Ceifador do Véu', figura: 'ceifador', sons: ['nevoa', 'subgrave'], crava: 0.42, cresce: 0.6, abre: 1.6, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'A Outra Metade', cena: 'vulto', cam: { r: 10.4, y: 0.6, mira: 2.95 }, crava: 0.42, cresce: 0.3, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'sombra', velocidade: 1.18, alcance: 0, guarda: { com: 'veu', reduz: 0.944, sobe: 6, aparo: 6, folga: 11, cor: COR.eter, rende: 10 }, esquiva: { quadros: 17, dist: 4.2, livre: 11, efeito: 'veu' }, agarra: 'veu', braco: 0.5, // `rende`: energia que o aparo devolve
     acoes: Object.assign(criarAcoes(sombra_, KITS.sombra), { posturas: [null, criarAcoes(sombraEspada_, KITS.sombra_espada), criarAcoes(sombraMachado_, KITS.sombra_machado)] }),
     fixos: ['capuz', 'espada', 'escudo', 'machado'], // o capuz carrega os adornos da cabeça, e as armas são moldadas por ele: dá para trocar a forma e a cor, não para tirar

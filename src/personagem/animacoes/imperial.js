@@ -176,7 +176,7 @@ export default {
       [0.74, { q: [0, 0.86, -0.06], qr: [-16, -10, 0], t: [-24, 0, 0], c: [-14, 0, 0], L: [-14, 74, 0.9, 50, 0], R: { haste: 0.46, c: 50 }, lan: [0, 138, 0, 0], sL: 14, sR: 12, pE: [0.1, 0.24, 4, 0, 10], pD: [0.12, -0.32, 34, 14, 16] }, 1],
       [0.84, { q: [0, 0.78, -0.08], qr: [-14, -10, 0], t: [-22, 0, 0], c: [-6, 0, 0], L: [-10, 80, 0.86, 50, 0], R: { haste: 0.46, c: 50 }, lan: [0, 158, 0, 0], sL: 14, sR: 12, pE: [0.1, 0.24, 4, 0, 14], pD: [0.12, -0.34, 34, 10, 18] }],
       [1.02, { q: [0, 0.84, 0], qr: [4, -30, 0], t: [4, 0, 0], L: [-20, 24, 0.76, 54, 0], R: { haste: 0.54, c: 60 }, lan: [4, 80, 0, 0], pE: [0.08, 0.28, 0, 0, 10], pD: [0.11, -0.3, 44, 8, 12] }], [1.2, {}]),
-    // provocação dele: bate o cabo da lança no chão, ergue-a para o céu quando a águia abre as asas e, no fim, aponta para o rival. A figura está em ../figuras/aguia.js
+    // provocação dele: bate o cabo da lança no chão, ergue-a para o céu, de onde descem as outras e, no fim, aponta para o rival. A figura está em ../provocacoes/lancas.js
     gesto_propria: cena(4, { aura: true },
       [0.22, { q: [0, 0.96, 0], qr: [-3, -8, 0], t: [-5, 4, 0], c: [-6, 0, 0], olho: 0.5, L: [30, 22, 0.8, 40, 0], R: [44, -62, 0.62, 74, 30], lan: [6, 87], sL: 10, pE: [0.11, 0.08, 14, 0, 7], pD: [0.12, -0.08, 28, 0, 7] }],
       [0.4, { q: [0, 0.93, 0.01], qr: [3, -8, 0], t: [4, 4, 0], c: [-4, 0, 0], olho: 0.5, L: [32, -4, 0.82, 40, 0], R: [44, -62, 0.62, 74, 30], lan: [6, 87], pE: [0.11, 0.08, 14, 0, 7], pD: [0.12, -0.08, 28, 0, 7] }, 1],

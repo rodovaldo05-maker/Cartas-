@@ -189,7 +189,24 @@ Soco, chute e golpe forte formam sequências com nome e final próprios (lista e
 | Logo depois da esquiva (0,3 s) | contra-ataque rápido |
 | No pulo | mergulho com onda de choque. O chute no pulo é a voadora, e ela emenda no golpe forte ao pousar |
 
-Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. O Laminar Lord faz diferente: na **Florada do Terror** ele crava a katana, junta 34 de energia aos poucos e, depois de 1,4 s, uma flor gigante abre nas costas dele. O rival que estiver a menos de 9 m leva um susto e, por 4,5 s, anda 28% mais devagar e bate 15% mais fraco; a IA recua. Se ele andar ou apanhar antes disso, a flor murcha sem assustar ninguém. O Trovão faz o mesmo com a **Caveira da Tempestade**: bate os punhos no peito, e uma caveira de nuvem e raio cresce atrás dele. A Sombra ergue o **Ceifador do Véu**, um gigante de capuz e machado feito de bruma. Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
+Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. A provocação própria de cada lutador rende 34 aos poucos e termina em susto (veja a tabela abaixo). Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
+
+**Provocações.** Cada uma é uma cena de 4 segundos causada pelo gesto do lutador, com céu, som e câmera próprios. No clímax, o rival que estiver a menos de 9 m se encolhe e, por 4,5 s, anda 28% mais devagar e bate 15% mais fraco; a IA recua. Quem anda ou apanha antes disso interrompe a cena sem assustar ninguém. As cores e as roupas seguem o conjunto que ele veste.
+
+| Lutador | Provocação | O que acontece |
+|---|---|---|
+| Cerne | A Mata Acorda | encosta as palmas no chão e uma floresta retorcida cresce atrás dele, com olhos acesos entre os troncos; as raízes correm e prendem os pés do rival |
+| Bruto | Arranca-Montanha | arranca um rochedo do chão, ergue acima da cabeça e o parte na testa; colunas de pedra sobem às costas dele e em volta do rival |
+| Séptico | Garra do Pântano | mete a garra no chão, o chão vira lodo e uma garra do tamanho de uma torre sai dele e tomba sobre o rival |
+| Vanguarda | Falange de Aço | bate no escudo e um batalhão responde: escudos juntos, lanças em pé e, no fim, apontadas |
+| Vanguarda Imperial | Mil Lanças do Império | ergue a lança e o céu se abre em dezenas delas; quando aponta, elas caem em volta do rival |
+| Autômato | Expresso das Caldeiras | puxa o apito e uma locomotiva sai do túnel, freia ao lado dele e prende o rival no farol |
+| Laminar | Seis Cortes Mudos | seis imagens dele ficam paradas em volta do rival, com os cortes pendurados no ar; quando ele junta as lâminas, todos acontecem de uma vez |
+| Laminar Lord | Florada do Terror | crava a katana, um campo de lírios vermelhos se abre e a flor gigante floresce nas costas dele, com um olho no miolo |
+| Lobisomem | Lua do Abismo | uiva, a lua cheia sobe e uma alcateia chega, uiva com ele e cerca o rival |
+| Trovão Negro | Punhos da Tempestade | a tempestade desce e dois punhos de nuvem e raio repetem os dele |
+| Sombra | A Outra Metade | puxa a própria sombra do chão; ela se levanta gigante, imita cada gesto e crava espinhos em volta do rival |
+
 
 Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e volta), esquiva 18, entrada na defesa 6. Cancelamentos principais: S2 → C e H1 → H2 → H3.
 
@@ -212,7 +229,7 @@ Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chave
 - **Lutador:** gere um GLB com o mesmo esqueleto, acrescente uma entrada em `naturezas.js`, as sequências em `golpes.js`, as animações em `animacoes/` e inclua o GLB em `modelos`, em `main.js`. O que a ativa faz fica em `lutador.js`.
 - **Enfeite:** uma entrada `{ op, rotulo, de, cor, faz(k) }` no arquivo do corpo, em `enfeites/`; ele aparece sozinho no guarda-roupa. `k.em('Osso')` devolve um grupo com um método por matéria (`g.metal(…)`, `g.pano(…)`, `g.energia(…)`), as formas estão em `formas.js`, e `k.sobre()` e `k.volta()` acham a superfície do corpo, para a peça encostar nela em vez de flutuar. Peça que fica sobre uma junta usa `k.naPele(…)`, que a prende à pele e a faz dobrar com o corpo (no braço, `gira` a deixa de pé quando ele desce da pose em T); saiote usa `pendura(…)`, que sente a coxa, e `k.rampa(…)`, que mede quanto ele precisa abrir. Para esculpir, `esculpe(…)` monta uma casca facetada espelhada e `pinta(…)` desenha seguindo as facetas. Um grupo com `anima` se mexe com o vento, o passo e o pulo.
 - **Traje:** um lutador com `skinDe: 'id do corpo'` e `traje: 'Nome'` em `naturezas.js` aparece como segundo traje daquele corpo, com golpes, passiva e ativa próprios. Arma comprida é um osso chamado `Lanca`; `lanca.mao`, no modelo, diz em que mão ela fica.
-- **Provocação própria:** `gesto_propria` no arquivo de animação do corpo troca a dele, que senão é a comemoração encurtada. Com `aura: true` e um bloco `terror` em `naturezas.js`, ela rende energia aos poucos e assusta, como a do Laminar Lord; `terror.figura` escolhe o que cresce atrás dele, entre as `FIGURAS` de `assombro.js`. `pose`, com `propria: true`, troca a pose do menu.
+- **Provocação própria:** `gesto_propria` no arquivo de animação do corpo troca a dele, que senão é a comemoração encurtada. Com `aura: true` e um bloco `terror` em `naturezas.js`, ela rende energia aos poucos e assusta, e `terror.cena` escolhe a cena, entre as `CENAS` de `provocacoes/index.js`; `terror.cam` ajusta a câmera (ângulo, distância, altura e mira). `pose`, com `propria: true`, troca a pose do menu.
 - **Matéria:** `MATERIAS`, em `materiais.js` (madeira, casca, metal, pedra, cristal, lava, folha, musgo, corda, pano, couro, osso, membrana…). **Pintura ou acabamento:** `PINTURAS` e `ACABAMENTOS`, no mesmo arquivo. **Aura:** `TIPOS`, em `auras.js`.
 
 ### Direção de arte
@@ -247,11 +264,11 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/defesas.js` | a defesa de cada lutador: o que aparece ao erguer, segurar um golpe, aparar e quebrar |
 | `src/personagem/auras.js` | auras |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia |
-| `src/personagem/palco.js` | o que as provocações gigantes têm em comum: a energia que sobe, os halos, as labaredas e a redoma que escurece o fundo |
-| `src/personagem/assombro.js` | as figuras gigantes das provocações, como a caveira do Trovão e o Ceifador da Sombra |
+| `src/personagem/provocacoes/base.js` | o que as cenas de provocação têm em comum: escultura low-poly com contorno, réplica do corpo com esqueleto e roupa, partículas, céu, roteiro de sons e saída |
+| `src/personagem/provocacoes/*.js` | uma cena por lutador: `floresta`, `rochedo`, `pantano`, `falange`, `lancas`, `expresso`, `cortes`, `higanbana`, `alcateia`, `tempestade` e `vulto` |
+| `src/personagem/provocacoes/sons.js` | os sons das cenas, sintetizados na hora: madeira, aço, locomotiva, uivo, brado |
 | `src/personagem/raios.js` | raios negros de borda azul: descargas, pilar, faíscas e o raio que cai do céu |
 | `src/personagem/sombras.js` | névoa negra, cristais, rachaduras, tentáculos, a troca de arma e o Arsenal do Abismo |
-| `src/personagem/florada.js` | a flor gigante da provocação do Laminar Lord: botão, pétalas, estames, cipós e a redoma que escurece o fundo; as cores saem da energia do conjunto |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato |
 | `src/personagem/main.js` | cena, comandos, rival, partida, torre, treino e câmera |
 | `src/personagem/telas.js`, `index.html`, `style.css` | telas, HUD e guarda-roupa |

@@ -1,5 +1,6 @@
 // Arena do Personagem: combate 3D em terceira pessoa, com câmera de costas, contra um rival, na torre ou em treino.
 // Aqui ficam a cena, os comandos, a partida e a câmera; as telas estão em telas.js e as regras da luta, em lutador.js.
+import { SONS_DE_CENA } from './provocacoes/sons.js';
 import * as T from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { carregarModelo } from './boneco.js';
@@ -32,10 +33,10 @@ for (const id in recordes.torre) if (recordes.torre[id] >= (recordes.andares || 
 if (!recordes.escala) { for (const id in recordes.relogio) recordes.relogio[id] = Math.round(recordes.relogio[id] * 40); recordes.escala = 1; } // a vida era 100 para todos; hoje passa de 7 mil
 
 // ---------- cena ----------
-const render = new T.WebGLRenderer({ canvas: $('#jogo'), antialias: true, powerPreference: 'high-performance' });
+const render = new T.WebGLRenderer({ canvas: $('#jogo'), antialias: true, powerPreference: 'high-performance' }); render.localClippingEnabled = true;
 render.shadowMap.enabled = true; render.shadowMap.type = T.PCFShadowMap;
 const cena = new T.Scene(), camera = new T.PerspectiveCamera(50, 1, 0.1, 400);
-const luzes = criarArena(cena), fx = criarEfeitos(cena, camera); fx.som = som;
+const luzes = criarArena(cena), fx = criarEfeitos(cena, camera); fx.som = som; fx.clima = luzes.clima;
 function medir() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return;
   render.setPixelRatio(Math.min(devicePixelRatio, opcoes.leve ? 1 : 1.75)); render.setSize(w, h, false);
@@ -49,7 +50,7 @@ let audio, mestre;
 function ligaSom() { if (audio) return audio.resume(); try { audio = new (window.AudioContext || window.webkitAudioContext)(); mestre = audio.createGain(); mestre.gain.value = opcoes.volume; mestre.connect(audio.destination); } catch { audio = null; } }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, ligaSom, { capture: true, once: true });
 function som(tipo) {
-  if (!audio || !opcoes.volume) return;
+  if (!audio || !opcoes.volume) return; if (SONS_DE_CENA[tipo]) return SONS_DE_CENA[tipo](audio, mestre);
   const t = audio.currentTime, g = audio.createGain(); g.connect(mestre);
   const env = (v, d) => { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); };
   const tom = (f1, f2, d, forma = 'sine') => { const o = audio.createOscillator(); o.type = forma; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); o.connect(g); o.start(t); o.stop(t + d); };
@@ -377,17 +378,19 @@ function cutuca(lado = 1, alto = 0.7) {
 }
 
 // ---------- câmera ----------
-let desvia = 0, zoom = 0, mostra = 0, vista = 1, cena1 = 0, cena2 = 0; const posCam = V(0, 2, 8), olho = V(0, 1.4, 0);
+/** Câmera das provocações: ângulo a partir das costas dele, distância, altura da câmera e do ponto para onde olha. Cada lutador muda o que precisar em `terror.cam`; `foco`: no celular em pé, quanto do caminho até o rival a mira anda. */
+const TELA = { a: 2.16, r: 7.8, y: 0.85, mira: 1.95 }; let cena3 = TELA;
+let desvia = 0, zoom = 0, mostra = 0, cena1 = 0, cena2 = 0; const posCam = V(0, 2, 8), olho = V(0, 1.4, 0);
 function filmar(dt) {
   const retrato = camera.aspect < 1, W = innerWidth, H = innerHeight; let p, o, k = 9, dx = 0, dy = 0;
-  { const a = estado in PALCOS ? (estado === 'vs' ? null : ator()) : heroi, T_ = a?.nat.terror, sim = a?.golpe?.aura && a.b.tAcao > 0.2 && a.b.tAcao < T_.solta + 0.42; if (sim) vista = T_.vista || 1; mostra += ((sim ? 1 : 0) - mostra) * amort(sim ? 3.4 : 6, dt); if (mostra < 0.002) mostra = 0; } // a flor gigante abre: a câmera dá a volta para mostrar
+  { const a = estado in PALCOS ? (estado === 'vs' ? null : ator()) : heroi, T_ = a?.nat.terror, sim = a?.golpe?.aura && a.b.tAcao > 0.2 && a.b.tAcao < T_.solta + 0.42; if (sim) cena3 = { ...TELA, ...T_.cam }; mostra += ((sim ? 1 : 0) - mostra) * amort(sim ? 3.4 : 6, dt); if (mostra < 0.002) mostra = 0; } // a cena da provocação começa: a câmera dá a volta para mostrar
   if (chegando?.l) { // entrada: de baixo e de frente, chegando perto, com o nome do outro lado da tela
     const l = chegando.l, t = chegando.t, s = l === heroi ? -1 : 1, a = l.dir + s * (0.5 - 0.13 * t), u = (0.72 + 0.4 * l.nat.raio / 0.64) * (l.nat.haste ? 1.14 : 1), R = ((retrato ? 6.9 : 4.25) - 0.34 * t) * u, alto = limita(l.p.y, -0.6, 3.4) * 0.5;
     p = V(l.casa.x + Math.sin(a) * R, 0.62 + 0.1 * t, l.casa.z + Math.cos(a) * R); o = V(l.casa.x, 1.28 * u + alto, l.casa.z); dx = retrato ? 0 : s * -0.185; dy = retrato ? 0.08 : 0.02; k = 12;
   } else if (estado in PALCOS) {
     // enquadra pelo espaço livre entre os painéis da tela
     const r = $(PALCOS[estado]).getBoundingClientRect(), A = ator(), dupla = estado === 'vs' || ensaio, q = palco, larg = dupla ? 4.4 : 2.15, alt = dupla ? 3.1 : 2.95; if (q.gira) q.roda += dt * 0.7; q.vroda *= Math.exp(-3.2 * dt); if (!arrasta) q.roda += q.vroda * dt; if (q.alvo !== null) q.roda += Math.atan2(Math.sin(-q.alvo - q.roda), Math.cos(-q.alvo - q.roda)) * amort(5, dt);
-    q.py += (q.y - q.py) * amort(6, dt); q.pz += (q.z - q.pz) * amort(6, dt); const z = dupla ? 1 : q.pz, y = (dupla ? 1.35 : q.py) + (0.75 + 1.4 * (vista - 1)) * mostra, d = Math.max(alt * H / (0.9326 * Math.max(60, r.height) * 0.92), larg * H / (0.9326 * Math.max(60, r.width))) * z * (1 + (1.62 * vista - 1) * mostra), a = dupla ? 0 : A.dir - q.roda + (estado === 'menu' ? 0.45 : 0);
+    q.py += (q.y - q.py) * amort(6, dt); q.pz += (q.z - q.pz) * amort(6, dt); const z = dupla ? 1 : q.pz, y = (dupla ? 1.35 : q.py) + 0.75 * mostra, d = Math.max(alt * H / (0.9326 * Math.max(60, r.height) * 0.92), larg * H / (0.9326 * Math.max(60, r.width))) * z * (1 + 0.62 * mostra), a = dupla ? 0 : A.dir - q.roda + (estado === 'menu' ? 0.45 : 0);
     const c = estado === 'vs' ? V(0, 0, 0) : ensaio ? V((heroi.p.x + rival.p.x) / 2, 0, -0.8) : V(A.p.x, 0, A.p.z); p = c.clone().add(V(Math.sin(a) * d, y + 0.05, Math.cos(a) * d)); o = c.setY(y); k = 7; dx = 0.5 - (r.left + r.width / 2) / W; dy = 0.5 - (r.top + r.height / 2) / H;
   } else {
     const r = rival, vivo = !r.morto, L = Math.hypot(r.p.x - heroi.p.x, r.p.z - heroi.p.z);
@@ -397,7 +400,7 @@ function filmar(dt) {
     desvia += ((vivo ? (retrato ? 0.16 : 0.36 + 0.26 * (1 - limita((L - 1.4) / 3, 0, 1))) : 0.1) - desvia) * amort(4, dt);
     const f = dirDe(giro + desvia), lado = V(-f.z, 0, f.x), D = (retrato ? 6.8 : 4.05) + zoom * (retrato ? 1.2 : 1);
     o = heroi.p.clone().add(V(0, 1.42 - heroi.p.y * 0.4, 0)).addScaledVector(lado, retrato ? 0.35 : 0.95); p = o.clone().addScaledVector(f, -D); p.y += 0.62; o.addScaledVector(f, 3);
-    if (mostra) { const w = mostra * mostra * (3 - 2 * mostra), g = giro + desvia + (retrato ? 2.5 : 2.16) * w, x = dirDe(g), R = D + ((retrato ? 9.4 : 7.8) * vista - D) * w, a = heroi.p.clone().addScaledVector(lado, (retrato ? 0.35 : 0.95) * (1 - w)).addScaledVector(x, -R); a.y = p.y + (0.85 - p.y) * w; p.lerp(a, Math.min(1, w * 6)); o.lerp(heroi.p.clone().addScaledVector(dirDe(heroi.dir), retrato || r.morto ? 0 : limita(L * 0.32, 0, 1.9)).setY(1.95 + 1.6 * (vista - 1)), w); k = 9 + 14 * Math.min(1, w * 6); }
+    if (mostra) { const w = mostra * mostra * (3 - 2 * mostra), g = giro + desvia + (retrato ? cena3.a + 0.34 : cena3.a) * w, x = dirDe(g), R = D + ((retrato ? cena3.r * 1.2 : cena3.r) - D) * w, a = heroi.p.clone().addScaledVector(lado, (retrato ? 0.35 : 0.95) * (1 - w)).addScaledVector(x, -R); a.y = p.y + (cena3.y - p.y) * w; p.lerp(a, Math.min(1, w * 6)); o.lerp(heroi.p.clone().addScaledVector(dirDe(heroi.dir), r.morto ? 0 : retrato ? limita(L * (cena3.foco || 0.16), 0, 2.4) : limita(L * 0.32, 0, 1.9)).setY(cena3.mira), w); k = 9 + 14 * Math.min(1, w * 6); }
     // golpe final: a câmera sai de trás do herói e pega os dois de lado; depois, mostra quem venceu
     const n = estado === 'fim' ? nocaute : null, perto = n && n.t < n.dura + 0.3; cena1 += ((perto ? 1 : 0) - cena1) * amort(perto ? 11 : 4, dt); cena2 += ((n && !perto && vence && !vence.morto ? 1 : 0) - cena2) * amort(3.2, dt);
     if (n) {
@@ -495,4 +498,4 @@ telas = criarTelas({
 });
 aplicaOpcoes(); abrirMenu();
 requestAnimationFrame(quadro);
-window.__arena = { enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes
+window.__arena = { luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes
