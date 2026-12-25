@@ -192,7 +192,7 @@ body.fim #aviso{top:13%}#hud>button,#botoes,#stick,#combo{transition:opacity .2s
 #torre{grid-template:"topo" auto "palco" minmax(0,1fr) "painel" auto/minmax(0,1fr)}#resultado{grid-template:"palco" minmax(0,1fr) "painel" auto/minmax(0,1fr)}
 #roupas{grid-template:"palco" minmax(0,1fr) "ferr" auto "painel" 50%/minmax(0,1fr);padding-inline:0}#roupas>.painel{border-width:2px 0 0}
 #vs .elenco{gap:4px}#vs .retrato{flex-basis:13.4%}.duelo{gap:12px}#elenco .retrato span{display:none}.fonte{padding-right:9px;gap:6px;font-size:14px}
-.placar:not(.treino) :is(#pausa,#provoca){top:calc(var(--h)*7.4)}.placar.treino :is(#pausa,#provoca){top:calc(var(--h)*20)}.dividida #divisa{inset:50% 0 auto;width:auto;height:4px;translate:0 -50%;border:0;border-block:1px solid #d5dbe680}
+.placar:not(.treino) :is(#pausa,#provoca){top:calc(var(--h)*7.4)}.placar:not(.treino) :is(#pr1,#pr1b){top:calc(var(--h)*10.6)}.placar:not(.treino) #pr1{left:calc(var(--h)*3 + var(--esq))}.placar #pr1b{left:calc(var(--h)*3 + var(--dir))}.placar.treino :is(#pausa,#provoca){top:calc(var(--h)*20)}.dividida #divisa{inset:50% 0 auto;width:auto;height:4px;translate:0 -50%;border:0;border-block:1px solid #d5dbe680}
 }
 /* deitado e baixo: celulares */
 @media(max-height:480px) and (min-aspect-ratio:1/1){

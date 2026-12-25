@@ -137,7 +137,7 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, nove lutadores (dois deles com um segundo traje, que luta de outro jeito), luta contra um rival, torre, treino e guarda-roupa.
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, nove lutadores (dois deles com um segundo traje, que luta de outro jeito), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
 
 ```bash
 npm run personagem:modelo   # refaz os onze modelos a partir do esqueleto base
@@ -207,6 +207,22 @@ Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão pa
 | Trovão Negro | Punhos da Tempestade | a tempestade desce e dois punhos de nuvem e raio repetem os dele |
 | Sombra | A Outra Metade | puxa a própria sombra do chão; ela se levanta gigante, imita cada gesto e crava espinhos em volta do rival |
 
+**Finalizações.** Quem vence a partida provoca, e a provocação destrói quem perdeu. Dura uns 6 segundos, com o nome na tela e planos de câmera próprios; um toque pula, e em Opções dá para desligar. As peças que voam são réplicas do corpo e da roupa de quem perdeu.
+
+| Lutador | Finalização | O que acontece |
+|---|---|---|
+| Cerne | Adubo da Mata | as raízes puxam cada membro para um canto e uma árvore nasce do que sobrou |
+| Bruto | Mandíbula de Pedra | duas paredes de pedra se fecham no rival como uma boca |
+| Séptico | Digestão do Pântano | a garra gigante ergue o rival, sacode e o enterra na poça, onde ele derrete |
+| Vanguarda | Marcha da Falange | o batalhão marcha por cima |
+| Vanguarda Imperial | Juízo de Ouro | as lanças o prendem, a luz desce e leva as cinzas |
+| Autômato | Última Parada | a locomotiva atropela o rival e ele termina em pé no teto da cabine |
+| Laminar | Corte Atrasado | nada acontece até ele guardar as lâminas; o rival já estava em fatias |
+| Laminar Lord | Flor de um Só | o botão gigante se fecha com o rival dentro e abre sem ninguém, só pétalas |
+| Lobisomem | Banquete de Luar | cada lobo leva um pedaço; o maior leva o resto |
+| Trovão Negro | Martelo do Céu | os dois punhos do céu descem; sobra uma estátua de carvão, que também se desfaz |
+| Sombra | Boca do Abismo | gavinhas erguem o rival, um buraco com dentes abre embaixo e o engole |
+
 
 Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e volta), esquiva 18, entrada na defesa 6. Cancelamentos principais: S2 → C e H1 → H2 → H3.
 
@@ -216,14 +232,30 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **Lutar:** escolha do rival e do nível (Aprendiz, Guerreiro ou Mestre), melhor de três rounds.
 - **Torre:** nove andares de um round, cada um mais difícil: os outros oito corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
 - **Treino:** sequências para cumprir, botão **Ver**, rival parado, na defensiva ou lutando, e desafio de dano em 30 segundos.
-- **Abertura:** antes de cada luta e de cada andar da torre, a câmera mostra a arena de lado e do alto, da beira do ringue junto à arquibancada. As duas portas se abrem, cada lutador sai por uma com a entrada dele, os dois se encontram no meio e provocam ao mesmo tempo. Na contagem de três segundos a câmera desce para trás do seu lutador, as portas se fecham e as barras, o analógico e os botões aparecem um a um. Um toque ou qualquer tecla pula para a contagem; em Opções, **Entrada dos lutadores** desliga a cena.
+- **Dois jogadores:** cada um com um controle, ou um no toque ou teclado e outro no controle. Cada lado escolhe lutador e traje; vidas, combos e passivas aparecem dos dois lados.
+- **Visões da luta** (em Opções, uma para a luta normal e outra para dois jogadores): **Padrão**, das costas, que com dois jogadores divide a tela; **Panorâmica**, de lado e um pouco do alto, que gira com os dois; e **Lateral**, fixa como num jogo de luta, em que para cima pula e para baixo defende.
+- **Abertura:** antes de cada luta e de cada andar da torre, as duas portas se abrem e cada lutador sai com a entrada dele e faz uma apresentação própria: uma sequência com os golpes de verdade e um número só dele, com a câmera trocando de plano. Na contagem de três segundos a câmera vai para o lugar da visão escolhida, as portas se fecham e as barras, o analógico e os botões aparecem um a um. Um toque ou qualquer tecla pula para a contagem; em Opções, **Entrada dos lutadores** desliga a cena.
 - **Música:** um tema para as telas e um para cada lutador; na luta toca o de quem está do outro lado e, no treino, o seu. Entra mais percussão quando alguém fica com menos de 35% da vida e no round que decide; abafa na pausa, no golpe final e durante uma provocação. Em Opções, **Música** e **Efeitos** têm volumes separados.
+- **Sons:** golpes, defesas, passos, pousos, quedas e voz são gravações em camadas: o ar do golpe, a pancada e a matéria de quem apanha (madeira, pedra, carne, metal, vapor…). Cada lutador tem voz e passo próprios, e o som vem do lado em que ele está.
 - **Visual:** sete a onze conjuntos prontos por corpo e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
 - **Opções:** volume, hora do dia (pôr do sol, noite de lua, amanhecer), imagem leve, tamanho dos botões, controles para canhoto, vibração, tremor da tela e câmera lenta.
 
 Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chaves `arena-personagem-…`).
 
 **Teclado:** WASD ou setas anda, **J** soco, **K** chute, **I** golpe forte (segurar carrega), **L** habilidade, **U** agarrar, **Q** defesa, **Shift** esquiva, **Espaço** pulo, **E** troca de arma (Sombra), **T** provocar, **Esc** pausa. No mouse: botão esquerdo soco, do meio golpe forte, direito defesa. Na tela de toque, **Forte** e **Pulo** têm botão próprio.
+
+**Controle de PS4** (e outros que o navegador reconheça como padrão):
+
+| Botão | Ação | Botão | Ação |
+|---|---|---|---|
+| Analógico ou direcional | andar | L1 | defesa |
+| ✕ | pulo | R1 | golpe forte (segurar carrega) |
+| ○ | esquiva | L2 | agarrar |
+| □ | soco | R2 | habilidade |
+| △ | chute | R3 | troca de arma (Sombra) |
+| Share | provocar | Options | pausa |
+
+Para parear no celular: segure **Share** e **PS** juntos até a luz piscar rápido, escolha *Wireless Controller* no Bluetooth e, com o jogo aberto, aperte um botão. O primeiro controle a apertar é o jogador 1. Os menus também andam pelo controle, e cada botão pode ser trocado em Opções. No teclado, o segundo jogador usa o teclado numérico. Se a página estiver dentro de outra que bloqueie controles, o jogo avisa: abra o `ArenaPersonagem.html` direto no navegador.
 
 ### Para acrescentar coisas
 
@@ -254,6 +286,8 @@ Vale para tudo o que for criado neste jogo:
 | `scripts/recortes.mjs` | manchas de borda dura e riscos a tinta desenhados na superfície dos blocos |
 | `scripts/kit-blocos.mjs`, `scripts/glb-blocos.mjs` | ferramentas comuns aos corpos: blocos, placas, molduras, facetas, pesos dos ossos e gravação do GLB |
 | `scripts/kit-armadura.mjs`, `scripts/armas-sombra.mjs` | chapas com moldura, frisos, mechas e fitas das armaduras; a espada, o escudo e o machado da Sombra |
+| `scripts/montar-sons.mjs` | escolhe, corta, limpa e junta as gravações em `src/personagem/sons/banco.bin` e `banco.json` |
+| `scripts/medir-sons.mjs` | mede o volume de cada som no jogo e, com `--grava`, acerta os níveis em `sons.js` |
 | `scripts/retratos.mjs` | fotos dos lutadores para o menu, em `assets/personagem/retratos` |
 | `src/personagem/naturezas.js` | os lutadores: passiva, ativa, números, conjuntos, cores e encaixes do guarda-roupa |
 | `src/personagem/golpes.js` | sequências de cada corpo: dano, quadros de acerto e efeito de cada golpe |
@@ -269,6 +303,12 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/coliseu.js` | a arquibancada, a torcida, os dois portões e a luz que sai deles |
 | `src/personagem/abertura.js` | a cinemática de antes da luta: roteiro, planos de câmera e contagem |
 | `src/personagem/entradas.js` | como cada lutador sai pelo portão: caminho, marcas e efeitos |
+| `src/personagem/apresenta.js`, `animacoes/shows.js` | a apresentação de cada lutador depois do portão: golpes, número próprio e planos |
+| `src/personagem/final.js` | o fim da luta: lugar dos dois, planos de câmera e hora de acabar |
+| `src/personagem/provocacoes/finais.js`, `animacoes/remates.js` | uma finalização por lutador: o que a cena faz com o rival e o gesto de quem venceu |
+| `src/personagem/controle.js`, `jogadores.js` | leitura dos controles, troca de botões, e quem joga com o quê |
+| `src/personagem/visoes.js` | as câmeras Panorâmica e Lateral |
+| `src/personagem/sons.js`, `sintese.js` | receitas dos sons em camadas, matéria, arma, voz e passo de cada lutador; `sintese.js` é a reserva até as gravações abrirem |
 | `src/personagem/provocacoes/base.js` | o que as cenas de provocação têm em comum: escultura low-poly com contorno, réplica do corpo com esqueleto e roupa, partículas, céu, roteiro de sons e saída |
 | `src/personagem/provocacoes/*.js` | uma cena por lutador: `floresta`, `rochedo`, `pantano`, `falange`, `lancas`, `expresso`, `cortes`, `higanbana`, `alcateia`, `tempestade` e `vulto` |
 | `src/personagem/provocacoes/sons.js` | os sons das cenas, sintetizados na hora: madeira, aço, locomotiva, uivo, brado |
@@ -293,7 +333,7 @@ Vale para tudo o que for criado neste jogo:
 
 `personagem-laminar.glb` tem 56 ossos: os 52 e um para cada lâmina de antebraço e cada tasseta. Os slots são `laminas` (gêmeas), `ombreiras` (pontas), `placas` (duplas) e `aletas` (grevas).
 
-`personagem-imperial.glb` tem 75 ossos: os 52, doze da capa (três cordas de quatro), três do penacho, três da corrente, os panos da frente e de trás, as tassetas e a lança. `personagem-lord.glb` tem 70: os 52, doze dos panos de trás, dois do pano da frente, as tassetas, a flor do peito (`Lotus`, que pulsa) e a katana. Os slots do Lord são `chifres` (oni), `flor` (lotus), `ombreiras` (petala), `cinturao` (oni), `placas` (tassetas), `saiote` (panos), `joelheiras` (lord) e `katana` (demoniaca); a flor e a katana estão sempre nele.
+`personagem-imperial.glb` tem 75 ossos: os 52, doze da capa (três cordas de quatro), três do penacho, três da corrente, os panos da frente e de trás, as tassetas e a lança. `personagem-lord.glb` tem 72: os 52, doze dos panos de trás, dois do pano da frente, as tassetas, a flor do peito (`Lotus`, que pulsa), a katana, a bainha (`Bainha`) e a corda dela (`Sageo`), que balança. Os slots do Lord são `chifres` (oni), `flor` (lotus), `ombreiras` (petala), `cinturao` (oni), `placas` (tassetas), `saiote` (panos), `joelheiras` (lord) e `katana` (demoniaca); a flor e a katana estão sempre nele.
 
 `personagem-lobisomem.glb` tem 65 ossos: os 52 e um para a mandíbula, cada orelha, a juba, a coleira, três elos da corrente e cinco da cauda. A cabeça foi esculpida em tamanho maior e entra na proporção do corpo pela escala do osso `Head` (`TAMANHO`, em `montar-lobisomem.mjs`), que leva junto máscaras e enfeites. O rosto fica em slots próprios (`cara`, `pelame` e `crista`), que somem quando uma peça com `tapa` os cobre. O equipamento são os slots `mascara` (nucleo, elmo, cranio, lua e rubra), `coleira` (espinhos), `algemas` (jade), `cinto` (tanga) e `tornozeleiras` (bronze).
 
@@ -304,5 +344,7 @@ Vale para tudo o que for criado neste jogo:
 Os materiais têm nome de zona (`principal`, `junta`, `brilho`…), então dá para trocar a cor de cada zona.
 
 O arquivo só traz a animação de guarda. Andar, correr, golpes, defesa, habilidade, arremesso, esquiva, dano, queda, levantada e vitória são calculados em `motor.js`, com as poses de `animacoes/`. `personagem-base.glb` é o arquivo original e fica porque fornece o esqueleto e essa animação.
+
+**Sons:** todos CC0 (domínio público). Vêm dos pacotes npm `game-sound-effects` (gravações da Kenney, do OpenGameArt e do Freesound) e `@fastmotion/sfx` (SFX Kit da Wyzowl). Para refazer o banco, baixe os dois e rode `node scripts/montar-sons.mjs <sons do primeiro> <sons do segundo>`; depois gere o jogo e rode `medir-sons.mjs --grava`.
 
 Modelo base: *Animated Character Base*, por J-Toastie. Confira a licença na página de origem antes de publicar o jogo.

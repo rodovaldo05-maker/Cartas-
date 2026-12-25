@@ -271,7 +271,7 @@ function fimRound() {
   depois(cena ? 2.1 : 2.9, () => { if (cena) corta(() => abreFinal(g)); else if (decide) fimPartida(g); else corta(() => { round++; comecarRound(); }); });
 }
 /** A finalização: quem ganhou provoca e a cena dele destrói o outro (final.js). Um toque pula para o resultado. */
-const final = criarFinal({ fx, luzes, som, festeja, retrato: () => camera.aspect < 1, avisos: {
+const final = criarFinal({ fx, luzes, som, festeja, retrato: () => camera.aspect < 1, meia: () => Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), avisos: {
   cala() { $('#entrada').className = 'on cena'; }, fim: (g) => fimPartida(g),
   nome(l, texto) { const e = $('#entrada'), eu = l === heroi; $('#e-quem').textContent = 'Finalização'; $('#e-nome').textContent = texto; $('#e-apelido').textContent = (!eu && rival.apelido) || l.nat.nome; $('#e-tipo').textContent = ''; e.className = ''; void e.offsetWidth; e.className = 'on longo ' + (eu ? 'eu' : 'ou'); },
 } });
