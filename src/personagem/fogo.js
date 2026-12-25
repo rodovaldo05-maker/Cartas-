@@ -38,7 +38,7 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
   }
   const brasas = (o, n, op) => estilhaca(o, n, [A.sol, A.fogo, A.magma, A.claro], { f: 2.2, g: -1.8, cima: 1, t: 0.055, d: 0.9, raio: 0.2, ...op });
   const cinzas = (o, n, op) => { estilhaca(o, n, [A.cinza, A.fuligem, '#55494a', '#6d5f5c'], { f: 1.6, g: -0.7, cima: 0.9, t: 0.075, d: 1.1, raio: 0.3, ...op }); };
-  const fumaca = (o, n, op) => vapor(o, V(0, 0.6, 0), n, { f: 1.2, r: 0.2, d: 0.9, abre: 0.8, sobe: 1.6, atrito: 2.2, cor: ['#3b3432', '#2a2524', '#4c4341'], ...op });
+  const fumaca = (o, n, op) => vapor(o, V(0, 0.6, 0), n, { f: 1.2, r: 0.2, d: 0.9, abre: 0.8, sobe: 1.6, atrito: 2.2, cor: A.fumo, ...op });
   const lava = (o, n, op) => pedras(o, n, [A.sol, A.fogo, A.magma, '#4a3836'], { f: 5, cima: 2.4, t: 0.1, d: 0.8, g: 13, raio: 0.2, ...op });
 
   // ---------- calor no ar ----------
@@ -111,7 +111,7 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
       if (tipo === 'estouro') { explode(ponto.clone().addScaledVector(dir, 0.35), forte ? 1.15 : 0.8, dir); for (let i = 0; i < 3; i++) chama(ponto, 5, { f: 6 + i * 1.6, dir, abre: 0.34, t: 0.22, d: 0.34, atrito: 5, sobe: 0.6 }); }
       else if (tipo === 'geiser') { geiser(frente(1.55), 0.62, 2.1, 0.5); geiser(frente(2.3), 0.42, 1.4, 0.42, 0.06); }
       else if (tipo === 'coluna') { geiser(frente(0.95), 0.5, 2.7, 0.46); chama(ponto, 12, { f: 5, dir: CIMA, abre: 0.4, t: 0.24, d: 0.5 }); }
-      else if (tipo === 'fenda') { const c = frente(1.25); explode(c.clone().setY(0.35), 0.9); cratera(c, 1.5); const lado = V(dir.z, 0, -dir.x); [[1.35, 0, 0], [2.05, 0.5, 0.05], [2.05, -0.5, 0.07], [2.7, 0.05, 0.11]].forEach(([z, x, t], i) => geiser(frente(z).addScaledVector(lado, x), 0.46 - i * 0.05, 1.5 - i * 0.2, 0.42, t)); }
+      else if (tipo === 'fenda') { const c = frente(1.25); explode(c.clone().setY(0.35), 0.9); cratera(c, 1.5, A.fogo); const lado = V(dir.z, 0, -dir.x); [[1.35, 0, 0], [2.05, 0.5, 0.05], [2.05, -0.5, 0.07], [2.7, 0.05, 0.11]].forEach(([z, x, t], i) => geiser(frente(z).addScaledVector(lado, x), 0.46 - i * 0.05, 1.5 - i * 0.2, 0.42, t)); }
       else if (tipo === 'cranio') fogo.cospe(lut.b, dir);
     },
     /** Roda de Fogo: uma parede baixa de labaredas nasce atrás do pé. */
@@ -154,7 +154,7 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
     },
     /** O fim do feixe: o sol cai em cima do rival. */
     catastrofe(o, R) {
-      const c = V(o.x, 0.9, o.z); explode(c, R * 0.95); clarao(c, '#ffffff', R * 0.9); for (const [k, h, dur, cc] of [[1.35, 0, 0.5, A.sol], [1.05, 0, 0.42, A.fogo], [1.7, 1, 0.7, A.claro]]) anel(V(o.x, 0, o.z), cc, 0.5, R * k, dur, { chao: true, fino: !!h }); cratera(V(o.x, 0, o.z), R * 0.7); geiser(V(o.x, 0, o.z), 1.1, 4.4, 0.75); for (let i = 0; i < 7; i++) { const a = (i + Math.random() * 0.5) / 7 * 6.283, r = R * acaso(0.45, 0.8); geiser(V(o.x + Math.cos(a) * r, 0, o.z + Math.sin(a) * r), 0.42, acaso(1.2, 2.2), 0.5, 0.05 + i * 0.03); }
+      const c = V(o.x, 0.9, o.z); explode(c, R * 0.95); clarao(c, '#ffffff', R * 0.9); for (const [k, h, dur, cc] of [[1.35, 0, 0.5, A.sol], [1.05, 0, 0.42, A.fogo], [1.7, 1, 0.7, A.claro]]) anel(V(o.x, 0, o.z), cc, 0.5, R * k, dur, { chao: true, fino: !!h }); cratera(V(o.x, 0, o.z), R * 0.7, A.fogo); geiser(V(o.x, 0, o.z), 1.1, 4.4, 0.75); for (let i = 0; i < 7; i++) { const a = (i + Math.random() * 0.5) / 7 * 6.283, r = R * acaso(0.45, 0.8); geiser(V(o.x + Math.cos(a) * r, 0, o.z + Math.sin(a) * r), 0.42, acaso(1.2, 2.2), 0.5, 0.05 + i * 0.03); }
       lava(c, 26, { f: 10, t: 0.16, d: 1.1, raio: 0.6 }); brasas(c, 34, { f: 8, g: 0, d: 1.4, raio: 0.8, t: 0.08 }); fumaca(c, 12, { r: 0.4, f: 4, d: 1.3 }); calor(0.9, 1.2, (m) => { m.position.set(o.x, 0, o.z); m.quaternion.copy(camera.quaternion); m.scale.set(R * 2.4, 5, 1); });
     },
     /** Vitória: o fogo sobe das duas mãos. */
