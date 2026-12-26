@@ -10,7 +10,7 @@ export const cena = (dur, op, ...quadros) => ({ dur, ...op, quadros });
 /** A mesma pose vista no espelho: esquerda vira direita e os giros trocam de sinal. */
 export const espelha = (p) => {
   const o = { ...p }, troca = (a, b) => { delete o[a]; delete o[b]; if (p[a] !== undefined) o[b] = p[a]; if (p[b] !== undefined) o[a] = p[b]; };
-  for (const [a, b] of [['L', 'R'], ['mL', 'mR'], ['fL', 'fR'], ['sL', 'sR'], ['pE', 'pD']]) troca(a, b);
+  for (const [a, b] of [['L', 'R'], ['mL', 'mR'], ['dL', 'dR'], ['fL', 'fR'], ['sL', 'sR'], ['pE', 'pD']]) troca(a, b);
   if (p.q) o.q = [-p.q[0], ...p.q.slice(1)]; for (const n of ['qr', 't', 'c']) if (p[n]) o[n] = [p[n][0], -(p[n][1] || 0), -(p[n][2] || 0)];
   return o;
 };
@@ -201,22 +201,27 @@ export function criarAcoes(e, kit) {
   // a katana também não sai da mão direita: nos gestos ela pende ao lado do corpo, e a esquerda é que se mexe
   if (e.katana) for (const n in comuns) if (!e.acoes[n]) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, /^gesto/.test(n) ? { ...p, ...(p.L || p.R ? { ...(e.parado.bainha ? { bainha: 1, R: p.R || e.parado.R, mR: p.mR ?? 0.4, L: p.L || e.parado.L } : { R: e.parado.R, lan: e.parado.lan, mR: 1, sR: 0, L: p.L || p.R }) } : {}) } : { ...p, lan: null, mR: 1, ...(p.L ? {} : { L: e.parado.L }) }, s]) };
   // garras e mãos que não fecham por inteiro mantêm a abertura delas
-  if (e.guarda.mL !== undefined) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, mL: Math.min(p.mL ?? 1, Math.max(0.12, e.guarda.mL)), mR: Math.min(p.mR ?? 1, Math.max(0.12, e.guarda.mR)) }, s]) };
+  const aperta = e.aperta || (e.guarda.mL !== undefined ? [e.guarda.mL, e.guarda.mR].map((m) => Math.max(0.12, m)) : null);
+  if (aperta) for (const n in comuns) if (!e.acoes[n] || /^gesto/.test(n)) lib[n] = { ...lib[n], quadros: lib[n].quadros.map(([t, p, s]) => [t, { ...p, ...(p.dL === undefined && { mL: Math.min(p.mL ?? 1, aperta[0]) }), ...(p.dR === undefined && { mR: Math.min(p.mR ?? 1, aperta[1]) }) }, s]) };
+  // defender não tira os pés do lugar: a base é a da guarda, com o corpo um palmo mais baixo
+  lib.defesa = { ...lib.defesa, quadros: lib.defesa.quadros.map(([t, p, s]) => [t, p.q ? { ...p, q: [p.q[0], Math.min(p.q[1], e.guarda.q[1] - 0.03), p.q[2]], pE: e.guarda.pE, pD: e.guarda.pD } : p, s]) };
   // o remate é a provocação dele com outro fim (./remates.js)
   Object.assign(lib, e.chegada); // o passeio e a presença da entrada (./chegadas.js)
   if (e.remate) { const { de, quadros, ...op } = e.remate, G0 = lib.gesto_propria; lib.remate = { ...G0, ...op, remate: true, quadros: [...G0.quadros.filter(([t]) => t < de), ...quadros, [op.dur, {}]] }; }
-  const pronta = (q) => {
+  // a mão que uma ação não descreve é o punho (ou a forma com que esse lutador golpeia, `golpeia`: [esquerda, direita]); apanhando, defendendo e esquivando ela fica como estava na guarda, e a pose vazia volta à guarda
+  const mao = (p, n) => { const c = pose(p); if (!/^(dano|atordoado|esquiva|defesa)/.test(n) && Object.keys(p).length) for (const [i, l] of [[0, 'L'], [1, 'R']]) if (c['dedos' + l] === undefined) c['dedos' + l] = e.golpeia?.[i] ?? null; return c; };
+  const pronta = (q, n = 'golpe') => {
     if (!q.quadros) return q; let ks = q.quadros; if (q.cronometrado && !ks.some((k) => k[2])) { const i = ks.findIndex((k) => k[0] >= q.acerto[0] - 1e-4); ks = ks.map((k, j) => (j === i ? [k[0], k[1], 1] : k)); }
-    const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, pose(p), s]), G), atraso: q.cronometrado ? cadeia(q) : null };
+    const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, mao(p, n), s]), G), atraso: q.cronometrado ? cadeia(q) : null };
   };
-  for (const [n, q] of Object.entries(lib)) if (!q.fases) a[n] = pronta(q);
+  for (const [n, q] of Object.entries(lib)) if (!q.fases) a[n] = pronta(q, n);
   a.gesto_vitoria = { ...a.vitoria, dur: Math.min(2.6, a.vitoria.laco?.[1] ?? 2.2), laco: null }; a.gesto_propria ??= { ...a.vitoria, dur: Math.min(2.2, a.vitoria.laco?.[1] ?? 1.7), laco: null };
   const faz = (m, extra = {}) => { const base = lib[m.anim]; if (!base) throw new Error('sem animação: ' + m.anim); return pronta({ ...cronometra(base, m.saq), ...m, ...extra, forte: !!(m.derruba || m.lanca || m.parede || m.quebra || m.tonteia || base.forte) }); };
   for (const [via, m] of Object.entries(kit)) if (/^[DEP]?[SCF]+$/.test(via)) a[nomeDe(via)] = faz(m, { via });
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));
-  const vet = (p) => vetor({ ...G, ...pose(p) }); a.guarda = vetor(G); a.parado = vet(e.parado); a.sobe = vet({ ...AR.sobe, ...e.sobe }); a.desce = vet({ ...AR.desce, ...e.desce });
+  const vet = (p) => vetor({ ...G, ...pose(p) }); a.vet = vet; a.guarda = vetor(G); a.maos = [G.dedosL ?? null, G.dedosR ?? null]; { const q = pose(e.parado); a.maosSoltas = [q.dedosL ?? null, q.dedosR ?? null]; } a.parado = vet(e.parado); a.sobe = vet({ ...AR.sobe, ...e.sobe }); a.desce = vet({ ...AR.desce, ...e.desce });
   a.pose ??= { dur: Infinity, curva: curvas([[0, pose(e.pose || e.parado)]], G) };
-  a.estilo = { escudo: e.escudo, armada: e.armada, garrao: e.garrao, palma: e.palma, ponta: e.ponta, passada: { curta: 1.4, longa: 3, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1 };
+  a.estilo = { escudo: e.escudo, armada: e.armada, garrao: e.garrao, palma: e.palma, ponta: e.ponta, passada: { curta: 1.4, longa: 3, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1, formas: e.formas };
   return a;
 }
 export { CANAIS };

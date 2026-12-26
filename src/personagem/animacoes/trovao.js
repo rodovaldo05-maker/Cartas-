@@ -1,13 +1,17 @@
 // TROVÃO NEGRO — pugilista de manoplas pesadas. Base baixa, a ombreira de caveira sempre à frente como escudo e os dois punhos fechados junto ao queixo.
-// Nada é solto: pisa, trava o quadril e só então o punho vem. Cada soco puxa o próximo do outro lado.
+// Boxe peek-a-boo: agachado, queixo no peito, os punhos colados no rosto. A cabeça sai da linha antes de cada soco e cada soco puxa o próximo do outro lado.
 import { fases, cena, tombo, bracosDeCorrida, veste, VOADORA, MERGULHO } from './comum.js';
 import { I } from '../motor.js';
+import * as K from './tecnicas.js';
+import { vive, boxe } from './vivos.js';
 
 const PLANTADO = { pE: [0.14, 0.1, 14, 0, 12], pD: [0.15, -0.1, 24, 0, 12] };
 /** As duas mãos fazendo a mesma coisa, uma de cada lado. */
 const juntas = (az, el, r, c = 40, g = 40) => ({ L: [az, el, r, c, g], R: [az, el, r, c, g] });
 /** Guarda dos dois punhos, para o braço que não está batendo. */
 const FECHA = { L: [-6, 4, 0.52, 22, 36], R: [-14, 10, 0.47, 18, 36] };
+/** O boxe dele, vestido nas técnicas: base quase de frente, joelhos dobrados e os punhos que saem do rosto e voltam para ele. */
+const BX = { h: 0.77, z: 0.36, x: 0.12, i: 8, t: 17, E: { L: [-8, 18, 0.49, 8, 18], sL: 8 }, D: { R: [-10, 20, 0.43, 6, 18], sR: 8 }, aE: [-4, 16, 0.44, 10, 20], aD: [-8, 18, 0.41, 10, 20] };
 // encontrão com a caveira: o ombro esquerdo na frente, o braço dobrado contra o peito
 const OMBRO = { L: [-46, -30, 0.44, 90, 50], R: [30, -44, 0.62, 60, 40] };
 
@@ -16,35 +20,21 @@ import { CHEGA } from './chegadas.js';
 export default {
   remate: REMATES.trovao, chegada: CHEGA.trovao,
   massa: 1.4, sobra: 1.25, passoT: 0.19,
-  guarda: { q: [0, 0.845, -0.02], qr: [8, -34, 0], t: [15, 10, 0], c: [2, 0, 0], L: [2, -11, 0.7, 32, 38], R: [-14, -8, 0.5, 36, 36], sL: 5, sR: 3, pE: [0.09, 0.25, -4, 0, 10], pD: [0.12, -0.26, 40, 10, 14] },
+  guarda: { q: [0, 0.79, 0], qr: [8, -28, 0], t: [17, 9, 0], c: [6, 0, 0], L: [-6, 18, 0.52, 6, 18], R: [-10, 20, 0.43, 4, 18], sL: 8, sR: 8, pE: [0.12, 0.32, -2, 0, 12], pD: [0.14, -0.3, 34, 20, 12] },
   parado: { q: [0, 0.95, 0], qr: [2, -8, 0], t: [4, 4, 0], c: [0, 0, 0], L: [26, -70, 0.9, 46, 20], R: [26, -70, 0.9, 46, 20], pE: [0.1, 0.05, 14, 0, 8], pD: [0.11, -0.06, 24, 0, 8] },
   // o tronco balança em meia-lua por baixo da guarda, como quem procura a hora de entrar
-  respira(c, t, k) { const f = t * 0.9 * Math.PI, l = Math.sin(f), o = Math.abs(l); c[I.qx] += 0.026 * l * k; c[I.qy] -= 0.02 * (1 - o) * k; c[I.tt] -= 3.4 * l * k; c[I.tg] += 3 * l * k; c[I.hg] -= 2.4 * l * k; c[I.Lel] += 2.6 * o * k; c[I.Rel] += 2.2 * o * k; c[I.Ls] += 2.4 * o * k; c[I.Rs] += 2.4 * o * k; },
+  respira: vive((c, t, k) => { const f = t * 0.9 * Math.PI, l = Math.sin(f), o = Math.abs(l); c[I.qx] += 0.026 * l * k; c[I.qy] -= 0.02 * (1 - o) * k; c[I.tt] -= 3.4 * l * k; c[I.tg] += 3 * l * k; c[I.hg] -= 2.4 * l * k; c[I.Lel] += 2.6 * o * k; c[I.Rel] += 2.2 * o * k; c[I.Ls] += 2.4 * o * k; c[I.Rs] += 2.4 * o * k; }, boxe),
   // passo de quem empurra o rival para trás; correndo, o ombro da caveira vai na frente
   passada: { curta: 1.34, longa: 2.92, apoio: 0.34, alto: 0.32, quica: 0.07, voo: 0.045, rebola: 0.022, gira: 9, tronco: 21, agacha: 0.88, base: 0.05,
     bracos: bracosDeCorrida({ anda: [{ a: -17, f: 24, o: 17, i: 10, g: 16, m: 0.95 }, { a: 22, f: 36, o: 14, i: 24, g: 20, m: 0.95 }], corre: [{ a: -50, f: 76, o: 22, i: 10, g: 16 }, { a: 34, f: 94, o: 16, i: 30, g: 24, s: 8 }], guarda: 2.2 }) },
   desce: { ...juntas(66, 24, 0.8, 60, 30) },
   acoes: {
-    // Combo 1 — direto carregado: o calcanhar de trás gira, o quadril empurra e o punho chega por último
-    direto: fases({ membro: 'Right', alvo: 'cabeca', reto: true },
-      [0, { q: [-0.02, 0.84, -0.06], qr: [8, -48, -2], t: [13, -6, -3], L: [-4, 4, 0.58, 24, 38], R: [10, -4, 0.42, 40, 26] }],
-      [1, { q: [0.03, 0.81, 0.15], qr: [11, 14, 2], t: [15, 24, 2], c: [-2, 0, 4], L: [-10, 10, 0.46, 18, 36], R: [-20, 9, 0.985, 46, 90], sR: 12, pE: [0.08, 0.36, 2, 0, 14], pD: [0.08, -0.25, 4, 48, 0] }],
-      [2, { q: [0.04, 0.81, 0.16], qr: [12, 20, 2], t: [16, 28, 2], c: [-2, 0, 4], L: [-10, 10, 0.46, 18, 36], R: [-26, 6, 0.96, 46, 90], sR: 12, pE: [0.08, 0.36, 2, 0, 14], pD: [0.08, -0.25, 0, 50, 0] }],
-      [2.45, { q: [0.02, 0.83, 0.07], qr: [10, -6, 0], t: [15, 16, 0], R: [-18, 8, 0.62, 28, 50], pE: [0.08, 0.32, 0, 0, 12], pD: [0.1, -0.25, 24, 30, 8] }], [3, {}]),
-    // Combo 2 — cruzado da manopla esquerda: desenrola o quadril para o outro lado, cotovelo na altura do ombro
-    cruzadoE: fases({ membro: 'Left', alvo: 'cabeca', faisca: true, arco: { incl: 0.14, de: 1.6, ate: -1, raio: 1.6, alto: 1.7 } },
-      [0, { q: [0.05, 0.79, 0], qr: [12, 12, 3], t: [16, 18, 5], L: [44, -14, 0.62, 66, 56], R: FECHA.R }],
-      [0.58, { q: [0.07, 0.77, -0.02], qr: [13, 24, 4], t: [16, 26, 7], c: [0, -6, 0], L: [72, -6, 0.78, 80, 70], R: FECHA.R, sL: 4, pE: [0.08, 0.28, 10, 0, 16], pD: [0.11, -0.24, 26, 14, 14] }],
-      [1, { q: [0, 0.82, 0.16], qr: [8, -30, -2], t: [10, -16, -4], c: [0, 4, -4], L: [-2, 9, 0.86, 86, 86], R: FECHA.R, sL: 14, pE: [0.07, 0.36, -22, 30, 8], pD: [0.1, -0.25, 40, 12, 12] }],
-      [2, { q: [-0.02, 0.82, 0.17], qr: [8, -48, -2], t: [10, -30, -4], c: [0, 8, -4], L: [-42, 8, 0.74, 88, 86], R: FECHA.R, sL: 12, pE: [0.07, 0.36, -30, 40, 6], pD: [0.1, -0.25, 44, 12, 12] }],
-      [2.45, { q: [0, 0.83, 0.07], qr: [9, -40, 0], t: [14, -4, 0], L: [-22, 14, 0.6, 50, 56], pE: [0.08, 0.3, -10, 12, 10] }], [3, {}]),
+    // Combo 1 — direto carregado: a cabeça sai da linha, o calcanhar de trás gira, o quadril empurra e o punho chega por último
+    direto: K.direto(BX, { 0: { q: [-0.05, 0.75, -0.05], t: [22, -4, -8], c: [2, 4, -4] }, 1: { q: [0, 0.75, 0.05], t: [20, -8, -4] } }),
+    // Combo 2 — cruzado da manopla esquerda: o peso cai na perna da frente e o quadril desenrola, cotovelo na altura do ombro
+    cruzadoE: K.gancho(BX, { op: { faisca: true, perto: 0.18 }, 0: { q: [0.08, 0.72, 0.03], t: [24, 22, 8] }, 1: { q: [0.08, 0.71, 0.08], t: [20, 20, 6] } }),
     // Combo 3 — uppercut elétrico: some por baixo da guarda do rival e sobe com o corpo inteiro
-    uper: fases({ membro: 'Right', alvo: 'cabeca', forte: true, faisca: true, arco: { incl: 1.35, de: -1.8, ate: 1.2, raio: 1.7, alto: 1.5 } },
-      [0, { q: [-0.03, 0.76, -0.04], qr: [12, -46, -4], t: [20, -8, -7], R: [6, -26, 0.48, 30, -10], L: FECHA.L }],
-      [0.56, { q: [-0.07, 0.6, -0.04], qr: [18, -52, -8], t: [28, -14, -12], c: [-8, 0, 0], L: [-12, 12, 0.48, 18, 36], R: [12, -58, 0.56, 30, -40], pE: [0.1, 0.27, 0, 0, 20], pD: [0.13, -0.24, 42, 10, 20] }],
-      [1.04, { q: [0.03, 0.9, 0.15], qr: [-2, 16, 3], t: [-4, 22, 7], c: [-4, 0, 0], L: [4, -8, 0.46, 24, 34], R: [-16, 22, 0.66, 6, -78], sR: 6, pE: [0.08, 0.36, 0, 6, 10], pD: [0.09, -0.22, 6, 50, 0] }],
-      [2, { q: [0.04, 1.02, 0.13], qr: [-11, 30, 4], t: [-15, 34, 10], c: [-4, 0, 0], L: [18, -36, 0.52, 34, 34], R: [-18, 66, 0.78, 4, -82], sR: 14, pE: [0.08, 0.36, 0, 40, 4], pD: [0.09, -0.2, 0, 66, -2] }],
-      [2.5, { q: [0.01, 0.88, 0.05], qr: [3, -8, 0], t: [6, 18, 2], R: [-16, 16, 0.56, 18, 0], pE: [0.08, 0.3, 0, 4, 10], pD: [0.11, -0.25, 28, 24, 10] }], [3, {}]),
+    uper: K.uper(BX, { op: { faisca: true, perto: 0.14 }, 0: { q: [-0.05, 0.68, -0.02] }, 1: { q: [-0.08, 0.55, 0], qr: [18, -50, -8], t: [30, -14, -14] } }),
     // Joelhada Trovoante — a canela da frente chuta baixo, planta e o joelho de trás entra no mesmo impulso
     joelhada: fases({ membro: 'Joelho', lado: 'Right', alvo: 'barriga', forte: false, faisca: true, reto: true, arco: { incl: 1.5, de: -1.5, ate: 0.4, raio: 1.3, alto: 1 }, antes: [[0.48, { membro: 'Pe', lado: 'Left', alvo: 'perna', dano: 0.3 }]] },
       [0, { q: [-0.04, 0.85, 0], qr: [6, -30, 2], t: [12, 4, 0], pE: { ar: [-4, -52, 0.62], ponta: 20, j: 10 }, pD: [0.06, -0.18, 38, 4, 12], ...FECHA }],
@@ -67,23 +57,21 @@ export default {
       [1, { q: [0.03, 0.84, 0.12], qr: [6, 26, -2], t: [8, 4, -4], c: [2, 0, 4], R: [22, 8, 0.975, 84, 86], L: [40, -26, 0.7, 60, 50], sR: 10, pE: [0.08, 0.34, 4, 0, 12], pD: [0.1, -0.22, 16, 34, 6] }],
       [2, { q: [0.04, 0.83, 0.13], qr: [7, 6, -2], t: [10, -14, -4], c: [2, 8, 4], R: [70, 4, 0.95, 84, 86], L: [50, -30, 0.7, 60, 50], sR: 8, pE: [0.08, 0.34, 4, 0, 14], pD: [0.1, -0.22, 26, 24, 8] }],
       [2.45, { q: [0.02, 0.83, 0.05], qr: [9, -16, 0], t: [14, 0, 0], R: [34, -20, 0.7, 60, 50], L: FECHA.L, pE: [0.08, 0.3, 0, 0, 12], pD: [0.11, -0.25, 34, 14, 12] }], [3, {}]),
-    // Tempestade de Punhos — três ganchos no corpo, um de cada lado, e o direto que manda para a parede
-    rajada: fases({ membro: 'Right', alvo: 'cabeca', forte: true, reto: true, faisca: true, antes: [[0.24, { membro: 'Left', alvo: 'barriga', dano: 0.16 }], [0.42, { membro: 'Right', alvo: 'barriga', dano: 0.16 }], [0.6, { membro: 'Left', alvo: 'cabeca', dano: 0.18 }]] },
-      [0, { q: [0.05, 0.76, 0.02], qr: [14, 10, 3], t: [20, 18, 5], L: [44, -26, 0.56, 60, 40], R: FECHA.R }],
-      [0.24, { q: [0, 0.75, 0.14], qr: [12, -30, -2], t: [18, -16, -2], L: [-14, -14, 0.8, 60, 74], R: FECHA.R, sL: 8, pE: [0.08, 0.36, 0, 10, 14], pD: [0.1, -0.24, 36, 14, 12] }],
-      [0.42, { q: [0.03, 0.74, 0.16], qr: [14, 16, 2], t: [18, 24, 2], L: FECHA.L, R: [-16, -14, 0.82, 60, 80], sR: 8, pE: [0.08, 0.38, 0, 0, 16], pD: [0.09, -0.24, 10, 40, 4] }],
-      [0.6, { q: [0, 0.8, 0.16], qr: [8, -34, -2], t: [10, -18, -4], c: [0, 4, -4], L: [-8, 9, 0.84, 84, 84], R: [0, 6, 0.42, 40, 30], sL: 12, pE: [0.08, 0.38, -16, 24, 10], pD: [0.1, -0.24, 40, 14, 12] }],
-      [0.82, { q: [-0.05, 0.76, 0.02], qr: [10, -58, -4], t: [12, -20, -6], c: [0, 10, 0], L: [-14, 18, 0.62, 20, 40], R: [36, -2, 0.52, 70, 40], pE: [0.09, 0.32, 0, 0, 14], pD: [0.12, -0.28, 48, 0, 18] }],
-      [1, { q: [0.05, 0.8, 0.24], qr: [12, 26, 3], t: [14, 30, 3], c: [-2, 0, 4], L: [20, -30, 0.5, 40, 34], R: [-22, 7, 0.985, 50, 90], sR: 16, pE: [0.08, 0.48, 4, 0, 18], pD: [0.08, -0.3, 0, 54, 0] }],
-      [2, { q: [0.06, 0.79, 0.26], qr: [13, 34, 3], t: [16, 34, 3], c: [-2, 0, 4], L: [24, -34, 0.5, 40, 34], R: [-30, 5, 0.97, 50, 90], sR: 16, pE: [0.08, 0.48, 4, 0, 18], pD: [0.08, -0.3, 0, 56, 0] }],
-      [2.45, { q: [0.03, 0.82, 0.12], qr: [10, 0, 0], t: [16, 18, 0], R: [-20, 14, 0.62, 28, 54], pE: [0.09, 0.36, 0, 0, 14], pD: [0.1, -0.26, 22, 32, 8] }], [3, {}]),
-    // Sobremão — o punho dá a volta por cima da guarda e desce em diagonal
-    sobremao: fases({ membro: 'Right', alvo: 'cabeca', forte: true, faisca: true, arco: { incl: 0.95, de: -1.9, ate: 1.1, raio: 1.7, alto: 1.65 } },
-      [0, { q: [-0.02, 0.82, -0.06], qr: [8, -50, 0], t: [10, -8, 0], L: [-8, 16, 0.6, 20, 40], R: [26, 10, 0.5, 60, 30] }],
-      [0.6, { q: [-0.05, 0.86, -0.14], qr: [-2, -62, 4], t: [-6, -24, 6], c: [4, 8, 0], L: [-14, 10, 0.82, 26, 60], R: [58, 56, 0.86, 84, 20], sR: 16, pE: [0.08, 0.2, 0, 20, 8], pD: [0.13, -0.3, 52, 0, 18] }],
-      [1, { q: [0.05, 0.76, 0.22], qr: [18, 22, -3], t: [20, 28, -8], c: [-6, 0, 2], L: [12, -22, 0.44, 20, 34], R: [-14, 6, 0.96, 72, 74], sR: 12, pE: [0.09, 0.46, 0, 0, 18], pD: [0.09, -0.3, 6, 52, 0] }],
-      [2, { q: [0.07, 0.68, 0.24], qr: [26, 34, -3], t: [30, 36, -10], c: [-14, 0, 2], L: [12, -22, 0.44, 20, 34], R: [-44, -34, 0.88, 60, 76], pE: [0.09, 0.46, 0, 0, 22], pD: [0.09, -0.3, 2, 56, 0] }],
-      [2.45, { q: [0.03, 0.78, 0.1], qr: [14, 0, 0], t: [20, 18, 0], R: [-24, -4, 0.6, 26, 50], pE: [0.09, 0.36, 0, 0, 14], pD: [0.11, -0.27, 24, 30, 10] }], [3, {}]),
+    // Tempestade de Punhos — o rolamento de Dempsey: o corpo balança em oito, um gancho sai de cada ponta, e o direto manda para a parede
+    rajada: fases({ membro: 'Right', alvo: 'cabeca', forte: true, reto: true, faisca: true, perto: 0.12, antes: [[0.24, { membro: 'Left', alvo: 'cabeca', dano: 0.16 }], [0.44, { membro: 'Right', alvo: 'cabeca', dano: 0.16 }], [0.64, { membro: 'Left', alvo: 'barriga', dano: 0.18 }]] },
+      [0, { ...BX.E, ...BX.D, q: [0.04, 0.72, 0.02], qr: [12, -14, 3], t: [24, 14, 8] }],
+      [0.13, { ...BX.D, q: [0.12, 0.62, 0.08], qr: [14, 0, 7], t: [30, 22, 16], c: [-10, -6, -8], L: [46, -16, 0.56, 76, 50], pE: [0.13, 0.34, 6, 0, 22], pD: [0.14, -0.26, 30, 24, 14] }],
+      [0.24, { ...K.batida(K.gancho(BX)), q: [0.02, 0.76, 0.17], t: [18, -26, -8] }],
+      [0.34, { ...BX.E, q: [-0.12, 0.6, 0.12], qr: [14, -40, -7], t: [30, -24, -16], c: [-10, 8, 8], R: [46, -14, 0.54, 74, 40], pE: [0.13, 0.36, -10, 20, 14], pD: [0.14, -0.26, 40, 0, 22] }],
+      [0.44, { ...BX.E, q: [-0.01, 0.76, 0.18], qr: [10, 22, 2], t: [18, 28, 8], c: [0, -10, 2], R: [-6, 7, 0.74, 92, 88], sR: 16, pE: [0.12, 0.4, 0, 0, 14], pD: [0.12, -0.26, 0, 48, -2] }],
+      [0.54, { ...BX.D, q: [0.12, 0.6, 0.14], qr: [16, 6, 7], t: [32, 24, 16], c: [-10, -6, -8], L: [48, -30, 0.58, 66, 40], pE: [0.13, 0.38, 6, 0, 24], pD: [0.14, -0.26, 28, 26, 14] }],
+      [0.64, { ...K.batida(K.gancho(BX)), q: [0.02, 0.7, 0.2], t: [24, -26, -6], L: [-6, -12, 0.74, 70, 80] }],
+      [0.84, { ...BX.E, q: [-0.08, 0.7, 0.04], qr: [12, -56, -5], t: [22, -14, -10], c: [0, 10, 4], R: [10, 10, 0.42, 44, 30], pE: [0.12, 0.34, 0, 0, 16], pD: [0.15, -0.3, 48, 0, 20] }],
+      [1, { ...K.batida(K.direto(BX)), q: [0.05, 0.74, 0.26], pE: [0.12, 0.52, 2, 0, 20], pD: [0.12, -0.34, 0, 58, -4], sR: 22 }],
+      [2, { ...K.batida(K.direto(BX)), q: [0.06, 0.73, 0.28], qr: [13, 32, 3], t: [20, 32, 5], R: [-28, 5, 0.97, 50, 90], pE: [0.12, 0.52, 2, 0, 20], pD: [0.12, -0.34, -2, 60, -4], sR: 20 }],
+      [2.45, { q: [0.02, 0.78, 0.1], qr: [9, -4, 0], t: [18, 16, 0], R: [-16, 14, 0.56, 24, 50], pE: [0.12, 0.38, 0, 0, 13], pD: [0.14, -0.28, 24, 30, 8] }], [3, {}]),
+    // Sobremão — a cabeça sai por fora da linha e o punho passa por cima da guarda e desce
+    sobremao: K.sobremao(BX, { op: { faisca: true } }),
     // Encontrão da Caveira — entra com a ombreira na frente e o corpo todo atrás dela
     caveira: fases({ membro: 'Left', alvo: 'peito', mira: false, forte: true, corre: true, reto: true, caveira: true },
       [0, { q: [0, 0.79, 0], qr: [18, -20, 0], t: [22, -8, 0], c: [-12, 0, 0], ...OMBRO }],
@@ -99,11 +87,8 @@ export default {
       [2, { q: [0.04, 0.96, 0.3], qr: [22, 28, 2], t: [16, 30, 2], c: [-12, 0, 4], L: [46, -34, 0.62, 60, 40], R: [-24, -4, 0.97, 50, 90], sR: 14, pE: { ar: [6, -66, 0.9], ponta: 14, j: 6 }, pD: { ar: [172, -40, 0.9], ponta: 50, j: 6 } }],
       [2.45, { q: [0.02, 0.72, 0.12], qr: [18, 0, 0], t: [24, 14, 0], R: [-18, 0, 0.6, 34, 50], pE: [0.1, 0.38, 2, 0, 20], pD: [0.11, -0.28, 28, 36, 12] }], [3, {}]),
     // Troco — sai da esquiva por baixo e crava a esquerda no fígado
-    figado: fases({ membro: 'Left', alvo: 'barriga', forte: true, faisca: true, arco: { incl: -0.25, de: 1.5, ate: -0.8, raio: 1.5, alto: 1.15 } },
-      [0, { q: [0.06, 0.7, 0.02], qr: [18, 14, 5], t: [24, 20, 8], L: [50, -30, 0.6, 60, 46], R: FECHA.R }],
-      [1, { q: [-0.01, 0.76, 0.2], qr: [10, -34, -3], t: [14, -20, -5], c: [-4, 6, -4], L: [-12, -12, 0.86, 58, 76], R: FECHA.R, sL: 12, pE: [0.09, 0.42, -18, 24, 12], pD: [0.11, -0.27, 40, 14, 14] }],
-      [2, { q: [-0.02, 0.77, 0.21], qr: [9, -46, -3], t: [12, -30, -5], c: [-4, 8, -4], L: [-36, -2, 0.76, 60, 76], R: FECHA.R, sL: 12, pE: [0.09, 0.42, -26, 34, 10], pD: [0.11, -0.27, 44, 12, 14] }],
-      [2.45, { q: [0, 0.81, 0.08], qr: [10, -38, 0], t: [15, 0, 0], L: [-14, 8, 0.6, 40, 50] }], [3, {}]),
+    figado: K.gancho(BX, { op: { forte: true, faisca: true, alvo: 'barriga', perto: 0.18, arco: { incl: -0.25, de: 1.5, ate: -0.8, raio: 1.5, alto: 1.15 } }, 0: { q: [0.1, 0.6, 0.02], qr: [16, 2, 5], t: [30, 22, 12], L: [30, -34, 0.5, 40, 20] },
+      1: { q: [0.09, 0.58, 0.08], qr: [16, -8, 4], t: [28, 18, 10], L: [46, -34, 0.6, 60, 40] }, 2: { q: [0.02, 0.7, 0.2], t: [22, -24, -4], L: [-6, -12, 0.76, 58, 78] }, 3: { q: [0, 0.73, 0.2], L: [-34, 0, 0.66, 62, 80] } }),
     // no ar: joelho no peito
     voadora: veste(VOADORA, { membro: 'Joelho' }, { ...FECHA, pD: { ar: [160, -56, 0.72], ponta: 40, j: 8 } }, { L: [-6, 24, 0.8, 40, 50], R: [-6, 20, 0.76, 40, 50], qr: [4, 0, 0], t: [8, 0, 0], pE: { ar: [6, -60, 0.6], ponta: 40 }, pD: { ar: [150, -60, 0.76], ponta: 40, j: 6 } },
       { q: [0, 1, 0.1], qr: [-16, 14, -4], t: [18, -6, 2], c: [-4, 0, 0], ...juntas(-12, -10, 0.58, 50, 50), pE: { ar: [170, -70, 0.94], ponta: 50 }, pD: { ar: [0, 14, 0.48], ponta: 44, j: 4 } }, { q: [0, 1, 0.12], qr: [-16, 16, -4], t: [22, -8, 2], c: [-6, 0, 0], ...juntas(-14, -20, 0.56, 50, 50), pE: { ar: [172, -66, 0.94], ponta: 50 }, pD: { ar: [0, 18, 0.46], ponta: 44, j: 4 } }),

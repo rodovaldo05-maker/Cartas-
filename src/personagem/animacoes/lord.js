@@ -1,8 +1,10 @@
-// LAMINAR LORD, DEMÔNIO DAS FLORES — espadachim de uma lâmina só. De frente, pé direito adiante, as duas mãos no cabo e a ponta na garganta do rival; quando corta, uma mão basta.
+// LAMINAR LORD, DEMÔNIO DAS FLORES — kenjutsu e iaidō, espadachim de uma lâmina só. De frente, pé direito adiante, as duas mãos no cabo e a ponta na garganta do rival; quando corta, uma mão basta.
 // Cada corte termina onde o próximo começa: sobe da bainha para a direita, varre ida e volta, gira e entra reto.
 // A katana fica sempre na mão direita (../motor.js, `empunha`); aqui se diz para onde ela aponta. `lan`: [azimute (+ esquerda), elevação]. O fio vira sozinho para o lado do corte.
 import { fases, cena, braco, bracosDeCorrida, veste, VOADORA, MERGULHO } from './comum.js';
 import { I } from '../motor.js';
+import * as K from './tecnicas.js';
+import { vive, zanshin } from './vivos.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, KAT = { membro: 'Haste', haste: true }, TAU = Math.PI * 2;
 const DUAS = { haste: 0.2, c: 46 };
@@ -24,7 +26,7 @@ export default {
   // fora da luta: pés em T, a katana na bainha com a mão esquerda na boca dela, o polegar na guarda, e o braço direito solto
   parado: { q: [0, 0.95, 0], qr: [-1, 20, 0], t: [2, -12, 0], c: [6, -4, 0], bainha: 1, R: [16, -76, 0.93, 22, 24], mR: 0.45, L: CINTO, mL: 0.6, pD: [0.05, 0.17, 4, 0, 5], pE: [0.08, -0.13, 40, 0, 7] },
   // a ponta sobe e desce com o fôlego, sem sair da linha do rival
-  respira(c, t, k) { const f = t / 1.7 * TAU, o = Math.sin(f), q = Math.cos(f); c[I.ti] -= 1.4 * o * k; c[I.hi] += o * k; c[I.Ls] += 1.4 * o * k; c[I.Rs] += 1.4 * o * k; c[I.qy] += 0.008 * o * k; c[I.qz] += 0.012 * q * k; c[I.Ep] += 3 * q * k; if (c[I.lR] > 0.5) { c[I.le] += 2.2 * o * k; c[I.la] += 1.4 * q * k; c[I.Rel] += 1.2 * o * k; } },
+  respira: vive((c, t, k) => { const f = t / 1.7 * TAU, o = Math.sin(f), q = Math.cos(f); c[I.ti] -= 1.4 * o * k; c[I.hi] += o * k; c[I.Ls] += 1.4 * o * k; c[I.Rs] += 1.4 * o * k; c[I.qy] += 0.008 * o * k; c[I.qz] += 0.012 * q * k; c[I.Ep] += 3 * q * k; if (c[I.lR] > 0.5) { c[I.le] += 2.2 * o * k; c[I.la] += 1.4 * q * k; c[I.Rel] += 1.2 * o * k; } }, zanshin),
   // andando fora da luta, a katana vai na bainha e o braço direito marca o passo. Em guarda, passo arrastado com a ponta parada na linha do rival. Na corrida para a frente ele guarda a lâmina e vai baixo, com a mão no cabo e a bainha deitada, pronto para o saque
   passada: { curta: 1.42, longa: 3.25, apoio: 0.3, alto: 0.32, quica: 0.022, voo: 0.03, rebola: 0.01, tronco: 40, agacha: 0.83, base: 0, calcanhar: 2, joelho: 2, anda: { base: 0, joelho: 3, agacha: 0.965, rebola: 0.022 }, ronda: { base: 0.02, agacha: 0.85, joelho: 5, quica: 0.004 },
     bracos(c, gd, op) {
@@ -40,20 +42,20 @@ export default {
     guardar: cena(0.62, { anda: true, leve: true, rapido: 34 }, [0, {}], [0.13, { t: [4, -8, 0], R: [-22, 0, 0.76, 70, 0], lan: [78, 12], L: CINTO, mL: 0.6 }], [0.23, { t: [4, -16, 0], R: [2, 4, 0.92, 74, 0], lan: [136, -4], L: CINTO, saya: 6, mL: 0.6, sR: 3 }], [0.32, { t: [4, -20, 0], R: [10, 2, 0.95, 74, 0], enfia: 1, L: CINTO, saya: 8, mL: 0.6, sR: 3 }], [0.5, { t: [10, 10, 0], R: { cabo: 0.02, c: 56 }, L: CINTO, saya: 14, mL: 0.7 }], [0.62, { t: [10, 10, 0], R: { cabo: 0, c: 56 }, L: CINTO, saya: 14, mL: 0.7 }]),
     // >>> golpes novos
     // iai: a lâmina some atrás do quadril, ele espera, e o corte atravessa a arena de um lado ao outro
-    iai: fases({ ...KAT, alvo: 'peito', forte: true, arco: { incl: 0.06, de: 2.1, ate: -1.8, raio: 2.4, alto: 1.35 } },
+    iai: K.funda(fases({ ...KAT, alvo: 'peito', forte: true, arco: { incl: 0.06, de: 2.1, ate: -1.8, raio: 2.4, alto: 1.35 } },
       [0, { q: [0, 0.8, -0.04], qr: [12, 34, 0], t: [16, 18, 0], R: { cabo: 0.14, c: 52 }, L: CINTO, saya: 10, mL: 0.7 }],
       [0.45, { ...BAINHA, q: [0, 0.72, -0.08], qr: [16, 42, 0], t: [20, 28, 0], pD: [0.03, 0.36, 0, 6, 10], pE: [0.07, -0.3, 30, 20, 10] }],
       [0.82, { ...BAINHA, q: [0, 0.7, -0.09], qr: [17, 44, 0], t: [22, 30, 0], pD: [0.03, 0.36, 0, 6, 10], pE: [0.07, -0.3, 30, 20, 10] }],
       [1.02, { q: [0.02, 0.74, 0.3], qr: [14, 4, 0], t: [10, -6, 0], c: [-4, 0, 0], R: [-4, 4, 0.985, 80, 0], L: [110, -30, 0.9, 50, 50], lan: [6, 0], mL: 0.4, pD: [0.03, 0.62, 0, 0, 10], pE: [0.05, -0.42, 24, 54, 0] }],
       [2, { q: [0.03, 0.72, 0.34], qr: [14, -26, 0], t: [10, -30, 0], c: [-4, 0, 0], R: [86, 12, 0.96, 80, 0], L: [130, -20, 0.92, 50, 50], lan: [-104, 8], sR: 6, mL: 0.4, pD: [0.03, 0.62, 2, 0, 12], pE: [0.05, -0.42, 34, 56, 0] }],
-      [2.5, { q: [0.01, 0.82, 0.12], qr: [6, 4, 0], t: [6, -18, 0], R: [60, 0, 0.7, 60, 0], L: [40, -30, 0.76, 50, 40], lan: [-80, 24], pD: [0.03, 0.44, 0, 0, 6], pE: [0.05, -0.32, 26, 38, 2] }], [3, {}]),
+      [2.5, { q: [0.01, 0.82, 0.12], qr: [6, 4, 0], t: [6, -18, 0], R: [60, 0, 0.7, 60, 0], L: [40, -30, 0.76, 50, 40], lan: [-80, 24], pD: [0.03, 0.44, 0, 0, 6], pE: [0.05, -0.32, 26, 38, 2] }], [3, {}]), .09, .06, .1),
     // punho do lótus: entra por dentro da guarda e bate com a base da katana
-    punho: fases({ membro: 'Cabo', alvo: 'cabeca', mira: false, forte: true, reto: true },
+    punho: K.funda(fases({ membro: 'Cabo', alvo: 'cabeca', mira: false, forte: true, reto: true },
       [0, { q: [0, 0.82, -0.04], qr: [6, 6, 0], t: [10, -14, 0], R: [20, 4, 0.5, 70, 0], L: DUAS, lan: [-150, 24] }],
       [0.6, { q: [0, 0.78, -0.1], qr: [6, -10, 0], t: [8, -28, 0], R: [50, 16, 0.46, 86, 0], L: DUAS, lan: [-164, 16], sR: 8, pD: [0.03, 0.28, 2, 10, 6], pE: [0.06, -0.3, 34, 10, 10] }],
       [1, { q: [0, 0.84, 0.26], qr: [8, 26, 0], t: [8, 22, 0], c: [2, 0, 0], R: [-16, 20, 0.8, 70, 0], L: [40, -30, 0.6, 60, 40], lan: [176, 4], mL: 0.6, sR: 10, pD: [0.03, 0.56, 0, 0, 8], pE: [0.05, -0.34, 22, 50, 0] }],
       [2, { q: [0, 0.84, 0.27], qr: [8, 30, 0], t: [8, 26, 0], c: [2, 0, 0], R: [-18, 22, 0.82, 70, 0], L: [44, -32, 0.6, 60, 40], lan: [176, 2], mL: 0.6, sR: 10, pD: [0.03, 0.56, 0, 0, 8], pE: [0.05, -0.34, 22, 52, 0] }],
-      [2.5, { q: [0, 0.87, 0.08], qr: [5, 24, 0], t: [7, 0, 0], R: [-10, -10, 0.6, 50, 0], L: [10, -20, 0.6, 50, 40], lan: [-120, 60], pD: [0.03, 0.4, 0, 0, 6], pE: [0.05, -0.3, 24, 32, 2] }], [3, {}]),
+      [2.5, { q: [0, 0.87, 0.08], qr: [5, 24, 0], t: [7, 0, 0], R: [-10, -10, 0.6, 50, 0], L: [10, -20, 0.6, 50, 40], lan: [-120, 60], pD: [0.03, 0.4, 0, 0, 6], pE: [0.05, -0.3, 24, 32, 2] }], [3, {}]), .07, .06, .08),
     // três pétalas: dois cortes cruzados e o terceiro sobe girando, com o corpo fora do chão
     petalas: fases({ ...KAT, alvo: 'cabeca', forte: true, solto: true, mira: false, arco: { incl: -1.25, de: 1.6, ate: -1.5, raio: 2.2, alto: 1.7 }, antes: [[0.34, { membro: 'Haste', alvo: 'peito', dano: 0.22, arco: { incl: 0.6, de: -1.5, ate: 1.3, raio: 2.05, alto: 1.5 } }], [0.62, { membro: 'Haste', alvo: 'barriga', dano: 0.22, arco: { incl: -0.35, de: 1.5, ate: -1.3, raio: 2.05, alto: 1.2 } }]] },
       [0, { q: [0, 0.85, 0], qr: [5, -6, 0], t: [5, -24, 0], R: [70, 40, 0.8, 70, 0], L: [-20, -6, 0.62, 50, 50], lan: [-80, 56], mL: 0.6 }],
@@ -65,12 +67,12 @@ export default {
       [2, { q: [0.02, 1.2, 0.18], qr: [-10, -24, -4], t: [-14, -22, -6], c: [-4, 0, 0], R: [40, 72, 0.96, 50, 0], L: [100, -20, 0.9, 50, 50], lan: [-60, 80], sR: 14, mL: 0.5, pD: { ar: [4, -76, 0.95], ponta: 50 }, pE: { ar: [150, -56, 0.72], ponta: 50, j: 8 } }],
       [2.45, { q: [0.01, 0.74, 0.06], qr: [12, 14, 0], t: [16, -6, 0], R: [40, 16, 0.7, 56, 0], L: [40, -30, 0.7, 50, 40], lan: [-60, 40], pD: [0.04, 0.34, 0, 0, 12], pE: [0.06, -0.26, 24, 28, 8] }], [3, {}]),
     // queda da flor: a katana em pé acima da cabeça, com as duas mãos, e o corte que parte de cima a baixo
-    florCai: fases({ ...KAT, alvo: 'cabeca', forte: true, arco: { incl: 1.5, de: 2, ate: -1, raio: 2.2, alto: 1.5 } },
+    florCai: K.funda(fases({ ...KAT, alvo: 'cabeca', forte: true, arco: { incl: 1.5, de: 2, ate: -1, raio: 2.2, alto: 1.5 } },
       [0, { q: [0, 0.86, -0.02], qr: [4, 14, 0], t: [4, -8, 0], R: [0, 10, 0.6, 50, 0], L: DUAS, lan: [0, 60] }],
       [0.62, { q: [0, 0.94, -0.1], qr: [-4, 10, 0], t: [-10, -8, 0], c: [6, 0, 0], R: [-10, 74, 0.74, 54, 0], L: DUAS, lan: [178, 42], sL: 10, sR: 10, pD: [0.03, 0.22, 2, 20, 2], pE: [0.06, -0.3, 30, 12, 6] }],
       [1.02, { q: [0, 0.78, 0.22], qr: [16, 14, 0], t: [16, -4, 0], c: [-6, 0, 0], R: [-14, 8, 0.92, 44, 0], L: DUAS, lan: [0, 10], pD: [0.03, 0.54, 0, 0, 10], pE: [0.05, -0.36, 22, 50, 0] }],
       [2, { q: [0, 0.68, 0.24], qr: [24, 14, 0], t: [26, -2, 0], c: [-12, 0, 0], R: [-14, -44, 0.84, 40, 0], L: DUAS, lan: [0, -32], pD: [0.03, 0.54, 0, 0, 16], pE: [0.06, -0.36, 20, 56, 4] }],
-      [2.5, { q: [0, 0.82, 0.1], qr: [10, 20, 0], t: [12, -6, 0], R: [-18, -38, 0.68, 44, 0], L: DUAS, lan: [0, 6], pD: [0.03, 0.4, 0, 0, 6], pE: [0.06, -0.3, 24, 32, 4] }], [3, {}]),
+      [2.5, { q: [0, 0.82, 0.1], qr: [10, 20, 0], t: [12, -6, 0], R: [-18, -38, 0.68, 44, 0], L: DUAS, lan: [0, 6], pD: [0.03, 0.4, 0, 0, 6], pE: [0.06, -0.3, 24, 32, 4] }], [3, {}]), .07, .06, .1),
     // travessia: passa correndo com a lâmina deitada e corta no instante do cruzamento
     travessia: fases({ ...KAT, alvo: 'barriga', forte: true, corre: true, arco: { incl: 0.1, de: -2.1, ate: 1.6, raio: 2.3, alto: 1.2 } },
       [0, { q: [0, 0.78, 0.04], qr: [26, 0, 0], t: [18, -14, 0], c: [-14, 0, 0], R: [80, -26, 0.9, 60, 0], L: [40, -30, 0.7, 60, 50], lan: [-160, -4], mL: 0.6 }],
@@ -85,35 +87,44 @@ export default {
       { q: [0, 0.6, 0.07], qr: [22, 14, 0], t: [24, -2, 0], R: [-16, -34, 0.8, 42, 0], L: DUAS, lan: [0, -6], pD: [0.07, 0.36, 4, 0, 14], pE: [0.06, -0.36, 20, 50, 4] }),
     // <<<
     // saque: sai do quadril esquerdo e rasga na diagonal, para cima
-    corteSobe: fases({ ...KAT, alvo: 'peito', arco: { incl: -0.72, de: 1.5, ate: -1.2, raio: 2.05, alto: 1.4 } },
+    corteSobe: K.funda(fases({ ...KAT, alvo: 'peito', arco: { incl: -0.72, de: 1.5, ate: -1.2, raio: 2.05, alto: 1.4 } },
       [0, { q: [0, 0.82, 0], qr: [12, 34, 0], t: [16, 16, 0], R: { cabo: 0.16, c: 52 }, L: CINTO, saya: 8, mL: 0.7 }],
       [0.4, { q: [0, 0.79, -0.02], qr: [14, 40, 2], t: [20, 24, 0], c: [-6, -10, 0], R: { cabo: 0.04, c: 52 }, L: CINTO, saya: 12, mL: 0.7, pD: [0.03, 0.34, 0, 4, 6], pE: [0.06, -0.26, 20, 28, 4] }],
       [1.04, { q: [0.01, 0.84, 0.14], qr: [6, 6, 0], t: [6, -4, 0], R: [-12, -8, 0.97, 56, 0], L: [70, -40, 0.8, 50, 40], lan: [22, 0], mL: 0.7, pD: [0.03, 0.48, 0, 0, 8], pE: [0.05, -0.32, 26, 44, 2] }],
       [2, { q: [0.03, 0.89, 0.15], qr: [-2, -16, -3], t: [-6, -20, -4], R: [56, 46, 0.95, 60, 0], L: [96, -30, 0.86, 50, 40], lan: [-70, 58], sR: 10, mL: 0.6, pD: [0.03, 0.48, 2, 0, 6], pE: [0.05, -0.32, 34, 50, 2] }],
-      [2.5, { q: [0.01, 0.87, 0.06], qr: [2, 4, 0], t: [2, -16, 0], R: [50, 26, 0.7, 60, 0], L: [40, -30, 0.7, 50, 40], lan: [-76, 40] }], [3, {}]),
-    // ida e volta na altura do peito, sem parar entre um corte e outro
-    corteDuplo: fases({ ...KAT, alvo: 'peito', arco: { incl: 0.12, de: -1.5, ate: 1.25, raio: 2.05, alto: 1.5, dobro: true } },
-      [0, { q: [0, 0.85, -0.02], qr: [5, -4, 0], t: [5, -20, 0], R: [76, 24, 0.7, 70, 0], L: [-20, -6, 0.62, 50, 50], lan: [-92, 36], mL: 0.6 }],
-      [0.5, { q: [0, 0.84, -0.04], qr: [5, -12, 0], t: [6, -28, 0], R: [92, 22, 0.76, 74, 0], L: [-24, 0, 0.66, 50, 50], lan: [-122, 28], mL: 0.6, pD: [0.03, 0.3, 4, 6, 4], pE: [0.06, -0.28, 30, 16, 6] }],
-      [1.02, { q: [0.02, 0.83, 0.12], qr: [9, 16, 0], t: [9, 4, 0], R: [-10, 2, 0.97, 80, 0], L: [60, -30, 0.76, 50, 50], lan: [16, 0], mL: 0.6, pD: [0.03, 0.46, 0, 0, 8], pE: [0.05, -0.3, 24, 42, 2] }],
-      [1.5, { q: [0.03, 0.82, 0.14], qr: [10, 32, 0], t: [10, 26, 0], R: [-58, 0, 0.86, 80, 0], L: [90, -30, 0.84, 50, 50], lan: [102, -4], mL: 0.6, pD: [0.03, 0.46, 0, 0, 8], pE: [0.05, -0.3, 16, 48, 0] }],
-      [2, { q: [0.02, 0.83, 0.15], qr: [8, 12, 0], t: [8, 0, 0], R: [-6, 6, 0.97, 70, 0], L: [80, -36, 0.84, 50, 50], lan: [2, 6], mL: 0.6, pD: [0.03, 0.46, 0, 0, 8], pE: [0.05, -0.3, 22, 46, 0] }],
-      [2.3, { q: [0.01, 0.85, 0.12], qr: [4, -8, 0], t: [2, -20, 0], R: [66, 12, 0.94, 66, 0], L: [70, -40, 0.8, 50, 50], lan: [-84, 14], mL: 0.6, pD: [0.03, 0.44, 0, 0, 6], pE: [0.05, -0.3, 30, 42, 2] }],
-      [2.65, { q: [0, 0.87, 0.05], qr: [5, 12, 0], t: [6, -14, 0], R: [30, 0, 0.7, 56, 0], L: [10, -20, 0.6, 50, 40], lan: [-50, 30] }], [3, {}]),
+      [2.5, { q: [0.01, 0.87, 0.06], qr: [2, 4, 0], t: [2, -16, 0], R: [50, 26, 0.7, 60, 0], L: [40, -30, 0.7, 50, 40], lan: [-76, 40] }], [3, {}]), .09, .06, .08),
+    // kesa e gyaku-kesa: do hassō, as duas mãos descem a lâmina do ombro ao quadril e ela volta pelo mesmo caminho
+    corteDuplo: fases({ ...KAT, alvo: 'peito', arco: { incl: -0.72, de: -1.5, ate: 1.25, raio: 2.05, alto: 1.5, dobro: true } },
+      [0, { q: [0, 0.78, -0.03], qr: [5, 0, 0], t: [4, -16, 0], ...HASSO, pD: [0.05, 0.4, 2, 0, 8], pE: [0.1, -0.34, 40, 14, 10] }],
+      [0.5, { q: [-0.02, 0.8, -0.08], qr: [3, -14, 0], t: [0, -28, 4], c: [0, 14, 0], R: [34, 24, 0.5, 72, 0], L: DUAS, lan: [-160, 48], sR: 10, pD: [0.05, 0.4, 4, 8, 6, 0.02], pE: [0.1, -0.34, 46, 6, 14] }],
+      [1.02, { q: [0.02, 0.68, 0.2], qr: [12, 20, 0], t: [12, 12, -2], c: [-4, 0, 0], R: [-16, 2, 0.93, 50, 0], L: DUAS, lan: [6, 6], pD: [0.05, 0.58, 0, 0, 14], pE: [0.1, -0.46, 30, 22, 2] }],
+      [1.5, { q: [0.03, 0.63, 0.22], qr: [16, 34, 0], t: [18, 24, -4], c: [-6, -8, 0], R: [-50, -36, 0.8, 50, 0], L: DUAS, lan: [72, -30], pD: [0.05, 0.58, 0, 0, 18], pE: [0.1, -0.46, 24, 28, 2] }],
+      [2, { q: [0.02, 0.72, 0.22], qr: [8, 14, 0], t: [4, 0, 0], R: [-14, 8, 0.93, 50, 0], L: DUAS, lan: [4, 14], pD: [0.05, 0.58, 0, 0, 10], pE: [0.1, -0.46, 32, 26, 2] }],
+      [2.35, { q: [0.01, 0.8, 0.16], qr: [2, -8, 0], t: [-4, -18, 4], R: [30, 44, 0.8, 58, 0], L: DUAS, lan: [-70, 62], sR: 10, pD: [0.05, 0.52, 0, 0, 6], pE: [0.1, -0.42, 36, 26, 4] }],
+      [2.7, { q: [0, 0.8, 0.05], qr: [6, 18, 0], t: [4, -16, 0], R: [10, 4, 0.56, 54, 0], L: DUAS, lan: [-60, 56], pD: [0.05, 0.44, 2, 0, 8], pE: [0.1, -0.36, 38, 18, 8] }], [3, {}]),
+    // waki-gamae: a lâmina some atrás do quadril, ele entra com o passo e o corte sobe de baixo até o ombro
+    waki: fases({ ...KAT, alvo: 'peito', arco: { incl: 0.85, de: -1.7, ate: 1.3, raio: 2.15, alto: 1.4 } },
+      [0, { q: [-0.01, 0.74, -0.06], qr: [8, -14, 0], t: [8, -18, 0], R: [56, -46, 0.64, 50, 0], L: DUAS, lan: [-146, -10], pD: [0.05, 0.42, 2, 0, 10], pE: [0.1, -0.38, 44, 10, 12] }],
+      [0.55, { q: [-0.05, 0.6, -0.14], qr: [12, -30, -2], t: [10, -34, -4], c: [-2, 24, 0], R: [64, -50, 0.68, 50, 0], L: DUAS, lan: [-162, -10], sR: 6, pD: [0.05, 0.42, 2, 4, 16], pE: [0.13, -0.4, 54, 0, 22] }],
+      [1, { q: [0.02, 0.64, 0.28], qr: [10, 12, 0], t: [6, 10, 0], R: [-10, -8, 0.94, 50, 0], L: DUAS, lan: [6, 6], sR: 8, pD: [0.05, 0.68, 0, 0, 14], pE: [0.1, -0.52, 30, 22, 0] }],
+      [2, { q: [0.03, 0.8, 0.28], qr: [0, 26, -2], t: [-8, 22, -4], c: [-4, -10, 0], R: [-30, 46, 0.9, 50, 0], L: DUAS, lan: [44, 62], sR: 14, pD: [0.05, 0.62, 0, 0, 6], pE: [0.1, -0.44, 20, 44, -2] }],
+      [2.5, { q: [0.01, 0.8, 0.1], qr: [6, 26, 0], t: [2, -6, 0], R: [-24, 0, 0.62, 48, 0], L: DUAS, lan: [30, 50], pD: [0.05, 0.46, 2, 0, 8], pE: [0.1, -0.38, 34, 20, 6] }], [3, {}]),
+    // chute de frente por baixo da lâmina: as mãos nem saem do chūdan
+    geri: veste(K.outro(K.maeGeri({ h: 0.78, z: 0.42, x: 0.06, i: 6, t: 4 })), {}, ...[[-26, -36, 20], [-26, -30, 28], [-24, -20, 30], [-24, -20, 30], [-26, -28, 28], [-26, -38, 22]].map(([a, e, l]) => ({ R: [a, e, 0.72, 36, 0], L: DUAS, lan: [-2, l] }))),
     // Vórtice de Pétalas: uma volta na ponta do pé com a lâmina esticada
-    vortice: fases({ ...KAT, giro: 360, arco: { incl: 0.04, de: -2.6, ate: 1.5, raio: 2.15, alto: 1.35 } },
+    vortice: K.funda(fases({ ...KAT, giro: 360, arco: { incl: 0.04, de: -2.6, ate: 1.5, raio: 2.15, alto: 1.35 } },
       [0, { q: [0, 0.78, 0], qr: [12, -10, 0], t: [16, -20, 0], R: [70, -20, 0.76, 60, 0], L: [-30, -20, 0.62, 50, 50], lan: [-104, -6], mL: 0.6 }],
       [0.6, { q: [0, 0.93, 0], qr: [0, 0, 0], t: [2, -16, 0], olho: 0.3, R: [100, 8, 0.95, 80, 0], L: [96, 6, 0.9, 60, 60], lan: [-104, 4], mL: 0.4, pD: [0.0, 0.05, 10, 46, 0], pE: { ar: [150, -56, 0.8], ponta: 36 } }],
       [1.05, { q: [0.02, 0.82, 0.12], qr: [12, 4, 0], t: [12, 2, 0], R: [6, 0, 0.975, 80, 0], L: [120, 0, 0.92, 60, 60], lan: [-6, -2], mL: 0.4, pD: [0.03, 0.46, 0, 0, 8], pE: [0.05, -0.34, 26, 44, 2] }],
       [2, { q: [0.04, 0.76, 0.14], qr: [18, 34, -2], t: [18, 28, -4], c: [-4, 0, 0], R: [-60, -8, 0.92, 80, 0], L: [130, -6, 0.95, 60, 60], lan: [96, -10], mL: 0.4, pD: [0.04, 0.46, 2, 0, 12], pE: [0.05, -0.34, 8, 52, 0] }],
-      [2.5, { q: [0.02, 0.83, 0.05], qr: [10, 30, 0], t: [12, 6, 0], R: [-34, -26, 0.66, 56, 0], L: [40, -30, 0.7, 50, 40], lan: [50, 10] }], [3, {}]),
+      [2.5, { q: [0.02, 0.83, 0.05], qr: [10, 30, 0], t: [12, 6, 0], R: [-34, -26, 0.66, 56, 0], L: [40, -30, 0.7, 50, 40], lan: [50, 10] }], [3, {}]), .08, .06, .08),
     // recolhe a lâmina junto ao rosto, a palma esquerda faz a mira, e o corpo inteiro vira uma linha
-    estocada: fases({ ...KAT, alvo: 'peito', reta: true, forte: true },
+    estocada: K.funda(fases({ ...KAT, alvo: 'peito', reta: true, forte: true },
       [0, { q: [0, 0.8, -0.08], qr: [8, -20, 0], t: [10, -26, 0], R: [84, 4, 0.5, 96, 0], L: [-14, 4, 0.7, 40, 60], lan: [4, 6], mL: 0.2 }],
       [0.6, { q: [0, 0.72, -0.16], qr: [10, -28, 0], t: [12, -34, 0], c: [-4, 0, 0], R: [104, 4, 0.52, 100, 0], L: [-12, 6, 0.9, 40, 70], lan: [3, 5], mL: 0.05, sR: 8, pD: [0.03, 0.26, 4, 8, 8], pE: [0.07, -0.32, 44, 2, 14] }],
       [1, { q: [0, 0.7, 0.3], qr: [18, 26, 0], t: [10, 26, 0], c: [-10, 0, 0], R: [-4, 6, 0.985, 60, 0], L: [146, -14, 0.92, 50, 60], lan: [0, 2], mL: 0.4, sR: 6, pD: [0.03, 0.62, 0, 0, 10], pE: [0.05, -0.44, 20, 56, 0] }],
       [2, { q: [0, 0.69, 0.32], qr: [19, 28, 0], t: [10, 28, 0], c: [-10, 0, 0], R: [-4, 6, 0.98, 60, 0], L: [148, -14, 0.92, 50, 60], lan: [0, 2], mL: 0.4, sR: 6, pD: [0.03, 0.62, 0, 0, 10], pE: [0.05, -0.44, 20, 58, 0] }],
-      [2.5, { q: [0, 0.8, 0.14], qr: [10, 26, 0], t: [9, 2, 0], R: [-16, -22, 0.74, 50, 0], L: [60, -30, 0.8, 50, 40], lan: [0, 24], pD: [0.03, 0.46, 0, 0, 6], pE: [0.05, -0.32, 24, 40, 2] }], [3, {}]),
+      [2.5, { q: [0, 0.8, 0.14], qr: [10, 26, 0], t: [9, 2, 0], R: [-16, -22, 0.74, 50, 0], L: [60, -30, 0.8, 50, 40], lan: [0, 24], pD: [0.03, 0.46, 0, 0, 6], pE: [0.05, -0.32, 24, 40, 2] }], [3, {}]), .07, .08, .1),
     // Dança da Flor: gira no ar, o calcanhar levanta o rival e a lâmina passa rente ao chão na descida
     danca: fases({ ...PE, giro: 360, corta: true, alvo: 'cabeca', arco: { incl: 0.5, de: -2.2, ate: 1.3, raio: 1.8, alto: 1.2 }, raso: { incl: 0.06, de: -1.5, ate: 1.4, raio: 2, alto: 0.35 } },
       [0, { q: [0, 0.76, 0], qr: [12, 14, 0], t: [18, 6, 0], R: [80, -30, 0.8, 50, 0], L: [-30, -10, 0.6, 50, 50], lan: [-130, -4], mL: 0.6, pD: [0.03, 0.2, 10, 10, 8], pE: [0.05, -0.12, 30, 10, 8] }],

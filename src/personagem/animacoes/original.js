@@ -1,92 +1,63 @@
-// ORIGINAL — lutador completo, de base média e punhos altos. Boxe em cima, chutes de quadril embaixo: tudo sai do giro da bacia.
-import { fases, cena, bracosDeCorrida, veste, VOADORA, MERGULHO, RASTEIRA, COSTAS } from './comum.js';
+// ORIGINAL — karatê Shotokan: tronco de pé, base funda (zenkutsu), uma mão bate e a outra puxa para a cintura (hikite), e todo chute recolhe antes de pisar (hiki-ashi).
+import { fases, cena, bracosDeCorrida, MERGULHO } from './comum.js';
 import { I } from '../motor.js';
-
-const PE = { membro: 'Pe', lado: 'Right' };
+import * as K from './tecnicas.js';
+import { vive, karate } from './vivos.js';
 import { REMATES } from './remates.js';
 import { CHEGA } from './chegadas.js';
+
+/** O karatê dele, vestido nas técnicas: base longa e baixa, tronco reto e a mão que não bate na cintura, com a palma para cima. */
+const KT = { h: 0.8, z: 0.42, x: 0.07, i: 2, t: 4, E: { L: [18, -58, 0.5, 22, -58] }, D: { R: [16, -58, 0.5, 22, -58] } };
 export default {
   remate: REMATES.original, chegada: CHEGA.original,
-  guarda: { q: [0, 0.91, -0.02], qr: [4, -36, 0], t: [10, 12, 0], c: [4, 0, 0], L: [-4, -3, 0.7, 22, 34], R: [-26, 2, 0.46, 24, 30], pE: [0.05, 0.24, -4, 0, 4], pD: [0.09, -0.26, 40, 14, 8] },
+  guarda: { q: [0, 0.82, -0.03], qr: [3, -44, 0], t: [2, 8, 0], c: [0, 0, 0], L: [2, -2, 0.74, 12, 20, 0, -14], R: [-6, -58, 0.5, 26, -58], dL: 'faca', mR: 1, pE: [0.05, 0.4, -2, 0, 8], pD: [0.1, -0.38, 50, 0, 12] },
   parado: { q: [0, 0.975, 0], qr: [0, -8, 0], t: [2, 4, 0], c: [0, 0, 0], L: [20, -74, 0.92, 30, 10], R: [20, -74, 0.92, 30, 10], pE: [0.05, 0.04, 10, 0, 4], pD: [0.06, -0.05, 22, 0, 4] },
   pose: { q: [0, 0.975, 0], qr: [-2, 0, 0], t: [-3, 0, 0], c: [2, 0, 0], olho: 0.4, L: [22, -72, 0.93, 34, 14], R: [22, -72, 0.93, 34, 14], pE: [0.07, 0.03, 12, 0, 6], pD: [0.07, 0, 12, 0, 6] },
   // saltita na ponta dos pés: o corpo nunca está parado
-  respira(c, t, k) { const f = t * 1.55, o = Math.abs(Math.sin(f * Math.PI)), l = Math.sin(f * Math.PI); c[I.qy] += (0.022 * o - 0.01) * k; c[I.Ep] += 10 * o * k; c[I.Dp] += 8 * o * k; c[I.qx] += 0.012 * l * k; c[I.Lel] += (3 * o - 1) * k; c[I.Rel] += (2.4 * o - 1) * k; c[I.tg] += 2 * l * k; c[I.Ls] += 2 * o * k; c[I.Rs] += 2 * o * k; },
+  respira: vive((c, t, k) => { const f = t * 1.55, o = Math.abs(Math.sin(f * Math.PI)), l = Math.sin(f * Math.PI); c[I.qy] += (0.022 * o - 0.01) * k; c[I.Ep] += 10 * o * k; c[I.Dp] += 8 * o * k; c[I.qx] += 0.012 * l * k; c[I.Lel] += (3 * o - 1) * k; c[I.Rel] += (2.4 * o - 1) * k; c[I.tg] += 2 * l * k; c[I.Ls] += 2 * o * k; c[I.Rs] += 2 * o * k; }, karate),
   // corredor: punhos do queixo ao quadril, tronco solto; andando, vai de cabeça erguida e mãos abertas
   passada: { curta: 1.42, longa: 3.15, apoio: 0.31, alto: 0.36, quica: 0.075, voo: 0.06, rebola: 0.012, tronco: 17, agacha: 0.92, bracos: bracosDeCorrida() },
   acoes: {
-    // >>> golpes novos
-    // machado: o punho sobe atrás da cabeça, o corpo entra inteiro e desce em diagonal
-    machado: fases({ membro: 'Right', alvo: 'cabeca', forte: true, arco: { incl: 1, de: -1.9, ate: 1, raio: 1.7, alto: 1.6 } },
-      [0, { q: [-0.02, 0.86, -0.06], qr: [6, -48, 0], t: [8, -6, 0], L: [-10, 14, 0.7, 18, 40], R: [20, 20, 0.5, 40, 20] }],
-      [0.62, { q: [-0.04, 0.9, -0.16], qr: [-6, -62, 4], t: [-8, -24, 6], c: [4, 0, 0], L: [-14, 10, 0.92, 24, 70], R: [34, 78, 0.88, 54, 10], sR: 16, pE: [0.04, 0.2, 0, 24, 4], pD: [0.1, -0.3, 52, 0, 14] }],
-      [1, { q: [0.03, 0.82, 0.2], qr: [16, 18, -2], t: [18, 26, -6], c: [-4, 0, 2], L: [12, -18, 0.42, 10, 30], R: [-12, 16, 0.975, 50, 60], sR: 10, pE: [0.05, 0.48, 0, 0, 14], pD: [0.07, -0.3, 8, 50, 0] }],
-      [2, { q: [0.05, 0.69, 0.22], qr: [26, 30, -2], t: [33, 34, -8], c: [-12, 0, 2], L: [12, -18, 0.42, 10, 30], R: [-36, -42, 0.9, 46, 70], pE: [0.05, 0.48, 0, 0, 18], pD: [0.07, -0.3, 4, 54, 0] }],
-      [2.45, { q: [0.02, 0.82, 0.1], qr: [12, 0, 0], t: [18, 18, 0], R: [-20, -8, 0.58, 20, 50], pE: [0.05, 0.36, 0, 0, 8], pD: [0.08, -0.28, 24, 30, 4] }], [3, {}]),
-    // gancho no corpo e, no mesmo giro, o cotovelo na altura do queixo
-    cotovelo: fases({ membro: 'Right', alvo: 'cabeca', mira: false, forte: true, arco: { incl: 0.22, de: -1.4, ate: 0.9, raio: 1.3, alto: 1.7 }, antes: [[0.5, { membro: 'Left', alvo: 'barriga', dano: 0.3, arco: { incl: -0.2, de: 1.2, ate: -0.7, raio: 1.35, alto: 1.15 } }]] },
-      [0, { q: [0.03, 0.82, 0], qr: [8, 2, 0], t: [16, 18, -4], L: [34, -14, 0.5, 50, 20], R: [-10, 26, 0.42, 10, 30] }],
-      [0.5, { q: [0, 0.79, 0.12], qr: [12, -32, 2], t: [18, -18, 4], L: [-14, -12, 0.74, 56, 70], R: [4, 28, 0.4, 16, 30], sL: 6, pE: [0.05, 0.34, 6, 16, 8], pD: [0.09, -0.26, 40, 18, 8] }],
-      [1, { q: [0.02, 0.86, 0.24], qr: [6, 20, 0], t: [8, 34, -2], c: [2, 0, 4], L: [14, 4, 0.4, 10, 30], R: [-56, 18, 0.46, 98, 80], sR: 16, pE: [0.05, 0.48, 0, 0, 10], pD: [0.07, -0.24, 8, 48, 0] }],
-      [2, { q: [0.03, 0.86, 0.25], qr: [6, 32, 0], t: [8, 46, 0], c: [2, 0, 4], L: [14, 4, 0.4, 10, 30], R: [-76, 16, 0.44, 98, 80], sR: 16, pE: [0.05, 0.48, 0, 0, 10], pD: [0.07, -0.24, 4, 52, 0] }],
-      [2.45, { q: [0.01, 0.88, 0.1], qr: [5, -4, 0], t: [10, 20, 0], R: [-24, 22, 0.46, 30, 50], pE: [0.05, 0.36, -2, 0, 6], pD: [0.08, -0.26, 22, 30, 4] }], [3, {}]),
-    // esquerda no fígado, direita na costela e o queixo de baixo para cima, saindo do chão
-    raizes: fases({ membro: 'Right', alvo: 'cabeca', forte: true, solto: true, arco: { incl: 1.4, de: -1.7, ate: 1.2, raio: 1.65, alto: 1.6 }, antes: [[0.34, { membro: 'Left', alvo: 'barriga', dano: 0.2, arco: { incl: -0.2, de: 1.2, ate: -0.7, raio: 1.35, alto: 1.1 } }], [0.62, { membro: 'Right', alvo: 'barriga', dano: 0.22, arco: { incl: 0.2, de: -1.2, ate: 0.7, raio: 1.35, alto: 1.1 } }]] },
-      [0, { q: [0.03, 0.8, 0.02], qr: [10, 6, 0], t: [18, 18, -4], L: [34, -16, 0.5, 46, 20], R: [-12, 24, 0.42, 12, 30] }],
-      [0.34, { q: [0, 0.77, 0.12], qr: [12, -32, 2], t: [18, -20, 4], L: [-14, -14, 0.76, 56, 70], R: [22, -6, 0.44, 40, 20], pE: [0.05, 0.36, 6, 14, 8], pD: [0.09, -0.26, 40, 20, 8] }],
-      [0.62, { q: [0.03, 0.75, 0.16], qr: [14, 18, -2], t: [20, 28, -4], L: [16, 10, 0.4, 14, 30], R: [-16, -14, 0.8, 56, 80], pE: [0.05, 0.4, 0, 0, 12], pD: [0.07, -0.24, 8, 44, 0] }],
-      [0.8, { q: [-0.02, 0.62, 0.12], qr: [20, -26, -4], t: [26, -8, -8], c: [-8, 0, 0], L: [-6, 22, 0.44, 10, 30], R: [8, -56, 0.54, 26, -40], pE: [0.06, 0.38, 0, 0, 18], pD: [0.1, -0.22, 30, 20, 14] }],
-      [1.03, { q: [0.02, 0.98, 0.16], qr: [-4, 16, 2], t: [-6, 24, 6], c: [-6, 0, 0], L: [6, -8, 0.46, 20, 30], R: [-14, 26, 0.68, 4, -80], pE: [0.05, 0.36, 0, 30, 4], pD: [0.08, -0.12, 6, 56, 0] }],
-      [2, { q: [0.03, 1.16, 0.16], qr: [-12, 30, 4], t: [-14, 32, 8], c: [-6, 0, 0], L: [16, -34, 0.5, 30, 30], R: [-14, 70, 0.8, 2, -82], sR: 14, pE: { ar: [4, -66, 0.8], ponta: 44 }, pD: { ar: [160, -66, 0.72], ponta: 50, j: 8 } }],
-      [2.42, { q: [0.01, 0.8, 0.06], qr: [8, -6, 0], t: [14, 14, 2], L: [-6, 12, 0.56, 18, 30], R: [-16, 30, 0.5, 12, 0], pE: [0.06, 0.3, 0, 0, 14], pD: [0.09, -0.24, 26, 22, 12] }], [3, {}]),
-    // chute de costas girando: some por um instante e a sola volta na altura do peito
-    tronco: veste(COSTAS, {}, {}, {}, { L: [24, 4, 0.56, 20, 30], R: [60, -30, 0.7, 30, 30] }, { L: [26, 0, 0.56, 20, 30], R: [64, -34, 0.7, 30, 30] }),
-    // joelhada voadora: impulsão na perna de trás, as duas mãos puxam a cabeça
-    joelho: fases({ membro: 'Joelho', lado: 'Right', alvo: 'peito', forte: true, solto: true, corre: true, arco: { incl: 1.5, de: -1.6, ate: 0.6, raio: 1.3, alto: 1.2 } },
-      [0, { q: [0, 0.82, 0.02], qr: [16, -20, 0], t: [18, 6, 0], L: [-4, 4, 0.7, 30, 40], R: [6, -10, 0.5, 30, 30] }],
-      [0.6, { q: [0, 0.92, 0.1], qr: [6, -12, 0], t: [6, 4, 0], L: [-10, 26, 0.9, 40, 50], R: [-6, 26, 0.86, 40, 50], mL: 0.4, mR: 0.4, pE: [0.04, 0.12, 6, 40, 6], pD: { ar: [150, -60, 0.76], ponta: 40, j: 6 } }],
-      [1, { q: [0.03, 1.2, 0.2], qr: [-14, 14, -4], t: [18, -6, 2], c: [-4, 0, 0], L: [-14, -6, 0.6, 50, 50], R: [-14, -6, 0.6, 50, 50], mL: 0.4, mR: 0.4, pE: { ar: [170, -70, 0.94], ponta: 50 }, pD: { ar: [0, 16, 0.48], ponta: 44, j: 4 } }],
-      [2, { q: [0.03, 1.22, 0.24], qr: [-14, 16, -4], t: [22, -8, 2], c: [-6, 0, 0], L: [-16, -20, 0.56, 50, 50], R: [-16, -20, 0.56, 50, 50], mL: 0.4, mR: 0.4, pE: { ar: [172, -66, 0.94], ponta: 50 }, pD: { ar: [0, 20, 0.46], ponta: 44, j: 4 } }],
-      [2.42, { q: [0, 0.76, 0.06], qr: [14, -16, 0], t: [18, 8, 0], L: [-4, 6, 0.6, 20, 30], R: [-14, 14, 0.46, 16, 30], pE: [0.06, 0.26, 0, 0, 14], pD: [0.09, -0.2, 32, 20, 12] }], [3, {}]),
-    rasteira: veste(RASTEIRA, {}, {}, { R: [70, 0, 0.7, 30, 40] }, { R: [80, 6, 0.7, 30, 40] }, { R: [84, 6, 0.7, 30, 40] }),
-    voadora: veste(VOADORA, {}, {}, { L: [-6, 16, 0.5, 14, 30], R: [10, 6, 0.46, 20, 30] }, { L: [-4, 12, 0.52, 14, 30], R: [60, -40, 0.8, 30, 30] }, { L: [-4, 10, 0.52, 14, 30], R: [64, -44, 0.8, 30, 30] }),
+    // machado: kakato-geri — a perna sobe reta acima da cabeça dele e o calcanhar cai como um machado
+    machado: K.machado(KT),
+    // empi-uchi: o soco da frente pega no estômago, a mão fica na nuca e o cotovelo entra no queixo
+    cotovelo: K.cotovelada(KT, { op: { perto: 0.24, antes: [[0.46, { membro: 'Left', alvo: 'barriga', dano: 0.3, arco: { incl: -0.2, de: 1.2, ate: -0.7, raio: 1.35, alto: 1.15 } }]] },
+      1: { q: [0.01, 0.76, 0.14], qr: [4, -34, 0], t: [6, -16, 0], L: [-12, -14, 0.95, 44, 88], mL: 1, R: [22, -44, 0.48, 30, -58], sR: 0, pE: [0.07, 0.48, 0, 0, 12], pD: [0.08, -0.4, 44, 8, 6] }, 2: { L: [-24, 8, 0.6, 40, 70], dL: 'aberta' }, 3: { L: [-26, 6, 0.58, 40, 70], dL: 'aberta' } }),
+    // sanbon-zuki: três socos sem parar o quadril — estômago, costela e, saindo do chão, o queixo
+    raizes: fases({ membro: 'Right', alvo: 'cabeca', forte: true, solto: true, perto: 0.16, arco: { incl: 1.4, de: -1.7, ate: 1.2, raio: 1.65, alto: 1.6 }, antes: [[0.34, { membro: 'Left', alvo: 'barriga', dano: 0.2, arco: { incl: -0.2, de: 1.2, ate: -0.7, raio: 1.35, alto: 1.1 } }], [0.62, { membro: 'Right', alvo: 'barriga', dano: 0.22, arco: { incl: 0.2, de: -1.2, ate: 0.7, raio: 1.35, alto: 1.1 } }]] },
+      [0, { q: [0, 0.78, -0.04], qr: [2, -26, 0], t: [4, 12, 0], L: [14, -56, 0.5, 20, -58], R: [-12, 6, 0.8, 24, 60], dR: 'faca' }],
+      [0.2, { q: [0, 0.76, 0.06], qr: [2, -38, 0], t: [4, 0, 0], L: [4, -34, 0.62, 24, 0], R: [2, -20, 0.64, 24, 10], pE: [0.07, 0.42, 0, 0, 10, 0.03], pD: [0.08, -0.36, 46, 8, 8] }],
+      [0.34, { q: [0, 0.72, 0.14], qr: [3, -44, 0], t: [4, -18, 0], L: [-16, -8, 0.985, 34, 88], R: [16, -58, 0.5, 22, -58], sL: 12, pE: [0.07, 0.5, 0, 0, 12], pD: [0.08, -0.4, 48, 4, 6] }],
+      [0.62, { q: [0.03, 0.71, 0.18], qr: [3, 16, 0], t: [4, 20, 2], L: [20, -58, 0.5, 22, -58], R: [-20, -8, 0.985, 44, 90], sR: 14, pE: [0.07, 0.52, 0, 0, 14], pD: [0.07, -0.42, 26, 10, 0] }],
+      [0.82, { q: [-0.02, 0.6, 0.14], qr: [14, -28, -4], t: [16, -8, -8], c: [-8, 0, 0], L: [-10, 10, 0.72, 24, 60], R: [10, -58, 0.52, 24, -50], dL: 'faca', pE: [0.07, 0.42, 0, 0, 20], pD: [0.1, -0.26, 34, 22, 14] }],
+      [1.03, { q: [0.02, 0.98, 0.18], qr: [-4, 18, 2], t: [-8, 26, 6], c: [-6, 0, 0], L: [18, -56, 0.5, 22, -58], R: [-14, 28, 0.7, 4, -80], pE: [0.05, 0.36, 0, 30, 4], pD: [0.08, -0.12, 6, 56, 0] }],
+      [2, { q: [0.03, 1.18, 0.16], qr: [-12, 32, 4], t: [-18, 34, 8], c: [-6, 0, 0], L: [20, -58, 0.5, 22, -58], R: [-14, 74, 0.84, 2, -84], sR: 18, pE: { ar: [4, -70, 0.86], ponta: 44 }, pD: { ar: [160, -64, 0.7], ponta: 50, j: 8 } }],
+      [2.42, { q: [0.01, 0.78, 0.06], qr: [6, -6, 0], t: [8, 14, 2], L: [-4, 4, 0.7, 18, 30], dL: 'faca', R: [2, -30, 0.5, 20, -30], pE: [0.06, 0.34, 0, 0, 14], pD: [0.09, -0.3, 34, 14, 12] }], [3, {}]),
+    // ushiro-geri: gira de costas, olha por cima do ombro e o calcanhar entra em linha reta
+    tronco: K.costas(KT, { el: 10 }),
+    // tobi-hiza-geri: impulsão na perna de trás, as duas mãos puxam a cabeça para o joelho
+    joelho: K.joelhada(KT, { op: { alvo: 'peito', forte: true, solto: true, corre: true, perto: 0.2 }, 1: { q: [0.02, 0.94, 0.12] },
+      2: { q: [0.03, 1.2, 0.24], pE: { ar: [170, -70, 0.94], ponta: 50 } }, 3: { q: [0.03, 1.22, 0.27], pE: { ar: [172, -66, 0.94], ponta: 50 } } }),
+    // ashi-barai: agacha com a mão no chão e varre o pé de apoio
+    rasteira: K.rasteira(KT),
+    // tobi-yoko-geri: a voadora de lado, com a perna de baixo recolhida
+    voadora: K.voaLateral(KT),
     mergulho: MERGULHO,
     // <<<
     // sustenta o escudo de raízes: a palma da frente empurra, a outra mão puxa a terra para cima
     defesa: cena(Infinity, { anda: true, rapido: 45 }, [0, { q: [0, 0.84, -0.08], qr: [6, -20, 0], t: [12, 6, 0], c: [4, 0, 0], L: [-24, 2, 0.74, 34, 88, -62], R: [14, -36, 0.72, 40, -84, -14], mL: 0.02, mR: 0.12, sL: 6, pE: [0.08, 0.24, 2, 0, 8], pD: [0.12, -0.28, 34, 6, 12] }]),
-    // direto da frente: o pé da frente pisa, o ombro entra e o punho gira no fim
-    jab: fases({ membro: 'Left', alvo: 'cabeca' },
-      [0, { q: [0, 0.89, -0.05], qr: [4, -28, 0], t: [10, 16, 0], L: [-2, 12, 0.46, 20, 20] }],
-      [1, { q: [0.01, 0.88, 0.1], qr: [6, -44, 0], t: [10, -18, 0], c: [2, 0, 0], L: [-18, 8, 0.985, 34, 88], R: [-22, 28, 0.42, 8, 30], sL: 8, pE: [0.04, 0.38, -4, 0, 6], pD: [0.09, -0.26, 44, 30, 8] }],
-      [1.9, { q: [0.01, 0.88, 0.1], qr: [6, -45, 0], t: [10, -19, 0], L: [-18, 8, 0.96, 34, 88], R: [-22, 28, 0.42, 8, 30], sL: 8, pE: [0.04, 0.38, -4, 0, 6], pD: [0.09, -0.26, 44, 28, 8] }],
-      [2.45, { q: [0, 0.89, 0.04], qr: [5, -38, 0], t: [10, 2, 0], L: [-12, 14, 0.62, 18, 50] }], [3, {}]),
-    // cruzado de direita: o calcanhar de trás gira para fora e empurra a bacia
-    cruzado: fases({ membro: 'Right', alvo: 'cabeca', arco: { incl: 0.2, de: -1.5, ate: 0.9, raio: 1.5, alto: 1.75 }, reto: true },
-      [0, { q: [-0.02, 0.88, -0.06], qr: [4, -50, -2], t: [8, -2, -3], L: [-12, 20, 0.6, 14, 40], R: [6, 8, 0.4, 34, 20] }],
-      [1, { q: [0.03, 0.87, 0.13], qr: [8, 14, 2], t: [12, 24, 2], c: [2, 0, 4], L: [-10, 30, 0.42, 6, 30], R: [-20, 8, 0.985, 44, 90], sR: 8, pE: [0.05, 0.32, 0, 0, 10], pD: [0.07, -0.24, 4, 46, -2] }],
-      [2, { q: [0.04, 0.86, 0.14], qr: [8, 22, 2], t: [13, 28, 2], c: [2, 0, 4], L: [-10, 30, 0.42, 6, 30], R: [-26, 5, 0.96, 44, 90], sR: 8, pE: [0.05, 0.32, 0, 0, 10], pD: [0.07, -0.24, 0, 48, -2] }],
-      [2.45, { q: [0.02, 0.88, 0.06], qr: [6, -8, 0], t: [10, 16, 0], R: [-22, 16, 0.6, 20, 50], pE: [0.05, 0.3, -2, 0, 6], pD: [0.08, -0.25, 24, 28, 4] }], [3, {}]),
-    // gancho de baixo para cima: agacha em cima da perna de trás e sobe com o corpo todo
-    uper: fases({ membro: 'Right', alvo: 'cabeca', forte: true, arco: { incl: 1.35, de: -1.7, ate: 1.1, raio: 1.55, alto: 1.5 } },
-      [0, { q: [-0.02, 0.82, -0.04], qr: [8, -44, -3], t: [16, -4, -6], R: [2, -20, 0.44, 24, -10] }],
-      [0.58, { q: [-0.05, 0.7, -0.06], qr: [14, -50, -6], t: [22, -10, -10], c: [-4, 0, 0], L: [-14, 26, 0.5, 8, 30], R: [8, -54, 0.52, 26, -40], pE: [0.06, 0.26, 0, 0, 14], pD: [0.1, -0.24, 40, 10, 14] }],
-      [1.04, { q: [0.02, 0.92, 0.12], qr: [-2, 14, 2], t: [-4, 22, 6], c: [-4, 0, 0], L: [4, -4, 0.46, 20, 30], R: [-16, 22, 0.64, 4, -78], pE: [0.05, 0.32, 0, 6, 8], pD: [0.08, -0.22, 6, 46, 0] }],
-      [2, { q: [0.03, 0.985, 0.1], qr: [-8, 24, 3], t: [-12, 28, 8], c: [-4, 0, 0], L: [14, -30, 0.5, 30, 30], R: [-18, 62, 0.7, 2, -80], sR: 10, pE: [0.05, 0.32, 0, 26, 6], pD: [0.08, -0.22, 0, 56, -2] }],
-      [2.5, { q: [0.01, 0.94, 0.03], qr: [0, -12, 0], t: [2, 16, 2], R: [-18, 34, 0.56, 10, -20], pE: [0.05, 0.28, 0, 0, 6], pD: [0.09, -0.25, 26, 24, 4] }], [3, {}]),
-    // circular: o pé de apoio gira, a bacia deita e a canela varre na altura das costelas
-    circular: fases({ ...PE, alvo: 'peito', arco: { incl: 0.32, de: -2.1, ate: 1.1, raio: 1.75, alto: 1.35 } },
-      [0, { q: [0.03, 0.92, 0.02], qr: [2, -24, -2], t: [6, 6, 0], pE: [0.02, 0.18, 24, 8, 4], pD: { ar: [40, -56, 0.72], ponta: 30, j: 10 } }],
-      [0.52, { q: [0.06, 0.95, 0.04], qr: [-6, 14, -16], t: [-2, -18, 12], L: [-8, 24, 0.5, 10, 30], R: [20, 6, 0.6, 30, 30], pE: [0.0, 0.14, 62, 16, 2], pD: { ar: [58, -6, 0.5], ponta: 38, j: 24 } }],
-      [1.02, { q: [0.07, 0.95, 0.06], qr: [-10, 56, -30], t: [-4, -30, 20], c: [0, 0, 6], L: [-6, 26, 0.48, 10, 30], R: [50, -34, 0.86, 30, 40], pE: [0.0, 0.12, 100, 20, 0], pD: { ar: [8, 6, 0.985], ponta: 34, j: 10 } }],
-      [2, { q: [0.06, 0.95, 0.05], qr: [-8, 84, -26], t: [-2, -44, 18], c: [0, 0, 4], L: [-4, 24, 0.5, 12, 30], R: [60, -36, 0.84, 30, 40], pE: [0.0, 0.12, 116, 18, 0], pD: { ar: [-26, 2, 0.95], ponta: 34, j: 10 } }],
-      [2.4, { q: [0.03, 0.93, 0.02], qr: [0, 24, -8], t: [6, -4, 6], R: [20, 0, 0.6, 24, 30], pE: [0.02, 0.18, 40, 8, 4], pD: { ar: [4, -34, 0.6], ponta: 24, j: 10 } }], [3, {}]),
-    // frontal: joelho no peito, bacia para a frente e a sola empurra
-    frontal: fases({ membro: 'Pe', lado: 'Left', alvo: 'barriga', forte: true, arco: { incl: 1.45, de: -1.8, ate: 0.4, raio: 1.7, alto: 1.2 }, reto: true },
-      [0, { q: [-0.03, 0.92, -0.04], qr: [0, -26, 2], pE: { ar: [0, -44, 0.6], ponta: 10, j: 4 }, pD: [0.04, -0.16, 34, 0, 8] }],
-      [0.55, { q: [-0.05, 0.93, -0.05], qr: [-8, -22, 4], t: [14, 8, -2], pE: { ar: [-2, 18, 0.42], ponta: -6, j: 6 }, pD: [0.02, -0.12, 36, 6, 8] }],
-      [1, { q: [-0.05, 0.93, 0.05], qr: [-26, -16, 6], t: [8, 4, -2], c: [6, 0, 0], L: [26, -34, 0.72, 40, 30], R: [-12, 20, 0.5, 20, 30], pE: { ar: [-5, 2, 0.985], ponta: -8, j: 4 }, pD: [0.02, -0.12, 40, 28, 6] }],
-      [2, { q: [-0.05, 0.93, 0.07], qr: [-26, -14, 6], t: [8, 2, -2], c: [6, 0, 0], L: [28, -36, 0.72, 40, 30], R: [-12, 20, 0.5, 20, 30], pE: { ar: [-5, 2, 0.96], ponta: -8, j: 4 }, pD: [0.02, -0.12, 40, 30, 6] }],
-      [2.4, { q: [-0.03, 0.92, 0.02], qr: [-4, -26, 2], t: [12, 10, 0], pE: { ar: [-2, -16, 0.56], ponta: 6, j: 6 }, pD: [0.05, -0.18, 38, 8, 8] }], [3, {}]),
+    // kizami-zuki: o soco da mão da frente com o corpo de perfil; a outra mão puxa para o quadril no mesmo tempo
+    jab: K.jab(KT),
+    // gyaku-zuki: o quadril de trás empurra o soco, o calcanhar fica no chão e a mão da frente volta à cintura (hikite)
+    cruzado: K.direto(KT, { 1: { pD: [0.08, -0.34, 40, 10, 4] }, 2: { q: [0.03, 0.72, 0.22], qr: [3, 18, 0], t: [3, 20, 2], pE: [0.07, 0.56, 0, 0, 14], pD: [0.07, -0.42, 28, 8, -2] }, 3: { q: [0.03, 0.72, 0.22], qr: [3, 21, 0], t: [3, 22, 2], pE: [0.07, 0.56, 0, 0, 14], pD: [0.07, -0.42, 27, 8, -2] } }),
+    // shuto-uchi: a mão em cutelo arma atrás da orelha, a outra mira, e o fio cai no pescoço
+    cutelo: K.cutelo(KT),
+    // ura-zuki: agacha em cima da perna de trás e sobe com o corpo todo, a palma virada para ele
+    uper: K.uper(KT),
+    // mawashi-geri: o joelho sobe de lado, a canela estala na altura do rosto e recolhe antes de pisar
+    circular: K.mawashi(KT, { el: 22 }),
+    // mae-geri: joelho apontado, a bola do pé estala no estômago e volta (hiki-ashi)
+    frontal: K.maeGeri(KT, { op: { forte: true } }),
     // junta energia no punho erguido, cai sobre um joelho e soca o chão
     habilidade: fases({ membro: 'Right', forte: true, arco: { incl: 1.5, de: 2.1, ate: -0.8, raio: 1.9, alto: 1.3 }, reto: true },
       [0, { q: [0, 0.86, -0.06], qr: [6, -46, 0], t: [12, -6, 0], L: [-10, 6, 0.8, 30, 60], R: [30, -40, 0.5, 40, 30] }],

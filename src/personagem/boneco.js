@@ -7,7 +7,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { medir, construir, corDe, materiaDe, naPerna } from './enfeites/montagem.js';
 import { tinta, halo, TINTA, TRACO_FINO, TRACO_FORTE, PINTURAS, ACABAMENTOS, COR_PINTURA } from './materiais.js';
 import { Fogueira, medeChama, espalha } from './labaredas.js';
-import { Esqueleto, Emenda, Molas, Pes, RESOLVIDOS, I, N, ehBaixo, le, passada } from './motor.js';
+import { Esqueleto, Emenda, Molas, Pes, RESOLVIDOS, I, N, ehBaixo, le, formaEm, passada } from './motor.js';
+import { FORMAS, VIDA, PRESSA, FASE } from './maos.js';
 
 const RAD = Math.PI / 180;
 const Q = (x = 0, y = 0, z = 0, ordem = 'XYZ') => new T.Quaternion().setFromEuler(new T.Euler(x * RAD, y * RAD, z * RAD, ordem));
@@ -118,6 +119,7 @@ export class Boneco {
       const r = new T.Quaternion(), e = new T.Euler();
       for (const [n, o] of this.lista) { const q = /^(Left|Right)Hand(Index|Middle|Ring|Pinky|Thumb)([123])$/.exec(n); if (!q) continue; const A = this.estilo.armada, { leque = { Index: 13, Middle: 3, Ring: -8, Pinky: -19, Thumb: 24 }, dobra = [-8, 40, 36], polegar = [-14, 6, 14] } = A?.[q[1]] || A || {}, s = q[1] === 'Left' ? 1 : -1, k = q[3] - 1, d = q[2] === 'Thumb' ? polegar[k] : dobra[k]; o.armado = o.pre.clone().multiply(r.setFromEuler(e.set(0, k ? 0 : -s * leque[q[2]] * RAD, -s * d * RAD, 'YXZ'))).multiply(o.pos); }
     }
+    for (const [n, o] of this.lista) { const q = /^(Left|Right)Hand(Index|Middle|Ring|Pinky|Thumb)([123])$/.exec(n); if (q) Object.assign(o, { junta: q[3] - 1, qual: q[2], lado: q[1] === 'Left' ? 1 : -1, formas: {}, agora: o.aberto.clone(), dobra: new T.Vector3(0, 0, 1).applyQuaternion(o.pre) }); } this.formaVez = [null, null];
     this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
     this.tique = null; this.incha = 0; this.erica = 0; this.giroCorpo = 0; this.recuo = 0;
     const solto = (n) => { const o = this.corpo.getObjectByName(n); return o && { o, aberto: o.quaternion.clone(), eixo: new T.Vector3(1, 0, 0).applyQuaternion(o.getWorldQuaternion(new T.Quaternion()).invert()) }; }; // osso que balança em volta do eixo lateral do personagem
@@ -235,9 +237,9 @@ export class Boneco {
     // 2. passos
     const quer = inteira && !ativa.corre ? 0 : suave((s.vel - 0.25) / 0.7) * (1 - s.pesoAr); s.andaP += (quer - s.andaP) * Math.min(1, dt * 15); const anda = s.andaP < 0.01 ? 0 : s.andaP, corre = limita((s.vel - 1.9) / ((e.vmax || 6) * 0.94 - 1.9), 0, 1); s.corre = corre * anda;
     E.respira?.(c, s.t, (1 - anda * 0.85) * (inteira ? 0.25 : 1), s);
-    const P = E.passada, passo = sk.L * mistura(P.curta, P.longa, corre) * (1 - 0.3 * Math.abs(Math.sin(s.angulo)) - (Math.cos(s.angulo) < -0.2 ? 0.14 : 0)); if (anda) { s.fase = (s.fase + dt * Math.max(s.vel, 0.5) / passo * Math.PI * 2) % (Math.PI * 2); } else s.fase = s.lider || 0;
+    const P = E.passada, curta = mistura(P.curta, P.desliza ?? P.curta * 0.72, s.pesoLuta), passo = sk.L * mistura(curta, P.longa, corre) * (1 - 0.3 * Math.abs(Math.sin(s.angulo)) - (Math.cos(s.angulo) < -0.2 ? 0.14 : 0)); if (anda) { s.fase = (s.fase + dt * Math.max(s.vel, 0.5) / passo * Math.PI * 2) % (Math.PI * 2); } else s.fase = s.lider || 0;
     let gd = null; if (anda) {
-      const g = s.gait; g.set(c); gd = passada(g, sk, P, { passo: passo / sk.L, ang: s.angulo, fase: s.fase, corre, guarda: c, luta: s.pesoLuta }); const fr = Math.max(0, Math.cos(s.angulo)), solta = corre * fr * (ativa?.anda ? 0 : 1);
+      const g = s.gait; g.set(c); gd = passada(g, sk, P, { passo: passo / sk.L, ang: s.angulo, fase: s.fase, corre, guarda: c, luta: s.pesoLuta, curta }); const fr = Math.max(0, Math.cos(s.angulo)), solta = corre * fr * (ativa?.anda ? 0 : 1);
       P.bracos(g, gd, { corre, fr, solta, vontade: (1 - s.pesoLuta) * (1 - corre) * (ativa?.anda ? 0 : 1), guarda: c, t: s.t, guardada: s.guardada }); for (let i = 0; i < N; i++) if (!ativa || ehBaixo(i) || ativa.corre) c[i] = mistura(c[i], g[i], anda);
     }
     // 3. ar
@@ -295,7 +297,12 @@ export class Boneco {
     const folha = ativa?.folha; s.pesoFolha = folha ? (s.pesoFolha ?? 1) + (1 - (s.pesoFolha ?? 1)) * Math.min(1, dt * 9) : Math.max(0, (s.pesoFolha || 0) - dt * 7); if (folha) s.folha = folha;
     if (s.pesoFolha > 0.002) { const w = suave(s.pesoFolha); for (const n in s.folha) { const o = s.ossos[n]; if (o && !/Hand.+\d$/.test(n)) o.alvo.slerp(q2.copy(o.pre).multiply(s.folha[n]).multiply(o.pos), w); } const o = Math.sin(s.t * 1.7); s.soma('Spine1', Q(-0.9 * o * w)); s.soma('Head', Q(0.7 * o * w)); s.soma('LeftShoulder', Q(0, 0, 1.1 * o * w)); s.soma('RightShoulder', Q(0, 0, -1.1 * o * w)); }
     const espalma = s.modelo.garra ? suave(s.pesoFolha || 0) : 0; // na pose da folha o Séptico mostra as duas mãos abertas
-    for (const [o, l] of s.dedos) { let m = c[I[(l === 'Left' ? 'L' : 'R') + 'm']] - (l === 'Right' ? s.garra || 0 : 0) * 0.5; if (l === 'Right' && s.estilo.garrao) m = m * 1.3 - 0.45; /* a garra grande vive aberta: só fecha quando a pose pede de verdade */ else if (s.estilo.garrao && m > 0.3) m = 0.3 + (m - 0.3) * 0.55; /* e a mão menor também não vira punho: fica em garra */ m -= m * espalma; if (m < 0) o.alvo.copy(o.aberto).slerp(o.armado, Math.min(1, -m)); else o.alvo.copy(o.fechado).slerp(o.aberto, limita(1 - m, 0, 1)); } s.garra = 0;
+    const vez = ativa ? (ativa.curva ? formaEm(ativa.curva, s.tAcao) : s.formaVez) : (s.pesoLuta > 0.5 && !s.guardada && s.corre < 0.45 ? A.maos : A.maosSoltas) || s.formaVez; s.formaVez = vez;
+    for (const [o, l] of s.dedos) {
+      const nome = vez[l === 'Left' ? 0 : 1], pressa = 1 - Math.exp(-dt * PRESSA[o.qual]); if (nome && !espalma) { const w = VIDA[nome] * Math.sin(s.t * 2.1 - FASE[o.qual] * 5 + (o.lado > 0 ? 0 : 1.7)) * (o.junta ? 0.8 : 0.5); o.alvo.copy(s.dedo(o, nome)); if (w) o.alvo.premultiply(tmp.setFromAxisAngle(o.dobra, -o.lado * w * RAD)); o.alvo.copy(o.agora.slerp(o.alvo, pressa)); o.emForma = 1; continue; }
+      let m = c[I[(l === 'Left' ? 'L' : 'R') + 'm']] - (l === 'Right' ? s.garra || 0 : 0) * 0.5; if (l === 'Right' && s.estilo.garrao) m = m * 1.3 - 0.45; /* a garra grande vive aberta: só fecha quando a pose pede de verdade */ else if (s.estilo.garrao && m > 0.3) m = 0.3 + (m - 0.3) * 0.55; /* e a mão menor também não vira punho: fica em garra */ m -= m * espalma; if (m < 0) o.alvo.copy(o.aberto).slerp(o.armado, Math.min(1, -m)); else o.alvo.copy(o.fechado).slerp(o.aberto, limita(1 - m, 0, 1));
+      if (o.emForma > 0) { o.emForma -= dt * 5; o.alvo.copy(o.agora.slerp(o.alvo, pressa)); } else o.agora.copy(o.alvo); // sai da forma dedo por dedo
+    } s.garra = 0;
     s.incha = Math.max(0, s.incha - dt * 0.4); if (s.tique) { s.tique.t += dt; const k = s.tique.t / s.tique.dur; if (k >= 1) s.tique = null; else s.tique.f(k, (n, x, y, z) => s.soma(n, Q(x, y, z)), s); }
     s.balancar(dt, e);
     for (const [, o] of s.lista) o.o.quaternion.copy(o.alvo);
@@ -326,6 +333,8 @@ export class Boneco {
     if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(clarao).multiplyScalar(s.brilho * 0.2); }
   }
 
+  /** Giro de um osso de dedo numa das formas de ./maos.js, calculado uma vez por corpo. O estilo do lutador pode ter as formas dele. */
+  dedo(o, nome) { return o.formas[nome] ??= (() => { const [a, b, c, leque] = (this.estilo.formas?.[nome] || FORMAS[nome])[o.qual]; return o.pre.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(0, o.junta ? 0 : -o.lado * leque * RAD, -o.lado * [a, b, c][o.junta] * RAD, 'YXZ'))).multiply(o.pos); })(); }
   /** Soma uma rotação, nos eixos do personagem, ao que o osso já ia fazer. */
   soma(n, q) { const o = this.ossos[n]; if (o) o.alvo.premultiply(q2.copy(o.pre).multiply(q).multiply(tmp.copy(o.pre).invert())); }
   /** Panos e tassetas: molas que ficam para trás no movimento, abrem no giro e sobem na queda. */

@@ -11,14 +11,14 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), X = V(1), Y = V(0, 1)
 // ---------- canais ----------
 // Corpo: bacia (posição e giro), tronco em relação à bacia, cabeça (`olho` = quanto ela encara o alvo; hi, hg e ht somam por cima).
 // Mão: direção a partir do ombro (az: 0 frente, + para fora; el: + para cima), r = quanto do braço está esticado, c = cotovelo (0 embaixo, 90 para fora),
-//      g = giro do antebraço (0 punho em pé, 90 palma para baixo), p = dobra do punho, f = 1 acompanha o tronco, m = 1 mão fechada, s = ombro erguido; w, cx, cz = palma no chão.
+//      g = giro do antebraço (0 punho em pé, 90 palma para baixo), p = mão tombada de lado, d = dobra do punho (+ para a palma: gancho; − para o dorso: a palma encara o rival), f = 1 acompanha o tronco, m = 1 mão fechada, s = ombro erguido; w, cx, cz = palma no chão.
 // Pé:  x (0 = embaixo do quadril, + para fora), z e y no chão; a = ponta para fora, p = calcanhar erguido, j = joelho para fora;
-//      w = 1 perna no ar, com az, el, r a partir do quadril e pt = ponta do pé esticada.
+//      w = 1 perna no ar, com az, el, r a partir do quadril e pt = ponta do pé esticada; t = dedos do pé erguidos (bate com a bola do pé, não com os dedos).
 // Haste (só para quem luta com arma comprida: a lança vai na mão esquerda, a katana na direita; `outra` é a mão que sobra): la, le = para onde a ponta aponta (azimute: 0 frente, + para a esquerda dele; elevação: + para cima), lg = giro da lâmina,
 //      lp = quanto a haste escorrega para a frente na mão, lw = 1 a pose manda no rumo (0: a haste segue o punho), lR = 1 a outra mão também segura, a `ld` metros da principal (+ para o lado do cabo). Na katana, lg = 0 deixa o corte para baixo e 90 para a esquerda dele; em movimento, o corte vira sozinho para onde a lâmina vai.
 // Bainha (só na katana): ls = 1 a katana fica guardada e a mão da arma está livre; lb = 1 a mão segura o cabo com a lâmina na bainha, puxada `lx` metros; lt = 1 a lâmina corre pela boca da bainha (saque e guarda);
 //      lo = 1 a outra mão segura a boca da bainha; lv = quanto a ponta da bainha sobe, em graus.
-const MAO = ['az', 'el', 'r', 'c', 'g', 'p', 'f', 'm', 's', 'w', 'cx', 'cz'], PE = ['x', 'z', 'y', 'a', 'p', 'j', 'w', 'az', 'el', 'r', 'pt'], HASTE = ['la', 'le', 'lg', 'lp', 'lw', 'lR', 'ld', 'lb', 'lx', 'ls', 'lt', 'lo', 'lv'];
+const MAO = ['az', 'el', 'r', 'c', 'g', 'p', 'd', 'f', 'm', 's', 'w', 'cx', 'cz'], PE = ['x', 'z', 'y', 'a', 'p', 'j', 'w', 'az', 'el', 'r', 'pt', 't'], HASTE = ['la', 'le', 'lg', 'lp', 'lw', 'lR', 'ld', 'lb', 'lx', 'ls', 'lt', 'lo', 'lv'];
 export const CANAIS = ['qx', 'qy', 'qz', 'qi', 'qg', 'qt', 'ti', 'tg', 'tt', 'hi', 'hg', 'ht', 'olho', ...['L', 'R'].flatMap((l) => MAO.map((k) => l + k)), ...HASTE, ...['E', 'D'].flatMap((l) => PE.map((k) => l + k))];
 export const I = Object.fromEntries(CANAIS.map((n, i) => [n, i])), N = CANAIS.length;
 const GRUPO = CANAIS.map((n) => (n[0] === 'q' ? 'quadril' : /^t/.test(n) ? 'tronco' : /^h|olho/.test(n) ? 'cabeca' : /^[Ll]/.test(n) ? 'Left' : n[0] === 'R' ? 'Right' : 'pes')), VOLTA = I.la; // a haste anda junto com a mão esquerda; o azimute dela dá a volta
@@ -26,20 +26,21 @@ const BAIXO = CANAIS.map((n) => /^(q|E|D)/.test(n)); // canais das pernas e da b
 
 /** Pose escrita à mão → canais. Só entra o que foi dito; o resto vem da pose de base.
  *  q: [x, altura, z] · qr, t, c: [inclina à frente, gira p/ esquerda, tomba] · olho: 0 a 1
- *  L, R: [az, el, r, cotovelo, giro, punho] ou { chao: [x, z], c } · pE, pD: [x, z, ponta p/ fora, calcanhar, joelho p/ fora, altura] ou { ar: [az, el, r], ponta, j }
+ *  L, R: [az, el, r, cotovelo, giro, tomba a mão, dobra do punho] ou { chao: [x, z], c } · pE, pD: [x, z, ponta p/ fora, calcanhar, joelho p/ fora, altura] ou { ar: [az, el, r], ponta, j, dedos }
  *  lan: [azimute, elevação, giro da lâmina, deslize] da ponta da lança, ou null (segue o punho) · R (ou L, na katana): { haste: distância, c }: a outra mão segura a haste também; { boca: 1, c }: segura a boca da bainha. A mão da katana: { cabo: quanto puxou, c }. `bainha: 1`: guardada, mão livre; `enfia: 1`: a lâmina corre pela boca; `saya`: inclina a bainha. `principal`: a mão da arma
- *  mL, mR: mão fechada (0 a 1) · fL, fR: a mão acompanha o tronco (0 a 1) · sL, sR: ombro erguido */
+ *  mL, mR: mão fechada (0 a 1) · dL, dR: forma dos dedos, uma das de ./maos.js (manda mais que mL, mR; null volta a eles) · fL, fR: a mão acompanha o tronco (0 a 1) · sL, sR: ombro erguido */
 export function pose(o, principal = 'L') {
   const c = {}, poe = (nomes, v, pre = '') => v && nomes.forEach((n, i) => { if (v[i] !== undefined) c[pre + n] = v[i]; });
   poe(['qx', 'qy', 'qz'], o.q); poe(['qi', 'qg', 'qt'], o.qr); poe(['ti', 'tg', 'tt'], o.t); poe(['hi', 'hg', 'ht'], o.c); if (o.olho !== undefined) c.olho = o.olho;
   for (const l of ['L', 'R']) {
-    const a = o[l]; if (Array.isArray(a)) { poe(['az', 'el', 'r', 'c', 'g', 'p'], a, l); c[l + 'w'] = 0; if (l !== principal) c.lR = c.lo = 0; else c.lb = c.ls = 0; } else if (a?.haste !== undefined) { c.lR = 1; c.lo = 0; c.ld = a.haste; if (a.c !== undefined) c[l + 'c'] = a.c; } else if (a?.boca) { c.lR = 0; c.lo = a.boca; if (a.c !== undefined) c[l + 'c'] = a.c; } else if (a?.cabo !== undefined) { c.lb = 1; c.ls = 0; c.lx = a.cabo; if (a.c !== undefined) c[l + 'c'] = a.c; } else if (a) { if (l !== principal) c.lR = 0; c[l + 'w'] = 1; c[l + 'cx'] = a.chao[0]; c[l + 'cz'] = a.chao[1]; if (a.c !== undefined) c[l + 'c'] = a.c; }
+    const a = o[l]; if (Array.isArray(a)) { poe(['az', 'el', 'r', 'c', 'g', 'p', 'd'], a, l); c[l + 'w'] = 0; if (l !== principal) c.lR = c.lo = 0; else c.lb = c.ls = 0; } else if (a?.haste !== undefined) { c.lR = 1; c.lo = 0; c.ld = a.haste; if (a.c !== undefined) c[l + 'c'] = a.c; } else if (a?.boca) { c.lR = 0; c.lo = a.boca; if (a.c !== undefined) c[l + 'c'] = a.c; } else if (a?.cabo !== undefined) { c.lb = 1; c.ls = 0; c.lx = a.cabo; if (a.c !== undefined) c[l + 'c'] = a.c; } else if (a) { if (l !== principal) c.lR = 0; c[l + 'w'] = 1; c[l + 'cx'] = a.chao[0]; c[l + 'cz'] = a.chao[1]; if (a.c !== undefined) c[l + 'c'] = a.c; }
     if (o['m' + l] !== undefined) c[l + 'm'] = o['m' + l]; if (o['f' + l] !== undefined) c[l + 'f'] = o['f' + l]; if (o['s' + l] !== undefined) c[l + 's'] = o['s' + l];
+    if (o['d' + l] !== undefined) c['dedos' + l] = o['d' + l]; else if (o['m' + l] !== undefined) c['dedos' + l] = null;
   }
   if (o.lan) { poe(['la', 'le', 'lg', 'lp'], o.lan); c.lw = 1; } else if (o.lan === null) c.lw = 0; if (o.lan || o.enfia !== undefined) c.lt = o.enfia || 0; if (o.bainha) { c.ls = 1; c.lb = 0; } if (o.saya !== undefined) c.lv = o.saya;
   for (const [k, l] of [['pE', 'E'], ['pD', 'D']]) {
     const a = o[k]; if (Array.isArray(a)) { poe(['x', 'z', 'a', 'p', 'j', 'y'], a, l); c[l + 'w'] = 0; if (a[5] === undefined) c[l + 'y'] = 0; if (a[3] === undefined) c[l + 'p'] = 0; }
-    else if (a) { c[l + 'w'] = 1; poe(['az', 'el', 'r'], a.ar, l); c[l + 'pt'] = a.ponta ?? 20; if (a.j !== undefined) c[l + 'j'] = a.j; }
+    else if (a) { c[l + 'w'] = 1; poe(['az', 'el', 'r'], a.ar, l); c[l + 'pt'] = a.ponta ?? 20; c[l + 't'] = a.dedos || 0; if (a.j !== undefined) c[l + 'j'] = a.j; }
   }
   return c;
 }
@@ -69,8 +70,11 @@ export function curvas(quadros, base, guarda) {
     const d0 = j ? (val[j][i] - val[j - 1][i]) / Math.max(1e-4, ts[j] - ts[j - 1]) : 0, d1 = j < n - 1 ? (val[j + 1][i] - val[j][i]) / Math.max(1e-4, ts[j + 1] - ts[j]) : 0, m = d0 * d1 > 0 ? 2 * d0 * d1 / (d0 + d1) : 0;
     ent[j][i] = seco[j] ? d0 * 1.25 : m; sai[j][i] = seco[j] ? m * 0.4 : m;
   }
-  return { ts, val, ent, sai, n, guarda };
+  const dedos = brutos.map((q) => ['L', 'R'].map((l) => (q['dedos' + l] === undefined ? base['dedos' + l] ?? null : q['dedos' + l])));
+  return { ts, val, ent, sai, n, guarda, dedos };
 }
+/** Forma dos dedos [esquerda, direita] em `t`: a do quadro-chave que está chegando. A mão se arma antes do golpe, como a de verdade. */
+export const formaEm = (c, t) => { let j = 0; while (j < c.n - 1 && t > c.ts[j]) j++; return c.dedos[j]; };
 /** Lê a curva em `t` para os canais de `grupos` (um atraso por grupo, em segundos). */
 export function le(c, t, atraso, out) {
   let j = 0, ta = NaN, h = 1, x = 0, a, b, c0, c1, d0, d1, grupo = null;
@@ -152,7 +156,7 @@ export class Esqueleto {
       const dorso = ve.copy(n).multiplyScalar(-s), quer = vf.set(s * Math.sin(C('g') * RAD), 0.02, Math.cos(C('g') * RAD)); if (f > 0.001) quer.applyQuaternion(qa.copy(ID).slerp(W.Spine2, f)); quer.addScaledVector(g, -quer.dot(g)); dorso.addScaledVector(g, -dorso.dot(g)); if (quer.lengthSq() > 0.01) giro = Math.atan2(vg.crossVectors(dorso, quer).dot(g), dorso.dot(quer)); }
     else if (this.palma) giro = s * this.rola(g, n, s, C('g')) * RAD;
     if (w > 0.001 && this.escudo !== l) { const palma = ve.copy(n).multiplyScalar(s), quer = vf.set(0, -0.6, -0.8); quer.addScaledVector(g, -quer.dot(g)); if (quer.lengthSq() > 0.01) giro += w * ((v) => Math.atan2(Math.sin(v), Math.cos(v)))(Math.atan2(vg.crossVectors(palma, quer).dot(g), palma.dot(quer)) - giro); } // apoiado: a palma vira para o piso
-    W[l + 'Hand'].copy(W[l + 'ForeArm']).premultiply(qa.setFromAxisAngle(g, giro)).premultiply(qa.setFromAxisAngle(vj.copy(n).applyAxisAngle(g, giro), C('p') * RAD)); W[l + 'ForeArm'].premultiply(qa.setFromAxisAngle(g, giro * (this.fixo?.[l] ?? 0.55)));
+    const nd = vj.copy(n).applyAxisAngle(g, giro), dv = C('d'); W[l + 'Hand'].copy(W[l + 'ForeArm']).premultiply(qa.setFromAxisAngle(g, giro)); if (dv) W[l + 'Hand'].premultiply(qa.setFromAxisAngle(vg.crossVectors(g, nd), s * dv * RAD)); W[l + 'Hand'].premultiply(qa.setFromAxisAngle(nd, C('p') * RAD)); W[l + 'ForeArm'].premultiply(qa.setFromAxisAngle(g, giro * (this.fixo?.[l] ?? 0.55)));
     if (this.lanca?.mao !== l) this.deita(l, chao, C('m'));
   }
   /** Mãos na arma comprida. A principal (`H.mao`) sempre segura; a outra segura quando `lR` manda, e aí a haste passa pelas duas de verdade: se um braço não alcança, quem muda é o rumo da lança, nunca a mão que solta. A haste escorrega na mão antes de furar o piso. */
@@ -233,7 +237,7 @@ export class Esqueleto {
     polo.addScaledVector(d, -polo.dot(d)); if (polo.lengthSq() < 1e-4) { polo.copy(Y).applyQuaternion(W.Hips); polo.addScaledVector(d, -polo.dot(d)); } polo.normalize();
     const co = limita((e.a * e.a + dist * dist - e.b * e.b) / (2 * e.a * dist), -1, 1), si = Math.sqrt(1 - co * co), J = P[l + 'Leg'].copy(Q).addScaledVector(d, co * e.a).addScaledVector(polo, si * e.a), u = vh.copy(J).sub(Q).normalize(), g = vi.copy(M).sub(J).normalize(), n = vj.crossVectors(polo, d).normalize();
     base(W[l + 'UpLeg'], u, n).multiply(e.ic); base(W[l + 'Leg'], g, n).multiply(e.it); P[l + 'Foot'].copy(M);
-    const F = W[l + 'Foot'].copy(qf[l]), D = W[l + 'ToeBase']; gira(D, e.pi > 0 ? e.pi * 0.2 : this.pata ? 0 : e.pi, e.giro, 0); if (w > 0.001) { qa.copy(W[l + 'Leg']).multiply(gira(qb, C('pt') - (this.pata ? 22 : 0), 0, 0)); F.slerp(qa, w); D.slerp(qa.multiply(gira(qb, this.pata ? 24 : 6, 0, 0)), w); }
+    const F = W[l + 'Foot'].copy(qf[l]), D = W[l + 'ToeBase']; gira(D, e.pi > 0 ? e.pi * 0.2 : this.pata ? 0 : e.pi, e.giro, 0); if (w > 0.001) { qa.copy(W[l + 'Leg']).multiply(gira(qb, C('pt') - (this.pata ? 22 : 0), 0, 0)); F.slerp(qa, w); D.slerp(qa.multiply(gira(qb, (this.pata ? 24 : 6) - C('t'), 0, 0)), w); }
   }
   /** Dentro do peito, da barriga ou da cabeça? */
   dentro(p, folga) { for (const v of this.formas()) { va.copy(p).sub(v.c).applyQuaternion(qc.copy(v.q).invert()); if ((va.x / (v.r[0] + folga)) ** 2 + (va.y / (v.r[1] + folga)) ** 2 + (va.z / (v.r[2] + folga)) ** 2 < 1) return true; } return false; }
@@ -255,13 +259,15 @@ const trilha = (x, ...p) => { let i = 0; while (i < p.length - 2 && x > p[i + 1]
  *  Andando, o calcanhar chega primeiro com a perna quase esticada, o corpo passa por cima dela e sobe, e o dedão é o último a sair. Correndo, a perna de trás empurra, os dois pés saem do chão, o joelho sobe à frente e o corpo afunda no apoio.
  *  De lado, um pé abre e o outro fecha, sem cruzar; de costas, quem toca primeiro é a ponta.
  *  e = { curta, longa (passada, em pernas), apoio (parte do ciclo no chão, correndo), alto (altura do pé no ar), joelho (aberto, em graus), base (largura), agacha, tronco (inclinação), quica (quanto o corpo afunda), voo (quanto os pés saem do chão), rebola, quadril, gira, calcanhar }
- *  e.anda e e.ronda = { base, agacha, joelho, inclina, passo… }: o que muda andando à vontade e andando em guarda. `luta`: 0 à vontade, 1 em guarda. */
-export function passada(c, sk, e, { passo, ang, fase, corre, guarda, luta = 1 }) {
+ *  e.anda e e.ronda = { base, agacha, joelho, inclina, passo… }: o que muda andando à vontade e andando em guarda. `luta`: 0 à vontade, 1 em guarda.
+ *  Em guarda ninguém passeia: a base do estilo continua aberta, um pé desliza e o outro acompanha, sem se cruzarem, e o tronco fica armado (`firme`: quanto disso vale; `rente`: altura do passo). */
+export function passada(c, sk, e, { passo, ang, fase, corre, guarda, luta = 1, curta = e.curta ?? 1.4 }) {
   const pata = sk.pata, le = (n, dAnda, dRonda) => mistura(e.anda?.[n] ?? dAnda, e.ronda?.[n] ?? dRonda, luta), noPasso = (n, v, dAnda, dRonda) => mistura(le(n, dAnda, dRonda), v, corre);
   const fr = Math.cos(ang), la = Math.sin(ang), lado = Math.abs(la), frente = Math.max(0, fr), costas = Math.max(0, -fr), TAU = Math.PI * 2, ph = fase / TAU;
+  const firme = luta * (1 - corre) * (e.firme ?? 1), G = (n) => guarda[I[n]], base = (n, v, g = G(n)) => { c[I[n]] = mistura(v, g, firme); };
   const giroB = limita(Math.atan2(la, Math.abs(fr) + 0.55) / RAD * 0.62 * (2 * suave((fr + 0.6) / 0.7) - 1), -46, 46) * (0.35 + 0.65 * corre);
   const larga = noPasso('base', e.base ?? 0.02, 0.02, 0.05) + 0.07 * lado * lado, dobra = noPasso('joelho', e.joelho ?? 4, 5, 8), calc = noPasso('calcanhar', (e.calcanhar ?? 14) * 0.5, e.calcanhar ?? 20, (e.calcanhar ?? 16) * 0.6);
-  const anda = mistura((e.curta ?? 1.4) * 0.61, (e.longa ?? 3) * (e.apoio ?? 0.32), corre) * passo / mistura(e.curta ?? 1.4, e.longa ?? 3, corre) * (1 - 0.3 * lado * lado * corre), apoio = Math.min(0.64, anda / passo); // quanto o pé apoiado percorre, e que parte do ciclo isso dura
+  const anda = mistura(curta * 0.61, (e.longa ?? 3) * (e.apoio ?? 0.32), corre) * passo / mistura(curta, e.longa ?? 3, corre) * (1 - 0.3 * lado * lado * corre), apoio = Math.min(0.64, anda / passo); // quanto o pé apoiado percorre, e que parte do ciclo isso dura
   const us = {}; for (const [k, s, d] of [['E', 1, 0], ['D', -1, 0.5]]) us[k] = (ph + d + (s * la < 0 ? 0.13 * lado * lado * mistura(0.5, 1, corre) : 0) + 1) % 1; // o pé de trás do passo lateral fecha logo depois do outro
   // no ar: os dois pés entre a saída de um e a chegada do outro
   let voo = 0; if (us.E > apoio && us.D > apoio) { const saiu = Math.min(us.E, us.D) - apoio, chega = 1 - Math.max(us.E, us.D), v = saiu / Math.max(1e-4, saiu + chega); voo = 4 * v * (1 - v) * (e.voo ?? 0.05) * corre; }
@@ -277,14 +283,15 @@ export function passada(c, sk, e, { passo, ang, fase, corre, guarda, luta = 1 })
       y = alto * Math.sin(Math.PI * x ** mistura(0.95, 0.86, corre)) ** mistura(1, 1.15, corre) + voo;
       i = frente * (corre < 1 ? mistura(trilha(x, [0, 48 * solta], [0.14, 54 * solta], [0.62, 2], [0.9, -calc], [1, -calc]), trilha(x, [0, 62 * solta], [0.24, 84 * solta], [0.68, 16 * solta], [0.94, -calc], [1, -calc]), corre) : trilha(x, [0, 62 * solta], [0.24, 84 * solta], [0.68, 16 * solta], [0.94, -calc], [1, -calc])) + costas * trilha(x, [0, 0], [0.5, 20 * solta], [1, 26 * solta]) + lado * lado * trilha(x, [0, 26 * solta], [0.5, 22 * solta], [1, 0]);
     }
-    p += recuo; c[I[k + 'w']] = 0; c[I[k + 'x']] = larga + s * p * anda * la; c[I[k + 'z']] = p * anda * fr - 0.02; c[I[k + 'y']] = y; c[I[k + 'p']] = i; c[I[k + 'a']] = s * giroB + 7 * (1 - corre); c[I[k + 'j']] = dobra;
+    p += recuo; const x = u / apoio, empurra = u < apoio ? 16 * Math.max(0, x - 0.55) / 0.45 : 12 * (1 - (u - apoio) / (1 - apoio));
+    c[I[k + 'w']] = 0; base(k + 'x', larga); c[I[k + 'x']] += s * p * anda * la; base(k + 'z', -0.02); c[I[k + 'z']] += p * anda * fr; c[I[k + 'y']] = y * mistura(1, e.rente ?? 0.62, firme); base(k + 'p', i, G(k + 'p') * 0.8 + empurra); base(k + 'a', s * giroB + 7 * (1 - corre)); base(k + 'j', dobra);
   }
   // bacia. Andando, passa alta por cima do pé apoiado e desce quando os dois tocam o chão; correndo, é o contrário. Pende para o pé que pisa e gira com a perna que avança
   const onda = Math.cos((ph * 2 - apoio) * TAU), sw = Math.cos(ph * TAU - apoio * Math.PI), quica = e.quica ?? 0.06;
-  c[I.qy] = noPasso('agacha', e.agacha ?? 0.9, 0.955, 0.87) + onda * mistura(le('sobe', 0.02, 0.008), -quica * 0.5, corre) + voo; c[I.qx] = sw * noPasso('rebola', e.rebola ?? 0.014, 0.028, 0.022); c[I.qz] = 0.03 * corre * fr;
+  base('qy', noPasso('agacha', e.agacha ?? 0.9, 0.955, 0.87), G('qy') - 0.008); c[I.qy] += onda * mistura(le('sobe', 0.02, 0.008), -quica * 0.5, corre) + voo; base('qx', 0); c[I.qx] += sw * noPasso('rebola', e.rebola ?? 0.014, 0.028, 0.022); base('qz', 0.03 * corre * fr);
   const g = Math.cos(ph * TAU) * noPasso('gira', e.gira ?? 13, 7, 4) * (frente - costas * 0.4), quad = noPasso('quadril', e.quadril ?? 3, 4, 2.4), tronco = e.tronco ?? 16;
-  c[I.qi] = mistura(le('inclina', 2 * fr, 3 * fr + (guarda[I.qi] - 3 * fr) * 0.6), tronco * 0.35 * frente + (guarda[I.qi] * 0.8 - 2 * costas) * (1 - frente), corre); c[I.qg] = giroB - g; c[I.qt] = -la * 5 * corre + sw * quad;
-  const ti = tronco * 0.65 * frente + guarda[I.ti] * (1 - frente); c[I.ti] = mistura(guarda[I.ti] + 1.5 * fr, ti, corre) - Math.cos((ph * 2 - apoio - 0.12) * TAU) * mistura(0.7, 2.6, corre); c[I.tg] = -giroB * (1 - corre * 0.35 * frente) + g * 2; c[I.tt] = -la * 5 * corre - sw * quad * 0.9; if (c[I.olho] < 0.9) c[I.hg] -= g * 0.8;
+  c[I.qi] = mistura(le('inclina', 2 * fr, 3 * fr + (guarda[I.qi] - 3 * fr) * 0.6), tronco * 0.35 * frente + (guarda[I.qi] * 0.8 - 2 * costas) * (1 - frente), corre); base('qg', giroB - g); base('qi', c[I.qi], G('qi') + 2.5 * fr); base('qt', -la * 5 * corre + sw * quad, G('qt') + sw * quad * 0.6);
+  const ti = tronco * 0.65 * frente + guarda[I.ti] * (1 - frente); c[I.ti] = mistura(guarda[I.ti] + 1.5 * fr, ti, corre) - Math.cos((ph * 2 - apoio - 0.12) * TAU) * mistura(0.7, 2.6, corre); base('ti', c[I.ti], G('ti') + 1.5 * fr); base('tg', -giroB * (1 - corre * 0.35 * frente) + g * 2, G('tg') + g * 0.5); base('tt', -la * 5 * corre - sw * quad * 0.9, G('tt') - sw * quad * 0.5); if (c[I.olho] < 0.9) c[I.hg] -= g * 0.8;
   return { g, sw, ph, onda, voo, luta };
 }
 

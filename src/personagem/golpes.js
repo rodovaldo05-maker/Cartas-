@@ -7,7 +7,7 @@ const g = (anim, saq, dano, hs, mais, menos, op = {}) => ({ anim, saq, dano, hs,
 /** Sequências: S = soco, C = chute. Cada chave é o caminho até o golpe. H = habilidade em cadeia, A = agarrão. */
 export const KITS = {
   original: {
-    S: g('jab', [5, 5, 12], 205, 3, 4, -2), SS: g('cruzado', [6, 6, 16], 285, 4, 3, -3), SSS: g('uper', [10, 8, 23], 490, 6, 0, -8, { derruba: true }),
+    S: g('jab', [5, 5, 12], 205, 3, 4, -2), SS: g('cruzado', [6, 6, 16], 285, 4, 3, -3), SSS: g('cutelo', [10, 7, 23], 490, 6, 0, -8, { derruba: true }),
     SC: g('circular', [10, 7, 20], 410, 4, 3, -4), SSC: g('circular', [10, 7, 20], 410, 4, 3, -4), SCC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }), SSCC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }),
     C: g('circular', [10, 7, 20], 410, 4, 3, -4), CC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }), CS: g('uper', [10, 8, 23], 490, 6, 0, -8, { derruba: true }),
     // >>> forte
@@ -45,9 +45,11 @@ export const KITS = {
     H: [g('habilidade', [18, 7, 24], 340, 4, 0, -8), g('habilidade2', [12, 5, 20], 110, 3, 0, -8, { custo: 10 }), g('habilidade3', [14, 6, 26], 375, 7, 0, -10, { custo: 14 })], A: [9, 6, 29], danoA: 660,
   },
   vanguarda: {
-    S: g('manopla', [8, 4, 15], 230, 4, 4, -2), SS: g('face', [10, 6, 18], 305, 5, 3, -3), SSS: g('empurrao', [13, 7, 24], 455, 6, 0, -6, { tonteia: 0.7, empurra: 5 }), // Falange de Aço
+    S: g('manopla', [8, 4, 15], 230, 4, 4, -2), SS: g('borda', [9, 5, 17], 305, 5, 3, -3, { perto: 0.05 }), SSS: g('empurrao', [13, 7, 24], 455, 6, 0, -6, { tonteia: 0.7, empurra: 5 }), // Falange de Aço
     SSC: g('bota', [12, 6, 24], 455, 6, 0, -6, { derruba: true, empurra: 12 }), // Quebra-Linha
     C: g('baixo', [10, 5, 18], 305, 3, 3, -4), CS: g('ombrada', [9, 5, 16], 305, 4, 4, -2), CSC: g('lateral', [14, 6, 26], 495, 6, 0, -8, { derruba: true }), // Avanço Marcial
+    CC: g('joelho', [10, 5, 18], 345, 4, 4, -4, { perto: 0.16 }), CCS: g('borda', [9, 5, 17], 330, 5, 6, -4, { perto: 0.05, empurra: 1.6 }), CCSC: g('bota', [11, 6, 24], 470, 6, 0, -7, { derruba: true, empurra: 11 }), // Porta de Bronze
+    SC: g('baixo', [10, 5, 18], 300, 3, 3, -4), SCS: g('face', [10, 6, 20], 420, 6, 0, -6, { tonteia: 0.6, empurra: 4 }), // Muralha Viva
     // >>> forte
     F: g('giroEscudo', [17, 6, 26], 560, 7, 4, -6, { carrega: true, derruba: false, empurra: 5 }), FF: g('prensa', [18, 6, 28], 500, 7, 0, -8, { parede: true, empurra: 12 }), // Portas Fechadas
     SF: g('gancho', [12, 6, 24], 440, 6, 0, -8, { lanca: 7.8 }), SSF: g('prensa', [18, 6, 28], 590, 7, 0, -8, { parede: true, empurra: 13 }), // Muro que Avança
@@ -61,6 +63,7 @@ export const KITS = {
     S: g('manopla', [9, 5, 14], 480, 4, 4, -3, { armadura: 6 }), SS: g('face', [11, 6, 16], 520, 4, 3, -4), SSS: g('estocadaAlta', [13, 6, 20], 680, 6, 0, -7, { derruba: true, armadura: 8, fura: 0.4 }), // Falange Imperial
     C: g('bota', [12, 5, 18], 540, 5, 3, -4, { afasta: 3.1, derruba: false }), SSC: g('bota', [12, 5, 18], 540, 6, 0, -6, { derruba: true, empurra: 12 }), // Quebra-Linha
     CS: g('baixo', [11, 6, 18], 500, 4, 4, -5), CSC: g('lateral', [15, 6, 26], 700, 6, 0, -9, { derruba: true }), // Ceifa do Leão
+    CC: g('umaMao', [13, 6, 22], 620, 6, 0, -7, { derruba: true, fura: 0.3, empurra: 7 }), SC: g('baixo', [11, 6, 18], 460, 4, 4, -5), SCS: g('face', [11, 6, 18], 520, 4, 3, -5), SCSS: g('estocadaAlta', [13, 6, 20], 640, 6, 0, -8, { derruba: true, fura: 0.4 }), // Presa do Leão
     // >>> forte
     F: g('arremate', [18, 6, 28], 700, 7, 0, -10, { carrega: true, armadura: 10, derruba: true }), SF: g('cabo', [12, 5, 22], 460, 6, 0, -6, { tonteia: 0.75 }), // Cabo do Leão
     SSF: g('rajada', [24, 6, 26], 740, 6, 0, -9, { fura: 0.35, derruba: true, empurra: 9 }), CF: g('roda', [19, 6, 28], 660, 6, 0, -9, { derruba: true, empurra: 6 }), // Roda Solar
@@ -73,6 +76,8 @@ export const KITS = {
     S: g('corteH', [5, 4, 10], 200, 2, 6, -1), SS: g('corteSobe', [6, 4, 12], 200, 2, 5, -2), SSS: g('corteX', [7, 5, 14], 300, 3, 4, -3), SSSS: g('corteDesce', [10, 6, 20], 550, 5, 0, -7, { derruba: true }), // Tempestade de Aço
     SSC: g('rasteira', [7, 4, 14], 300, 3, 4, -3), SSCC: g('calcanhar', [11, 6, 22], 500, 5, 0, -8, { lanca: 8.2 }), // Lâmina Giratória
     C: g('baixo', [7, 4, 14], 250, 2, 4, -2), CS: g('cruzado', [6, 4, 12], 300, 2, 5, -2), CSC: g('giro360', [9, 5, 18], 500, 4, 0, -5, { tonteia: 0.6 }), // Finta Letal
+    CC: g('queixada', [7, 4, 14], 270, 3, 4, -3), CCC: g('meiaLua', [11, 6, 20], 480, 5, 0, -7, { derruba: true }), // Roda de Navalha
+    SC: g('bencao', [8, 4, 15], 270, 3, 4, -3), SCC: g('giro360', [9, 5, 18], 470, 5, 0, -6, { derruba: true }), // Volta do Mundo
     // >>> forte
     F: g('guilhotina', [14, 6, 22], 500, 5, 0, -7, { carrega: true, derruba: true }), SF: g('pinca', [10, 5, 20], 380, 4, 0, -5, { tonteia: 0.65 }), // Pinça de Prata
     SSF: g('helice', [22, 6, 24], 560, 5, 0, -9, { lanca: 8.4 }), CF: g('meiaLua', [14, 6, 22], 440, 5, 0, -8, { derruba: true }), // Meia-Lua
@@ -85,6 +90,7 @@ export const KITS = {
     S: g('corteSobe', [5, 4, 10], 320, 3, 6, -1), SS: g('corteDuplo', [6, 5, 11], 360, 3, 5, -2), SSS: g('vortice', [8, 7, 14], 440, 4, 4, -4), SSSS: g('estocada', [9, 5, 18], 510, 6, 0, -8, { derruba: true, empurra: 8 }), // Florada de Aço
     SSC: g('danca', [8, 5, 14], 410, 4, 0, -6, { lanca: 8.2, alc: -0.15 }), // Pétala ao Vento
     C: g('danca', [8, 5, 14], 410, 4, 0, -6, { lanca: 8.2, alc: -0.15 }), CS: g('corteDuplo', [6, 5, 11], 360, 3, 5, -3), CSS: g('estocada', [9, 5, 18], 510, 6, 0, -8, { derruba: true, empurra: 8 }), // Dança da Flor
+    SC: g('geri', [8, 4, 15], 290, 3, 4, -3), SCS: g('waki', [9, 5, 15], 400, 4, 4, -4), SCSS: g('estocada', [9, 5, 18], 490, 6, 0, -8, { derruba: true, empurra: 8 }), // Vento do Monte
     // >>> forte
     F: g('iai', [18, 5, 24], 560, 6, 0, -8, { carrega: true, corta: true, derruba: true, empurra: 6 }), SF: g('punho', [10, 5, 18], 330, 5, 0, -5, { tonteia: 0.65 }), // Punho do Lótus
     SSF: g('petalas', [22, 6, 24], 540, 5, 0, -9, { corta: true, lanca: 8.4 }), CF: g('florCai', [14, 6, 24], 470, 6, 0, -8, { corta: true, derruba: true }), // Queda da Flor
@@ -119,9 +125,14 @@ export const KITS = {
     H: [g('habilidade', [18, 26, 30], 1680, 8, 0, -12, { armadura: 7, hiper: true })], A: [14, 6, 26], danoA: 920,
   },
   chamas: { // Guerreiro das Chamas. `jorra`: labaredas que o golpe solta (fogo.js). `geiser`: a coluna de lava que sobe do chão na frente dele
-    S: g('gancho', [6, 4, 11], 360, 4, 4, -2), SS: g('cruzado', [8, 5, 13], 420, 4, 4, -3), SSS: g('impacto', [11, 6, 16], 580, 7, 0, -6, { alc: 0.3, derruba: true, empurra: 13, jorra: 'estouro' }), // Punhos de Lava
-    C: g('pata', [10, 5, 15], 480, 5, 3, -4, { lanca: 5.2, malabares: 4, jorra: 'geiser' }), CC: g('meiaLua', [10, 6, 19], 440, 5, 0, -6, { derruba: true, jorra: 'rastro' }), CS: g('cruzado', [8, 5, 14], 420, 4, 4, -3), CSS: g('uper', [11, 6, 19], 540, 6, 0, -8, { lanca: 7.4, jorra: 'coluna' }), // Boca do Vulcão
-    SC: g('pata', [10, 5, 16], 440, 5, 3, -4, { lanca: 5, malabares: 4, jorra: 'geiser' }), SSC: g('meiaLua', [11, 6, 20], 480, 6, 0, -7, { parede: true, empurra: 12, jorra: 'rastro' }), // Roda de Fogo
+    // socos e chutes leves empurram pouco e deixam o rival de pé: qualquer um emenda no outro. Só o fim da sequência derruba, ergue ou joga longe
+    S: g('gancho', [6, 4, 11], 340, 4, 5, -2, { empurra: 2 }), SS: g('cruzado', [7, 5, 13], 400, 4, 5, -3, { empurra: 2.2 }), SSS: g('impacto', [11, 6, 16], 580, 7, 0, -6, { alc: 0.3, derruba: true, empurra: 13, jorra: 'estouro' }), // Punhos de Lava
+    C: g('pata', [9, 5, 14], 400, 4, 6, -3, { empurra: 1.6, jorra: 'canela' }), CC: g('troca', [9, 5, 15], 400, 4, 6, -4, { empurra: 1.8, jorra: 'canela' }), CCC: g('meiaLua', [12, 6, 20], 520, 6, 0, -7, { derruba: true, empurra: 9, jorra: 'rastro' }), // Erupção de Pata, Roda de Fogo
+    CS: g('gancho', [7, 4, 13], 340, 4, 5, -3, { empurra: 2 }), CSS: g('uper', [11, 6, 19], 540, 6, 0, -8, { lanca: 7.4, jorra: 'coluna' }), CSC: g('joelho', [9, 5, 16], 420, 5, 6, -4, { empurra: 1.6, jorra: 'canela' }), CSCS: g('impacto', [11, 6, 18], 540, 7, 0, -7, { alc: 0.3, derruba: true, empurra: 13, jorra: 'estouro' }), // Boca do Vulcão, Clinche de Magma
+    CCS: g('cruzado', [7, 5, 14], 380, 4, 5, -3, { empurra: 2.2 }), CCSS: g('uper', [11, 6, 20], 500, 6, 0, -8, { lanca: 7, jorra: 'coluna' }), CCSC: g('meiaLua', [12, 6, 20], 500, 6, 0, -7, { derruba: true, empurra: 9, jorra: 'rastro' }),
+    SC: g('canela', [9, 5, 15], 400, 4, 6, -4, { empurra: 1.6, jorra: 'canela' }), SCC: g('troca', [9, 5, 16], 400, 4, 6, -4, { empurra: 1.8, jorra: 'canela' }), SCCC: g('meiaLua', [12, 6, 20], 500, 6, 0, -7, { derruba: true, empurra: 9, jorra: 'rastro' }),
+    SCS: g('gancho', [7, 4, 13], 340, 4, 5, -3, { empurra: 2 }), SCSS: g('impacto', [11, 6, 18], 540, 7, 0, -7, { alc: 0.3, derruba: true, empurra: 13, jorra: 'estouro' }), SCSC: g('joelho', [9, 5, 18], 440, 6, 0, -5, { lanca: 6.4, jorra: 'coluna' }),
+    SSC: g('troca', [9, 5, 15], 400, 4, 6, -4, { empurra: 1.8, jorra: 'canela' }), SSCC: g('anel', [12, 6, 21], 540, 7, 0, -7, { parede: true, empurra: 12, jorra: 'estouro' }), SSCS: g('cruzado', [7, 5, 14], 380, 4, 5, -3, { empurra: 2.2 }), SSCSS: g('uper', [11, 6, 20], 500, 6, 0, -8, { lanca: 7, jorra: 'coluna' }), // Anel de Brasa, Dança do Vulcão
     // >>> forte
     F: g('marreta', [17, 6, 26], 660, 7, 0, -9, { carrega: true, derruba: true, jorra: 'fenda' }), SF: g('cotovelo', [13, 5, 22], 440, 6, 0, -6, { tonteia: 0.75 }), // Cotovelo em Brasa
     SSF: g('metralha', [26, 6, 25], 720, 6, 0, -9, { alc: 0.2, parede: true, empurra: 13, jorra: 'estouro' }), CF: g('mordida', [15, 6, 25], 560, 7, 0, -9, { quebra: true, derruba: true, empurra: 8, jorra: 'cranio' }), // Mordida do Crânio
@@ -149,6 +160,7 @@ export const KITS = {
     S: g('corte', [8, 5, 13], 430, 4, 4, -2), SS: g('bate', [10, 5, 15], 450, 5, 4, -1, { desequilibra: true }), SSS: g('estocada', [11, 6, 17], 560, 6, 0, -6, { derruba: true, empurra: 9 }), // Muralha Negra
     C: g('avanco', [10, 5, 15], 460, 5, 3, -3, { empurra: 5 }), CC: g('aro', [12, 5, 20], 470, 6, 0, -6, { derruba: true }), CS: g('corte', [8, 5, 13], 430, 4, 4, -2), CSS: g('estocada', [11, 6, 18], 540, 6, 0, -6, { derruba: true, empurra: 9 }), // Marcha do Eclipse
     SC: g('avanco', [10, 5, 15], 440, 5, 3, -3, { empurra: 5 }), SSC: g('ascende', [11, 6, 20], 500, 5, 0, -7, { lanca: 8.2 }), // Corte Ascendente
+    SCS: g('molinete', [10, 5, 16], 440, 5, 4, -4), SCSS: g('estocada', [11, 6, 18], 520, 6, 0, -7, { derruba: true, empurra: 9 }), // Roda da Coroa
     // >>> forte
     F: g('giro', [17, 6, 25], 640, 7, 0, -9, { carrega: true, derruba: true, empurra: 8 }), SF: g('aro', [13, 5, 22], 470, 6, 0, -6, { tonteia: 0.75 }), // Aro do Véu
     SSF: g('triplo', [25, 6, 25], 720, 6, 0, -9, { derruba: true }), CF: g('eclipse', [16, 6, 26], 600, 7, 0, -9, { quebra: true, derruba: true }), // Lâmina do Eclipse
@@ -162,6 +174,7 @@ export const KITS = {
     S: g('varre', [13, 7, 20], 620, 6, 4, -4, { derruba: false, armadura: 8, recuo: 12 }), SS: g('talho', [15, 7, 22], 710, 7, 4, -5, { derruba: false, armadura: 8, recuo: 10, desequilibra: true }), SSS: g('onda', [16, 8, 24], 760, 8, 0, -7, { armadura: 8, recuo: 15, derruba: true, empurra: 12, alc: 0.35 }), // Ceifa das Sombras
     C: g('empurrao', [11, 5, 17], 480, 5, 3, -4, { derruba: false, empurra: 8, recuo: 12 }), CC: g('ceifa', [15, 7, 24], 600, 7, 0, -8, { armadura: 8, recuo: 12, derruba: true }), CS: g('talho', [15, 7, 22], 690, 7, 4, -5, { derruba: false, armadura: 8, recuo: 10, desequilibra: true }), CSS: g('onda', [16, 8, 25], 740, 8, 0, -8, { armadura: 8, recuo: 15, derruba: true, empurra: 12, alc: 0.35 }), // Lua Negra
     SC: g('empurrao', [11, 5, 17], 460, 5, 3, -4, { derruba: false, empurra: 8, recuo: 12 }), SSC: g('gancho', [15, 7, 25], 640, 7, 0, -8, { armadura: 8, recuo: 10, lanca: 8 }), // Gancho do Abismo
+    SCS: g('demi', [11, 6, 18], 480, 5, 3, -4, { recuo: 10, tonteia: 0.35 }), SCSS: g('engancha', [15, 7, 25], 680, 7, 0, -8, { armadura: 8, recuo: 10, derruba: true, empurra: 2 }), // Barba do Carrasco
     // >>> forte
     F: g('racha', [22, 7, 30], 860, 9, 0, -10, { carrega: true, armadura: 8, recuo: 14, derruba: true }), SF: g('cabo', [12, 5, 22], 470, 6, 0, -6, { tonteia: 0.75 }), // Cabo do Carrasco
     SSF: g('moinho', [30, 8, 28], 900, 8, 0, -9, { armadura: 8, recuo: 14, parede: true, empurra: 14 }), CF: g('ceifa', [17, 7, 27], 680, 7, 0, -9, { armadura: 8, recuo: 12, derruba: true }), // Ceifa Rasa
@@ -172,8 +185,8 @@ export const KITS = {
     H: [g('habilidade', [16, 88, 24], 1690, 6, 0, -12, { armadura: 7, hiper: true })], A: [14, 6, 26], danoA: 890,
   },
   automato: {
-    S: g('pistao', [7, 4, 14], 265, 4, 5, -2), SS: g('soco2', [8, 5, 16], 310, 4, 4, -3, { bocal: 'Right' }), SSS: g('soco3', [12, 6, 22], 530, 6, 0, -7, { derruba: true, empurra: 11, vapor: true }), // Ciclo de Pistão
-    SC: g('jatoPe', [10, 5, 16], 395, 4, 4, -3), SCS: g('soco3', [13, 6, 24], 530, 6, 0, -8, { lanca: 8.6, vapor: true }), // Válvula Dupla
+    S: g('pistao', [7, 4, 14], 265, 4, 5, -2), SS: g('soco2', [8, 5, 16], 310, 4, 4, -3, { bocal: 'Right' }), SSS: g('martelada', [12, 6, 22], 530, 6, 0, -7, { derruba: true, empurra: 11, vapor: true }), // Ciclo de Pistão
+    SC: g('joelho', [10, 5, 16], 395, 4, 4, -3), SCS: g('soco3', [13, 6, 24], 530, 6, 0, -8, { lanca: 8.6, vapor: true }), // Válvula Dupla
     C: g('baixo', [10, 5, 16], 350, 3, 3, -4), CC: g('jatoPe', [11, 5, 18], 440, 4, 4, -2, { cancelaH: true }), // Caldeira em Fúria: emenda direto no jato
     // >>> forte
     F: g('canhao', [18, 6, 26], 570, 7, 0, -8, { carrega: true, vapor: true, parede: true, empurra: 12 }), SF: g('morsa', [14, 6, 24], 440, 6, 0, -7, { tonteia: 0.75 }), // Morsa a Vapor
@@ -189,16 +202,16 @@ export const SEQUENCIAS = {
   original: [['SSS', 'Três Machadadas'], ['CC', 'Corta-Raiz'], ['CS', 'Broto Alto'], ['SCC', 'Galho Partido'], ['SSCC', 'Quatro Estações'], ['H', 'Raízes Vivas'], ['SF', 'Nó de Madeira'], ['SSF', 'Três Raízes'], ['CF', 'Tronco Rolante'], ['SCF', 'Galho Quebrado'], ['F', 'Machado do Cerne'], ['FF', 'Machado e Tronco'], ['DF', 'Cervo em Disparada'], ['EF', 'Raiz Traiçoeira'], ['PF', 'Queda do Carvalho'], ['PCF', 'Folha e Trovão']],
   bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HHH', 'Impacto Terrestre'], ['SF', 'Testa de Pedra'], ['SSF', 'Trovão Seco'], ['CF', 'Moinho de Rocha'], ['SCF', 'Pedra Arrancada'], ['F', 'Desenterro'], ['DF', 'Estouro da Manada'], ['EF', 'Eco da Montanha'], ['PF', 'Cometa']],
   septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo'], ['SF', 'Dupla Infecção'], ['SSF', 'Ciclone de Bile'], ['CF', 'Tesoura de Brejo'], ['CSF', 'Praga Giratória'], ['F', 'Arado Podre'], ['DF', 'Bote Rastejante'], ['EF', 'Ferrão de Fuga'], ['PF', 'Chuva Ácida']],
-  vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['HHH', 'Investida de Escudo'], ['SF', 'Por Cima do Muro'], ['SSF', 'Muro que Avança'], ['CF', 'Sentença de Ferro'], ['CSF', 'Portão Giratório'], ['F', 'Giro do Bastião'], ['FF', 'Portas Fechadas'], ['DF', 'Carga do Bastião'], ['EF', 'Troco do Escudo'], ['PF', 'Bigorna']],
-  imperial: [['SSS', 'Falange Imperial'], ['SSC', 'Quebra-Linha'], ['CSC', 'Ceifa do Leão'], ['H', 'Lança Caçadora de Demônios'], ['SF', 'Cabo do Leão'], ['SSF', 'Chuva de Lanças'], ['CF', 'Roda Solar'], ['CSF', 'Estandarte Erguido'], ['F', 'Arremate do Portão'], ['DF', 'Carga da Cavalaria'], ['EF', 'Resposta Imperial'], ['PF', 'Bandeira Cravada']],
-  laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['HHH', 'Dança Carmesim'], ['SF', 'Pinça de Prata'], ['SSF', 'Hélice de Sangue'], ['CF', 'Meia-Lua'], ['CSF', 'Tesoura do Alfaiate'], ['F', 'Guilhotina'], ['DF', 'Risco Carmesim'], ['EF', 'Fio de Volta'], ['PF', 'Mergulho do Falcão']],
-  lord: [['SSSS', 'Florada de Aço'], ['SSC', 'Pétala ao Vento'], ['CSS', 'Dança da Flor'], ['H', 'Jardim do Lord Demônio'], ['SF', 'Punho do Lótus'], ['SSF', 'Três Pétalas'], ['CF', 'Queda da Flor'], ['CSF', 'Corte da Lua Partida'], ['F', 'Iai do Demônio'], ['DF', 'Travessia Rubra'], ['EF', 'Eco da Pétala'], ['PF', 'Lua que Cai']],
+  vanguarda: [['SSS', 'Falange de Aço'], ['SSC', 'Quebra-Linha'], ['CSC', 'Avanço Marcial'], ['CCSC', 'Porta de Bronze'], ['SCS', 'Muralha Viva'], ['HHH', 'Investida de Escudo'], ['SF', 'Por Cima do Muro'], ['SSF', 'Muro que Avança'], ['CF', 'Sentença de Ferro'], ['CSF', 'Portão Giratório'], ['F', 'Giro do Bastião'], ['FF', 'Portas Fechadas'], ['DF', 'Carga do Bastião'], ['EF', 'Troco do Escudo'], ['PF', 'Bigorna']],
+  imperial: [['SSS', 'Falange Imperial'], ['SSC', 'Quebra-Linha'], ['CSC', 'Ceifa do Leão'], ['SCSS', 'Presa do Leão'], ['H', 'Lança Caçadora de Demônios'], ['SF', 'Cabo do Leão'], ['SSF', 'Chuva de Lanças'], ['CF', 'Roda Solar'], ['CSF', 'Estandarte Erguido'], ['F', 'Arremate do Portão'], ['DF', 'Carga da Cavalaria'], ['EF', 'Resposta Imperial'], ['PF', 'Bandeira Cravada']],
+  laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['CCC', 'Roda de Navalha'], ['SCC', 'Volta do Mundo'], ['HHH', 'Dança Carmesim'], ['SF', 'Pinça de Prata'], ['SSF', 'Hélice de Sangue'], ['CF', 'Meia-Lua'], ['CSF', 'Tesoura do Alfaiate'], ['F', 'Guilhotina'], ['DF', 'Risco Carmesim'], ['EF', 'Fio de Volta'], ['PF', 'Mergulho do Falcão']],
+  lord: [['SSSS', 'Florada de Aço'], ['SSC', 'Pétala ao Vento'], ['CSS', 'Dança da Flor'], ['SCSS', 'Vento do Monte'], ['H', 'Jardim do Lord Demônio'], ['SF', 'Punho do Lótus'], ['SSF', 'Três Pétalas'], ['CF', 'Queda da Flor'], ['CSF', 'Corte da Lua Partida'], ['F', 'Iai do Demônio'], ['DF', 'Travessia Rubra'], ['EF', 'Eco da Pétala'], ['PF', 'Lua que Cai']],
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo'], ['SF', 'Rasga e Morde'], ['SSF', 'Fúria da Matilha'], ['CF', 'Lua Cheia'], ['CSF', 'Quarto Minguante'], ['F', 'Dilacera'], ['DF', 'Caçada'], ['EF', 'Cauda de Fuga'], ['PF', 'Eclipse']],
   trovao: [['SSS', 'Três Trovões'], ['SSC', 'Encontrão da Caveira'], ['CSS', 'Quebra-Postura'], ['H', 'Punho do Trovão Negro'], ['SF', 'Punho Reverso'], ['SSF', 'Tempestade de Punhos'], ['CF', 'Sobremão'], ['SCF', 'Martelada Dupla'], ['CSF', 'Chifrada'], ['F', 'Martelo da Tempestade'], ['DF', 'Punho Cadente'], ['EF', 'Troco Relâmpago'], ['PF', 'Queda do Raio']],
-  chamas: [['SSS', 'Punhos de Lava'], ['C', 'Erupção de Pata'], ['CC', 'Roda de Fogo'], ['SSC', 'Anel de Brasa'], ['CSS', 'Boca do Vulcão'], ['H', 'Catástrofe Solar'], ['SF', 'Cotovelo em Brasa'], ['SSF', 'Metralha de Magma'], ['CF', 'Mordida do Crânio'], ['CSF', 'Rosnado de Lava'], ['F', 'Marreta do Vulcão'], ['DF', 'Meteoro Rasante'], ['EF', 'Volta da Fênix'], ['PF', 'Queda do Sol']],
+  chamas: [['SSS', 'Punhos de Lava'], ['C', 'Erupção de Pata'], ['CCC', 'Roda de Fogo'], ['SSCC', 'Anel de Brasa'], ['CSS', 'Boca do Vulcão'], ['CSCS', 'Clinche de Magma'], ['SSCSS', 'Dança do Vulcão'], ['H', 'Catástrofe Solar'], ['SF', 'Cotovelo em Brasa'], ['SSF', 'Metralha de Magma'], ['CF', 'Mordida do Crânio'], ['CSF', 'Rosnado de Lava'], ['F', 'Marreta do Vulcão'], ['DF', 'Meteoro Rasante'], ['EF', 'Volta da Fênix'], ['PF', 'Queda do Sol']],
   sombra: [['SSS', 'Três Véus'], ['SSC', 'Garra que Sobe'], ['CSS', 'Maré Escura'], ['CC', 'Meia-Lua do Véu'], ['H', 'Arsenal do Abismo'], ['SF', 'Estalo do Véu'], ['SSF', 'Enxame de Punhos'], ['CSF', 'Véu Partido'], ['F', 'Lança do Véu'], ['DF', 'Cometa Negro'], ['EF', 'Emboscada'], ['PF', 'Queda do Véu'], ['STSTS', 'Três Formas'], ['CTSTF', 'Véu, Aço e Ruína']],
-  sombra_espada: [['SSS', 'Muralha Negra'], ['SSC', 'Corte Ascendente'], ['CSS', 'Marcha do Eclipse'], ['CC', 'Batida de Aro'], ['SF', 'Aro do Véu'], ['SSF', 'Três Cortes do Eclipse'], ['CF', 'Lâmina do Eclipse'], ['CSF', 'Portão Fechado'], ['F', 'Giro da Coroa Negra'], ['DF', 'Investida do Véu'], ['EF', 'Troco Escuro'], ['PF', 'Lâmina Cravada']],
-  sombra_machado: [['SSS', 'Ceifa das Sombras'], ['SSC', 'Gancho do Abismo'], ['CSS', 'Lua Negra'], ['SF', 'Cabo do Carrasco'], ['SSF', 'Moinho das Sombras'], ['CF', 'Ceifa Rasa'], ['CSF', 'Racha-Guarda'], ['F', 'Racha-Mundo'], ['DF', 'Salto do Carrasco'], ['EF', 'Troco do Cabo'], ['PF', 'Machado que Tomba']],
+  sombra_espada: [['SSS', 'Muralha Negra'], ['SSC', 'Corte Ascendente'], ['CSS', 'Marcha do Eclipse'], ['CC', 'Batida de Aro'], ['SCSS', 'Roda da Coroa'], ['SF', 'Aro do Véu'], ['SSF', 'Três Cortes do Eclipse'], ['CF', 'Lâmina do Eclipse'], ['CSF', 'Portão Fechado'], ['F', 'Giro da Coroa Negra'], ['DF', 'Investida do Véu'], ['EF', 'Troco Escuro'], ['PF', 'Lâmina Cravada']],
+  sombra_machado: [['SSS', 'Ceifa das Sombras'], ['SSC', 'Gancho do Abismo'], ['CSS', 'Lua Negra'], ['SCSS', 'Barba do Carrasco'], ['SF', 'Cabo do Carrasco'], ['SSF', 'Moinho das Sombras'], ['CF', 'Ceifa Rasa'], ['CSF', 'Racha-Guarda'], ['F', 'Racha-Mundo'], ['DF', 'Salto do Carrasco'], ['EF', 'Troco do Cabo'], ['PF', 'Machado que Tomba']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor'], ['SF', 'Morsa a Vapor'], ['SSF', 'Rebitadeira'], ['CF', 'Volante'], ['SCF', 'Virabrequim'], ['F', 'Canhão de Caldeira'], ['DF', 'Trem das Seis'], ['EF', 'Freio de Mão'], ['PF', 'Bate-Estaca']],
 };
 /** A ordem em que o Guerreiro das Sombras passa pelas armas. */

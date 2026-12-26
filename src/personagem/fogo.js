@@ -114,6 +114,7 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
     jorra(lut, tipo, ponto, dir, forte) {
       const o = lut.p, frente = (z) => V(o.x + dir.x * z, 0, o.z + dir.z * z);
       if (tipo === 'estouro') { explode(ponto.clone().addScaledVector(dir, 0.35), forte ? 1.15 : 0.8, dir); for (let i = 0; i < 3; i++) chama(ponto, 5, { f: 6 + i * 1.6, dir, abre: 0.34, t: 0.22, d: 0.34, atrito: 5, sobe: 0.6 }); }
+      else if (tipo === 'canela') { for (let i = 0; i < 3; i++) chama(ponto, 4, { f: 3.4 + i * 1.4, dir, abre: 0.5, t: 0.2, d: 0.34, atrito: 5, sobe: 1.4 }); brasas(ponto, 8, { f: 4 }); geiser(frente(1.5), 0.34, 0.72, 0.34); } // a lava espirra no pé do rival, sem erguê-lo
       else if (tipo === 'geiser') { geiser(frente(1.55), 0.62, 2.1, 0.5); geiser(frente(2.3), 0.42, 1.4, 0.42, 0.06); }
       else if (tipo === 'coluna') { geiser(frente(0.95), 0.5, 2.7, 0.46); chama(ponto, 12, { f: 5, dir: CIMA, abre: 0.4, t: 0.24, d: 0.5 }); }
       else if (tipo === 'fenda') { const c = frente(1.25); explode(c.clone().setY(0.35), 0.9); cratera(c, 1.5, A.fogo); const lado = V(dir.z, 0, -dir.x); [[1.35, 0, 0], [2.05, 0.5, 0.05], [2.05, -0.5, 0.07], [2.7, 0.05, 0.11]].forEach(([z, x, t], i) => geiser(frente(z).addScaledVector(lado, x), 0.46 - i * 0.05, 1.5 - i * 0.2, 0.42, t)); }

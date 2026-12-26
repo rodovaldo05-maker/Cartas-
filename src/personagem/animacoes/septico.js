@@ -1,6 +1,7 @@
-// SÉPTICO — bicho. Curvado, torto, com a garra comprida arrastando: ataca de fora para dentro, em varridas largas, e volta para o chão.
+// SÉPTICO — louva-a-deus do norte num corpo de bicho: a mão esquerda em gancho pega e puxa, a garra grande corta, o pé varre baixo. Curvado, torto, com a garra comprida arrastando: ataca de fora para dentro, em varridas largas, e volta para o chão.
 import { fases, cena, tombo, braco, bracosDeCorrida, veste, VOADORA, MERGULHO, RASTEIRA } from './comum.js';
 import { I } from '../motor.js';
+import { vive, louva } from './vivos.js';
 
 const PE = { membro: 'Pe', lado: 'Right' }, TAU = Math.PI * 2;
 /** O braço livre marca o passo. */
@@ -13,10 +14,11 @@ export default {
   garrao: true, armada: { Left: {}, Right: { leque: { Index: 14, Middle: 2, Ring: -13, Pinky: -13, Thumb: 22 }, dobra: [-26, -14, -4], polegar: [-18, -10, -4] } }, // aberta, a garra grande se estica em leque
   massa: 0.95, sobra: 1.2, mola: [3.6, 0.28], passoT: 0.15,
   garra: true,
-  guarda: { q: [-0.02, 0.8, -0.06], qr: [16, -28, -3], t: [26, 8, -4], c: [0, 0, 0], L: [18, -20, 0.66, 46, 62, -26], R: [22, -34, 0.88, 44, 30], mL: 0.3, mR: 0.35, sR: 8, pE: [0.06, 0.24, 6, 0, 10], pD: [0.1, -0.28, 44, 26, 14] },
+  aperta: [0.3, 0.35], // quanto cada mão fecha nas quedas, reações e gestos comuns
+  guarda: { q: [-0.02, 0.71, -0.13], qr: [10, -32, -2], t: [24, 7, -3], c: [-4, 0, 0], L: [-2, 4, 0.66, 28, 24, 0, 60], R: [28, 16, 0.6, 64, 66, 0, 34], dL: 'gancho', mR: 0.25, sR: 10, sL: 4, pE: [0.07, 0.36, 2, 10, 8], pD: [0.13, -0.24, 48, 0, 16] },
   parado: { q: [0, 0.88, 0], qr: [10, -10, -3], t: [22, 6, -4], c: [0, 0, 4], L: [16, -66, 0.84, 34, 20], R: [18, -72, 0.93, 34, 10], mL: 0.6, mR: 0.7, pE: [0.07, 0.08, 12, 0, 8], pD: [0.08, -0.1, 28, 10, 10] },
   // respira curto e irregular, com tiques da cabeça
-  respira(c, t, k) { const u = t / 0.95, o = Math.sin(u * TAU) + 0.4 * Math.sin(u * TAU * 2.3 + 1), q = Math.sin(t * 0.83) > 0.93 || Math.sin(t * 1.37 + 2) > 0.96 ? 1 : 0; c.tique = (c.tique || 0) + (q - (c.tique || 0)) * 0.35; c[I.ti] -= 2 * o * k; c[I.hi] += 1.6 * o * k; c[I.ht] += (4 * Math.sin(t * 1.1) + 14 * c.tique) * k; c[I.hg] += 10 * c.tique * k; c[I.Ls] += 3 * o * k; c[I.Rs] += 2 * o * k; c[I.Rm] -= (0.16 + 0.16 * Math.sin(t * 2.6)) * k; c[I.Rel] += 2.6 * Math.sin(t * 1.7) * k; c[I.qx] += 0.02 * Math.sin(t * 1.3) * k; },
+  respira: vive((c, t, k) => { const u = t / 0.95, o = Math.sin(u * TAU) + 0.4 * Math.sin(u * TAU * 2.3 + 1), q = Math.sin(t * 0.83) > 0.93 || Math.sin(t * 1.37 + 2) > 0.96 ? 1 : 0; c.tique = (c.tique || 0) + (q - (c.tique || 0)) * 0.35; c[I.ti] -= 2 * o * k; c[I.hi] += 1.6 * o * k; c[I.ht] += (4 * Math.sin(t * 1.1) + 14 * c.tique) * k; c[I.hg] += 10 * c.tique * k; c[I.Ls] += 3 * o * k; c[I.Rs] += 2 * o * k; c[I.Rm] -= (0.16 + 0.16 * Math.sin(t * 2.6)) * k; c[I.Rel] += 2.6 * Math.sin(t * 1.7) * k; c[I.qx] += 0.02 * Math.sin(t * 1.3) * k; }, louva),
   // manca para o lado da garra: ela vem arrastada atrás, quase no chão, e o braço bom puxa o corpo
   passada: { curta: 1.36, longa: 2.8, apoio: 0.35, alto: 0.3, quica: 0.08, voo: 0.045, rebola: 0.03, quadril: 5, gira: 17, tronco: 38, agacha: 0.82, base: 0.04, joelho: 10, anda: { agacha: 0.88, joelho: 9, rebola: 0.04, quadril: 6, gira: 9, inclina: 9 }, ronda: { base: 0.06, agacha: 0.79, joelho: 11 },
     bracos(c, gd, op) {
@@ -60,19 +62,20 @@ export default {
     voadora: veste(VOADORA, {}, { mR: 0.3 }, { L: [20, 20, 0.6, 40, 40], R: [100, -10, 0.86, 50, 40], mR: 0.3 }, { L: [30, 20, 0.7, 40, 40], R: [120, -10, 0.95, 50, 40], mR: 0.2 }, { L: [34, 16, 0.7, 40, 40], R: [124, -14, 0.95, 50, 40], mR: 0.2 }),
     // crava a garra no chão e o lodo espirra em volta
     cravada: veste(MERGULHO, { chao: 1.6 }, {}, { R: [50, 76, 0.97, 50, 0], mR: 0.4 }, { R: [30, 60, 0.97, 50, 20], mR: 0.6 }, { q: [0.02, 0.44, 0.1], R: [-8, -52, 0.985, 40, 40], mR: 1 }, { q: [0.02, 0.42, 0.1], R: [-8, -56, 0.985, 40, 40], mR: 1 }, { mR: 0.8 }),
-    // <<<
-    // rasgo na diagonal: a garra sobe atrás do ombro e desce até o quadril oposto
-    rasgo: fases({ membro: 'Right', alvo: 'peito', arco: { incl: -0.6, de: -1.5, ate: 1.1, raio: 1.85, alto: 1.55 } },
-      [0, { q: [-0.03, 0.82, -0.06], qr: [8, -44, 0], t: [10, -8, 4], R: [64, 26, 0.84, 60, 30], mR: 0.5 }],
-      [0.5, { q: [-0.05, 0.84, -0.1], qr: [2, -56, 3], t: [-2, -20, 8], L: [-14, 6, 0.7, 30, 40], R: [58, 54, 0.88, 60, 30], sR: 10, mR: 0.45 }],
-      [1.12, { q: [0.03, 0.76, 0.12], qr: [18, 4, -2], t: [26, 18, -4], L: [10, -10, 0.5, 40, 30], R: [2, 6, 0.985, 60, 70], mR: 0.5, pE: [0.05, 0.36, 4, 0, 12], pD: [0.09, -0.28, 20, 42, 6] }],
-      [2, { q: [0.05, 0.7, 0.14], qr: [26, 30, -4], t: [34, 30, -8], c: [-6, 0, 0], L: [40, -20, 0.6, 50, 30], R: [-44, -44, 0.92, 40, 50], mR: 0.6, pE: [0.05, 0.36, 4, 0, 16], pD: [0.09, -0.28, 8, 52, 2] }], [2.45, { q: [0.02, 0.76, 0.05], qr: [20, 0, -2], t: [30, 20, -4], R: [-10, -54, 0.88, 36, 30], pE: [0.05, 0.3, 4, 0, 12], pD: [0.1, -0.28, 28, 36, 10] }], [3, {}]),
-    // tapa curto com as costas da esquerda, abrindo a guarda
-    garraE: fases({ membro: 'Left', alvo: 'cabeca', arco: { incl: 0.4, de: 1.2, ate: -0.9, raio: 1.45, alto: 1.55 } },
-      [0, { q: [0.03, 0.76, -0.02], qr: [18, 6, -4], t: [26, 0, -4], L: [-52, 6, 0.42, 40, 60], R: [-6, -52, 0.88, 36, 30], mL: 0.4 }],
-      [0.5, { q: [0.03, 0.75, -0.04], qr: [18, -22, -4], t: [26, -22, -4], L: [-66, 14, 0.46, 50, 70], R: [30, -44, 0.86, 40, 20], mL: 0.4 }],
-      [1.1, { q: [0, 0.77, 0.1], qr: [16, -18, 0], t: [22, 10, 2], L: [-6, 14, 0.97, 60, 80], R: [44, -40, 0.88, 40, 20], mL: 0.3, pE: [0.05, 0.36, 2, 0, 10], pD: [0.1, -0.28, 40, 34, 12] }],
-      [2, { q: [-0.02, 0.78, 0.1], qr: [14, -2, 3], t: [18, 30, 5], L: [50, 8, 0.95, 60, 90], R: [60, -30, 0.88, 40, 20], mL: 0.3, pE: [0.05, 0.36, 6, 0, 10], pD: [0.1, -0.28, 34, 36, 12] }], [2.45, { L: [14, 14, 0.66, 40, 50], R: [40, -44, 0.86, 36, 20] }], [3, {}]),
+    // louva-a-deus: a mão em gancho puxa a guarda dele para baixo e a garra grande cai no pescoço
+    rasgo: fases({ membro: 'Right', alvo: 'cabeca', arco: { incl: -0.6, de: -1.5, ate: 1.1, raio: 1.85, alto: 1.55 } },
+      [0, { q: [-0.03, 0.74, -0.08], qr: [10, -40, 0], t: [18, -4, 4], L: [-4, 10, 0.82, 34, 40, 0, 62], dL: 'gancho', R: [60, 26, 0.8, 62, 34], mR: 0.4 }],
+      [0.5, { q: [-0.06, 0.75, -0.08], qr: [4, -56, 3], t: [6, -22, 8], c: [2, 8, 0], L: [-12, 12, 0.94, 40, 60, 0, 74], dL: 'gancho', R: [64, 54, 0.88, 66, 30], sR: 12, mR: 0.35, pE: [0.07, 0.36, 2, 0, 10], pD: [0.13, -0.3, 50, 0, 16] }],
+      [1.1, { q: [0.04, 0.63, 0.2], qr: [20, 14, -2], t: [26, 24, -6], c: [-2, -10, 0], L: [34, -24, 0.5, 66, 20, 0, 64], dL: 'gancho', R: [0, 6, 0.985, 60, 70], mR: 0.45, pE: [0.08, 0.52, 4, 0, 16], pD: [0.11, -0.42, 20, 30, 4] }],
+      [2, { q: [0.05, 0.57, 0.21], qr: [27, 30, -4], t: [34, 30, -8], c: [-6, -8, 0], L: [40, -22, 0.5, 66, 20, 0, 64], dL: 'gancho', R: [-44, -42, 0.92, 40, 50], mR: 0.6, pE: [0.08, 0.52, 4, 0, 18], pD: [0.11, -0.42, 12, 40, 2] }],
+      [2.45, { q: [0.01, 0.68, 0.04], qr: [18, -8, -2], t: [28, 14, -4], R: [6, -30, 0.8, 44, 40], mR: 0.4, pE: [0.07, 0.42, 4, 0, 12], pD: [0.12, -0.32, 32, 24, 10] }], [3, {}]),
+    // o dorso do gancho estala na têmpora: o braço abre como a pata do inseto, com a garra grande armada atrás
+    garraE: fases({ membro: 'Left', alvo: 'cabeca', arco: { incl: 0.4, de: -1, ate: 1.1, raio: 1.5, alto: 1.6 } },
+      [0, { q: [0.03, 0.68, 0], qr: [16, 0, -3], t: [26, 6, -4], L: [-34, 0, 0.46, 56, 50, 0, 60], dL: 'gancho', R: [24, -20, 0.8, 50, 40], mR: 0.35 }],
+      [0.5, { q: [0.04, 0.64, 0], qr: [16, 0, -3], t: [26, 4, -4], c: [-2, -4, 0], L: [-60, 12, 0.5, 78, 60, 0, 48], dL: 'gancho', R: [36, 0, 0.74, 60, 50], mR: 0.35, sL: 8, pE: [0.08, 0.42, 2, 0, 12], pD: [0.12, -0.32, 34, 16, 12] }],
+      [1.1, { q: [-0.01, 0.66, 0.18], qr: [12, -40, 0], t: [16, -14, 2], c: [0, 8, 0], L: [-8, 18, 0.965, 74, 76, 0, 78], dL: 'gancho', R: [52, 22, 0.72, 74, 60], sL: 14, sR: 8, mR: 0.3, pE: [0.08, 0.52, 2, 0, 14], pD: [0.13, -0.4, 48, 6, 10] }],
+      [2, { q: [-0.02, 0.67, 0.18], qr: [12, -44, 2], t: [16, -10, 4], c: [0, 8, 0], L: [26, 10, 0.9, 70, 70, 0, 70], dL: 'gancho', R: [54, 26, 0.72, 74, 60], sL: 12, sR: 8, mR: 0.3, pE: [0.08, 0.52, 2, 0, 14], pD: [0.13, -0.4, 50, 4, 10] }],
+      [2.45, { q: [0, 0.7, 0.03], qr: [13, -36, 0], t: [24, 0, 0], L: [8, 4, 0.68, 40, 40, 0, 62], dL: 'gancho', R: [36, 16, 0.64, 66, 64], mR: 0.3 }], [3, {}]),
     // gira inteiro com a garra esticada, como uma foice
     foice: fases({ membro: 'Right', giro: 360, alvo: 'cabeca', arco: { incl: 0.14, de: -2.6, ate: 1.3, raio: 2, alto: 1.5 } },
       [0, { q: [0, 0.76, -0.02], qr: [18, 10, 0], t: [26, 16, 0], R: [-20, -30, 0.8, 50, 40], L: [30, -20, 0.6, 50, 30] }],
@@ -92,12 +95,13 @@ export default {
       [1.04, { q: [0, 0.86, 0.1], qr: [148, 0, 0], t: [-14, 0, 0], olho: 0, c: [-20, 0, 0], L: { chao: [0.24, 0.6], c: 40 }, R: { chao: [0.24, 0.6], c: 40 }, mL: 0.1, mR: 0.3, pE: [0.02, 0.12, 6, 40, 4], pD: { ar: [0, 52, 0.9], ponta: 10 } }],
       [2, { q: [0, 0.84, 0.12], qr: [156, 0, 0], t: [-18, 0, 0], olho: 0, c: [-20, 0, 0], L: { chao: [0.24, 0.6], c: 40 }, R: { chao: [0.24, 0.6], c: 40 }, mL: 0.1, mR: 0.3, pE: [0.02, 0.12, 6, 40, 4], pD: { ar: [0, 30, 0.92], ponta: 10 } }],
       [2.45, { q: [0, 0.62, 0.02], qr: [64, 0, 0], t: [34, 0, 0], olho: 0.6, L: { chao: [0.3, 0.6], c: 40 }, R: { chao: [0.3, 0.6], c: 40 }, pE: [0.06, 0.16, 6, 14, 14], pD: { ar: [178, 0, 0.8], ponta: 40 } }], [3, {}]),
-    // chute baixo com as unhas do pé, puxando a perna do rival
-    raspa: fases({ ...PE, alvo: 'perna', arco: { incl: 0.1, de: -0.9, ate: 0.5, raio: 1.5, alto: 0.55 } },
-      [0, { q: [0.04, 0.8, -0.02], qr: [14, -26, -4], pE: [0.04, 0.16, 20, 0, 8], pD: { ar: [26, -52, 0.74], ponta: 20, j: 14 } }],
-      [0.5, { q: [0.06, 0.82, -0.04], qr: [6, -14, -8], t: [24, 2, 4], pE: [0.02, 0.12, 40, 8, 6], pD: { ar: [40, -34, 0.6], ponta: 10, j: 20 } }],
-      [1.05, { q: [0.07, 0.8, 0.02], qr: [-2, 24, -14], t: [26, -14, 8], L: [-10, 20, 0.5, 24, 30], R: [70, -40, 0.9, 40, 20], pE: [0.02, 0.1, 64, 14, 4], pD: { ar: [2, -38, 0.985], ponta: 6, j: 6 } }],
-      [2, { q: [0.06, 0.8, 0.0], qr: [0, 34, -12], t: [28, -18, 8], L: [-10, 20, 0.5, 24, 30], R: [80, -40, 0.9, 40, 20], pE: [0.02, 0.1, 70, 14, 4], pD: { ar: [-14, -44, 0.86], ponta: 0, j: 6 } }], [2.4, { q: [0.03, 0.8, -0.02], qr: [12, -8, -4], pE: [0.04, 0.16, 34, 4, 8], pD: { ar: [8, -54, 0.72], ponta: 16, j: 10 } }], [3, {}]),
+    // passo das sete estrelas: as mãos puxam para um lado e o calcanhar, de dedos erguidos, varre o tornozelo para o outro
+    raspa: fases({ ...PE, alvo: 'perna', arco: { incl: 0.1, de: -0.9, ate: 0.5, raio: 1.5, alto: 0.4 } },
+      [0, { q: [0.03, 0.7, -0.04], qr: [12, -30, -4], t: [24, -6, 2], L: [-10, 10, 0.86, 40, 50, 0, 66], dL: 'gancho', R: [4, 6, 0.8, 50, 50], mR: 0.35, pE: [0.05, 0.2, 14, 0, 12], pD: { ar: [30, -52, 0.8], ponta: 10, j: 14 } }],
+      [0.5, { q: [0.06, 0.68, -0.05], qr: [8, -14, -8], t: [22, -10, 4], c: [0, 6, 0], L: [-16, 12, 0.94, 40, 60, 0, 72], dL: 'gancho', R: [-4, 10, 0.86, 50, 60], mR: 0.3, pE: [0.03, 0.14, 36, 0, 16], pD: { ar: [34, -42, 0.86], ponta: -14, j: 16, dedos: 20 } }],
+      [1.05, { q: [0.07, 0.62, -0.02], qr: [-4, 26, -12], t: [30, 20, 10], c: [-4, -14, 0], L: [44, -10, 0.56, 70, 30, 0, 66], dL: 'gancho', R: [60, -6, 0.7, 70, 50], mR: 0.35, sR: 8, pE: [0.03, 0.1, 60, 0, 20], pD: { ar: [-6, -34, 0.985], ponta: -26, j: 4, dedos: 40 } }],
+      [2, { q: [0.06, 0.61, -0.03], qr: [-2, 36, -12], t: [32, 24, 10], c: [-4, -18, 0], L: [54, -14, 0.56, 70, 30, 0, 66], dL: 'gancho', R: [70, -10, 0.7, 70, 50], mR: 0.35, sR: 8, pE: [0.03, 0.1, 66, 0, 20], pD: { ar: [-24, -38, 0.96], ponta: -24, j: 4, dedos: 40 } }],
+      [2.45, { q: [0.02, 0.68, -0.06], qr: [10, -10, -4], t: [26, 4, 0], pE: [0.05, 0.2, 30, 0, 12], pD: { ar: [10, -56, 0.8], ponta: 6, j: 10 } }], [3, {}]),
     // a garra volta de baixo para cima, do quadril esquerdo ao ombro direito
     rasgoSobe: fases({ membro: 'Right', alvo: 'peito', arco: { incl: 0.7, de: 1.4, ate: -1, raio: 1.8, alto: 1.4 } },
       [0, { q: [0.04, 0.72, -0.02], qr: [24, 16, -4], t: [34, 20, -6], R: [-36, -54, 0.9, 36, 40], mR: 0.5 }],

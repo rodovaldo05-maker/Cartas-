@@ -120,8 +120,10 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     golpear(via) {
       const n = nomeDe(via), g = this.b.acoes[n]; this.via = via; this.tCadeia = 0; this.comeca(n, this.pressa); this.encara(6); this.embalo = 0; if (!g.forte) this.fala('golpe', 0.4); if (g.veu) fx.veuComeca?.(this, g);
       if (!this.noChao) { const L = this.distancia() - this.folga; if (g.mergulha) { this.vy = Math.max(this.vy, 4.6); this.v.copy(dirDe(this.dir)).multiplyScalar(limita((L - 1.15) * 2.6, 0, 7)); } else this.emp.add(dirDe(this.dir).multiplyScalar(limita((L - 1.3) * 6, 0, 8))); return true; }
-      if (g.avanca) return true; const L = this.distancia() - this.folga - (this.alcance(n) - 2.1) * (g.haste ? 1 : 0.7); this.emp.add(dirDe(this.dir).multiplyScalar(L > 1.65 ? Math.min(8, (L - 1.45) * 8) : 0.5)); return true; // avança só o que falta para alcançar
+      if (g.avanca) return true; const L = this.distancia() - this.folga - (this.alcance(n) - 2.1) * (g.haste ? 1 : 0.7); const alvo = 1.45 - (g.perto || 0); this.emp.add(dirDe(this.dir).multiplyScalar(L > alvo + 0.2 ? Math.min(8, (L - alvo) * 8) : 0.5)); return true; // avança só o que falta para alcançar; `perto`: quanto o golpe curto (cotovelo, joelho, gancho) entra a mais, em metros
     }
+    /** Num golpe curto os dois corpos podem ficar mais juntos; o espaço volta aos poucos no retorno. */
+    get junto() { const g = this.golpe; if (!g?.perto || !GOLPE.test(this.acao || '')) return 0; const t = this.b.tAcao, [, fim] = g.acerto; return g.perto * (t < fim ? 1 : Math.max(0, 1 - (t - fim) / Math.max(0.05, g.dur - fim))); }
     distancia() { return this.rival && !this.rival.fora ? Math.hypot(this.rival.p.x - this.p.x, this.rival.p.z - this.p.z) : 99; }
     encara(alcance) { const o = this.rival; if (!o || o.morto || o.fora) return; if (this.distancia() < alcance) this.dir = Math.atan2(o.p.x - this.p.x, o.p.z - this.p.z); }
     habilidade() {
