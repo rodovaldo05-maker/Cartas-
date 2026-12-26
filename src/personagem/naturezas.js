@@ -38,6 +38,8 @@ const imperial = vis({ lanca: 'imperial', capa: 'imperial', penacho: 'leque', om
 
 const automato = vis({ canos: 'escapamentos', engrenagens: 'dentadas', alcas: 'couro' }, { pele: '#7d6142', rosto: '#647c6c', junta: '#474541', energia: '#ff9d30' });
 
+const cronos = vis({ chapeu: 'fedora', ombreiras: 'basalto', sobretudo: 'alfaiate', gravata: 'seda', charuto: 'brasa' }, { pele: '#4e4b4d', rosto: '#9a5a2d', junta: '#262529', energia: '#ff9226', pano: '#232938', carne: '#c9c1b6' });
+
 const laminar = vis({ laminas: 'gemeas', ombreiras: 'pontas', placas: 'duplas', aletas: 'grevas' }, { pele: '#424148', rosto: '#5f2629', junta: '#2d2221', energia: '#ff4a4f' });
 
 const lord = vis({ chifres: 'oni', flor: 'lotus', ombreiras: 'petala', cinturao: 'oni', placas: 'tassetas', saiote: 'panos', joelheiras: 'lord', katana: 'demoniaca' }, { pele: '#8d939c', rosto: '#7a2422', junta: '#3f2f2a', energia: '#ff4a1c', pano: '#5e1a1f' });
@@ -227,6 +229,12 @@ export const NATUREZAS = {
       pele: ['#7d6142', '#7d4a33', '#a08444', '#5c6068', '#5c7a68', '#6d5a48', '#8d8a80', '#3a3634'], rosto: ['#647c6c', '#5f8a80', '#7fa08a', '#8a6b3f', '#8a5a3c', '#54706e', '#6f6a4a'], junta: ['#474541', '#2e2f33', '#3f3b3a', '#5a4a3a', '#4b4f56', '#6a6258'],
       energia: ['#ff9d30', '#ffd27a', '#ff6a2a', '#46e4ff', '#9dff8a', '#fff1b8'], alcas: ['#6a3a2c', '#3d2a22', '#8a5a3a', '#4a4238', '#5b2f36', '#2f3a34'], '': ['#7d6142', '#7d4a33', '#a08444', '#5c6068', '#5c7a68', '#8d8a80', '#3a3634'],
     },
+  },
+  cronos: { // PROVISÓRIO
+    skinDe: 'automato', traje: 'Terno', nome: 'Don Cronos', apelido: 'O Agente do Tempo', tipo: 'Tempo · Pesado', resumo: 'x', passiva: null, ativa: ['Volta Temporal', 'x'],
+    efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], vida: 11400, mitiga: 0.12, velocidade: 0.92, armadura: false, raio: 0.7, alcance: 0.2, vapor: { ritmo: 0.1, dura: 4, max: 3 }, jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 615, lanca: 9.4 }, alivio: { raio: 3.1 },
+    terror: { nome: 'x', cena: 'expresso', cam: { r: 10.4, y: 0.8, mira: 2.5 }, crava: 0.38, cresce: 0.5, abre: 1.5, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, estilo: 'vapor', guarda: { com: 'latao', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, cor: COR.ambar }, esquiva: { quadros: 19, dist: 3.7, livre: 15, encara: true, efeito: 'vapor' }, agarra: 'descarga',
+    acoes: criarAcoes(automato_, KITS.automato), conjuntos: { Terno: cronos() }, rival: { ...cronos(), contra: QUENTE }, abas: { pele: 'Metal' }, paletas: { pele: ['#5a5552'], rosto: ['#a8673a'], junta: ['#2a282c'], energia: ['#ffa53a'], pano: ['#262c3c'], carne: ['#dcd4c9'], '': ['#5a5552'] },
   },
   laminar: {
     traje: 'Lâminas',

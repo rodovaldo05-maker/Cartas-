@@ -196,6 +196,19 @@ export const KITS = {
     // <<<
     H: [g('habilidade', [15, 17, 26], 615, 5, 0, -8), g('habilidade2', [8, 6, 18], 880, 7, 0, -10, { custo: 8 }), g('habilidade3', [10, 8, 20], 395, 5, 0, -8, { custo: 8 })], A: [10, 8, 30], danoA: 700,
   },
+  cronos: { // `pistao`: quanto o antebraço avança sobre as hastes no impacto (m) · `ambar`: estoura em fragmentos do tempo · `intimida`: deixa o rival Intimidado na hora
+    S: g('jab', [9, 5, 14], 480, 5, 4, -3, { pistao: 0.16 }), SS: g('cruzado', [11, 6, 16], 560, 5, 3, -4, { pistao: 0.34, alc: 0.3 }), SSS: g('esmaga', [13, 6, 19], 690, 7, 0, -8, { derruba: true, ambar: true }), // Alta Costura
+    SSC: g('sola', [13, 6, 22], 560, 6, 0, -7, { parede: true, empurra: 12, derruba: true }), // Olho da Rua
+    C: g('chassis', [10, 5, 15], 450, 5, 4, -4, { freia: true }), SC: g('chassis', [10, 5, 15], 430, 5, 4, -4, { freia: true }), SCS: g('uper', [12, 6, 22], 620, 6, 0, -8, { lanca: 7.8, pistao: 0.24, ambar: true }), // Imposto de Renda
+    CS: g('gancho', [11, 6, 17], 520, 5, 4, -4), CSS: g('esmaga', [13, 6, 19], 660, 7, 0, -8, { derruba: true, ambar: true }), CC: g('joelho', [12, 6, 18], 480, 5, 4, -5), CCS: g('uper', [12, 6, 22], 600, 6, 0, -8, { lanca: 7.8, pistao: 0.24, ambar: true }), // Hora Extra
+    // >>> forte
+    F: g('acerto', [15, 7, 22], 840, 9, 0, -10, { carrega: true, armadura: 7, derruba: true, ambar: true, intimida: true }), SF: g('chapeleiro', [13, 6, 22], 520, 6, 0, -7, { tonteia: 0.75 }), // Aperto de Mão
+    SSF: g('pistoes', [26, 6, 26], 760, 6, 0, -9, { quebra: true, derruba: true, empurra: 9, pistao: 0.3 }), CF: g('luva', [16, 6, 26], 640, 7, 0, -9, { derruba: true, empurra: 8 }), // Tapa de Luva
+    CSF: g('luva', [15, 6, 26], 600, 7, 0, -8, { quebra: true, tonteia: 0.7 }), DF: g('negocio', [16, 7, 26], 720, 8, 0, -9, { avanca: 8.6, armadura: 8, parede: true, empurra: 13, pistao: 0.3 }), // Negócio Fechado
+    EF: g('troco', [12, 6, 22], 520, 6, 0, -8, { avanca: 8.6, derruba: true, pistao: 0.24 }), PC: g('voadora', [8, 9, 16], 420, 4, 6, -3), PF: g('cofre', [15, 7, 30], 700, 9, 0, -11, { derruba: true, ambar: true }), PCF: g('cofre', [13, 7, 30], 600, 9, 0, -11, { derruba: true, ambar: true }),
+    // <<<
+    H: [g('habilidade', [12, 14, 22], 0, 0, 0, 0)], A: [15, 6, 30], danoA: 940, // a Volta Temporal não bate: desfaz
+  },
 };
 /** Sequências com nome, na ordem em que aparecem na lista de golpes e nas provas de combo. H = habilidade; T = troca de arma: o golpe seguinte já sai da próxima. */
 export const SEQUENCIAS = {
@@ -212,6 +225,7 @@ export const SEQUENCIAS = {
   sombra: [['SSS', 'Três Véus'], ['SSC', 'Garra que Sobe'], ['CSS', 'Maré Escura'], ['CC', 'Meia-Lua do Véu'], ['H', 'Arsenal do Abismo'], ['SF', 'Estalo do Véu'], ['SSF', 'Enxame de Punhos'], ['CSF', 'Véu Partido'], ['F', 'Lança do Véu'], ['DF', 'Cometa Negro'], ['EF', 'Emboscada'], ['PF', 'Queda do Véu'], ['STSTS', 'Três Formas'], ['CTSTF', 'Véu, Aço e Ruína']],
   sombra_espada: [['SSS', 'Muralha Negra'], ['SSC', 'Corte Ascendente'], ['CSS', 'Marcha do Eclipse'], ['CC', 'Batida de Aro'], ['SCSS', 'Roda da Coroa'], ['SF', 'Aro do Véu'], ['SSF', 'Três Cortes do Eclipse'], ['CF', 'Lâmina do Eclipse'], ['CSF', 'Portão Fechado'], ['F', 'Giro da Coroa Negra'], ['DF', 'Investida do Véu'], ['EF', 'Troco Escuro'], ['PF', 'Lâmina Cravada']],
   sombra_machado: [['SSS', 'Ceifa das Sombras'], ['SSC', 'Gancho do Abismo'], ['CSS', 'Lua Negra'], ['SCSS', 'Barba do Carrasco'], ['SF', 'Cabo do Carrasco'], ['SSF', 'Moinho das Sombras'], ['CF', 'Ceifa Rasa'], ['CSF', 'Racha-Guarda'], ['F', 'Racha-Mundo'], ['DF', 'Salto do Carrasco'], ['EF', 'Troco do Cabo'], ['PF', 'Machado que Tomba']],
+  cronos: [['SSS', 'Alta Costura'], ['SSC', 'Olho da Rua'], ['SCS', 'Imposto de Renda'], ['CSS', 'Fio de Escócia'], ['CCS', 'Hora Extra'], ['H', 'Volta Temporal'], ['SF', 'Aperto de Mão'], ['SSF', 'Três Prestações'], ['CF', 'Tapa de Luva'], ['CSF', 'Luva de Pelica'], ['F', 'Acerto de Contas'], ['DF', 'Negócio Fechado'], ['EF', 'Troco Justo'], ['PF', 'Cofre que Cai']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor'], ['SF', 'Morsa a Vapor'], ['SSF', 'Rebitadeira'], ['CF', 'Volante'], ['SCF', 'Virabrequim'], ['F', 'Canhão de Caldeira'], ['DF', 'Trem das Seis'], ['EF', 'Freio de Mão'], ['PF', 'Bate-Estaca']],
 };
 /** A ordem em que o Guerreiro das Sombras passa pelas armas. */

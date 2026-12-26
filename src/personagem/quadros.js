@@ -25,6 +25,8 @@ export const QUADROS = {
   imperial: { palco: { cam: 0.45, topo: 3.68, larg: 2.1, lente: 50 }, duelo: { a: 0.55, cam: 1.3, mira: 2.02, alto: 1.62, lente: 44 }, luta: { D: 4.7, lado: 1.3, sobe: 0.78, abre: 0.08 }, vitoria: { a: 0.05, cam: 0.45, topo: 4.35, larg: 3.2, lente: 52 } },
   // máquina: um pouco de cima, para mostrar as chaminés e o relógio do peito
   automato: { palco: { cam: 2.15, topo: 2.95, larg: 1.6, lente: 42 }, duelo: { a: 0.55, cam: 2.25, mira: 1.9, alto: 1.5, lente: 38 }, luta: { D: 4.5, lado: 1.14, sobe: 0.8, abre: 0.05 }, vitoria: { a: -0.3, cam: 1.9, topo: 3.2, larg: 2.4, lente: 46 } },
+  // chefão: de baixo, para o chapéu ficar por cima de todos
+  cronos: { palco: { cam: 0.7, topo: 3.0, larg: 1.9, lente: 50 }, duelo: { a: 0.55, cam: 1.35, mira: 2.0, alto: 1.62, lente: 46 }, luta: { D: 4.85, lado: 1.4, sobe: 0.8, abre: 0.1 }, vitoria: { a: 0.2, cam: 0.6, topo: 3.3, larg: 2.5, lente: 52 } },
   // lâmina: lente fechada
   laminar: { palco: { cam: 1.25, topo: 2.85, larg: 1.45, lente: 30 }, duelo: { a: 0.95, cam: 1.8, mira: 1.9, alto: 1.35, lente: 28 }, luta: { D: 4.35, lado: 1.12, sobe: 0.7, abre: 0.06 }, vitoria: { a: -0.75, cam: 1.1, topo: 2.85, larg: 2.4, lente: 34 } },
   // demônio: de baixo, com a katana inteira
