@@ -11,7 +11,7 @@ const roda = (r, n) => {
 };
 export const automato = {
   dur: 14.6, anda: [3.2, 9.2, 8.6], nome: 11.5,
-  planos: [plano(0, 'vulto', { de: [1.7, 0.7, 0.4], ate: [0.8, 0.5, -2.4], olha: [0, 1.7, -8.6], para: [0, 1.7, -6.4], dura: 4.4, f: [40, 38] }), plano(4.5, 'pes', { dura: 1.7 }), plano(6.2, 'costas', { dura: 1.8, ate: [1.1, 0.7, -2.8] }), plano(8, 'frente', { dura: 1.4, de: [1.3, 0.4, 4.2] }), plano(9.4, 'rosto', { dura: 1.3 }), plano(10.7, 'gigante')],
+  planos: [plano(0, 'vulto', { de: [1.7, 0.7, 0.4], ate: [0.8, 0.5, -2.4], olha: [0, 1.7, -8.6], para: [0, 1.7, -6.4], dura: 4.4, f: [40, 38] }), plano(4.5, 'pes', { de: [1.32, 0.32, 2.15], ate: [1.2, 0.3, 1.75], dura: 1.7 }), plano(6.2, 'costas', { dura: 1.8, ate: [1.1, 0.7, -2.8] }), plano(8, 'frente', { dura: 1.4, de: [1.3, 0.4, 4.2] }), plano(9.4, 'rosto', { dura: 1.3 }), plano(10.7, 'gigante')],
   cena(P, c) {
     const { fx, lut, p0, b } = P, cor = '#ffb347', u = P.estado(cor, { topo: 3 }), um = P.estado(cor, { topo: 7 }), h = V(), r = Math.random; u.uBanho.value = 0.12; um.uBanho.value = 0.16; let sopra = 0; c.porta?.luz(0.15);
     // os faróis

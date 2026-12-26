@@ -18,10 +18,10 @@ export function corDe(def, zona, visual, escolhida) {
 
 /** Medidas do corpo na pose T, tiradas da malha. `sk`: Esqueleto. */
 export function medir(malha, esqueleto, sk) {
-  const G = malha.geometry, P = G.attributes.position, J = G.attributes.skinIndex, W = G.attributes.skinWeight, nomes = esqueleto.bones.map((b) => b.name.replace(/^mixamorig:?/, '')), cx = sk.cx, r = sk.r, B = {};
-  const dono = new Uint8Array(P.count), soma = (n, x, y, z) => { const b = B[n] ??= [9, -9, 9, -9, 9, -9]; b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x); b[2] = Math.min(b[2], y); b[3] = Math.max(b[3], y); b[4] = Math.min(b[4], z); b[5] = Math.max(b[5], z); };
+  const G = malha.geometry, P = G.attributes.position, nomes = esqueleto.bones.map((b) => b.name.replace(/^mixamorig:?/, '')), cx = sk.cx, r = sk.r, B = {};
+  const dono = G.userData.dono, soma = (n, x, y, z) => { const b = B[n] ??= [9, -9, 9, -9, 9, -9]; b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x); b[2] = Math.min(b[2], y); b[3] = Math.max(b[3], y); b[4] = Math.min(b[4], z); b[5] = Math.max(b[5], z); };
   for (let i = 0; i < P.count; i++) {
-    let k = 0, m = 0; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > m) { m = w; k = J.getComponent(i, j); } } dono[i] = k; const n = nomes[k], x = P.getX(i) - cx, y = P.getY(i), z = P.getZ(i);
+    const n = nomes[dono[i]], x = P.getX(i) - cx, y = P.getY(i), z = P.getZ(i);
     if (n === 'Head' && y > r.Head.y + 0.05) soma('cab', x, y, z); if (n === 'Spine2' && Math.abs(x) < 0.1 && y < r.Neck.y - 0.02) soma('costas', x, y, z); if (n === 'Hips' && Math.abs(x) < 0.12) soma('quadril', x, y, z);
     if (/^Left(Arm|Shoulder)$/.test(n) && Math.abs(x - (r.LeftArm.x - cx)) < 0.07) soma('ombro', x, y, z); if (n === 'LeftForeArm' && x > r.LeftHand.x - cx - 0.2) soma('pulso', x, y, z);
   }

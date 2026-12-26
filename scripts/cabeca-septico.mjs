@@ -4,7 +4,7 @@ export const ESTUDO = { K: 3.135, frente: 238, tras: 633, lado: 1574, topo: 313,
 const { K } = ESTUDO, px = ([d, Y, X]) => [d / K, ESTUDO.y + (Y - ESTUDO.topo) / K, ESTUDO.p + (X - ESTUDO.lado) / K];
 
 export function cabecaSeptico({ loft, rocha, pinta, sombra, unico, dq }) {
-  const p = (k) => dq(px(k)), inteiro = (l) => [[...l, ...l.slice(1, -1).reverse().map(([d, Y, X]) => [-d, Y, X])].map(p), 'Head'], meio = (l) => [l.map(p), 'Head'];
+  const p = (k) => dq(px(k)), inteiro = (l) => [[...l, ...l.slice(1, -1).reverse().map(([d, Y, X]) => [-d, Y, X])].map(p), 'Head'], meio = (l) => [l.map(p), 'Head'], presa = (...w) => (a, i) => [a[0], w[Math.min(i, w.length - 1)]]; // `presa`: os ossos que mandam em cada anel
   pinta(() => [0.6, 0, 0.5, 0]);
   // colunas: testa, bico da sobrancelha, meio da sobrancelha, quina da têmpora, têmpora (duas), lado de trás, nuca
   loft('cabeca', 'cranio', [
@@ -34,7 +34,7 @@ export function cabecaSeptico({ loft, rocha, pinta, sombra, unico, dq }) {
     [[72, 552, 1646], [88, 556, 1690], [93, 556, 1740], [64, 556, 1740], [56, 556, 1690], [58, 552, 1650]],
     [[64, 584, 1646], [80, 588, 1686], [90, 588, 1738], [60, 588, 1738], [52, 588, 1690], [50, 584, 1650]],
     [[54, 612, 1652], [70, 610, 1684], [82, 604, 1730], [56, 604, 1730], [48, 610, 1684], [44, 612, 1654]],
-  ].map(meio), { par: true });
+  ].map(meio).map(presa('Head', 'Head:.65 Mandibula:.35', 'Head:.3 Mandibula:.7', 'Mandibula')), { par: true });
   // mandíbula: um arco só, de um lado ao outro pelo queixo. Seção: por fora em cima, no meio e embaixo; por dentro embaixo e em cima
   const arco = [
     [[98, 520, 1702], [106, 522, 1722], [104, 522, 1747], [84, 522, 1742], [84, 520, 1704]],
@@ -46,18 +46,20 @@ export function cabecaSeptico({ loft, rocha, pinta, sombra, unico, dq }) {
     [[17, 636, 1606], [22, 652, 1608], [30, 681, 1606], [12, 684, 1646], [14, 634, 1626]],
     [[0, 636, 1604], [0, 652, 1607], [0, 677, 1602], [0, 684, 1644], [0, 634, 1624]],
   ];
-  loft('cabeca', 'mandibula', [...arco, ...arco.slice(0, -1).reverse().map((s) => s.map(([d, Y, X]) => [-d, Y, X]))].map(meio), unico);
+  loft('cabeca', 'mandibula', [...arco, ...arco.slice(0, -1).reverse().map((s) => s.map(([d, Y, X]) => [-d, Y, X]))].map(meio).map(presa('Mandibula')), unico);
   // o vão da boca, escuro
   sombra(0.12); loft('cabeca', 'boca', [
     [[0, 556, 1612], [30, 556, 1618], [46, 556, 1632], [54, 556, 1660], [46, 556, 1700], [0, 556, 1710]],
     [[0, 590, 1616], [26, 590, 1621], [40, 592, 1636], [50, 594, 1662], [44, 594, 1700], [0, 594, 1710]],
     [[0, 622, 1616], [22, 622, 1624], [34, 622, 1638], [42, 620, 1662], [36, 620, 1690], [0, 620, 1700]],
     [[0, 642, 1622], [14, 642, 1628], [24, 642, 1642], [28, 640, 1656], [20, 642, 1670], [0, 642, 1676]],
-  ].map(inteiro), unico);
+  ].map(inteiro).map(presa('Head', 'Head:.5 Mandibula:.5', 'Mandibula')), unico);
   // dentes: fusos de osso com quina na frente; as presas são o terceiro de cada lado
-  const dente = (d, y0, y1, x0, x1, r, tom) => { const m = y0 + (y1 - y0) * 0.36, xm = x0 + (x1 - x0) * 0.36; pinta(() => [0.4, 0.14, tom + 0.04, 0]); rocha('cabeca', 'dente', [[d, y0, x0 + 1], [d - r, m, xm + 2], [d + r, m, xm + 3], [d, m, xm - r * 0.7], [d, m, xm + r], [d * 0.985, y1, x1]].map(p), 'Head'); };
+  const dente = (d, y0, y1, x0, x1, r, tom, osso = 'Head') => { const m = y0 + (y1 - y0) * 0.36, xm = x0 + (x1 - x0) * 0.36; pinta(() => [0.4, 0.14, tom + 0.04, 0]); rocha('cabeca', 'dente', [[d, y0, x0 + 1], [d - r, m, xm + 2], [d + r, m, xm + 3], [d, m, xm - r * 0.7], [d, m, xm + r], [d * 0.985, y1, x1]].map(p), osso); };
   for (const [d, y0, y1, x0, x1, r] of [[10, 570, 598, 1587, 1590, 6.6], [27, 569, 597, 1594, 1598, 7.4], [45, 560, 600, 1608, 1613, 9], [60, 560, 596, 1632, 1634, 5.4], [59, 562, 580, 1647, 1648, 5]]) dente(d, y0, y1, x0, x1, r, 0.78);
-  for (const [d, y0, y1, x0, x1, r] of [[7.5, 634, 611, 1604, 1595, 6.2], [20.5, 636, 604, 1609, 1599, 7.2], [38, 638, 593, 1624, 1612, 9], [51, 619, 595, 1640, 1634, 6.4], [57, 612, 592, 1650, 1646, 5]]) dente(d, y0, y1, x0, x1, r, 0.74);
+  for (const [d, y0, y1, x0, x1, r] of [[7.5, 634, 611, 1604, 1595, 6.2], [20.5, 636, 604, 1609, 1599, 7.2], [38, 638, 593, 1624, 1612, 9], [51, 619, 595, 1640, 1634, 6.4], [57, 612, 592, 1650, 1646, 5]]) dente(d, y0, y1, x0, x1, r, 0.74, 'Mandibula');
 }
+/** Dobradiça da mandíbula: em cima do ramo dela, debaixo da maçã do rosto. */
+export const DOBRADICA = px([0, 522, 1725]);
 /** Olho aceso: a fenda inclinada debaixo da sobrancelha. */
 export const OLHO = [[39, 506, 1610], [48, 508.5, 1612], [61, 508, 1621], [69, 499, 1633], [74, 488, 1642], [61, 486, 1624], [54, 497, 1610], [65, 494, 1624], [56, 499, 1640]].map(px);

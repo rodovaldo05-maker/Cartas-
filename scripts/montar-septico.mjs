@@ -2,7 +2,7 @@
 // Uso: npm run personagem:modelo  →  assets/personagem/personagem-septico.glb
 import { NodeIO } from '@gltf-transform/core';
 import * as T from 'three';
-import { ajustarOssos, corpoSeptico, POSE } from './corpo-septico.mjs';
+import { ajustarOssos, BOCA, corpoSeptico, POSE } from './corpo-septico.mjs';
 import { criarGravador, gravarEsqueleto, limparDados, limparMalhas } from './glb-blocos.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -23,6 +23,8 @@ for (const [n, pai, y, z] of [['Espinhos1', 'Spine2', 2.3, -0.2], ['Espinhos2', 
   const p = no('mixamorig:' + pai), l = new T.Matrix4().fromArray(p.getWorldMatrix()).invert().multiply(new T.Matrix4().makeTranslation(CX, y, z)), t = V(), q = new T.Quaternion(); l.decompose(t, q, V());
   const o = doc.createNode(n).setTranslation(t.toArray()).setRotation(q.toArray()); p.addChild(o); skin.addJoint(o);
 }
+// a mandíbula: abre quando ele urra, ataca ou apanha
+{ const p = no('mixamorig:Head'), l = new T.Matrix4().fromArray(p.getWorldMatrix()).invert().multiply(new T.Matrix4().makeTranslation(CX, BOCA.y, BOCA.z)), t = V(), q = new T.Quaternion(); l.decompose(t, q, V()); const o = doc.createNode('Mandibula').setTranslation(t.toArray()).setRotation(q.toArray()); p.addChild(o); skin.addJoint(o); }
 const joints = skin.listJoints(), J = Object.fromEntries(joints.map((j, i) => [j.getName().replace('mixamorig:', ''), i])), troca = gravarEsqueleto(skin);
 const onde = (n) => V(...no('mixamorig:Left' + n).getWorldTranslation());
 // a pintura vem da folha de referência (scripts/folha-septico.py); com FOLHA=arquivo, só grava as faces para ela ser refeita

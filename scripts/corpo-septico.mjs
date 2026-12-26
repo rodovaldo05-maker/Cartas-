@@ -2,7 +2,7 @@
 // Traçado sobre a folha de quatro vistas. As peças são desenhadas na pose da folha e levadas para a pose T do esqueleto.
 // Coordenadas em pixels da folha com 2000 px de largura: [x na frente, y, x no perfil esquerdo]. No perfil direito, p = 3000 − x.
 // Onde a peça é par, no lugar de x vai d, a distância até o eixo do corpo. Só os braços são diferentes entre si.
-import { cabecaSeptico, OLHO } from './cabeca-septico.mjs';
+import { cabecaSeptico, DOBRADICA, OLHO } from './cabeca-septico.mjs';
 import { writeFileSync } from 'node:fs';
 import * as T from 'three';
 import { V, porDedos, criarKit, criarPose, esconder, facetar, pincelar, sombrear, tracar } from './kit-blocos.mjs';
@@ -13,6 +13,8 @@ const sm = (x, a, b) => { const t = T.MathUtils.clamp((x - a) / (b - a), 0, 1); 
 const ESC = 290, MEIO = 305, PERFIL = 1290, CHAO = 974, CX = 0.01; // px por metro, eixo do corpo na frente, z = 0 no perfil, solas
 const fy = (y) => (CHAO - y) / ESC, pz = (p) => (PERFIL - p) / ESC;
 const dq = ([d, y, p]) => V(d / ESC, fy(y), pz(p)), q = ([x, y, p]) => dq([x - MEIO, y, p]);
+/** Onde a mandíbula gira, em metros. */
+export const BOCA = dq(DOBRADICA);
 
 // ---------- esqueleto: juntas na pose da folha ----------
 const EIXO = { Hips: [0, 548, 1285], Spine: [0, 508, 1286], Spine1: [0, 455, 1292], Spine2: [0, 390, 1304], Neck: [0, 312, 1282], Head: [0, 262, 1242], HeadTop_End: [0, 203, 1222] };

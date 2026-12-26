@@ -115,7 +115,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
     /** O corte de lâmina ou garra por cima da pancada, quando o golpe é de arma. */
     armaDe(g) { return !g ? undefined : g.corta || (g.haste && (this.nat.petala || this.nat.troca)) ? 'corte' : g.lamina ? 'lamina' : g.garra ? 'garra' : g.haste ? 'haste' : undefined; }
     /** A voz: 'golpe', 'forte', 'dor', 'cai' ou 'grito'. `chance` evita um grito a cada soco. */
-    fala(qual, chance = 1) { const agora = performance.now() / 1000; if (Math.random() > chance || (qual !== 'cai' && agora - (this.falou ?? -9) < 0.32)) return; this.falou = agora; som('voz_' + qual, this); }
+    fala(qual, chance = 1) { const agora = performance.now() / 1000; if (Math.random() > chance || (qual !== 'cai' && agora - (this.falou ?? -9) < 0.32)) return; this.falou = agora; som('voz_' + qual, this); this.b.diz(qual); }
     /** `via` = caminho da sequência até este golpe: 'S', 'SS', 'SSC'… */
     golpear(via) {
       const n = nomeDe(via), g = this.b.acoes[n]; this.via = via; this.tCadeia = 0; this.comeca(n, this.pressa); this.encara(6); this.embalo = 0; if (!g.forte) this.fala('golpe', 0.4); if (g.veu) fx.veuComeca?.(this, g);
