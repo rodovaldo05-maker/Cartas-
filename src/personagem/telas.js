@@ -7,13 +7,17 @@ import { PINTURAS, ACABAMENTOS, COR_PINTURA } from './materiais.js';
 import { AURAS } from './auras.js';
 import { GESTOS } from './animacoes/comum.js';
 import { HORAS } from './arena.js';
-import { perfil } from './perfil.js';
+import { perfil, CORES, PODER } from './perfil.js';
 
 const IDS = Object.keys(NATUREZAS);
 const $ = (s) => document.querySelector(s), copia = (o) => JSON.parse(JSON.stringify(o)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 /** Cria um elemento. Chaves com hífen e `role` viram atributos; o resto, propriedades. */
 const el = (nome, p = {}, ...filhos) => { const e = document.createElement(nome); for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) { if (k === 'class') e.className = v; else if (/-|role/.test(k)) e.setAttribute(k, v); else e[k] = v; } e.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false)); return e; };
 const NS = 'http://www.w3.org/2000/svg', icone = (id, classe = '') => { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('aria-hidden', 'true'); if (classe) s.setAttribute('class', classe); u.setAttribute('href', '#i-' + id); s.append(u); return s; };
+/** As cores do lutador num elemento: a do poder (--pod) e as três da foto de perfil. No corpo da página, valem para a tela inteira. */
+const pinta = (e, id) => { const [a, b, m] = CORES[id]; for (const [k, v] of [['--pod', PODER[id]], ['--f1', a], ['--f2', b], ['--m', m]]) e.style.setProperty(k, v); };
+/** Uma aba: desenho e nome. */
+const abaDe = (id, nome, aberta, f) => el('button', { 'aria-pressed': aberta, onclick: f }, icone(id), el('span', {}, nome));
 const enche = (e, ...filhos) => e.replaceChildren(...filhos.flat().filter(Boolean));
 /** As fichas de uma sequência: um hexágono por golpe. */
 const fichas = (via, feitos = 0, hab = 'habilidade') => [...via].map((c, i) => el('i', { class: 'ficha ' + c + (i < feitos ? ' feita' : ''), title: TOQUES[c] }, icone({ S: 'soco', C: 'chute', F: 'forte', D: 'corre', P: 'pulo', E: 'esquiva', T: 'troca', H: hab }[c])));
@@ -47,7 +51,7 @@ export function criarTelas(J) {
   const toca = (f, s = 'toque') => (e) => { som(s); f(e); };
 
   // ---------- início ----------
-  let guia = 'perfil';
+  let guia = 'perfil', visto = '';
   let arma = 0;
   const estrelas = (id) => sequenciasDe(id).filter(({ v, kit }) => recordes.provas[kit]?.includes(v)).length, subiu = (id) => recordes.torre[corpoDe(id)] || 0, venceuTorre = (id) => subiu(id) >= J.ANDARES;
   /** O cartão mostra o nome curto (Imperial, Lord); o inteiro está na ficha. */
@@ -58,14 +62,15 @@ export function criarTelas(J) {
   function trajes(e, id, f) { const l = trajesDe(id); e.hidden = l.length < 2; e.replaceChildren(...(l.length < 2 ? [] : l.map((x) => el('button', { textContent: NATUREZAS[x].traje, 'aria-pressed': x === id, onclick: toca(() => x !== id && f(x)) })))); }
   function inicio(txt) {
     if (txt) $('#sub').textContent = txt; const id = lembra(eu()), n = nat(), veste = (x) => { if (x !== eu()) { J.troca('eu', x); inicio(); } J.cutuca(); };
-    $('#nome').textContent = n.nome; $('#nome').classList.toggle('longo', n.nome.length > 12); $('#apelido').textContent = n.apelido || ''; $('#tipo').textContent = n.tipo;
+    pinta(document.body, id); if (id !== visto) { visto = id; const f = $('#ficha'); f.classList.remove('troca'); void f.offsetWidth; f.classList.add('troca'); }
+    $('#nome').textContent = n.nome; $('#nome').classList.toggle('longo', n.nome.length > 11); $('#emblema').setAttribute('href', '#i-' + n.icone); $('#q-torre').textContent = `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`; $('#q-treino').textContent = `${estrelas(id)}/${sequenciasDe(id).length}`; $('#apelido').textContent = n.apelido || ''; $('#tipo').textContent = n.tipo;
     $('#elenco').replaceChildren(...CORPOS.map((x) => cartao(traje(x), x === corpoDe(id), toca(() => veste(traje(x)))))); trajes($('#trajes'), id, veste);
-    $('#guias').replaceChildren(...[['perfil', 'Perfil'], ['golpes', 'Golpes']].map(([g, t]) => el('button', { textContent: t, 'aria-pressed': g === guia, onclick: toca(() => { guia = g; inicio(); }) }))); $('#menu').classList.toggle('lista', guia === 'golpes');
+    $('#guias').replaceChildren(...[['perfil', 'Perfil', 'perfil'], ['golpes', 'Golpes', 'soco']].map(([g, t, i]) => abaDe(i, t, g === guia, toca(() => { guia = g; inicio(); })))); $('#menu').classList.toggle('lista', guia === 'golpes');
     const f = $('#folha'); f.scrollTop = 0;
     if (guia === 'golpes') return f.replaceChildren(listaDeGolpes(id, (v, i) => J.ensaia(v, i)), el('p', { class: 'nota' }, 'Toque num golpe para ver.'));
-    const dom = (t, d) => d && el('div', { class: 'dom' }, el('h3', {}, el('em', {}, t), ' ' + d[0]), el('p', {}, d[1][0].toUpperCase() + d[1].slice(1)));
-    f.replaceChildren(el('p', { class: 'resumo' }, n.resumo), el('dl', { class: 'barras' }, ATRIBUTOS[id].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', { role: 'img', 'aria-label': v + ' de 10' }, Array.from({ length: 10 }, (_, i) => el('i', { class: i < v ? 'v' : '' }))))),
-    ), ...[dom('Estilo', [estiloDe(id).nome, estiloDe(id).texto]), dom('Passiva', n.passiva), dom('Ativa', n.ativa)].filter(Boolean),
+    const dom = (t, d, i) => d && el('div', { class: 'dom' }, icone(i), el('em', {}, t), el('h3', {}, d[0]), el('p', {}, d[1][0].toUpperCase() + d[1].slice(1)));
+    f.replaceChildren(el('p', { class: 'resumo' }, n.resumo), el('dl', { class: 'barras' }, ATRIBUTOS[id].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', { role: 'img', 'aria-label': v + ' de 10' }, Array.from({ length: 10 }, (_, i) => { const x = el('i', { class: i < v ? 'v' : '' }); x.style.setProperty('--v', i); return x; })), el('b', { 'aria-hidden': 'true' }, String(v)))),
+    ), ...[dom('Estilo de luta', [estiloDe(id).nome, estiloDe(id).texto], 'soco'), dom('Passiva', n.passiva, 'aura'), dom('Habilidade', n.ativa, n.icone)].filter(Boolean),
       el('dl', { class: 'feitos' }, [['Torre', `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`], ['Combos', `${estrelas(id)}/${sequenciasDe(id).length}`], ['30 s', J.milhar(recordes.relogio[id] || 0)]].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', {}, String(v))))));
   }
   /** A lista de golpes com nome. Quem troca de arma tem uma lista por arma, atrás de três botões. */
@@ -85,11 +90,11 @@ export function criarTelas(J) {
   const nomeVisao = () => 'Visão: ' + J.VISOES.find(([k]) => k === J.visao())[1].toLowerCase(), giraVisao = () => { const l = J.VISOES.map(([k]) => k); J.poeVisao(l[(l.indexOf(J.visao()) + 1) % l.length]); $('#vs-visao').textContent = $('#p-visao').textContent = nomeVisao(); };
   $('#vs-visao').onclick = $('#p-visao').onclick = toca(giraVisao); for (const j of [0, 1]) { const [f, c] = $('#lado' + j).children; f.onclick = toca(() => { vez = j; rivais(); }); c.onclick = toca(() => { J.jogs.troca(j); prontos.fill(false); rivais(); }); }
   function rivais() {
-    const d = J.dupla, r = lembra(J.escolha.rival), quem = d ? vez : 1; for (const [q, id] of [['eu', eu()], ['ou', r]]) { $('#vs-' + q).textContent = NATUREZAS[id].nome; $(`#vs-${q}-t`).textContent = NATUREZAS[id].apelido || NATUREZAS[id].tipo; }
+    const d = J.dupla, r = lembra(J.escolha.rival), quem = d ? vez : 1; for (const [q, id, l] of [['eu', eu(), 0], ['ou', r, 1]]) { pinta($('#lado' + l), id); $('#vs').style.setProperty('--pod' + l, PODER[id]); $('#vs-' + q).textContent = NATUREZAS[id].nome; $(`#vs-${q}-t`).textContent = NATUREZAS[id].apelido || NATUREZAS[id].tipo; }
     const muda = (id) => poe(quem, id), falta = d && J.jogs.fontes.some((f) => !f); $('#vs-t').textContent = d ? 'Dois jogadores' : 'Escolha o rival'; $('#vs').classList.toggle('dois', d); $('#niveis').hidden = d; $('#vs-visao').textContent = nomeVisao();
     for (const j of [0, 1]) { const e = $('#lado' + j), [f, c] = e.children, s = J.jogs.fontes[j]; f.disabled = !d; e.classList.toggle('vez', d && vez === j); e.classList.toggle('pronto', d && prontos[j]); c.hidden = !d; c.classList.toggle('falta', !s); c.replaceChildren(el('b', {}, 'J' + (j + 1)), prontos[j] ? 'Pronto' : J.jogs.nomeDa(s)); c.setAttribute('aria-label', `Jogador ${j + 1} usa: ${J.jogs.nomeDa(s)}. Trocar`); }
     const nota = $('#vs-nota'); nota.hidden = !falta; if (falta) nota.textContent = J.jogs.controles.bloqueado ? 'Esta página não deixa ler controles. Abra o arquivo do jogo direto no navegador.' : 'Ligue o controle por Bluetooth (no PS4, segure Share e PS até a luz piscar) e aperte um botão dele.';
-    trajes($('#vs-trajes'), dele(quem), muda); $('#rivais').replaceChildren(...CORPOS.map((id) => { const c = cartao(traje(id), id === corpoDe(dele(quem)), toca(() => muda(traje(id)))); if (d) for (const j of [0, 1]) if (corpoDe(dele(j)) === id) c.classList.add('j' + j); return c; }), el('button', { class: 'retrato surpresa', 'aria-label': d ? 'Sortear' : 'Sortear o rival', onclick: toca(() => muda(sorteia(IDS.filter((x) => x !== dele(quem))))) }, el('i', { class: 'perfil' }, el('b'), icone('dado')), el('span', {}, 'Sortear')));
+    pinta(document.body, eu()); trajes($('#vs-trajes'), dele(quem), muda); $('#rivais').replaceChildren(...CORPOS.map((id) => { const c = cartao(traje(id), id === corpoDe(dele(quem)), toca(() => muda(traje(id)))); if (d) for (const j of [0, 1]) if (corpoDe(dele(j)) === id) c.classList.add('j' + j); return c; }), el('button', { class: 'retrato surpresa', 'aria-label': d ? 'Sortear' : 'Sortear o rival', onclick: toca(() => muda(sorteia(IDS.filter((x) => x !== dele(quem))))) }, el('i', { class: 'perfil' }, el('b'), icone('dado')), el('span', {}, 'Sortear')));
     $('#niveis').replaceChildren(...Object.entries(J.NIVEIS).map(([n, o]) => el('button', { textContent: o.nome, 'aria-pressed': n === opcoes.nivel, onclick: toca(() => { opcoes.nivel = n; J.salvaOpcoes(); rivais(); }) })));
   }
   $('#comecar').onclick = () => { if (!J.dupla) return J.iniciar('luta'); const j = J.jogs.fontes.findIndex((f) => !f); if (j >= 0) { som('quebra'); J.avisa(`Falta o controle do jogador ${j + 1}`, 1.8); return; } J.iniciar('dupla'); };
@@ -111,13 +116,13 @@ export function criarTelas(J) {
     const id = eu(), feitos = Math.min(subiu(id), J.ANDARES), topo = Math.min(feitos, J.ANDARES - 1); andar = escolhido ?? topo; const lista = J.andares(id);
     $('#torre-txt').textContent = feitos >= J.ANDARES ? `${NATUREZAS[id].nome} chegou ao topo. Repita o andar que quiser.` : `${NUMERO[J.ANDARES] || J.ANDARES} rivais, cada um mais forte. Vencer o último libera o acabamento Ouro.`;
     $('#andares').replaceChildren(...lista.map((a, i) => el('li', {}, el('button', { class: (i < feitos ? 'feito' : '') + (i > feitos ? ' fechado' : ''), disabled: i > feitos, 'aria-pressed': i === andar, onclick: toca(() => torre(i)) }, el('b', {}, String(i + 1)), perfil(a.id, a.sombra), el('span', {}, a.nome), i < feitos ? icone('estrela', 'est') : i > feitos ? icone('cadeado') : null))).reverse());
-    $('#subir').textContent = `Lutar no ${andar + 1}º andar`; J.mostraAndar(lista[andar]); $('#andares [aria-pressed=true]').scrollIntoView({ block: 'nearest' });
+    pinta($('#torre .painel'), lista[andar].id); $('#subir').textContent = `Lutar no ${andar + 1}º andar`; J.mostraAndar(lista[andar]); $('#andares [aria-pressed=true]').scrollIntoView({ block: 'nearest' });
   }
   $('#subir').onclick = () => J.iniciar('torre', andar);
 
   // ---------- resultado ----------
   function resultado({ venceu, titulo, sub, dados, botoes }) {
-    $('#resultado').classList.toggle('perdeu', !venceu); $('#r-titulo').textContent = titulo; $('#r-sub').textContent = sub;
+    pinta($('#resultado'), J.vencedor.id); $('#resultado').classList.toggle('perdeu', !venceu); $('#r-titulo').textContent = titulo; $('#r-sub').textContent = sub;
     $('#r-dados').replaceChildren(...dados.map(([t, v, marca]) => el('div', { class: marca ? 'marca' : '' }, el('dt', {}, t), el('dd', {}, v))));
     $('#r-acoes').replaceChildren(...botoes.map(([t, f], i) => el('button', { class: i ? '' : 'forte', textContent: t, onclick: toca(f) })));
   }
@@ -136,17 +141,19 @@ export function criarTelas(J) {
     const C = J.jogs.controles, l = C.lista, nota = C.bloqueado || !C.existe ? 'Esta página não deixa ler controles. Abra o arquivo do jogo direto no navegador.' : l.length ? l.map((p) => J.jogs.nomeDa(p.fonte)).join(', ') + '. Toque numa ação e aperte o botão que quer para ela.' : 'Ligue o controle por Bluetooth nas configurações do aparelho (no PS4, segure Share e PS até a luz piscar) e aperte um botão dele aqui.';
     return [el('h3', {}, 'Controle'), el('p', { class: 'nota' }, nota), el('div', { id: 'botoes-c' }, Object.entries(ACOES).map(([a, t]) => el('button', { disabled: !l.length, 'aria-pressed': ouvindo === a, onclick: toca(() => { ouvindo = a; C.escuta((n) => { ouvindo = null; J.jogs.remapeia(a, n); som('estrela'); ajustes(true); }); ajustes(true); }) }, el('b', {}, ouvindo === a ? '…' : J.jogs.sinal(a)), t))), el('button', { class: 'corte', textContent: 'Botões de fábrica', onclick: toca(() => { ouvindo = null; C.escuta(null); J.jogs.padrao(); ajustes(true); }) })];
   }
+  let pagina = 'som';
   function ajustes(abre) {
     if (!abre) { ouvindo = null; J.jogs.controles.escuta(null); }
     const a = $('#ajustes'), era = a.hidden; a.hidden = !abre; if (!abre) { $(document.body.classList.contains('pausa') ? '#p-ajustes' : '#ajustar').focus({ preventScroll: true }); return; }
-    const c = $('#aj-corpo'), y = c.scrollTop, corre = (nome, chave) => el('div', { class: 'opcao' }, el('span', {}, nome), el('input', { type: 'range', min: 0, max: 100, value: opcoes[chave] * 100, 'aria-label': nome, oninput: (e) => { opcoes[chave] = e.target.value / 100; opcoes.mudo = false; J.salvaOpcoes(); }, onchange: () => som('toque') }));
-    c.replaceChildren(
-      corre('Música', 'musica'), corre('Efeitos', 'volume'), escolhe('Hora do dia', 'hora', Object.entries(HORAS).map(([k, h]) => [k, h.nome])), escolhe('Imagem', 'leve', [[false, 'Completa'], [true, 'Leve']]),
-      ...(J.toque() ? [escolhe('Botões', 'botoes', [['p', 'Pequenos'], ['m', 'Médios'], ['g', 'Grandes']]), liga('Controles para canhoto', 'canhoto', 'canhoto'), ...(navigator.vibrate ? [liga('Vibrar nos golpes', 'vibra', 'vibra')] : [])] : []),
-      escolhe('Visão da luta', 'visao', J.VISOES), escolhe('Visão com dois jogadores', 'visao2', J.VISOES), ...doControle(),
-      liga('Tremor da tela', 'tremor', 'tremor'), liga('Câmera lenta', 'lento', 'lento'), liga('Entrada dos lutadores', 'entrada', 'cena-entrada'), liga('Finalização', 'final', 'cena-final'),
-      ...(J.toque() ? [] : [el('h3', {}, 'Teclado'), el('dl', { id: 'teclas' }, [['W A S D', 'mover'], ['J ou clique', 'soco'], ['K', 'chute'], ['I ou botão do meio', 'golpe forte (segure para carregar)'], ['L', 'habilidade'], ['U', 'agarrar'], ['Q ou botão direito', 'defesa'], ['Shift', 'esquiva'], ['Espaço', 'pular'], ['E', 'trocar de arma (Sombra)'], ['T', 'provocar'], ['P ou Esc', 'pausar'], ['Setas e 1 a 9', 'jogador 2, no teclado numérico']].map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))))]),
-      el('h3', {}, 'Créditos dos sons'), el('p', { class: 'creditos' }, '“Oculus Audio Pack 01”, Oculus VR, LLC (CC BY), recortado e tratado. Earshot, de Leon Lin (MIT). Kenney, SFX Kit da Wyzowl e autores do OpenGameArt e do Freesound: qubodup, rubberduck, craigsmith, felix.blume, wilhellboy, BenjaminNelan, OwlishMedia, brunoboselli, tranzfusion, lolamadeus, utsuru, JappeHallunken e Pixel-boy (CC0).'));
+    const c = $('#aj-corpo'), y = c.scrollTop, cheio = (e) => e.style.setProperty('--v', e.value + '%'), corre = (nome, chave) => { const r = el('input', { type: 'range', min: 0, max: 100, value: opcoes[chave] * 100, 'aria-label': nome, oninput: (e) => { cheio(r); opcoes[chave] = e.target.value / 100; opcoes.mudo = false; J.salvaOpcoes(); }, onchange: () => som('toque') }); cheio(r); return el('div', { class: 'opcao' }, el('span', {}, nome), r); };
+    const paginas = {
+      som: ['Som', 'som', () => [corre('Música', 'musica'), corre('Efeitos', 'volume'), el('h3', {}, 'Créditos dos sons'), el('p', { class: 'creditos' }, '“Oculus Audio Pack 01”, Oculus VR, LLC (CC BY), recortado e tratado. Earshot, de Leon Lin (MIT). Kenney, SFX Kit da Wyzowl e autores do OpenGameArt e do Freesound: qubodup, rubberduck, craigsmith, felix.blume, wilhellboy, BenjaminNelan, OwlishMedia, brunoboselli, tranzfusion, lolamadeus, utsuru, JappeHallunken e Pixel-boy (CC0).')]],
+      imagem: ['Imagem', 'camera', () => [escolhe('Hora do dia', 'hora', Object.entries(HORAS).map(([k, h]) => [k, h.nome])), escolhe('Qualidade', 'leve', [[false, 'Completa'], [true, 'Leve']]), liga('Tremor da tela', 'tremor', 'tremor'), liga('Câmera lenta', 'lento', 'lento')]],
+      luta: ['Luta', 'soco', () => [escolhe('Visão da luta', 'visao', J.VISOES), escolhe('Visão com dois jogadores', 'visao2', J.VISOES), liga('Entrada dos lutadores', 'entrada', 'cena-entrada'), liga('Finalização', 'final', 'cena-final')]],
+      comandos: ['Comandos', 'controle', () => [...(J.toque() ? [escolhe('Botões na tela', 'botoes', [['p', 'Pequenos'], ['m', 'Médios'], ['g', 'Grandes']]), liga('Controles para canhoto', 'canhoto', 'canhoto'), ...(navigator.vibrate ? [liga('Vibrar nos golpes', 'vibra', 'vibra')] : [])] : []), ...doControle(), ...(J.toque() ? [] : [el('h3', {}, 'Teclado'), el('dl', { id: 'teclas' }, [['W A S D', 'mover'], ['J ou clique', 'soco'], ['K', 'chute'], ['I ou botão do meio', 'golpe forte (segure para carregar)'], ['L', 'habilidade'], ['U', 'agarrar'], ['Q ou botão direito', 'defesa'], ['Shift', 'esquiva'], ['Espaço', 'pular'], ['E', 'trocar de arma (Sombra)'], ['T', 'provocar'], ['P ou Esc', 'pausar'], ['Setas e 1 a 9', 'jogador 2, no teclado numérico']].map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))))])]],
+    };
+    $('#aj-guias').replaceChildren(...Object.entries(paginas).map(([k, [t, i]]) => abaDe(i, t, k === pagina, toca(() => { if (k !== pagina) { pagina = k; ouvindo = null; J.jogs.controles.escuta(null); c.scrollTop = 0; } ajustes(true); }))));
+    c.replaceChildren(...paginas[pagina][2]());
     c.scrollTop = y; if (era) $('#aj-fecha').focus({ preventScroll: true });
   }
   $('#aj-fecha').onclick = toca(() => ajustes(false)); $('#ajustes').addEventListener('pointerdown', (e) => { if (e.target.id === 'ajustes') ajustes(false); });
@@ -172,13 +179,13 @@ export function criarTelas(J) {
   /** Cartão com a foto do lutador usando aquilo. */
   function carta(rotulo, on, f, v, foco, extra) {
     const c = el('canvas', { width: 132, height: 132 }), [y, z, a] = foco, chave = eu() + z + '|' + a + JSON.stringify(v); const b = el('button', { class: 'carta', 'aria-pressed': on, onclick: toca(f) }, v ? c : el('i', { class: 'vazio' }, icone(extra || 'nada')), el('span', {}, rotulo));
-    if (v) { if (fotos.has(chave)) { c.getContext('2d').drawImage(fotos.get(chave), 0, 0); c.classList.add('ok'); } else fila.push({ c, v, chave, foco: { y, d: 6.7 * z, a } }); } return b;
+    if (v) { if (fotos.has(chave)) { c.getContext('2d').drawImage(fotos.get(chave), 0, 0); c.classList.add('ok'); } else fila.push({ c, v, chave, foco: { y, d: 6.7 * z, a, fundo: CORES[eu()][1] } }); } return b;
   }
   const com = (f) => { const v = copia(visual()); f(v); return v; }, limpa = (v) => { for (const s of ['aura']) v[s] = { op: null, cor: null }; return v; };
   function desenha(novo) {
     const id = eu(), n = nat(), v = visual(), cat = J.modelos[id].catalogo, a = $('#armario'), y = novo ? 0 : a.scrollTop, rola = $('#abas')?.scrollLeft || 0; fila = []; if (!PECAS().some(([k]) => k === aba)) aba = PECAS()[0][0]; // cada corpo e cada traje têm as suas peças
-    $('#grupos').replaceChildren(...[['conjuntos', 'Conjuntos'], ['pecas', 'Peças'], ['cores', 'Cores'], ['pintura', 'Pintura'], ['extras', 'Extras']].map(([g, t]) => el('button', { textContent: t, 'aria-pressed': g === grupo, onclick: toca(() => { grupo = g; olha(g === 'pecas' ? aba : null); desenha(true); }) })));
-    $('#desfazer').disabled = !historia.length; const corpo = [1.35, 1, 0.45], paleta = (k) => n.paletas[k] || (k === 'energia' ? ENERGIAS : n.paletas['']);
+    $('#grupos').replaceChildren(...[['conjuntos', 'Conjuntos', 'roupa'], ['pecas', 'Peças', 'peca'], ['cores', 'Cores', 'cor'], ['pintura', 'Pintura', 'pincel'], ['extras', 'Extras', 'aura']].map(([g, t, i]) => abaDe(i, t, g === grupo, toca(() => { grupo = g; olha(g === 'pecas' ? aba : null); desenha(true); }))));
+    pinta(document.body, id); $('#desfazer').disabled = !historia.length; const corpo = [1.35, 1, 0.45], paleta = (k) => n.paletas[k] || (k === 'energia' ? ENERGIAS : n.paletas['']);
     if (novo && grupo !== 'pecas') olha(null);
     if (grupo === 'conjuntos') {
       const c = cabides(); const tr = el('div', { class: 'seg', role: 'group', 'aria-label': 'Traje' }); trajes(tr, id, (x) => { historia = []; J.troca('eu', lembra(x)); som('abre'); desenha(true); }); enche(a, !tr.hidden && [el('h3', {}, 'Traje'), tr, el('h3', {}, 'Conjuntos')], el('div', { class: 'cartas' }, Object.entries(n.conjuntos).map(([nome, k]) => carta(nome, igual(k, v), () => muda(() => { J.visuais[id] = copia(k); }), limpa(copia(k)), corpo))),

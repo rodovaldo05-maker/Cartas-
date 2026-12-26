@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Jogo de combate 3D em terceira pessoa, com câmera de costas, para testar um personagem em blocos. Soco, chute, golpe forte, defesa, habilidade, agarrar, pulo e esquiva contra um adversário, ou treino livre. Estilo low poly com cel-shading, contornos a tinta, ruínas ao pôr do sol e HUD hexagonal, para toque ou teclado. Dez lutadores (e três trajes de luta) com passiva, ativa e estilo próprios, torre de dez andares, provas de combo e guarda-roupa com peças, pinturas e auras.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="menus.css">
 </head>
 <body class="menu">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -52,6 +53,11 @@
   <symbol id="i-katana" viewBox="0 0 64 64"><path fill="currentColor" d="M60 4C52 22 40 34 24 45L19 40C34 29 47 18 60 4Z"/><path stroke="currentColor" stroke-width="4.6" stroke-linecap="round" fill="none" d="M14 37 27 50M17 47 6 58"/><path fill="currentColor" d="M14 6C22 10 24 17 20 24 12 21 10 14 14 6ZM46 40C55 41 59 47 58 55 49 55 44 49 46 40ZM34 6C38 9 38 13 35 17 31 14 31 10 34 6Z"/></symbol>
   <symbol id="i-lanca" viewBox="0 0 64 64"><path fill="currentColor" d="M58 6 53 25 45 31 33 19 39 11Z"/><path fill="none" stroke="#1a1626" stroke-width="2.4" d="M54 10 42 22"/><path fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" d="M37 27 9 55"/><path fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" d="M27 17 34 20M47 37 44 30M31 13 26 9M51 33 55 38"/></symbol>
   <symbol id="i-nada" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" d="M32 7 54 19.500V44.500L32 57 10 44.500V19.500ZM17 47 47 17"/></symbol>
+  <symbol id="i-perfil" viewBox="0 0 64 64"><path fill="currentColor" d="M32 4 43 10V22L32 29 21 22V10ZM8 60 11 42 22 34H42L53 42 56 60Z"/></symbol>
+  <symbol id="i-peca" viewBox="0 0 64 64"><path fill="currentColor" d="M10 33 14 15 25 6H39L50 15 54 33V49L41 59V41L36 36H28L23 41V59L10 49Z"/><path d="M32 6V27M14 33H50" stroke="#1a1626" stroke-width="2.6" fill="none"/></symbol>
+  <symbol id="i-cor" viewBox="0 0 64 64"><path fill="currentColor" d="M32 3 47 25 53 40 46 54 32 61 18 54 11 40 17 25Z"/><path d="M20 40 24 50 32 54" stroke="#1a1626" stroke-width="3.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pincel" viewBox="0 0 64 64"><path fill="currentColor" d="M55 3 61 9 36 41 24 29ZM21 32 33 44 30 55 19 61 3 60 11 53 12 41Z"/></symbol>
+  <symbol id="i-aura" viewBox="0 0 64 64"><path fill="currentColor" d="M27 8 34 28 54 35 34 42 27 62 20 42 0 35 20 28ZM51 2 55 12 64 16 55 20 51 30 47 20 38 16 47 12Z"/></symbol>
 </defs></svg>
 <canvas id="jogo" aria-label="Arena 3D"></canvas>
 <div id="fita" aria-hidden="true"><i></i><b></b></div>
@@ -59,8 +65,8 @@
   <svg class="vida" viewBox="0 0 660 150" role="img" aria-label="Vida e energia do herói">
     <defs><clipPath id="cl"><path d="M75 17 125.2 46V104L75 133 24.8 104V46Z"/></clipPath><clipPath id="c1"><path d="M132 41H604L631 68H159Z"/></clipPath><clipPath id="c2"><path d="M152 91H446L428 108H134Z"/></clipPath></defs>
     <g class="risco"><path d="M98 9H160L171 20H109Z"/><path d="M176 16H234L238 20H180Z"/><path d="M106 124H172L163 133H97Z"/></g>
-    <path class="q" d="M121 33H609L652 76H164Z"/><g clip-path="url(#c1)"><rect class="barra at" id="at0" x="130" y="40" width="502" height="30"/><rect class="barra hp" id="hp0" x="130" y="40" width="502" height="30"/></g>
-    <path class="q" d="M146 84H463L433 115H115Z"/><g clip-path="url(#c2)"><rect class="barra en" id="en0" x="132" y="90" width="316" height="19"/></g><rect class="barra fi" id="fi0" x="114" y="119" width="316" height="4"/>
+    <path class="q" d="M121 33H609L652 76H164Z"/><g clip-path="url(#c1)"><rect class="barra at" id="at0" x="130" y="40" width="502" height="30"/><rect class="barra hp" id="hp0" x="130" y="40" width="502" height="30"/><path class="luz" d="M120 40H640V52H120Z"/></g>
+    <path class="q" d="M146 84H463L433 115H115Z"/><g clip-path="url(#c2)"><rect class="barra en" id="en0" x="132" y="90" width="316" height="19"/><path class="luz" d="M120 90H460V97H120Z"/></g><rect class="barra fi" id="fi0" x="114" y="119" width="316" height="4"/>
     <path class="q" d="M75 5 135.6 40V110L75 145 14.4 110V40Z"/><path class="q2" d="M75 17 125.2 46V104L75 133 24.8 104V46Z"/><g class="cara" id="cara0"></g>
   </svg>
   <span class="pts" id="pts0"></span><span id="ac0" class="acido n0" role="img" aria-label="Marcas de ácido em você"><svg viewBox="0 0 66 26" aria-hidden="true"><path d="M11 1 19 13 16 22 6 22 3 13Z"/><path d="M33 1 41 13 38 22 28 22 25 13Z"/><path d="M55 1 63 13 60 22 50 22 47 13Z"/></svg></span>
@@ -69,8 +75,8 @@
   <svg class="vida" id="vidab" viewBox="0 0 660 150" role="img" aria-label="Vida e energia do adversário">
     <defs><clipPath id="c1b"><path d="M132 41H604L631 68H159Z"/></clipPath><clipPath id="c2b"><path d="M152 91H446L428 108H134Z"/></clipPath></defs>
     <g class="risco"><path d="M98 9H160L171 20H109Z"/><path d="M176 16H234L238 20H180Z"/><path d="M106 124H172L163 133H97Z"/></g>
-    <path class="q" d="M121 33H609L652 76H164Z"/><g clip-path="url(#c1b)"><rect class="barra at" id="at1b" x="130" y="40" width="502" height="30"/><rect class="barra hp" id="hp1b" x="130" y="40" width="502" height="30"/></g>
-    <path class="q" d="M146 84H463L433 115H115Z"/><g clip-path="url(#c2b)"><rect class="barra en" id="en1b" x="132" y="90" width="316" height="19"/></g><rect class="barra fi" id="fi1b" x="114" y="119" width="316" height="4"/>
+    <path class="q" d="M121 33H609L652 76H164Z"/><g clip-path="url(#c1b)"><rect class="barra at" id="at1b" x="130" y="40" width="502" height="30"/><rect class="barra hp" id="hp1b" x="130" y="40" width="502" height="30"/><path class="luz" d="M120 40H640V52H120Z"/></g>
+    <path class="q" d="M146 84H463L433 115H115Z"/><g clip-path="url(#c2b)"><rect class="barra en" id="en1b" x="132" y="90" width="316" height="19"/><path class="luz" d="M120 90H460V97H120Z"/></g><rect class="barra fi" id="fi1b" x="114" y="119" width="316" height="4"/>
     <path class="q" d="M75 5 135.6 40V110L75 145 14.4 110V40Z"/><path class="q2" d="M75 17 125.2 46V104L75 133 24.8 104V46Z"/><g class="cara" id="cara1"></g>
   </svg>
   <span class="pts" id="pts2"></span><span id="ac1b" class="acido n0" role="img" aria-label="Marcas de ácido no adversário"><svg viewBox="0 0 66 26" aria-hidden="true"><path d="M11 1 19 13 16 22 6 22 3 13Z"/><path d="M33 1 41 13 38 22 28 22 25 13Z"/><path d="M55 1 63 13 60 22 50 22 47 13Z"/></svg></span>
@@ -105,16 +111,16 @@
 <div id="corte" aria-hidden="true"></div>
 <div id="pontos" aria-hidden="true"></div>
 <main id="menu" class="tela">
-  <header class="marca"><h1>Arena do Personagem</h1><p id="sub">Carregando…</p></header>
+  <header class="marca"><h1><b>Arena</b> <span>do Personagem</span></h1><p id="sub">Carregando…</p></header>
   <nav class="acoes" aria-label="Jogar">
     <button id="lutar" class="forte"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-soco"/></svg>Lutar</button>
     <button id="dupla-b"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-controle"/></svg>2 jogadores</button>
-    <button id="torre-b"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-torre"/></svg>Torre</button>
-    <button id="treino"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-alvo"/></svg>Treino</button>
+    <button id="torre-b"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-torre"/></svg>Torre<small id="q-torre"></small></button>
+    <button id="treino"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-alvo"/></svg>Treino<small id="q-treino"></small></button>
     <button id="visual"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-roupa"/></svg>Visual</button>
   </nav>
   <div class="palco"><span id="dica">Toque no lutador ou arraste para girar</span></div>
-  <section id="ficha" class="painel"><h2 id="nome"></h2><p id="apelido"></p><p id="tipo"></p><div class="seg" id="trajes" role="group" aria-label="Traje" hidden></div><div class="guias" id="guias"></div><div id="folha" class="rola"></div></section>
+  <section id="ficha" class="painel"><header class="placa"><div><h2 id="nome"></h2><p id="apelido"></p><p id="tipo"></p></div><svg class="emblema" viewBox="0 0 64 64" aria-hidden="true"><use id="emblema"/></svg><div class="seg" id="trajes" role="group" aria-label="Traje" hidden></div></header><div class="guias" id="guias"></div><div id="folha" class="rola"></div></section>
   <div id="elenco" class="elenco" role="group" aria-label="Escolha o seu lutador"></div>
 </main>
 <section id="vs" class="tela" aria-labelledby="vs-t">
@@ -143,7 +149,7 @@
 </section>
 <div id="cantos"><button id="mudo" aria-label="Som"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-som"/></svg></button><button id="ajustar" aria-label="Opções"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ajuste"/></svg></button></div>
 <section id="ajustes" role="dialog" aria-modal="true" aria-labelledby="aj-t" hidden>
-  <div class="painel"><header><h2 id="aj-t">Opções</h2><button id="aj-fecha" class="quadrado" aria-label="Fechar"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-fecha"/></svg></button></header><div class="rola" id="aj-corpo"></div></div>
+  <div class="painel"><header><h2 id="aj-t">Opções</h2><button id="aj-fecha" class="quadrado" aria-label="Fechar"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-fecha"/></svg></button></header><div class="guias" id="aj-guias"></div><div class="rola" id="aj-corpo"></div></div>
 </section>
 <script type="module" src="app.js"></script>
 </body>

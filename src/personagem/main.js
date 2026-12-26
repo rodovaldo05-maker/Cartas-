@@ -9,7 +9,8 @@ import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
 import { KITS, nomeDe, danoDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
 import { LADO, QUADROS, cabe, inteiro, trecho } from './quadros.js';
-import { PODER, perfilNoPlacar } from './perfil.js';
+import { PODER, CORES, perfilNoPlacar } from './perfil.js';
+import { criarFundo } from './fundo.js';
 import { criarAbertura } from './abertura.js';
 import { criarFinal } from './final.js';
 import { vesteBotoes } from './botoes.js';
@@ -367,8 +368,14 @@ const PALCOS = { menu: '#menu .palco', vs: '#vs .palco', torre: '#torre .palco',
 const ator = () => (estado === 'torre' ? rival : estado === 'resultado' ? vencedor : heroi), naTela = (p) => { p.project(camera); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight }; };
 const chaoPalco = (() => { // plataforma hexagonal rente ao chão, com a borda na cor de energia de quem está em cima
   const g = new T.Group(), m = (r0, r1, op, y) => { const o = new T.Mesh(new T.RingGeometry(r0, r1, 6, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, opacity: op, depthWrite: false, fog: false })); o.position.y = y; g.add(o); return o; }, placa = m(0, 1.34, 0.5, 0.012), borda = m(1.3, 1.38, 1, 0.016), fora = m(1.56, 1.59, 0.55, 0.014); placa.material.color.set('#1d1e3c'); cena.add(g);
-  return (t) => { const a = ator(); g.visible = (/menu|visual|torre/.test(estado) && !ensaio); if (!g.visible) return; g.position.set(a.p.x, 0, a.p.z); fora.rotation.y = t * 0.25; for (const o of [borda, fora]) o.material.color.set(a.b.visual.energia || '#6fe6ff'); };
+  return (t) => { const a = ator(); g.visible = (/menu|visual|torre/.test(estado) && !ensaio); if (!g.visible) return; g.position.set(a.p.x, 0, a.p.z); fora.rotation.y = t * 0.25; for (const o of [borda, fora]) o.material.color.set(estado === 'visual' ? a.b.visual.energia || PODER[a.id] : PODER[a.id]); };
 })();
+/** Atrás de cada lutador, nas telas de menu, a luz com as cores dele (fundo.js). Na tela do rival, uma para cada metade. */
+const fundos = [criarFundo(cena), criarFundo(cena)];
+function noFundo(dt) {
+  const duelo = estado === 'vs'; if (!(estado in PALCOS) || ensaio || mostra > 0.02) { fundos.forEach((c) => c.some()); return; }
+  const a = duelo ? heroi : ator(); fundos[0].mostra(a.p, camera, CORES[a.id], dt); if (duelo) fundos[1].mostra(rival.p, camera2, CORES[rival.id], dt); else fundos[1].some();
+}
 let toques = 0, tToque = 0;
 function tocaPalco(x, y) {
   const a = ator(), p = V(), topo = (a.b.osso('Head', p), naTela(p)), pe = naTela(a.p.clone()), h = pe.y - topo.y; if (Math.abs(x - pe.x) > h * 0.42 || y < topo.y - h * 0.2 || y > pe.y + h * 0.08) return;
@@ -459,7 +466,7 @@ function filmar(dt) {
 /** Desenha a cena: numa tela só ou, com a tela dividida, uma metade para cada câmera: lado a lado no celular deitado; em pé, o jogador 1 embaixo. A sombra é calculada uma vez. */
 function desenha() {
   const duelo = estado === 'vs'; if (!duelo && !dividida()) { render.render(cena, camera); return; } const W = innerWidth, H = innerHeight, m = Math.round(W / 2), n = Math.round(H / 2), auto = render.shadowMap.autoUpdate; render.setScissorTest(true);
-  (W < H && !duelo ? [[camera, 0, 0, W, n], [camera2, 0, n, W, H - n]] : [[camera, 0, 0, m, H], [camera2, m, 0, W - m, H]]).forEach(([c, ...q], i) => { render.setViewport(...q); render.setScissor(...q); render.shadowMap.autoUpdate = auto && !i; if (duelo) { heroi.b.raiz.visible = !i; rival.b.raiz.visible = !!i; } render.render(cena, c); }); if (duelo) heroi.b.raiz.visible = rival.b.raiz.visible = true; // na tela do rival, um não aparece na metade do outro
+  (W < H && !duelo ? [[camera, 0, 0, W, n], [camera2, 0, n, W, H - n]] : [[camera, 0, 0, m, H], [camera2, m, 0, W - m, H]]).forEach(([c, ...q], i) => { render.setViewport(...q); render.setScissor(...q); render.shadowMap.autoUpdate = auto && !i; if (duelo) { heroi.b.raiz.visible = fundos[0].grupo.visible = !i; rival.b.raiz.visible = fundos[1].grupo.visible = !!i; } render.render(cena, c); }); if (duelo) heroi.b.raiz.visible = rival.b.raiz.visible = true; // na tela do rival, um não aparece na metade do outro
   render.shadowMap.autoUpdate = auto; render.setScissorTest(false); render.setViewport(0, 0, W, H);
 }
 
@@ -527,7 +534,7 @@ let antes = performance.now(); const entre = V();
 function quadro(agora) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora; relogio += dt;
-  jogs.passo(dt); if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, estado === 'finaliza' ? final.foco() : /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : dupla || estado === 'vs' || visao() !== 'padrao' ? entre.copy(heroi.p).add(rival.p).multiplyScalar(0.5) : heroi.p, dupla || visao() !== 'padrao' ? heroi.p.distanceTo(rival.p) / 2 + 3 : 0); chaoPalco(relogio); hud(dt); trilha(); desenha();
+  jogs.passo(dt); if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, estado === 'finaliza' ? final.foco() : /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : dupla || estado === 'vs' || visao() !== 'padrao' ? entre.copy(heroi.p).add(rival.p).multiplyScalar(0.5) : heroi.p, dupla || visao() !== 'padrao' ? heroi.p.distanceTo(rival.p) / 2 + 3 : 0); chaoPalco(relogio); noFundo(dt); hud(dt); trilha(); desenha();
 }
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
@@ -558,7 +565,7 @@ heroi.aoTrocar = (i) => { icone(); telas.trocou(i); };
 heroi.aoAparar = () => { conta.aparos = (conta.aparos || 0) + 1; };
 heroi.semEnergia = () => { const e = $('.vida'); e.classList.remove('falta'); void e.offsetWidth; e.classList.add('falta'); };
 telas = criarTelas({
-  get heroi() { return heroi; }, get rival() { return rival; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, atualiza, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, fotografa, naTela, vetor: () => V(),
+  get heroi() { return heroi; }, get rival() { return rival; }, get vencedor() { return vencedor; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, atualiza, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, fotografa, naTela, vetor: () => V(),
   milhar, treino: treinoOp, ensaiando: () => !!ensaio, relogio: relogioDeDano, toque: () => corpo.classList.contains('toque'), salvaOpcoes: () => { grava('arena-personagem-opcoes', opcoes); aplicaOpcoes(); }, salvaRecordes: () => grava('arena-personagem-recordes', recordes),
   jogs, VISOES, get dupla() { return dupla; }, visao, poeVisao(v) { opcoes[dupla ? 'visao2' : 'visao'] = v; grava('arena-personagem-opcoes', opcoes); lado.corta(); modo(estado); if (/luta|pausa/.test(estado)) prendeEm(); },
   duelo: (dois = false) => { dupla = dois; if (dois) jogs.arruma(); modo('vs'); noDuelo(); }, arma: (i) => { if (!heroi.nat.posturas || heroi.postura === i) return false; heroi.assume(i); fx.troca(heroi.b, i); if (estado !== 'luta') heroi.b.fazer('pose'); icone(); return true; }, gesto: (k) => { heroi.b.fazer('gesto_' + k); som('provoca'); }, mostraAndar: (a) => { rival.vira(a.id, a.visual); noPalco(rival); rival.b.fazer(rival.b.acoes.gesto_vitoria ? 'gesto_vitoria' : 'gesto_propria'); },

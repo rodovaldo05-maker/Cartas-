@@ -287,7 +287,8 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **Botões de cada lutador:** chute, habilidade, defesa, soco, agarrar e esquiva são recortes das folhas de kit de cada um (a Sombra tem um kit por arma). Pulo, forte e a troca de arma, que não vieram nas folhas, e o Cerne inteiro usam os botões desenhados do jogo.
 - **Barra de energia:** tem a cor do poder do lutador (seiva, lava, ácido, aço, ouro, vapor, corte, pétalas, espírito, raio, fogo, sombra), nos dois lados do placar e em cima do rival.
 - **Enquadramento por lutador:** cada um dos treze tem câmera própria (altura, lente e distância) no início e na torre, na tela do rival, na luta de costas e na vitória. No início e na torre todos olham para a direita, como nas fotos; na tela do rival, os dois olham para o centro. O Bruto é visto do chão com lente aberta; o Imperial e o Lord, de baixo, com a arma inteira no quadro; o Laminar e a Sombra, com lente fechada; o Séptico e o Lobisomem, com a câmera inclinada. Na tela do rival, os dois aparecem em meio-corpo, cada um numa metade. Os valores ficam em `quadros.js`; a distância é calculada para caber no espaço livre da tela, deitada ou em pé. No guarda-roupa a câmera é neutra, para comparar as peças.
-- **Opções:** volume, hora do dia (pôr do sol, noite de lua, amanhecer), imagem leve, tamanho dos botões, controles para canhoto, vibração, tremor da tela e câmera lenta.
+- **Telas:** tudo segue a cor do poder de quem está escolhido. Atrás do lutador, a arena escurece e acende na cor dele; na escolha do rival, cada um tem a sua, e a torre, a pausa e o resultado mudam junto.
+- **Opções**, em quatro abas: Som (música e efeitos), Imagem (hora do dia, imagem leve, tremor da tela, câmera lenta), Luta (visões, entrada e finalização) e Comandos (tamanho dos botões, canhoto, vibração, controle e teclado).
 
 | Lutador | A entrada |
 |---|---|
@@ -395,7 +396,9 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/terno.js`, `tempo.js` | Don Cronos: o charuto que passa da boca para a mão, a aba do chapéu, a gravata e os braços de pistão; a fumaça em fitas, os fragmentos de âmbar, o mostrador e a fita que rebobina |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato; monta os programas de vídeo dos efeitos enquanto os lutadores entram e guarda um de cada, para nenhum golpe travar o jogo |
 | `src/personagem/main.js` | cena, comandos, rival, partida, torre, treino e câmera |
-| `src/personagem/telas.js`, `index.html`, `style.css` | telas, HUD e guarda-roupa |
+| `src/personagem/telas.js`, `index.html` | telas, HUD e guarda-roupa |
+| `src/personagem/menus.css`, `style.css` | desenho das telas; desenho do que aparece durante a luta |
+| `src/personagem/fundo.js` | luz atrás do lutador nas telas, nas cores de cada um |
 
 ### Modelo
 
@@ -429,7 +432,9 @@ Os materiais têm nome de zona (`principal`, `junta`, `brilho`…), então dá p
 
 O arquivo só traz a animação de guarda. Andar, correr, golpes, defesa, habilidade, arremesso, esquiva, dano, queda, levantada e vitória são calculados em `motor.js`, com as poses de `animacoes/`. `personagem-base.glb` é o arquivo original e fica porque fornece o esqueleto e essa animação.
 
-**Sons:** todos de uso livre, tirados de quatro pacotes do npm. O crédito também aparece no jogo, no fim de Opções.
+**Letras:** Saira (textos) e Barlow Condensed (títulos), as duas com licença SIL Open Font License.
+
+**Sons:** todos de uso livre, tirados de quatro pacotes do npm. O crédito também aparece no jogo, em Opções, na aba Som.
 
 | Pacote | Licença | De quem |
 |---|---|---|
