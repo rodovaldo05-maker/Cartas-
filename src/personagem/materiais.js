@@ -109,18 +109,19 @@ const PELO = {
     outgoingLight=mix(outgoingLight,mix(uEnergia*vec3(.32,.3,.46),mix(uEnergia,vec3(1.,.16,.9),.36)*.94,smoothstep(.6,.98,vMix.x))*(.86+.2*topo),mMar);
     outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.72+.36*smoothstep(-.2,.8,esp))+vec3(.3)*smoothstep(.9,.93,esp),mAce);`,
 };
-/** Vanguarda Imperial. A mistura do vértice é [força, relevo, tom, matéria]. Matéria: 0 placa (cor da peça), 0,1 ouro na cor da peça, 0,2 ouro do corpo, 0,33 pele à mostra, 0,4 couro do corpo, 0,5 couro na cor da peça, 0,6 pano na cor da peça, 0,7 pano do corpo, 0,8 prata, 1 aceso.
+/** Vanguarda Imperial. A mistura do vértice é [força, relevo, tom, matéria]. Matéria: 0 placa (cor da peça), 0,1 ouro na cor da peça, 0,2 ouro do corpo, 0,33 pele à mostra, 0,4 couro do corpo, 0,5 couro na cor da peça, 0,6 pano na cor da peça, 0,7 pano do corpo, 0,8 prata, 0,86 pedra verde, 0,93 olho aceso (laranja que vira a cor da energia conforme `uPressao`), 1 aceso.
  *  Força: no pano e na prata, o quanto escurece; no aceso, o quanto brilha (e o tom acima de 0,5 esquenta o miolo). Relevo: detalhe miúdo, com contorno mais fino (boneco.js). Metal ganha brilho em degraus; couro, pele e pano são foscos.
  *  Corpo com `aco` (Punho do Trovão Negro): as molduras brilham frias, e o aceso parte de um azul fundo e sobe com as cargas (`uPressao`). */
 const IMPERIO = {
   frag: 'uniform vec3 uPano,uCarne;uniform float uPressao;',
-  base: `float mt=vMix.w,mOu=step(.05,mt)*step(mt,.3),mPa=step(.55,mt)*step(mt,.75),mAc=step(.9,mt),eJunta=max(step(.3,mt)*step(mt,.55),mPa);
-    if(mt>.05&&mt<.09)diffuseColor.rgb=vec3(.44,.235,.065);else if(mt>.15&&mt<.3)diffuseColor.rgb=uRosto;else if(mt>.3&&mt<.36)diffuseColor.rgb=uCarne;else if(mt>.35&&mt<.45)diffuseColor.rgb=uJunta;else if(mt>.65&&mt<.75)diffuseColor.rgb=uPano;else if(mt>.75&&mt<.9)diffuseColor.rgb=mix(vec3(.4,.41,.44),vec3(.03,.034,.04),vMix.x);
+  base: `float mt=vMix.w,mOu=step(.05,mt)*step(mt,.3),mPa=step(.55,mt)*step(mt,.75),mGe=step(.83,mt)*step(mt,.9),mAc=step(.9,mt),eJunta=max(step(.3,mt)*step(mt,.55),mPa);
+    if(mt>.05&&mt<.09)diffuseColor.rgb=vec3(.44,.235,.065);else if(mt>.15&&mt<.3)diffuseColor.rgb=uRosto;else if(mt>.3&&mt<.36)diffuseColor.rgb=uCarne;else if(mt>.35&&mt<.45)diffuseColor.rgb=uJunta;else if(mt>.65&&mt<.75)diffuseColor.rgb=uPano;else if(mt>.75&&mt<.83)diffuseColor.rgb=mix(vec3(.4,.41,.44),vec3(.03,.034,.04),vMix.x);else if(mt>.83&&mt<.9)diffuseColor.rgb=vec3(.008,.13,.052);
     diffuseColor.rgb=mix(diffuseColor.rgb,BREU,smoothstep(.04,.96,vMix.x)*mPa);diffuseColor.rgb*=vMix.z<.5?mix(.14,1.,vMix.z*2.):mix(1.,1.75,vMix.z*2.-1.);`,
   luz: `vec3 nW=inverseTransformDirection(normal,viewMatrix);float plano=smoothstep(.12,1.02,.33+.38*normal.z+.62*nW.y-.14*normal.x),metal=1.-eJunta;outgoingLight*=mix(BAIXO,CIMA,plano);
     float quina=smoothstep(.9,1.,li),esp=dot(normal,normalize(vec3(-.28,.4,.87)));outgoingLight=mix(outgoingLight*(1.-.26*quina*(1.-plano)),outgoingLight*1.45+.05,quina*smoothstep(.45,.9,plano)*mix(.12,.3+.5*mOu,metal));
     outgoingLight*=mix(1.,mix(.7,1.08,smoothstep(-.1,.95,esp)),metal);outgoingLight+=diffuseColor.rgb*(.26*smoothstep(.78,.85,esp)+.46*smoothstep(.945,.965,esp))*metal*mix(vec3(1.),vec3(1.2,1.04,.76),mOu*OURO);
-    outgoingLight=mix(outgoingLight,ACESO*(.86+.2*topo)+vec3(.5,.62,.3)*smoothstep(.5,.95,vMix.z),mAc);`,
+    outgoingLight+=vec3(.1,.5,.26)*(.2*smoothstep(.6,.72,esp)+1.2*smoothstep(.94,.955,esp))*mGe;
+    outgoingLight=mix(outgoingLight,(mt<.96?mix(vec3(1.25,.2,.015)*(.7+.6*vMix.z)+vec3(0.,.5,.06)*max(0.,vMix.z-.5),uEnergia*1.25+.1,smoothstep(.04,.6,uPressao)):ACESO)*(.86+.2*topo)+(mt<.96?vec3(0.):vec3(.5,.62,.3)*smoothstep(.5,.95,vMix.z)),mAc);`,
 };
 /** Matéria do Don Cronos: metal grafite, cobre, pedra e pano marmoreados, borracha, camisa, terno, fita, couro e luz. A mistura é [força, relevo, tom, matéria]: 0 metal na cor da peça, .1 cobre (uRosto), .2 pedra, .3 cabos (uJunta), .4 camisa (uCarne), .5 pano na cor da peça,
  *  .6 pano marmoreado na cor da peça, .7 pano do terno (uPano), .8 fita clara (sai da camisa), .9 couro do sapato, 1 aceso. Força: na pedra e no pano marmoreado, quanto dos veios aparece; no pano liso, quanto escurece; no aceso, quanto brilha. */

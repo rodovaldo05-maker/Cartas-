@@ -1,12 +1,12 @@
-// Ferramentas de armadura: chapas com moldura, frisos, cravos, mechas e fitas que acompanham o corpo. Usado por corpo-imperial.mjs, corpo-lord.mjs, corpo-trovao.mjs e corpo-sombra.mjs.
+// Ferramentas de armadura: chapas com moldura, frisos, cravos, mechas e fitas que acompanham o corpo. Usado por corpo-imperial.mjs, corpo-lord.mjs, corpo-trovao.mjs, corpo-sombra.mjs e corpo-anubis.mjs.
 // Os pontos são os da folha de cada um, [d, y, p]; `medida` diz como levá-los para metros.
 import * as T from 'three';
 import { V } from './kit-blocos.mjs';
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 
 // ---------- matérias: a mistura de cada ponto é [força, relevo, tom (0,5 = neutro), matéria] ----------
-// matéria: 0 placa (cor da peça), 0,07 ouro de verdade (não muda com as cores), 0,1 ouro na cor da peça, 0,2 ouro do corpo, 0,33 pele à mostra, 0,4 couro do corpo, 0,5 couro na cor da peça, 0,6 pano na cor da peça, 0,7 pano da capa, 0,8 prata, 1 aceso. força: no pano e na prata, o quanto escurece; no aceso, o quanto brilha. relevo: 1 = detalhe miúdo, com contorno fino.
-export const PLACA = (t = 0.5) => [0, 0, t, 0], OURO = (t = 0.5) => [0, 0, t, 0.2], OUROP = (t = 0.5) => [0, 0, t, 0.1], COURO = (t = 0.5) => [0, 0, t, 0.4], COUROP = (t = 0.5) => [0, 0, t, 0.5], PANO = (t = 0.5, k = 0) => [k, 0, t, 0.6], PANOC = (t = 0.5, k = 0) => [k, 0, t, 0.7], PRATA = (t = 0.5) => [0, 0, t, 0.8], PELE = (t = 0.5) => [0, 0, t, 0.33], OUROF = (t = 0.5) => [0, 0, t, 0.07], ACESO = (k = 0.5) => [k, 0, 0.5, 1], fino = (m) => [m[0], 1, m[2], m[3]];
+// matéria: 0 placa (cor da peça), 0,07 ouro de verdade (não muda com as cores), 0,1 ouro na cor da peça, 0,2 ouro do corpo, 0,33 pele à mostra, 0,4 couro do corpo, 0,5 couro na cor da peça, 0,6 pano na cor da peça, 0,7 pano da capa, 0,8 prata, 0,86 pedra verde, 0,93 olho aceso (laranja que vira a cor da energia com a pressão), 1 aceso. força: no pano e na prata, o quanto escurece; no aceso, o quanto brilha. relevo: 1 = detalhe miúdo, com contorno fino.
+export const PLACA = (t = 0.5) => [0, 0, t, 0], OURO = (t = 0.5) => [0, 0, t, 0.2], OUROP = (t = 0.5) => [0, 0, t, 0.1], COURO = (t = 0.5) => [0, 0, t, 0.4], COUROP = (t = 0.5) => [0, 0, t, 0.5], PANO = (t = 0.5, k = 0) => [k, 0, t, 0.6], PANOC = (t = 0.5, k = 0) => [k, 0, t, 0.7], PRATA = (t = 0.5) => [0, 0, t, 0.8], PELE = (t = 0.5) => [0, 0, t, 0.33], OUROF = (t = 0.5) => [0, 0, t, 0.07], GEMA = (t = 0.5) => [0, 1, t, 0.86], OLHO = (t = 0.5) => [0, 1, t, 0.93], ACESO = (k = 0.5) => [k, 0, 0.5, 1], fino = (m) => [m[0], 1, m[2], m[3]];
 
 /** `kit`: o que criarKit devolve. `medida`: { ESC, PERFIL, dx, fy, pz } da folha. */
 export function criarArmadura({ estado, OITO, unico, loft, volume, placa, moldura, malha, pousa }, { ESC, PERFIL, dx, fy, pz }) {
