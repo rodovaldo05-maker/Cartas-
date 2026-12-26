@@ -1,4 +1,4 @@
-// Como cada lutador se defende. Quem usa magia ergue um escudo feito da matéria dele: o Cerne tece raízes, o Séptico sopra uma bolha de ácido, o Guerreiro das Sombras puxa o próprio manto para a frente, o Guerreiro das Chamas gira um redemoinho de fogo e cinzas.
+// Como cada lutador se defende. Quem usa magia ergue um escudo feito da matéria dele: o Cerne tece raízes, o Séptico sopra uma bolha de ácido, o Guerreiro das Sombras puxa o próprio manto para a frente, o Guerreiro das Chamas gira um redemoinho de fogo e cinzas, o Anúbis põe a areia para rodar em volta do bastão.
 // Quem luta corpo a corpo recebe a pancada no próprio corpo (pedra, latão, braceletes) ou na arma (escudo, lâminas, haste da lança): aí o efeito nasce onde o golpe bate.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -221,6 +221,13 @@ export function criarDefesas(fx, COR) {
       bate(P, dir, d, forte) { const [a, e] = pontas(), c = meio(dir), f = fora(dir); fx.risco(a, e, forte ? COR.claro : COR.forte, 0.18); fx.anel(c, COR.golpe, 0.16, forte ? 1 : 0.75, 0.26); fx.centelhas(c, forte ? 22 : 13, ['#fff3d2', COR.forte, COR.golpe, '#ffffff'], { f: 8.5, t: 0.12, dir: f, d: 0.38, g: 9, alonga: 1.5, raio: 0.15 }); },
       apara(P, dir) { const [a, e] = pontas(); fx.risco(a, e, '#ffffff', 0.3); fx.centelhas(meio(dir), 22, ['#ffffff', COR.forte, COR.claro], { f: 10.5, t: 0.13, dir: fora(dir), d: 0.42, g: 6, alonga: 2.2 }); },
       quebra(P, dir) { const c = meio(dir); fx.centelhas(c, 28, ['#fff3d2', COR.forte, COR.golpe], { f: 9, t: 0.16, dir, d: 0.6, g: 10, firme: 0.3 }); fx.anel(c, COR.forte, 0.3, 1.6, 0.4); },
+    }; },
+    /** Anúbis: o bastão de pé diante do corpo, seguro pelas duas mãos, e a areia fina que gira em volta dele. */
+    maat: (b) => { const roda = fx.orbitaDeAreia(), meio = (v) => { b.osso('LeftHand', p); b.osso('RightHand', q); return v.copy(p).lerp(q, 0.5); }, x = V(), linha = () => { const a = V(), c = V(); b.haste(a, c); return [a, c]; }, liga = arma(() => { const [a, c] = linha(); fx.risco(a, c, '#2fe0d0', 0.24); fx.graos(b.raiz.position.clone().setY(0.1), 12, { f: 2.4, cima: 1.2 }); }); return {
+      passo(on, dt) { liga(on, dt); roda.passo(on, dt, meio, frente(b)); },
+      bate(P, dir, d, forte) { const c = meio(x).clone().addScaledVector(dir, -0.2), f = fora(dir), [a, e] = linha(); roda.bate(); fx.risco(a, e, forte ? '#eafffb' : '#2fe0d0', 0.18); fx.graos(c, forte ? 26 : 16, { f: 4.6, dir: f, cima: 0.5, d: 0.5 }); fx.anel(c, '#2fe0d0', 0.2, forte ? 1.1 : 0.8, 0.28); fx.centelhas(c, forte ? 10 : 6, ['#fff3d2', '#f4d58a', '#2fe0d0'], { f: 7.5, t: 0.11, dir: f, d: 0.34, g: 8, alonga: 1.5, raio: 0.12 }); },
+      apara(P, dir) { const c = meio(x).clone(), [a, e] = linha(); roda.bate(); fx.risco(a, e, '#ffffff', 0.3); fx.graos(c, 34, { f: 7, dir: fora(dir), cima: 0.4, d: 0.6 }); fx.poDeAreia(c, fora(dir), 10, { f: 4, r: 0.08, d: 0.38, atrito: 3.6 }); fx.placa(c, fora(dir).setY(0).normalize(), '#2fe0d0', 0.3, 1.1, 0.3); },
+      quebra(P, dir) { const c = meio(x).clone(); fx.graos(c, 44, { f: 6, cima: 0.8, raio: 0.5, d: 0.8 }); fx.poDeAreia(c, dir, 14, { f: 3.2, r: 0.11, d: 0.5 }); fx.anel(c, '#2fe0d0', 0.3, 1.7, 0.4); },
     }; },
   };
   return (b, tipo) => TIPOS[tipo](b);

@@ -41,6 +41,12 @@ export const lanca = (c, t, k) => {
   soma(c, k, { qz: 0.036 * b + 0.05 * j, qy: -0.01 * Math.abs(b) - 0.016 * j, ti: 1.2 * b + 2 * j, tg: 2 * b + 7 * j, Dp: 5 * Math.max(0, b) + 14 * j, Ls: 1.2 * o, Rs: 1.4 * a, hi: -0.8 * b });
   if (c[I.lR] > 0.5) soma(c, k, { la: (1 - j) * 6 * a, le: (1 - j) * 5.2 * o, lp: 0.055 * b + 0.26 * j, Lel: 1.6 * o, Laz: 1.4 * a });
 };
+/** Tahtib: de pé, o peso quase não muda de pé; quem se mexe é o bastão, que desenha um oito lento diante do corpo. Finta: a ponta sobe até a altura dos olhos do rival e volta a dormir. */
+export const tahtib = (c, t, k) => {
+  const f = t * 0.52, b = sen(f), o = sen(f * 2), a = cos(f), j = finta(t, 5.6, 0.7, 1.7, 0.42);
+  soma(c, k, { qx: 0.014 * b, qz: 0.018 * a + 0.03 * j, qy: -0.006 * Math.abs(b), ti: 0.8 * b, tg: 2.4 * b + 4 * j, Dp: 3 * Math.max(0, a), Ls: 0.8 * o, Rs: 1 * a, hg: -1.6 * b, hi: -2 * j });
+  if (c[I.lR] > 0.5) soma(c, k, { la: 9 * b, le: 4.5 * o + 30 * j, lp: 0.03 * a + 0.12 * j, Lel: 1.6 * o + 10 * j, Laz: 2.4 * b });
+};
 /** Krav Magá: peso à frente, passo miúdo no lugar, mãos abertas ajustando a distância. Quem anda aos trancos trava em cada ajuste (`seco`). Finta: a mão da frente que vai aos olhos. */
 export const krav = (seco = 1.4) => (c, t, k) => {
   const f = t * 1.3, b = vaivem(f * 0.5, seco), o = Math.abs(Math.sin(f * Math.PI)), q = vaivem(f * 0.25 + 0.1, seco * 1.6), j = finta(t, 4.1, 0.34, 2.3, 0.36);

@@ -46,7 +46,7 @@ const MESA = { grave: [0.5, 0, 0.16], taiko: [0.52, -0.16, 0.2], couro: [0.44, 0
 const FRASE = { arco: [0.05, 0.16, 1700], coro: [0.35, 0.7, 0], metais: [0.045, 0.16, 2400], flauta: [0.07, 0.16, 0], cana: [0.05, 0.14, 0], guitarra: [0.006, 0.05, 2900] };
 
 // ---------- temas ----------
-const EOLIO = [0, 2, 3, 5, 7, 8, 10], DORICO = [0, 2, 3, 5, 7, 9, 10], FRIGIO = [0, 1, 3, 5, 7, 8, 10], MIXO = [0, 2, 4, 5, 7, 9, 10], HARMONICO = [0, 2, 3, 5, 7, 8, 11], HIRA = [0, 2, 3, 7, 8], MIYAKO = [0, 1, 5, 7, 8];
+const EOLIO = [0, 2, 3, 5, 7, 8, 10], DORICO = [0, 2, 3, 5, 7, 9, 10], FRIGIO = [0, 1, 3, 5, 7, 8, 10], MIXO = [0, 2, 4, 5, 7, 9, 10], HARMONICO = [0, 2, 3, 5, 7, 8, 11], HIJAZ = [0, 1, 4, 5, 7, 8, 10], HIRA = [0, 2, 3, 7, 8], MIYAKO = [0, 1, 5, 7, 8];
 // `bate`: X forte, x médio, o fraco. `gira` e `baixo`: graus da escala contados do acorde do compasso (`-` segura a nota). `canto`: grau/duração em passos. `aperta`: percussão que entra quando a luta esquenta.
 const TEMAS = {
   menu: { bpm: 82, raiz: 50, escala: DORICO, acordes: [1, 1, 7, 4, 1, 3, 7, 1], bate: { grave: 'X.........x.....', aro: '......o.......o.' }, gira: ['alaude', '1 . 5 . 8 . 9 . 10 . 9 . 8 . 5 .'], baixo: ['baixo', '1 - - - - - - - . . 5 - 1 - - -'], cama: 'coro',
@@ -72,6 +72,9 @@ const TEMAS = {
     canto: ['flauta', 0, '6/6 7/2 6/8 5/4 4/8 _/4 3/4 4/2 5/2 4/4 3/4 2/4 1/8 _/4 8/6 9/2 8/4 7/4 6/12 _/4 5/2 6/2 5/4 4/4 3/4 4/4 6/8 _/4'] },
   lobisomem: { ganho: 0.88, bpm: 122, comp: 12, raiz: 45, escala: EOLIO, acordes: [1, 7, 4, 1, 1, 7, 6, 1], bate: { grave: 'X..x.xX..x.x', couro: '..x..o..xo.x', chocalho: 'x.xx.xx.xx.x' }, aperta: { taiko: 'X.xX.xX.xXxx' }, gira: ['alaude', '1 . 1 5 . 1 7 . 5 1 . 3'], baixo: ['baixo', '1 - - - - 1 1 - - 1 - 5'], cama: 'coro',
     canto: ['cana', 12, '1/3 3/3 5/6 7/6 5/3 4/3 4/3 3/3 4/3 6/3 5/9 _/3 8/3 7/3 8/3 10/3 9/3 7/9 6/3 5/3 4/3 3/3 1/9 _/3'] },
+  // cortejo no deserto: a escala que o ouvido chama de Egito (segunda abaixada, terça alta), cana sobre taiko lento e o gongo marcando a sentença
+  anubis: { ganho: 1, bpm: 92, raiz: 50, escala: HIJAZ, acordes: [1, 1, 2, 1, 4, 1, 7, 1], bate: { grave: 'X.....x.X...x...', couro: '...x..x....x..xo', aro: 'o...o...o...o.x.' }, aperta: { taiko: 'X..x..x.X..x..xx', chocalho: 'x.xxx.xxx.xxx.xx' }, gira: ['alaude', '1 . 5 . 4 5 . 8 . 5 . 3 2 . 1 .'], baixo: ['baixo', '1 - - - . . 1 - 1 - - . 2 - 1 -'], cama: 'coro', marca: 'gongo',
+    canto: ['cana', 12, '1/6 2/2 3/8 4/4 3/2 2/2 1/8 _/4 5/6 6/2 5/4 4/4 3/12 _/4 8/4 7/2 6/2 5/8 6/4 5/4 4/2 3/2 2/4 3/8 2/4 1/12 _/4'] },
   trovao: { ganho: 0.84, bpm: 132, raiz: 52, escala: EOLIO, acordes: [1, 1, 6, 7, 1, 3, 6, 5], bate: { grave: 'X..X..X.X..X..X.', couro: '....X.......X..o', chocalho: 'x.x.x.x.x.x.x.x.' }, aperta: { taiko: '..x..x.xx..x.xxx', metal: 'x...x...x...x...' }, gira: ['guitarra', '1 1 . 1 1 . 3 - 1 1 . 1 4 - 3 -', -12], baixo: ['baixo', '1 1 . 1 1 . 1 - 1 1 . 1 1 - 1 -'], cama: null,
     canto: ['metais', 0, '5/8 8/4 7/4 5/12 4/2 3/2 3/4 6/4 8/4 10/4 9/12 _/4 8/8 10/4 9/4 7/12 9/2 10/2 10/4 8/4 6/4 8/4 9/8 5/8'] },
   // forja em marcha: bigorna no contratempo, guitarra em galope e metais que sobem como o calor

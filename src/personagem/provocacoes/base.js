@@ -70,12 +70,12 @@ export function cel(u, { cresce = false, dupla = false } = {}) {
       outgoingLight=mix(outgoingLight,uTom,uTinge);outgoingLight=mix(outgoingLight,diffuseColor.rgb,vAceso);outgoingLight=mix(outgoingLight,uLume*1.35+.12,rFio);\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'cel' + cresce; return m;
 }
-/** Contorno a tinta da mesma peça. */
+/** Contorno a tinta da mesma peça. Some antes dela: senão o avesso preto aparece pelos buracos. */
 export function contorno(u, larg = 0.025, { cresce = false, cor = '#0b0912' } = {}) {
   const m = new T.MeshBasicMaterial({ color: cor, side: T.BackSide, fog: false }), l = larg.toFixed(4);
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${NOS}attribute vec3 suave;${cresce ? 'attribute float idade;attribute vec3 eixo;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${cresce ? BROTA + `transformed+=suave*${l}*step(.02,viva);` : `transformed+=suave*${l};`}`).replace('#include <project_vertex>', '#include <project_vertex>' + ONDE);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + NOS).replace('#include <opaque_fragment>', SOME + 'outgoingLight=mix(outgoingLight,uLume,rFio);\n#include <opaque_fragment>'); };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + NOS).replace('#include <opaque_fragment>', SOME.replaceAll('uSome*1.02', 'min(1.02,uSome*1.8)') + 'outgoingLight=mix(outgoingLight,uLume,rFio);\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 'contorno' + cresce + l; return m;
 }
 

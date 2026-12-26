@@ -155,7 +155,7 @@ export class Boneco {
     this.fio = modelo.fio && Object.fromEntries(['Left', 'Right'].map((l) => { const o = this.corpo.getObjectByName(l + 'Lamina'), m = o.matrixWorld.clone().invert(); return [l, { o, p: modelo.fio[l].map((k) => new T.Vector3(...k).applyMatrix4(m)) }]; })); // o fio de cada lâmina: base, meio e ponta
     this.canos = ['Left', 'Right'].map((l) => this.corpo.getObjectByName(l + 'Cano')).filter(Boolean).map((o, i) => ({ l: i ? -1 : 1, ...solto(o.name) })); this.tombo = 0; // escapamentos: inclinam para trás no impulso
     this.bocas = modelo.bocas && modelo.bocas.canos.map(([x, y, z, a, b, c], i) => { const o = this.canos[i]?.o || this.ossos[modelo.bocas.osso].o, m = o.matrixWorld.clone().invert(); return { o, p: new T.Vector3(x, y, z).applyMatrix4(m), d: new T.Vector3(a, b, c).transformDirection(m) }; }); // por onde sai o vapor
-    this.abreBoca = 0; this.ourica = 0; this.furia = 0; this.voz = 0; this.vozA = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); else this.mandibula = solto('Mandibula'); if (modelo.magma) this.magma = this.criaMagma(); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa(); if (modelo.charuto) this.terno = new Terno(this, modelo.charuto);
+    this.abreBoca = 0; this.ourica = 0; this.furia = 0; this.voz = 0; this.vozA = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); else this.mandibula = solto('Mandibula'); if (this.corpo.getObjectByName('LeftAba')) this.chacal = this.criaChacal(); if (modelo.magma) this.magma = this.criaMagma(); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa(); if (modelo.charuto) this.terno = new Terno(this, modelo.charuto);
     this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0; this.andaP = 0; this.curva = 0; this.arranca = 0; this.trocou = 0; this.volta = 0; this.cambota = 0;
     this.acao = null; this.tAcao = 0; this.ritmo = 1; this.luta = 0; this.pesoLuta = 0;
     this.vestir(visual);
@@ -358,12 +358,12 @@ export class Boneco {
     s.raiz.updateMatrixWorld(true);
     if (s.pesoFolha > 0.99) { let baixo = Infinity; for (const p of s.solas) baixo = Math.min(baixo, v.setFromMatrixPosition(p.o.matrixWorld).y - s.raiz.position.y - p.y); s.yFolha = (s.yFolha || 0) - baixo; s.corpo.position.y -= baixo; s.raiz.updateMatrixWorld(true); }
 
-    if (sk.lanca?.bainha) s.vivaBainha(dt); if (s.voz > 0) { s.voz -= dt; s.abreBoca = Math.max(s.abreBoca, s.vozA); } if (s.lobo) s.vivaLobo(dt, ativa); if (s.mandibula) s.vivaBoca(dt, ativa); if (s.magma) s.vivaMagma(dt, ativa, e); if (s.capa) s.vivaCapa(dt); s.terno?.vive(dt, vez[1] === 'charuto');
+    if (sk.lanca?.bainha) s.vivaBainha(dt); if (s.voz > 0) { s.voz -= dt; s.abreBoca = Math.max(s.abreBoca, s.vozA); } if (s.lobo) s.vivaLobo(dt, ativa); if (s.mandibula) s.vivaBoca(dt, ativa); if (s.chacal) s.vivaChacal(dt, ativa); if (s.magma) s.vivaMagma(dt, ativa, e); if (s.capa) s.vivaCapa(dt); s.terno?.vive(dt, vez[1] === 'charuto');
     this.quadroPernas = null; for (const e of s.vivos) if (e.peca.mostra) e.f(e.o, s.t, s, dt, e); // enfeites que balançam, giram e flutuam; por último, porque os da cintura precisam saber onde as coxas pararam
 
     // clarão ao levar dano; as fendas pulsam e acendem com a carga
     s.brilho = Math.max(0, s.brilho - dt * 9); s.carga = Math.max(0, s.carga - dt * 2.2);
-    const clarao = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = s.cor.aco ? forca * s.cor.pressao.value : forca; if ((s.cor.aco || s.magma) && !s.agulha) s.cor.pressao.value += (Math.min(1, s.pressao / 3) - s.cor.pressao.value) * Math.min(1, dt * 8);
+    const clarao = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = s.cor.aco ? forca * s.cor.pressao.value : forca; if ((s.cor.aco || s.magma || s.chacal) && !s.agulha) s.cor.pressao.value += (Math.min(1, s.pressao / 3) - s.cor.pressao.value) * Math.min(1, dt * 8);
     s.cor.aceso.value += (s.armadura - s.cor.aceso.value) * Math.min(1, dt * 14);
     if (s.miolo) s.miolo.mat.color.copy(s.miolo.base).lerp(CLARO, (s.modelo.pose ? 0.12 : 0.45) + Math.min(0.45, s.carga * 0.45)).multiplyScalar(s.cor.aco ? 0.03 + 0.97 * s.cor.pressao.value : 1);
     if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(clarao).multiplyScalar(s.brilho * 0.2); }
@@ -424,6 +424,23 @@ export class Boneco {
     const w = 2.1 + 1.6 * s.pesoLuta + 5 * corre, amp = (0.035 + 0.02 * s.pesoLuta + 0.03 * s.furia) * (1 - 0.65 * menu); s.faseCauda = (s.faseCauda || 0) + h * w; const f = s.faseCauda, ergue = 0.05 * corre + (bate ? 0.05 : 0) + 0.04 * s.furia - 0.07 * dor, alto = 0.02 * s.pesoLuta * (1 - dor) * (1 - menu) * (1 - 0.6 * corre); // na luta ela se ergue atrás dele, de ponta para cima
     L.cauda.passo(h, (i, v) => { v.x += Math.sin(f - i * 1.15) * amp * i; v.y += Math.sin(f * 2 - i * 0.9) * amp * 0.22 * i + ergue * i + alto * i * (6 + i); }, menu);
     L.corrente.passo(h, null, menu);
+  }
+
+  /** Ossos do Anúbis que se mexem sozinhos: orelhas em pé que viram para escutar, brincos pendurados, as abas do nemes sobre o peito e a nuca do pano. */
+  criaChacal() {
+    const no = (n) => this.corpo.getObjectByName(n), gira = (n) => { const o = no(n), w = o.getWorldQuaternion(new T.Quaternion()).invert(); return { o, aberto: o.quaternion.clone(), x: new T.Vector3(1, 0, 0).applyQuaternion(w), y: new T.Vector3(0, 1, 0).applyQuaternion(w), z: new T.Vector3(0, 0, 1).applyQuaternion(w), a: 0, v: 0, b: 0, u: 0 }; }, par = (n) => [['Left' + n, 1], ['Right' + n, -1]].map(([m, s]) => ({ ...gira(m), s, tique: 0, quando: 1.5 + Math.random() * 4 }));
+    return { orelhas: par('Orelha'), brincos: par('Brinco'), abas: par('Aba'), nuca: gira('Nuca'), ant: null, vc: new T.Vector3(), ac: new T.Vector3() };
+  }
+  vivaChacal(dt, ativa) {
+    const C = this.chacal, s = this, h = Math.min(dt, 0.033), corre = s.corre || 0, folha = s.pesoFolha || 0, dor = /^(dano|tombo|voo|queda|atordoado|preso|carregado)/.test(s.nomeAcao || '') && !s.saindo ? 1 : 0; if (!h) return;
+    // as orelhas são o que há de fera nele: quietas, em pé; uma vira de vez em quando. Só deitam na dor e um pouco no golpe
+    const deita = Math.max(10 * corre, ativa?.cronometrado ? 9 : 0, 34 * dor, (s.pesoAr || 0) * 12) * (1 - folha);
+    for (const e of C.orelhas) { e.quando -= h; if (e.quando <= 0) { e.quando = 2 + Math.random() * 4.6; e.tique = 1; } e.tique = Math.max(0, e.tique - h * 3); e.v += ((deita - e.a) * 380 - e.v * 26) * h; e.a += e.v * h; const q = Math.sin(e.tique * Math.PI) * 13 * (deita < 8 ? 1 : 0.3) * (1 - folha); e.o.quaternion.copy(e.aberto).multiply(tmp.setFromAxisAngle(e.x, -e.a * RAD)).multiply(q2.setFromAxisAngle(e.y, e.s * (e.a * 0.4 + q) * RAD)); }
+    // o que pende da cabeça e do peito: para onde o corpo arranca, o pano e o ouro ficam para trás (contas no eixo do personagem)
+    const p = v.setFromMatrixPosition(s.ossos.Head.o.matrixWorld); C.ant ??= p.clone(); if (C.ant.distanceToSquared(p) > 1) C.ant.copy(p); const vel = p.clone().sub(C.ant).divideScalar(h); C.ant.copy(p); vel.applyQuaternion(q2.copy(s.raiz.quaternion).invert()); C.ac.copy(vel).sub(C.vc).divideScalar(h).clampLength(0, 60); C.vc.copy(vel);
+    const ax = limita(C.ac.z * 0.9 + vel.z * 3.4, -34, 34) * (1 - folha), az = limita(C.ac.x * 0.9 + vel.x * 3.4, -30, 30) * (1 - folha); 
+    const mola = (e, x, z, k, d, li) => { e.v += ((x - e.a) * k - e.v * d) * h; e.a = limita(e.a + e.v * h, -li, li); e.u += ((z - e.b) * k - e.u * d) * h; e.b = limita(e.b + e.u * h, -li, li); e.o.quaternion.copy(e.aberto).multiply(tmp.setFromAxisAngle(e.x, e.a * RAD)).multiply(q2.setFromAxisAngle(e.z, -e.b * RAD)); };
+    for (const e of C.brincos) mola(e, ax, az, 190, 5, 32); for (const e of C.abas) mola(e, limita(-Math.abs(ax) * 0.28 - 2 * Math.abs(Math.sin(s.t * 1.4 + e.s)) * (1 - folha), -12, 0), limita(az * 0.2, -4, 4), 120, 10, 13); mola(C.nuca, limita(ax * 0.5 + 6 * corre, -6, 20), limita(az * 0.4, -8, 8), 110, 9, 20);
   }
 
   /** Ossos do Guerreiro das Chamas que se mexem sozinhos: o cabelo de fogo e as labaredas dos braços, o crânio da ombreira (que morde), a bola de ferro, as correntes e o pano de trás. */

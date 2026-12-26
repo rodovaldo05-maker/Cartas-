@@ -33,6 +33,8 @@ export const QUADROS = {
   lord: { palco: { cam: 0.5, topo: 3.42, larg: 1.75, lente: 46 }, duelo: { a: 0.55, cam: 1.3, mira: 1.92, alto: 1.5, lente: 40 }, luta: { D: 4.2, lado: 1.12, sobe: 0.68, abre: 0.07 }, vitoria: { a: 0.3, cam: 0.55, topo: 3.6, larg: 2.6, lente: 48 } },
   // fera: rente ao chão
   lobisomem: { palco: { cam: 0.6, topo: 2.95, larg: 2.05, lente: 56, tomba: -0.05 }, duelo: { a: 0.75, cam: 1.3, mira: 1.92, alto: 1.5, lente: 50, tomba: -0.05 }, luta: { D: 4.65, lado: 1.28, sobe: 0.78, abre: 0.11 }, vitoria: { a: -0.35, cam: 0.45, topo: 2.95, larg: 2.5, lente: 60, tomba: -0.04 } },
+  // juiz: de baixo e de longe, com o bastão inteiro e as orelhas no alto
+  anubis: { palco: { cam: 0.55, topo: 3.2, larg: 2, lente: 48 }, duelo: { a: 0.65, cam: 1.3, mira: 2, alto: 1.62, lente: 44 }, luta: { D: 4.75, lado: 1.3, sobe: 0.8, abre: 0.09 }, vitoria: { a: 0.3, cam: 0.5, topo: 3.3, larg: 2.6, lente: 52 } },
   // tempestade: de baixo, com lente aberta
   trovao: { palco: { cam: 0.5, topo: 2.85, larg: 1.8, lente: 54 }, duelo: { a: 0.6, cam: 1.25, mira: 1.86, alto: 1.5, lente: 48 }, luta: { D: 4.6, lado: 1.24, sobe: 0.76, abre: 0.08 }, vitoria: { a: 0.6, cam: 0.4, topo: 3.35, larg: 1.9, lente: 56 } },
   // aparição: de longe, com lente fechada

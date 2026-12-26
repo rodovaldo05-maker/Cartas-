@@ -111,6 +111,19 @@ export const KITS = {
     // <<<
     H: [g('habilidade', [10, 14, 16], 515, 4, 6, -4, { garra: true, boca: 34 }), g('habilidade2', [8, 6, 16], 430, 3, 0, -6, { custo: 10 }), g('habilidade3', [12, 8, 22], 600, 6, 0, -10, { custo: 12, boca: 40 })], A: [8, 12, 20], danoA: 660,
   },
+  anubis: { // bastão tahtib: quase todo golpe é de haste. `pesa`: põe Peso no coração do rival, mesmo sem ele ter batido · `ceifa`: areia que corta junto com a perna
+    S: g('ponta', [7, 3, 11], 320, 3, 4, -2), SS: g('guardaGira', [9, 4, 13], 380, 4, 4, -3), SSS: g('esmaga', [12, 5, 16], 540, 6, 0, -7, { derruba: true }), // Estocada de Ponta, Giro de Guarda, Golpe Descendente
+    C: g('rasteira', [9, 4, 14], 390, 5, 0, -6, { lanca: 5.8, ceifa: true }), SSC: g('rasteira', [9, 4, 14], 390, 5, 0, -6, { lanca: 5.8, ceifa: true }), // Rasteira de Areia
+    SC: g('varre', [10, 4, 14], 360, 4, 4, -4), SCS: g('ergue', [12, 5, 18], 460, 5, 0, -7, { lanca: 7.6 }), // Voo do Ba
+    CC: g('sola', [11, 5, 16], 400, 5, 3, -4, { afasta: 2.9, derruba: false }), CS: g('giroAlto', [10, 5, 14], 380, 4, 4, -3), CSS: g('esmaga', [12, 5, 16], 520, 6, 0, -7, { derruba: true }), // Livro dos Mortos
+    // >>> forte
+    F: g('pena', [14, 6, 18], 720, 8, 0, -9, { carrega: true, derruba: true, empurra: 13, pesa: 1 }), SF: g('contrapeso', [13, 5, 19], 460, 6, 0, -6, { tonteia: 0.75 }), // A Pena da Verdade, Contrapeso
+    SSF: g('khamsin', [24, 6, 24], 660, 6, 0, -8, { derruba: true, empurra: 9 }), CF: g('redemoinho', [15, 6, 24], 600, 6, 0, -8, { derruba: true, empurra: 6 }), // Khamsin, Redemoinho do Nilo
+    CSF: g('ergue', [12, 5, 20], 440, 6, 0, -7, { lanca: 7.8 }), DF: g('marcha', [15, 7, 24], 620, 7, 0, -9, { avanca: 8.8, parede: true, empurra: 12 }), // Marcha dos Mortos
+    EF: g('longa', [11, 5, 20], 440, 5, 0, -7, { avanca: 8.4, derruba: true }), PC: g('voadora', [7, 9, 15], 350, 4, 6, -3), PF: g('sentenca', [14, 6, 28], 600, 8, 0, -10, { derruba: true }), PCF: g('sentenca', [12, 6, 28], 510, 8, 0, -10, { derruba: true }),
+    // <<<
+    H: [g('habilidade', [26, 6, 26], 650, 6, 0, -12, { armadura: 10 })], A: [12, 6, 26], danoA: 880,
+  },
   trovao: { // Punho do Trovão Negro. `hiper`: a partir do quadro de `armadura`, nem golpe pesado o interrompe. `desequilibra`: gasta a firmeza de quem defende e trava quem está recuando
     S: g('direto', [7, 4, 12], 410, 4, 4, -2), SS: g('cruzadoE', [9, 5, 14], 490, 5, 4, -4), SSS: g('uper', [12, 6, 19], 640, 6, 0, -8, { lanca: 6.6 }), // Três Trovões
     C: g('joelhada', [10, 5, 15], 480, 5, 4, -3, { desequilibra: true }), CS: g('cruzadoE', [9, 5, 14], 490, 5, 4, -4), CSS: g('uper', [12, 6, 20], 600, 6, 0, -8, { derruba: true }), // Quebra-Postura
@@ -220,6 +233,7 @@ export const SEQUENCIAS = {
   laminar: [['SSSS', 'Tempestade de Aço'], ['SSCC', 'Lâmina Giratória'], ['CSC', 'Finta Letal'], ['CCC', 'Roda de Navalha'], ['SCC', 'Volta do Mundo'], ['HHH', 'Dança Carmesim'], ['SF', 'Pinça de Prata'], ['SSF', 'Hélice de Sangue'], ['CF', 'Meia-Lua'], ['CSF', 'Tesoura do Alfaiate'], ['F', 'Guilhotina'], ['DF', 'Risco Carmesim'], ['EF', 'Fio de Volta'], ['PF', 'Mergulho do Falcão']],
   lord: [['SSSS', 'Florada de Aço'], ['SSC', 'Pétala ao Vento'], ['CSS', 'Dança da Flor'], ['SCSS', 'Vento do Monte'], ['H', 'Jardim do Lord Demônio'], ['SF', 'Punho do Lótus'], ['SSF', 'Três Pétalas'], ['CF', 'Queda da Flor'], ['CSF', 'Corte da Lua Partida'], ['F', 'Iai do Demônio'], ['DF', 'Travessia Rubra'], ['EF', 'Eco da Pétala'], ['PF', 'Lua que Cai']],
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo'], ['SF', 'Rasga e Morde'], ['SSF', 'Fúria da Matilha'], ['CF', 'Lua Cheia'], ['CSF', 'Quarto Minguante'], ['F', 'Dilacera'], ['DF', 'Caçada'], ['EF', 'Cauda de Fuga'], ['PF', 'Eclipse']],
+  anubis: [['SSS', 'Três Pesos'], ['C', 'Rasteira de Areia'], ['SSC', 'Tapete do Deserto'], ['SCS', 'Voo do Ba'], ['CSS', 'Livro dos Mortos'], ['H', 'Julgamento'], ['SF', 'Contrapeso'], ['SSF', 'Khamsin'], ['CF', 'Redemoinho do Nilo'], ['CSF', 'Barca do Sol'], ['F', 'A Pena da Verdade'], ['DF', 'Marcha dos Mortos'], ['EF', 'Miragem'], ['PF', 'Sentença que Cai']],
   trovao: [['SSS', 'Três Trovões'], ['SSC', 'Encontrão da Caveira'], ['CSS', 'Quebra-Postura'], ['H', 'Punho do Trovão Negro'], ['SF', 'Punho Reverso'], ['SSF', 'Tempestade de Punhos'], ['CF', 'Sobremão'], ['SCF', 'Martelada Dupla'], ['CSF', 'Chifrada'], ['F', 'Martelo da Tempestade'], ['DF', 'Punho Cadente'], ['EF', 'Troco Relâmpago'], ['PF', 'Queda do Raio']],
   chamas: [['SSS', 'Punhos de Lava'], ['C', 'Erupção de Pata'], ['CCC', 'Roda de Fogo'], ['SSCC', 'Anel de Brasa'], ['CSS', 'Boca do Vulcão'], ['CSCS', 'Clinche de Magma'], ['SSCSS', 'Dança do Vulcão'], ['H', 'Catástrofe Solar'], ['SF', 'Cotovelo em Brasa'], ['SSF', 'Metralha de Magma'], ['CF', 'Mordida do Crânio'], ['CSF', 'Rosnado de Lava'], ['F', 'Marreta do Vulcão'], ['DF', 'Meteoro Rasante'], ['EF', 'Volta da Fênix'], ['PF', 'Queda do Sol']],
   sombra: [['SSS', 'Três Véus'], ['SSC', 'Garra que Sobe'], ['CSS', 'Maré Escura'], ['CC', 'Meia-Lua do Véu'], ['H', 'Arsenal do Abismo'], ['SF', 'Estalo do Véu'], ['SSF', 'Enxame de Punhos'], ['CSF', 'Véu Partido'], ['F', 'Lança do Véu'], ['DF', 'Cometa Negro'], ['EF', 'Emboscada'], ['PF', 'Queda do Véu'], ['STSTS', 'Três Formas'], ['CTSTF', 'Véu, Aço e Ruína']],

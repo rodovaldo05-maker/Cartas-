@@ -1,5 +1,5 @@
 // Efeitos de combate em linguagem geométrica: arcos translúcidos, estilhaços triangulares, anéis poligonais.
-// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico; âmbar para o vapor do Autômato; prata e carmesim para as lâminas do Laminar; pétalas carmesins e brancas para o Laminar Lord; raízes de verdade para o Cerne; magenta e violeta com ponta ciano para o Lobisomem; raio preto de borda azul-cobalto para o Trovão; névoa negra de beirada roxa para o Guerreiro das Sombras; labaredas facetadas, lava e cinzas para o Guerreiro das Chamas.
+// Laranja e dourado para golpes; ciano para energia, defesa e esquiva; amarelo-ácido fosco para o ácido do Séptico; âmbar para o vapor do Autômato; prata e carmesim para as lâminas do Laminar; pétalas carmesins e brancas para o Laminar Lord; raízes de verdade para o Cerne; magenta e violeta com ponta ciano para o Lobisomem; raio preto de borda azul-cobalto para o Trovão; névoa negra de beirada roxa para o Guerreiro das Sombras; labaredas facetadas, lava e cinzas para o Guerreiro das Chamas; areia dourada e luz turquesa para o Anúbis.
 import * as T from 'three';
 import { tubo } from './enfeites/formas.js';
 import { criarDefesas } from './defesas.js';
@@ -8,6 +8,7 @@ import { criarCena } from './provocacoes/index.js';
 import { criarSombras } from './sombras.js';
 import { criarFogo } from './fogo.js';
 import { criarTempo, AMBAR as HORA } from './tempo.js';
+import { criarAreia } from './areia.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
 export const COR = { golpe: '#ff9a2e', forte: '#ffc53d', claro: '#fff1b8', energia: '#46e4ff', gelo: '#c9f6ff', poeira: '#a8957f', argila: '#e0733a', rocha: '#5d5753', acido: '#b9cc34', bile: '#e6f27c', lodo: '#66771d', vapor: '#f3e2c2', ambar: '#ffb648', brasa: '#ff8a2a', prata: '#e9edf4', carmesim: '#e0303c', sangue: '#8f1822', aco: '#7fb2ea', eter: '#a94cff', magenta: '#ff52e0', abismo: '#3b2466', nucleo: '#48e6ec', cobalto: '#2f6bff', raio: '#a9d4ff', negro: '#070b1c' };
@@ -104,6 +105,7 @@ export function criarEfeitos(cena, camera, render) {
   const LUAS = {
     fogo: [lua(2.6, 0.36), lua(2.2, 0.09)], pedra: [lua(2.4, 0.52, '#5a5048', '#ff9a5c'), lua(2.1, 0.16, '#6b625c', '#d8b79c')], acido: [lua(2.8, 0.44, '#55661a', COR.bile, { dentes: 0.5 }), lua(2.4, 0.14, '#55661a', COR.bile, { dentes: 0.6 })],
     aco: [lua(2.5, 0.3, '#c8702a', '#fff0cf'), lua(2.2, 0.07, '#4f78a8', '#dcecff')], lamina: [lua(2.9, 0.17, '#a9adba', '#ffffff', { fora: COR.carmesim }), lua(2.5, 0.035, COR.sangue, COR.carmesim)], flor: [lua(2.9, 0.15, '#8f1822', '#fff1ec', { fora: '#ff4a3a' }), lua(2.5, 0.035, COR.sangue, '#ff8a76')], eter: [lua(2.75, 0.2, '#6a1fd0', '#eafdff', { dentes: 0.55, fora: COR.magenta }), lua(2.4, 0.06, '#8a2ce0', COR.nucleo, { dentes: 0.5 })], trovao: [lua(2.5, 0.36, '#0a1030', '#3f7dff', { dentes: 0.62, fora: '#cfe6ff' }), lua(2.2, 0.1, '#1a2c86', '#a9d4ff', { dentes: 0.5 })], sombra: [lua(2.7, 0.4, '#0a0714', '#3d1f78', { dentes: 0.42, fora: '#c78bff' }), lua(2.35, 0.09, '#4a1f96', '#e4d2ff', { dentes: 0.4 })], vapor: [lua(2.6, 0.34, '#d9863a', '#fff2d6'), lua(2.2, 0.09, '#b9ada0', '#fff6e2')], tempo: [lua(2.5, 0.4, '#5d5562', '#ffd98a', { fora: '#ffb23a' }), lua(2.2, 0.1, '#8f8a9c', '#ece8f0')],
+    areia: [lua(2.6, 0.36, '#9a6a2e', '#ffe6a6', { dentes: 0.45, fora: '#fff3cf' }), lua(2.35, 0.07, '#178f86', '#9ffcf0')],
   };
   /** O arco de fogo, um par por cor: a do lutador que está agindo. */
   const FOGOS = {}, luasDeFogo = () => { const q = fx.tinta; return (FOGOS[q('#ff7a1e')] ??= [lua(2.65, 0.46, q('#a81c06'), q('#ffc53a'), { dentes: 0.55, fora: q('#fff0b0') }), lua(2.3, 0.13, q('#ff5a14'), q('#fff0b0'), { dentes: 0.55 })]); };
@@ -285,7 +287,7 @@ export function criarEfeitos(cena, camera, render) {
     placa(p, dir, cor, r0, r1, dur) { for (const [g, e] of [[HEX, 1], [HEXF, 0.62]]) { const m = new T.Mesh(g, luz({ color: cor })); m.position.copy(p); m.rotation.y = Math.atan2(dir.x, dir.z); m.rotateZ(Math.PI / 6); m.renderOrder = 5; nasce(m, dur, (k) => { m.scale.setScalar((r0 + (r1 - r0) * (1 - (1 - k) ** 2)) * e); m.material.opacity = (1 - k) ** 1.2; }); } },
     /** Impacto completo de golpe: laranja e dourado, mais o material de quem bateu. */
     impacto(p, dir, forte, estilo = 'fogo') {
-      const azul = estilo === 'trovao', quente = azul ? [COR.cobalto, COR.raio, '#ffffff', '#1a2c86'] : estilo === 'sombra' ? [COR.eter, '#d3a6ff', '#ffffff', '#4a1f96'] : estilo === 'chamas' ? ['#ff6a14', '#ffc53a', '#fff3c0', '#e8380c'].map(fx.tinta) : [COR.golpe, COR.forte, COR.claro, '#ff6a3c']; // o raio negro e a sombra são a exceção ao laranja dos golpes
+      const azul = estilo === 'trovao', quente = azul ? [COR.cobalto, COR.raio, '#ffffff', '#1a2c86'] : estilo === 'sombra' ? [COR.eter, '#d3a6ff', '#ffffff', '#4a1f96'] : estilo === 'chamas' ? ['#ff6a14', '#ffc53a', '#fff3c0', '#e8380c'].map(fx.tinta) : estilo === 'areia' ? ['#e8b85a', '#f7d98c', '#fff6dc', '#c9853a'] : [COR.golpe, COR.forte, COR.claro, '#ff6a3c']; // o raio negro e a sombra são a exceção ao laranja dos golpes
       const perto = 0.9; clarao(p, quente[forte ? 1 : 0], forte ? 0.68 : 0.52, perto); anel(p, quente[forte ? 1 : 0], 0.15, forte ? 1.2 : 0.8, forte ? 0.4 : 0.28, { perto }); if (forte) anel(p, quente[2], 0.1, 1.15, 0.3, { lados: 8, fino: true, perto });
       estilhaca(p, (forte ? 26 : 13) - (estilo === 'fogo' ? 0 : 5), quente, { f: forte ? 8 : 6, t: forte ? 0.2 : 0.14, dir, alonga: 1.6, d: 0.45, g: 5 }); const n = forte ? 1.7 : 1;
       if (estilo === 'pedra') pedras.solta(p, 7 * n, ['#8a837e', COR.rocha, '#a59a90', COR.argila], { f: 5.5, t: 0.13, dir, d: 0.7, g: 14 });
@@ -295,6 +297,7 @@ export function criarEfeitos(cena, camera, render) {
       else if (estilo === 'chamas') fx.impactoDeFogo(p, dir, forte);
       else if (estilo === 'sombra') { fx.nevoa(p, forte ? 7 : 4, { f: 2.6, r: forte ? 0.24 : 0.17, d: 0.5, dir, abre: 1, atrito: 3.2 }); octas.solta(p, 5 * n, ['#241a3d', '#3a2466', COR.eter], { f: 5.5, t: 0.07, dir, d: 0.55, g: 6 }); }
       else if (estilo === 'tempo') fx.impactoDoTempo(p, dir, forte);
+      else if (estilo === 'areia') fx.impactoDeAreia(p, dir, forte);
       else if (estilo === 'vapor') vapor(p, dir, 3 * n, { f: 3.4, r: 0.13, d: 0.6, abre: 0.6, atrito: 3.4, quente: 0.35 });
       else if (estilo === 'flor') { talho(p, dir, forte ? 1.5 : 1.05); petalas(p, 5 * n, { f: 4.6, dir, raio: 0.15, d: 0.9 }); estilhaca(p, 4 * n, [COR.prata, COR.carmesim], { f: 7.5, t: 0.12, dir, d: 0.36, g: 3, alonga: 2.4 }); }
       else if (estilo === 'lamina') { talho(p, dir, forte ? 1.5 : 1.05); estilhaca(p, 8 * n, [COR.prata, COR.carmesim, '#b9bec9'], { f: 7.5, t: 0.13, dir, d: 0.38, g: 3, alonga: 2.4 }); }
@@ -303,7 +306,7 @@ export function criarEfeitos(cena, camera, render) {
     talho,
     /** Golpe que atinge o chão: anel poligonal, rachaduras curtas e pedras. */
     pancada(p, raio, estilo = 'fogo') {
-      const pedra = estilo === 'pedra', cor = pedra ? COR.argila : estilo === 'trovao' ? COR.cobalto : estilo === 'sombra' ? COR.eter : estilo === 'chamas' ? fx.tinta('#ff6a14') : estilo === 'tempo' ? HORA[0] : COR.golpe; if (estilo === 'tempo') fx.fissuras_(p, raio); anel(p, cor, 0.3, raio, 0.42, { chao: true }); anel(p, COR.claro, 0.2, raio * 0.72, 0.3, { chao: true, lados: 8 }); racha(p, raio * 0.92, cor); if (estilo === 'chamas') for (let i = 0; i < 9; i++) { const a = i * 0.698 + Math.random() * 0.4; fx.chama(V(p.x + Math.cos(a) * raio * 0.45, 0.1, p.z + Math.sin(a) * raio * 0.45), 2, { f: 3.4, dir: V(Math.cos(a), 0.7, Math.sin(a)), abre: 0.35, t: 0.24, d: 0.46 }); } if (estilo === 'trovao') for (let i = 0; i < 6; i++) { const a = (i + Math.random() * 0.7) * 1.047, k = raio * (0.8 + Math.random() * 0.4); fx.raio(V(p.x, 0.06, p.z), V(p.x + Math.cos(a) * k, 0.06, p.z + Math.sin(a) * k), { cores: [COR.cobalto, COR.raio], larg: 0.09, dur: 0.3, ramos: 1, chao: true }); } pedras.solta(V(p.x, 0.15, p.z), pedra ? 16 : 8, ['#8a837e', COR.rocha, '#a59a90'], { f: 6.5, cima: 2.6, t: 0.16, d: 0.75, g: 15, raio: 0.3 });
+      const pedra = estilo === 'pedra', cor = pedra ? COR.argila : estilo === 'trovao' ? COR.cobalto : estilo === 'sombra' ? COR.eter : estilo === 'chamas' ? fx.tinta('#ff6a14') : estilo === 'tempo' ? HORA[0] : estilo === 'areia' ? '#e8b85a' : COR.golpe; if (estilo === 'tempo') fx.fissuras_(p, raio); if (estilo === 'areia') { fx.ondaDeAreia(p, raio); fx.seloNoChao(p, raio * 0.62, 0.55, { gira: 1.4 }); } anel(p, cor, 0.3, raio, 0.42, { chao: true }); anel(p, COR.claro, 0.2, raio * 0.72, 0.3, { chao: true, lados: 8 }); racha(p, raio * 0.92, cor); if (estilo === 'chamas') for (let i = 0; i < 9; i++) { const a = i * 0.698 + Math.random() * 0.4; fx.chama(V(p.x + Math.cos(a) * raio * 0.45, 0.1, p.z + Math.sin(a) * raio * 0.45), 2, { f: 3.4, dir: V(Math.cos(a), 0.7, Math.sin(a)), abre: 0.35, t: 0.24, d: 0.46 }); } if (estilo === 'trovao') for (let i = 0; i < 6; i++) { const a = (i + Math.random() * 0.7) * 1.047, k = raio * (0.8 + Math.random() * 0.4); fx.raio(V(p.x, 0.06, p.z), V(p.x + Math.cos(a) * k, 0.06, p.z + Math.sin(a) * k), { cores: [COR.cobalto, COR.raio], larg: 0.09, dur: 0.3, ramos: 1, chao: true }); } pedras.solta(V(p.x, 0.15, p.z), pedra ? 16 : 8, ['#8a837e', COR.rocha, '#a59a90'], { f: 6.5, cima: 2.6, t: 0.16, d: 0.75, g: 15, raio: 0.3 });
       estilhaca(V(p.x, 0.12, p.z), 14, [COR.poeira, '#8a7a6a', '#c2ad93'], { f: 4.6, g: 2.5, t: 0.16, d: 0.6, cima: 0.8, raio: 0.4 });
     },
     /** Golpe que bate na armadura do Bruto e não o interrompe: lascas de pedra e um hexágono de argila. */
@@ -504,9 +507,9 @@ export function criarEfeitos(cena, camera, render) {
     mergulho(p) { estilhaca(V(p.x, p.y + 2, p.z), 2, [COR.ambar, COR.claro, COR.vapor], { f: 0.6, g: -14, t: 0.12, d: 0.22, raio: 0.45, alonga: 5, cima: 3 }); },
     esquiva(p, dir, [forte, claro] = [COR.energia, COR.gelo]) { anel(p, forte, 0.3, 1.25, 0.4, { chao: true }); estilhaca(p.clone().setY(1), 16, [forte, claro], { f: 7, g: 0, t: 0.16, dir: dir.clone().negate(), alonga: 3, d: 0.3, raio: 0.6, cima: 0 }); },
     poeira(p, n, f = 2.2) { estilhaca(V(p.x, 0.1, p.z), n, [COR.poeira, '#8a7a6a', '#c2ad93'], { f, g: 2.5, t: 0.13, d: 0.5, cima: 0.8, raio: 0.25 }); },
-    limpa() { pocas.length = marcas.length = 0; for (const r of [cacos, pedras, centelhas, octas, folhas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) { v.solta?.(); descarta(v.o); } for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); fx.limpaNevoa(); fx.apagaFogo(); fx.limpaTempo(); },
+    limpa() { pocas.length = marcas.length = 0; for (const r of [cacos, pedras, centelhas, octas, folhas]) for (const e of r.lista) e.vida = Math.min(e.vida, 0.001); for (const v of vivos.splice(0)) { v.solta?.(); descarta(v.o); } for (const e of nuvens) e.vida = Math.min(e.vida, 0.001); passoVapor(0.01); fx.limpaNevoa(); fx.apagaFogo(); fx.limpaTempo(); fx.limpaAreia(); },
     passo(dt, limite) {
-      borda = limite;      for (const r of [cacos, pedras, centelhas, octas, folhas]) r.passo(dt); passoVapor(dt); fx.passoNevoa(dt); fx.passoFogo(dt); fx.passoTempo(dt); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
+      borda = limite;      for (const r of [cacos, pedras, centelhas, octas, folhas]) r.passo(dt); passoVapor(dt); fx.passoNevoa(dt); fx.passoFogo(dt); fx.passoTempo(dt); fx.passoAreia(dt); for (let i = pocas.length - 1; i >= 0; i--) if (pocas[i].fora) pocas.splice(i, 1);
       for (let i = vivos.length - 1; i >= 0; i--) { const v = vivos[i]; v.t += dt; if (v.t >= v.dur) { v.fim?.(); descarta(v.o); vivos.splice(i, 1); } else v.anda(v.t / v.dur, dt); }
     },
   };
@@ -514,13 +517,14 @@ export function criarEfeitos(cena, camera, render) {
   Object.assign(fx, criarSombras({ cena, camera, nasce, veu, luz, estilhaca, octas: octas.solta, pedras: pedras.solta, clarao, anel, escurece: fx.escurece })); // o manto do Guerreiro das Sombras
   Object.assign(fx, criarFogo({ cena, camera, nasce, veu, luz, estilhaca, pedras: pedras.solta, vapor, clarao, anel, racha, cratera: fx.cratera, fantasma: fx.fantasma, escurece: fx.escurece })); // o fogo do Guerreiro das Chamas
   Object.assign(fx, criarTempo({ cena, camera, nasce, veu, luz, reserva, chapado, estilhaca, pedras: pedras.solta, clarao, anel, racha, fantasma: fx.fantasma })); // a fumaça e os fragmentos do Don Cronos
+  Object.assign(fx, criarAreia({ cena, camera, nasce, veu, luz, reserva, chapado, estilhaca, pedras: pedras.solta, vapor, clarao, anel, racha, fantasma: fx.fantasma, facho: fx.facho })); // a areia do Anúbis
   /** Manda a placa de vídeo montar já, enquanto os lutadores entram, os programas que só apareceriam no primeiro golpe de cada tipo: no meio da luta isso trava o jogo por um instante. Vale para a sessão inteira. */
   let pronto = false; fx.prepara = () => {
     if (pronto) return; pronto = true; const g = new T.Group(), pinta = (o, n) => o.clone().setAttribute('color', new T.Float32BufferAttribute(new Float32Array(o.attributes.position.count * n), n));
     const cheio = new T.OctahedronGeometry(1, 0), tinta = pinta(caco, 3), avesso = () => new T.MeshBasicMaterial({ side: T.BackSide, fog: false }), vivo = { vertexColors: true };
     for (const [o, m] of [[caco, luz()], [tinta, luz()], [HEX, luz()], [tinta, luz(vivo)], [pinta(caco, 4), luz(vivo)]]) g.add(new T.Mesh(o, m));
     for (const [o, m] of [[caco, luz()], [caco, luz({ side: T.FrontSide })], [tinta, luz()], [HEX, luz()], [tinta, luz(vivo)], [tinta, luz({ side: T.BackSide })], [cheio, avesso()], [cheio, new T.MeshToonMaterial()], [pinta(cheio, 3), avesso()], [pinta(cheio, 3), new T.MeshToonMaterial({ ...vivo, side: T.DoubleSide })]]) g.add(new T.InstancedMesh(o, m, 1));
-    g.add(...fx.amostraRaio(), ...fx.amostraFogo(), ...fx.amostraTempo()); render.compile(g, camera, cena);
+    g.add(...fx.amostraRaio(), ...fx.amostraFogo(), ...fx.amostraTempo(), ...fx.amostraAreia()); render.compile(g, camera, cena);
   };
   fx.defesa = criarDefesas(fx, COR); // a defesa própria de cada lutador: escudo de magia, corpo ou arma
   fx.provoca = criarCena({ cena, vivos, fx: Object.assign(Object.create(fx), { camera, veu, luz, anel, clarao, estilhaca, racha, petalas, vapor, centelhas: centelhas.solta, octas: octas.solta, pedras: pedras.solta }), ceu: (c, k) => fx.clima?.(c, k) }); // as provocações: uma cena por lutador

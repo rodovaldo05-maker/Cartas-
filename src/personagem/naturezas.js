@@ -15,6 +15,7 @@ import { AMBAR } from './tempo.js';
 import laminar_ from './animacoes/laminar.js';
 import lord_ from './animacoes/lord.js';
 import lobisomem_ from './animacoes/lobisomem.js';
+import anubis_ from './animacoes/anubis.js';
 import trovao_ from './animacoes/trovao.js';
 import chamas_ from './animacoes/chamas.js';
 import sombra_ from './animacoes/sombra.js';
@@ -47,6 +48,8 @@ const laminar = vis({ laminas: 'gemeas', ombreiras: 'pontas', placas: 'duplas', 
 const lord = vis({ chifres: 'oni', flor: 'lotus', ombreiras: 'petala', cinturao: 'oni', placas: 'tassetas', saiote: 'panos', joelheiras: 'lord', katana: 'demoniaca' }, { pele: '#8d939c', rosto: '#7a2422', junta: '#3f2f2a', energia: '#ff4a1c', pano: '#5e1a1f' });
 
 const lobisomem = vis({ mascara: 'nucleo', coleira: 'espinhos', algemas: 'jade', cinto: 'tanga', tornozeleiras: 'bronze', orelhas: null, cauda: null }, { pele: '#48446a', rosto: '#998058', junta: '#8a8aa6', energia: '#b440ff', nucleo: '#3fe0e4' });
+
+const anubis = vis({ nemes: 'listrado', colar: 'wesekh', ombreira: 'escaravelho', bracal: 'folha', faixas: 'mumia', cinturao: 'losango', saiote: 'linho', tabardo: 'ankh', grevas: 'losango', lanca: 'tahtib' }, { pele: '#b3aea4', rosto: '#a07a48', junta: '#64564a', energia: '#2fe0d0', pano: '#3a3452', carne: '#38373e' });
 
 const trovao = vis({ crina: 'laminas', ombreira: 'caveira', cinturao: 'adaga', placas: 'tassetas', tabardo: 'chamas', capa: 'rasgada', joelheiras: 'cunha' }, { pele: '#505967', rosto: '#566070', junta: '#312f2f', energia: '#4aa0ff', pano: '#28467e', carne: '#e6b496' });
 
@@ -324,7 +327,7 @@ export const NATUREZAS = {
     },
   },
   lobisomem: {
-    nome: 'Lobisomem', apelido: 'Uivo do Abismo', tipo: 'Fera · Éter', resumo: 'Lobo de pé, garras longas e sede de vida.',
+    traje: 'Fera', nome: 'Lobisomem', apelido: 'Uivo do Abismo', tipo: 'Fera · Éter', resumo: 'Lobo de pé, garras longas e sede de vida.',
     passiva: ['Fúria Acorrentada', 'cada garra que acerta enche o Frenesi, até 3 cargas. Cheio, o próximo golpe fere 25% mais e devolve 6% da vida.'],
     ativa: ['Corrente do Abismo', 'salta em arco baixo e rasga o rival. Se tocar nele, de novo: gira no ar e chuta com os dois pés. Mais uma vez: crava as garras no chão, e um pulso suga vida e o joga longe.'],
     efeitos: ['bote', 'fenda', 'dreno'], abre: [1], icone: 'garras', carga: [COR.eter, COR.nucleo], vida: 9100, mitiga: 0.1, velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
@@ -353,6 +356,36 @@ export const NATUREZAS = {
       pele: ['#48446a', '#2f2e38', '#7c7f92', '#4b6078', '#5e3d37', '#574a52', '#3f4a42', '#a59a94'], rosto: ['#998058', '#8f96a6', '#a3834a', '#6f5a86', '#b07a3c', '#73707a', '#5a7a74', '#8a3a40'], junta: ['#8a8aa6', '#b9b6c4', '#6d6878', '#a9b8c6', '#a07a68', '#83807a'],
       energia: ['#b440ff', '#ff4ad8', '#6fe6ff', '#ff4a5f', '#ff9a45', '#ffd76a', '#8dff9a', '#8ab8ff'], nucleo: ['#3fe0e4', '#c8fbff', '#a8ffb8', '#ffe08a', '#ff8a5a', '#ff8ad0', '#b48aff', '#ffffff'],
       '': ['#998058', '#8f96a6', '#5b5a68', '#d6c9bb', '#8e2436', '#4f7f80', '#48446a', '#2f2e38'],
+    },
+  },
+  anubis: { // o oposto do Lobisomem no mesmo corpo de fera: frio, medido, luta com o bastão e guarda cada golpe que leva para cobrar depois
+    skinDe: 'lobisomem', traje: 'Juiz', nome: 'Anúbis', apelido: 'O Julgador das Almas', tipo: 'Areia · Controle', resumo: 'Bastão longo, passo calmo. Cada golpe que leva pesa contra quem bateu.',
+    passiva: ['Peso do Coração', 'uma balança flutua sobre ele. Cada golpe que o rival acerta põe 1 de Peso nela, até 10, e cada Peso faz os golpes dele ferirem 4% mais. Com 10, atravessam 30% da defesa e prendem areia nos pés do rival, que anda mais devagar.'],
+    ativa: ['Julgamento', 'crava o bastão no chão: a Balança de Ma’at se ergue e correntes de areia prendem o rival por 1,8 s. Se houver Peso, um raio turquesa desce do céu e gasta todo ele: 12% mais dano por Peso. Espera de 14 s.'],
+    efeitos: ['julgamento'], icone: 'balanca', carga: ['#2fe0d0', '#f4d58a', '#c9994f'], brilho: ['#2fe0d0', '#f4d58a', '#eafffb'], vida: 10200, mitiga: 0.12, esperaH: 14, escala: [1, 0.88, 0.76, 0.64, 0.52, 0.35], velocidade: 1.05, armadura: false, raio: 0.64, alcance: 0.05,
+    haste: 1.15, // alcance a mais dos golpes com o bastão
+    peso: { max: 10, dano: 0.04, fura: 0.3, lento: 0.6, areia: 2.4 }, // cargas; dano a mais por carga; parte da defesa que some com todas; passo do rival com areia nos pés, e por quantos segundos
+    julga: { alcance: 9.5, veloz: 26, preso: 1.8, espera: 36, porPeso: 0.12, raio: 1.5 }, // até onde a areia corre (m) e a que velocidade (m/s); segundos preso; quadros entre as correntes e a sentença; dano a mais por Peso; raio da coluna
+    terror: { nome: 'Veredito de Ma’at', cena: 'balanca', lume: '#35ead9', brilho: '#f0b84a', cam: { r: 11.4, y: 0.6, mira: 3.2 }, crava: 0.86, cresce: 0.7, abre: 2.1, solta: 4.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    estilo: 'areia', guarda: { com: 'maat', reduz: 0.7, sobe: 6, aparo: 6, folga: 14, cor: '#2fe0d0', cega: 0.5 }, esquiva: { quadros: 22, dist: 3.7, livre: 14, encara: true, efeito: 'areia' }, agarra: 'mumia', braco: 1.25, // `cega`: o aparo joga areia nos olhos do atacante (s)
+    fixos: ['lanca'],
+    acoes: criarAcoes(anubis_, KITS.anubis),
+    conjuntos: {
+      Julgador: anubis(),
+      Osíris: anubis({ pele: '#d8d2c2', rosto: '#a88a4a', junta: '#6a6a4e', energia: '#58e07a', pano: '#1f4a3a', carne: '#2f4a3c' }),
+      Set: anubis({ pele: '#a48c78', rosto: '#a85a34', junta: '#4e3a34', energia: '#ff5a3c', pano: '#6a1f22', carne: '#42282a' }),
+      Hórus: anubis({ pele: '#e2dccb', rosto: '#c49a42', junta: '#5a4a3a', energia: '#ffc23a', pano: '#1f3f7a', carne: '#4a3e34' }),
+      Alabastro: anubis({ pele: '#cbbfa6', rosto: '#b08a4a', junta: '#7a6a58', energia: '#4ad0ff', pano: '#2a5a66', carne: '#a8a296', acabamento: 'perolado' }),
+      'Lua de Khonsu': anubis({ pele: '#9aa2b4', rosto: '#8e98a8', junta: '#474a5a', energia: '#a9c8ff', pano: '#28305a', carne: '#2c3040' }),
+      Faraó: anubis({ pele: '#efe6d2', rosto: '#d0a23c', junta: '#5c4634', energia: '#35ead9', pano: '#7a2430', carne: '#2a282c', acabamento: 'polido', provoca: 'peito' }),
+      'Tumba Selada': anubis({ pele: '#77705f', rosto: '#6a5a3c', junta: '#4a4236', energia: '#b9f04a', pano: '#33382c', carne: '#2c2c2a', pintura: ['desgaste', '#5a5240'], aura: ['estilhacos'] }),
+    },
+    rival: { ...anubis({ pele: '#a48c78', rosto: '#a85a34', junta: '#4e3a34', energia: '#ff6a3c', pano: '#5a1f2a', carne: '#40282a', provoca: 'peito' }), contra: QUENTE },
+    abas: { pele: 'Linho', rosto: 'Ouro', junta: 'Faixas', energia: 'Olhos', pano: 'Listras', carne: 'Pele', nemes: 'Nemes', colar: 'Colar', ombreira: 'Ombreira', bracal: 'Braçal', faixas: 'Ataduras', cinturao: 'Cinturão', saiote: 'Saiote', tabardo: 'Pano', grevas: 'Caneleiras', lanca: 'Bastão' },
+    paletas: {
+      pele: ['#b3aea4', '#e2dccb', '#d8d2c2', '#cbbfa6', '#a48c78', '#9aa2b4', '#77705f', '#4a4648'], rosto: ['#a07a48', '#c49a42', '#d0a23c', '#a88a4a', '#a85a34', '#8e98a8', '#6a5a3c'], junta: ['#64564a', '#7a6a58', '#5c4634', '#4e3a34', '#6a6a4e', '#474a5a', '#b0a48e'],
+      energia: ['#2fe0d0', '#4ad0ff', '#58e07a', '#ffc23a', '#ff5a3c', '#a9c8ff', '#b9f04a', '#d88aff'], pano: ['#3a3452', '#1f3f7a', '#2a5a66', '#1f4a3a', '#7a2430', '#6a1f22', '#28305a', '#8a6a2c'], carne: ['#38373e', '#2a282c', '#42282a', '#2f4a3c', '#2c3040', '#4a3e34', '#6a625a', '#a8a296'],
+      '': ['#a07a48', '#c49a42', '#a85a34', '#8e98a8', '#b3aea4', '#3a3452', '#38373e', '#64564a'],
     },
   },
   trovao: {
