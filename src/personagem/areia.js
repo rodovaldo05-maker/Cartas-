@@ -56,6 +56,7 @@ export function criarAreia({ cena, camera, nasce, veu, luz, reserva, chapado, es
   }
 
   // ---------- o que vive junto do lutador: a balança sobre a cabeça e a areia nos passos ----------
+  const poeNaCabeca = (d, v) => d.o.g.position.set(v.x, v.y - 0.93 * 0.62 + 0.98 + 0.03 * Math.sin(d.t * 1.6), v.z);
   function doJuiz(b) { let d = donos.get(b); if (d) return d; const u = estado(TURQUESA, { topo: 3 }); u.uBanho.value = 0.35; const o = montaBalanca(malhaDe(u), { coluna: false, larg: 0.014 }); o.g.visible = false; cena.add(o.g); donos.set(b, d = { o, u, k: 0, tam: 0, pulo: 0, t: 0, visto: 9, tGrao: 0 }); return d; }
 
   return {
@@ -63,7 +64,7 @@ export function criarAreia({ cena, camera, nasce, veu, luz, reserva, chapado, es
     /** Chamado a cada quadro da luta. A balança pende para o coração conforme o Peso. */
     juiz(l, dt, vitrine) {
       const d = doJuiz(l.b), P = l.nat.peso, cheio = l.peso >= P.max, on = l.foco && !vitrine && !l.morto && !l.cena && l.b.raiz.visible; d.visto = 0; d.t += dt; d.pulo = Math.max(0, d.pulo - dt * 3.4); d.tam += ((on ? 1 : 0) - d.tam) * (1 - Math.exp(-9 * dt)); d.k += ((l.peso ? 0.12 + 0.88 * l.peso / P.max : -0.35) - d.k) * (1 - Math.exp(-6 * dt)); const { o, u } = d; o.g.visible = d.tam > 0.02;
-      if (o.g.visible) { l.b.osso('Head', va); o.g.position.set(va.x, va.y - 0.93 * 0.62 + 0.98 + 0.03 * Math.sin(d.t * 1.6), va.z); o.g.rotation.y = Math.atan2(camera.position.x - va.x, camera.position.z - va.z); o.g.scale.setScalar(0.62 * d.tam * (1 + 0.16 * Math.sin(d.pulo * Math.PI))); o.pende(d.k, d.t, 0.03 + 0.12 * d.pulo); o.coracao.scale.setScalar(0.55 + 0.75 * l.peso / P.max + (cheio ? 0.12 * Math.max(0, Math.sin(d.t * 7)) : 0)); u.uBanho.value = 0.35 + 0.8 * d.pulo + (cheio ? 0.45 + 0.25 * Math.sin(d.t * 7) : 0); u.uEscuro.value = 1.1; }
+      if (o.g.visible) { l.b.osso('Head', va); poeNaCabeca(d, va); o.g.rotation.y = Math.atan2(camera.position.x - va.x, camera.position.z - va.z); o.g.scale.setScalar(0.62 * d.tam * (1 + 0.16 * Math.sin(d.pulo * Math.PI))); o.pende(d.k, d.t, 0.03 + 0.12 * d.pulo); o.coracao.scale.setScalar(0.55 + 0.75 * l.peso / P.max + (cheio ? 0.12 * Math.max(0, Math.sin(d.t * 7)) : 0)); u.uBanho.value = 0.35 + 0.8 * d.pulo + (cheio ? 0.45 + 0.25 * Math.sin(d.t * 7) : 0); u.uEscuro.value = 1.1; }
       if (!l.b.raiz.visible || l.morto) return; const v = Math.hypot(l.v.x, l.v.z); d.tGrao -= dt; if (d.tGrao <= 0) { d.tGrao = v > 1.5 ? 0.07 : 0.3; l.b.osso(Math.random() < 0.5 ? 'LeftFoot' : 'RightFoot', va); va.y = 0.05; graos(va, v > 1.5 ? 2 : 1, { f: v > 1.5 ? 1.2 : 0.5, d: 0.6, t: 0.038 }); if (cheio) { l.b.osso('Spine2', vb); graos(vb, 1, { f: 0.7, g: -1.2, d: 0.9, t: 0.045, raio: 0.35, cores: AGUA }); } }
     },
     /** Mais um Peso: o prato do coração desce e solta grãos. */
@@ -133,7 +134,7 @@ export function criarAreia({ cena, camera, nasce, veu, luz, reserva, chapado, es
       return { bate() { bate = 1; }, passo(on, dt, centro, frente) { k += ((on ? 1 : 0) - k) * (1 - Math.exp(-(on ? 16 : 11) * dt)); t += dt; bate = Math.max(0, bate - dt * 4); g.visible = k > 0.02; if (!g.visible) return; centro(g.position); ms.forEach((m) => { const { j } = m.userData, y = (j + 0.5) / 6; m.position.y = (y - 0.5) * 2.1; m.rotation.set(0.2 * Math.sin(t * 2 + j * 1.9), -(t * (4.4 + (j % 3) * 1.6) + j * 1.7), 0.2 * Math.cos(t * 1.7 + j)); const r = (0.62 + 0.14 * Math.sin(j * 2.3)) * (0.5 + 0.5 * k) * (1 + 0.3 * bate) * (1 - 0.3 * Math.abs(y - 0.5)); m.scale.set(r, 0.9, r); m.material.opacity = 0.9 * k; }); const f = frente; aro.position.copy(f).multiplyScalar(0.34); aro.quaternion.setFromUnitVectors(CIMA, f); aro.rotateY(t * 0.8); aro.scale.setScalar(0.62 * k * (1 + 0.35 * bate)); aro.material.opacity = (0.35 + 0.55 * bate) * k; q -= dt; if (dt && on && q <= 0) { q = 0.05; const a = Math.random() * TAU; va.copy(g.position).add(vb.set(Math.cos(a) * 0.6, (Math.random() - 0.5) * 2, Math.sin(a) * 0.6)); graos(va, 1, { f: 0.5, g: 0.6, d: 0.6, t: 0.04, raio: 0.03, cores: CLAROS }); } } };
     },
 
-    passoAreia(dt) { reservaDeGraos.passo(dt); passoTufos(dt); for (const d of donos.values()) { d.visto += dt; if (d.visto > 0.12) { d.o.g.visible = false; d.tam = 0; } } },
+    passoAreia(dt) { reservaDeGraos.passo(dt); passoTufos(dt); for (const [b, d] of donos) { d.visto += dt; if (d.visto > 0.12) { d.o.g.visible = false; d.tam = 0; } else if (d.o.g.visible) { b.ossos.Head.o.updateWorldMatrix(true, false); poeNaCabeca(d, b.osso('Head', va)); } } }, // a balança de novo, com os dois corpos já no lugar: quem o agarra o leva depois
     limpaAreia() { for (const e of [...reservaDeGraos.lista, ...tufo]) e.vida = Math.min(e.vida, 0.001); for (const d of donos.values()) { d.o.g.visible = false; d.tam = d.pulo = 0; d.k = -0.35; } },
     /** Peças para a placa de vídeo montar os programas antes da luta. */
     amostraAreia() { const u = estado(TURQUESA), g = montaBalanca(malhaDe(u)).g; return [g, new T.Mesh(ROLO, cel(u, { dupla: true })), new T.InstancedMesh(DUNA, areia(), 1), new T.Mesh(FAIXAS[0], veu({ vertexColors: true })), new T.InstancedMesh(ELO, new T.MeshBasicMaterial({ color: '#3a2716', side: T.BackSide, fog: false }), 1)]; },
