@@ -75,7 +75,7 @@ export function ajustarOssos(root, doc, skin) {
 /** Por onde sai a fumaça, na pose T: [x, y, z, direção, osso]. Sob a aba do chapéu e na gola. */
 export const BOCAS = { osso: 'Head', canos: [[...cab([58, 566, 1838]), 0.25, 0.5, 0.8], [...cab([-58, 566, 1838]), -0.25, 0.5, 0.8]].map(([d, y, f, ...n]) => { const p = dx([d, y, f]); return [p.x + CX, p.y, p.z, ...n].map((v) => +v.toFixed(4)); }) };
 /** Pontas do charuto a partir do osso dele, na pose T, em metros: brasa e boquilha. */
-export const PONTAS = { brasa: [0, 74 / ESC, 0], boca: [0, -66 / ESC, 0] };
+export const PONTAS = { brasa: [0, 108 / ESC, 0], boca: [0, -84 / ESC, 0] };
 
 const LISO = /disco|eixo|cabo|haste|orelha|botao|broche|charuto|cobre|capsula|tendao|cinta|brasa/;
 export function corpoCronos({ J, CX, onde, troca }) {
@@ -147,9 +147,8 @@ export function corpoCronos({ J, CX, onde, troca }) {
   cor(METAL(0.46)); par('cabeca', 'maca', H({ a: [58, 557, 1846], b: [93, 519, 1802], c: [103, 536, 1764], d: [96, 563, 1778], e: [68, 578, 1814], m: [84, 548, 1822] }), ['a b m +.1', 'b c m +.02', 'c d m -.06', 'd e m -.12', 'e a m +.04'], CAB, [0.6, 0, 0.8], 0.02, { avesso: METAL(0.06) });
   cor(METAL(0.37)); par('cabeca', 'mandibula', H({ a: [98, 556, 1744], b: [93, 563, 1780], c: [82, 606, 1791], d: [57, 630, 1823], e: [42, 659, 1829], f: [62, 648, 1788], g: [80, 621, 1748], h: [92, 590, 1738] }), ['a b c h +.05', 'h c g -.02', 'c d f g -.06', 'd e f -.1'], CAB, [0.8, 0, 0.5], 0.02, { avesso: METAL(0.06) });
   cor(METAL(0.26)); par('cabeca', 'grade', H({ a: [80, 578, 1797], b: [72, 588, 1806], c: [58, 616, 1816], d: [70, 612, 1803] }), ['a b c d'], CAB, [0.7, 0, 0.7], 0.008);
-  // pálpebra de aço por baixo do olho, têmpora com rebite, placa da nuca e o disco da orelha
+  // pálpebra de aço por baixo do olho, têmpora com rebite e o disco da orelha; a nuca é lisa
   cor(METAL(0.36)); par('cabeca', 'tempora', H({ a: [106, 464, 1664], b: [106, 464, 1772], c: [104, 494, 1787], d: [106, 515, 1762], e: [108, 498, 1722], f: [108, 498, 1688], g: [106, 520, 1652] }), ['a b c d e f g'], CAB, [1, 0, 0], 0.014); cor(METAL(0.6)); cravo('cabeca', cab([106, 486, 1767]), X, 3, CAB, { lados: 8 });
-  cor(METAL(0.44)); meia('cabeca', 'nuca', { a: tCr(0, alt(466), 4), b: tCr(36, alt(470), 3), c: tCr(32, alt(500), 4), d: tCr(20, alt(526), 4), e: tCr(0, alt(523), 5) }, ['a b c d e'], CAB, TRAS, 0.014); cor(METAL(0.4)); meia('cabeca', 'nuca', { a: tCr(0, alt(530), 4), b: tCr(22, alt(533), 3), c: tCr(38, alt(505), 3), d: tCr(48, alt(512), 2), e: tCr(38, alt(570), 1), f: tCr(18, alt(560), 3), g: tCr(0, alt(556), 4) }, ['a b f g +.04', 'b c d e f -.04'], CAB, TRAS, 0.014);
   { const O = cab([100, 526, 1719]); cor(METAL(0.46)); aro('cabeca', 'orelha', O, X, [[-6, 19.6], [7, 19.6], [9.4, 17.6], [9.4, 15.2], [6.4, 14.4], [-6, 14.4]], CAB, { n: 22 }); cor(METAL(0.36)); disco('cabeca', 'orelha', O, X, [[-6, 14.6], [6.6, 14.6], [7.6, 12.6], [7.6, 1]], CAB, { n: 20 }); cor(COBRE(0.34)); aro('cabeca', 'orelha', O, X, [[6, 13.4], [8.4, 13.2], [8.8, 12.2], [6, 11.4]], CAB, { n: 20 }); cor(METAL(0.2)); disco('cabeca', 'orelha', cab([116, 522, 1708]), X, [[-1, 1.8], [1, 1.8]], CAB, { n: 6 }); }
 
   // ====================================================== PERNAS ======================================================
@@ -289,7 +288,7 @@ export function corpoCronos({ J, CX, onde, troca }) {
   estado.folha = null;
 
   // ====================================================== CHARUTO ======================================================
-  { const c = dx(CHARUTO), w = 'Charuto', S = { par: false, n: 10 }, r = 9; cor(COBRE(0.26)); disco('charuto', 'charuto', c, Y, [[-66, 5.6], [-60, 7.6], [-30, r], [62, r], [63, r - 1]], w, S); cor(FITA(0.6)); disco('charuto', 'charuto', c, Y, [[-30, r - 1], [-29, r + 0.9], [-17, r + 0.9], [-16, r - 1]], w, S); cor(COBRE(0.7)); disco('charuto', 'charuto', c, Y, [[-25.4, r], [-25, r + 1.5], [-21, r + 1.5], [-20.6, r]], w, S); cor(CABO(0.7)); disco('charuto', 'cinza', c, Y, [[61, r - 0.6], [62, r + 0.2], [70, r - 0.4], [71, r - 2]], w, S); cor(ACESO(1)); disco('charuto', 'brasa', c, Y, [[69, r - 2], [70, r - 1.2], [74, r - 3], [75.5, 1]], w, S); }
+  { const c = dx(CHARUTO), w = 'Charuto', S = { par: false, n: 12 }, r = 13; cor(COBRE(0.26)); disco('charuto', 'charuto', c, Y, [[-84, 7], [-76, 10.4], [-40, r], [90, r], [91, r - 1]], w, S); cor(FITA(0.6)); disco('charuto', 'charuto', c, Y, [[-46, r - 1], [-45, r + 1.1], [-26, r + 1.1], [-25, r - 1]], w, S); cor(COBRE(0.7)); disco('charuto', 'charuto', c, Y, [[-39, r], [-38.6, r + 2], [-32.4, r + 2], [-32, r]], w, S); cor(CABO(0.7)); disco('charuto', 'cinza', c, Y, [[88, r - 0.6], [89, r + 0.3], [101, r - 0.8], [102, r - 3]], w, S); cor(ACESO(1)); disco('charuto', 'brasa', c, Y, [[100, r - 3], [101, r - 1.8], [107, r - 4.4], [109, 1]], w, S); }
 
   // ---------- luzes: os dois olhos em amêndoa, numa peça à parte ----------
   estado.corta = null; estado.mix = null; const n0 = tris.length; estado.zona = 'olho';
@@ -302,7 +301,7 @@ export function corpoCronos({ J, CX, onde, troca }) {
   const naFolha = criarPose(fechada), inteiros = [...tris, ...equipamento].filter((t) => !/prega|ruga|casa|costura|vinco|cadarco|braguilha|grade/.test(t.tag) && t.peca !== 'charuto').map((t) => Object.assign([...t], { vol: t.vol, zona: t.zona, peca: t.peca, tag: t.tag, m: /^(mao|antebraco)/.test(t.peca) ? (t[0].p.x > CX ? 1 : 2) : /^(chapeu|cabeca)$/.test(t.peca) ? 3 : 0, o: /^(braco|ombreiras)/.test(t.peca) }));
   naFolha.marca(inteiros);
   const FINO = /cobre|dedo|disco|orelha|botao|broche|brasa|cabo|haste|barra|xale|bolso|colarinho|nuca|gomo|grade|laco|fivela|respiro|dorso|gaspea|biqueira|sola/;
-  const tracos = tracar(inteiros, { junto: (a, b) => (a.m === b.m || a.o || b.o) && !(a.tag === b.tag && /^(cabo|calca)$/.test(a.tag)) && !(a.m === 3 && b.m !== 3), slot: (t) => (SLOT.test(t.peca) ? t.peca : null), largura: (a, b) => (/^(cabeca|chapeu)$/.test(a.peca) ? 0.5 : FINO.test(a.tag) || FINO.test(b.tag) ? 0.55 : 0.9), abreDir: naFolha.abreDir });
+  const tracos = tracar(inteiros, { junto: (a, b) => (a.m === b.m || a.o || b.o) && !(a.tag === b.tag && (/^(cabo|calca)$/.test(a.tag) || (a.tag === 'pano' && a.peca === 'sobretudo'))) && !(a.m === 3 && b.m !== 3), slot: (t) => (SLOT.test(t.peca) ? t.peca : null), largura: (a, b) => (/^(cabeca|chapeu)$/.test(a.peca) ? 0.5 : FINO.test(a.tag) || FINO.test(b.tag) ? 0.55 : 0.9), abreDir: naFolha.abreDir });
   for (const t of tris) if (/^coxa/.test(t.peca) && deY(t[0].p) + deY(t[1].p) + deY(t[2].p) > JOELHO * 3) t.peca = t.peca.replace('coxa', 'canela');
   esconder(tris, (bloco) => !SLOT.test(bloco.peca));
   const corpo = tris.length; tris.push(...equipamento); maos.marca(tris, (t) => /^mao/.test(t.peca)); facetar(tris, 13); alisar(tris, (t) => LISO.test(t.tag) && 'liso'); sombrear(tris); for (const t of tris) t.forEach((v) => { v.ao ??= 1; });

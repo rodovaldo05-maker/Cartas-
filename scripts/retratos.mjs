@@ -16,6 +16,7 @@ const FOTOS = {
   vanguarda: { s: -0.15, e: 0.8, luz: '#a8d8ff', folga: 0.76 },
   imperial: { s: -0.3, e: 0.9, luz: '#ffd27a', folga: 0.92 },
   automato: { s: 0.15, e: 0.9, luz: '#8af0dc', mais: 0.14, folga: 0.78 },
+  cronos: { s: -0.2, e: 1.15, luz: '#ffc070', folga: 0.9 },
   laminar: { s: 0, e: 1.4, luz: '#ff6a80', folga: 0.86 },
   lord: { s: -0.3, e: 0.66, luz: '#ff9ab8', gesto: 'passeio', t: 0.8, folga: 0.92 },
   lobisomem: { s: -0.05, e: 0.85, luz: '#7af4ea', mais: 0.28, folga: 0.92 },

@@ -137,7 +137,7 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, dez lutadores (dois deles com um segundo traje, que luta de outro jeito), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, dez lutadores (três deles com um segundo traje, que luta de outro jeito), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
 
 ```bash
 npm run personagem:modelo   # refaz os doze modelos a partir do esqueleto base
@@ -173,6 +173,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | **Lobisomem**, o Uivo do Abismo (fera, éter) | **Fúria Acorrentada:** cada garra que acerta enche o Frenesi, até 3 cargas; cheio, o próximo golpe fere 25% mais e devolve 8% da vida | **Corrente do Abismo:** salta em arco baixo e rasga o rival. 2ª vez, se tocar nele: chute duplo no ar. 3ª vez: crava as garras no chão, e um pulso suga vida e joga longe |
 | **Vanguarda Imperial**, o Deus da Guerra (traje **Lança** do Vanguarda; alcance) | **Imposição Imperial:** a ponta da lança crava Fendas Rúnicas; com três, a próxima estocada as explode por 4% da vida do alvo | **Lança Caçadora de Demônios:** três empalamentos, um salto e a lança cravada no chão, com uma onda em volta |
 | **Laminar Lord**, o Demônio das Flores (traje **Katana** do Laminar; corte, precisão) | **Desabrochar Carmesim:** cada corte deixa uma Pétala Maldita; com cinco, ou ao usar a habilidade, elas explodem por 5% da vida do alvo e o prendem por um instante | **Jardim do Lord Demônio:** crava a katana, a tempestade de pétalas fecha o alvo, cinco cortes que ninguém vê, e a flor carmesim explode embaixo dele |
+| **Don Cronos**, o Agente do Tempo (traje **Terno** do Autômato; pesado, controla o ritmo) | **Presença Intimidadora:** quem fica a menos de 4 m dele, ou leva um golpe pesado ou um aparo, passa 4 s Intimidado: causa 12% menos dano e recupera energia 20% mais devagar | **Volta Temporal** (60% do medidor, espera de 22 s): puxa a aba do chapéu e refaz de trás para a frente os últimos 10 segundos, intocável; recupera 65% do dano que levou nesse tempo e se livra de ácido, fogo, sangramento e medo. No fim, nega com o dedo |
 | **Trovão**, o Punho Negro (pugilista de aço, raio) | **Condutor do Abismo:** cada soco pesado ou emendado, e cada aparo, guarda uma carga nas manoplas; com três, os dedos acendem, a caveira do ombro solta faíscas e o próximo soco ou a habilidade fere 18% mais e prende o rival por mais 6 quadros | **Punho do Trovão Negro:** corre com hiper-armadura, crava o punho, e um pilar de raio negro sobe com uma onda em volta. Com três cargas, o dano vai de 1.680 a 1.920 |
 | **Chamas**, o Guerreiro das Chamas (pugilista, fogo) | **Ignição Acanista:** cada ataque que entra acumula Calor; a cabeça de fogo cresce e as rachaduras do corpo acendem com ele. Em 100%, explode a Supernova por 6 s: 20% mais dano, golpes que estouram em volta e deixam o rival queimando (1,5% da vida por segundo, por 3 s) | **Catástrofe Solar: Canhão de Supernova:** uma bola de fogo cresce entre as mãos e vira um feixe que atravessa a arena: doze golpes e uma explosão no fim, 1.820 de dano ao todo. Custa 60 de energia e nada o interrompe depois que arma |
 | **Sombra**, o Guerreiro das Sombras (três armas, versátil) | **Arsenal das Sombras:** luta de punhos e magia, de espada e escudo ou de machado, e troca na hora (tecla **E** ou o botão com a próxima arma), até no fim de um golpe. A sequência continua com a arma nova, e trocar no meio de um combo deixa o próximo golpe 10% mais rápido | **Arsenal do Abismo:** dois socos e um estouro de magia, investida de escudo com corte que sobe, e um machado gigante que racha o chão. Custa 60 de energia e nada o interrompe depois que arma |
@@ -185,6 +186,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | Vanguarda | 11.800 | 22% | escudo de aço |
 | Vanguarda Imperial | 12.200 | 10% | haste da lança atravessada |
 | Autômato | 9.500 | 12% | braçadeiras de latão |
+| Don Cronos | 11.400 | 13,5% | os dois antebraços de pedra deitados um sobre o outro, com ele de pé olhando por cima, que seguram 75% do golpe; no aparo, tira o golpe com as costas da mão e solta uma baforada |
 | Laminar | 7.600 | 8% | lâminas cruzadas em X |
 | Laminar Lord | 8.100 | 8% | a katana atravessada diante do rosto, com a palma firmando a lâmina; no aparo, desfaz-se em pétalas e reaparece atrás do atacante |
 | Lobisomem | 9.100 | 10% | braceletes de jade cruzados |
@@ -192,7 +194,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | Chamas | 9.800 | 12% | um anel de fogo vivo diante dos punhos, que segura 70% do golpe; no aparo, explode e joga o atacante longe |
 | Sombra | 10.400 | 13% (17% com espada e escudo) | o manto vira uma barreira viva de névoa e cristal; no aparo, devolve 10 de energia e a troca de arma sai de graça, com vantagem |
 
-Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os dois trajes, o Trovão, o Chamas e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
+Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os três trajes, o Trovão, o Chamas e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
 
 Soco, chute e golpe forte formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início): de 12 a 16 por lutador, feitas com 17 a 34 golpes diferentes; a Sombra tem 39, contando as três armas e as que trocam de arma no meio (**T** na lista). A sequência espera 14 quadros depois de cada golpe pelo próximo comando, e trocar de botão no meio muda o final. O golpe forte muda conforme a hora:
 
@@ -216,6 +218,7 @@ Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão pa
 | Vanguarda | Hoplita e pancrácio | inteiro atrás do escudo, só os olhos de fora | othismós, ponta do escudo, chute de Esparta |
 | Vanguarda Imperial | Lança chinesa | a ponta desenha círculos e procura a garganta | lan, na, zha; varrida sentada, roda de lança |
 | Autômato | Krav Magá | mãos abertas à frente do rosto, passos curtos | palmas, martelo de mão, joelhada na nuca presa, retzev |
+| Don Cronos | Boxe de guarda baixa e savate | de pé, mãos no cinto, queixo erguido e charuto no canto da boca: não acha que precise de guarda | jab e direto com um braço só, chassé com a sola do sapato, tapa com as costas da mão, dois braços acoplados |
 | Laminar | Capoeira de navalha | a ginga: um braço protege o rosto, o outro vai atrás, e trocam a cada passo | armada, queixada, meia-lua de compasso, bênção |
 | Laminar Lord | Kenjutsu e iaidō | chūdan: a ponta na garganta do rival, quase sem se mexer | kesa-giri, nukitsuke, tsuka-ate, nuki-dō |
 | Lobisomem | Garra de tigre (Hung Gar) | base pesada, garras que abrem e fecham | tigre faminto, chute sem sombra, rabo de tigre |
@@ -237,6 +240,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Vanguarda | Falange de Aço | bate no escudo e um batalhão responde: escudos juntos, lanças em pé e, no fim, apontadas |
 | Vanguarda Imperial | Mil Lanças do Império | ergue a lança e o céu se abre em dezenas delas; quando aponta, elas caem em volta do rival |
 | Autômato | Expresso das Caldeiras | puxa o apito e uma locomotiva sai do túnel, freia ao lado dele e prende o rival no farol |
+| Don Cronos | Hora Marcada | solta a fumaça por cima do ombro e dela sai um relógio de bolso do tamanho de uma casa; no estalo dos dedos os ponteiros correm para trás, e param quando ele baixa a aba do chapéu |
 | Laminar | Seis Cortes Mudos | seis imagens dele ficam paradas em volta do rival, com os cortes pendurados no ar; quando ele junta as lâminas, todos acontecem de uma vez |
 | Laminar Lord | Florada do Terror | crava a katana, um campo de lírios vermelhos se abre e a flor gigante floresce nas costas dele, com um olho no miolo |
 | Lobisomem | Lua do Abismo | uiva, a lua cheia sobe e uma alcateia chega, uiva com ele e cerca o rival |
@@ -254,6 +258,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Vanguarda | Marcha da Falange | o batalhão marcha por cima |
 | Vanguarda Imperial | Juízo de Ouro | as lanças o prendem, a luz desce e leva as cinzas |
 | Autômato | Última Parada | a locomotiva atropela o rival e ele termina em pé no teto da cabine |
+| Don Cronos | Dívida Quitada | um mostrador prende o rival; quando ele fecha a mão, o corpo vira retrato velho e se desfaz em quadradinhos de âmbar que voltam para o punho dele |
 | Laminar | Corte Atrasado | nada acontece até ele guardar as lâminas; o rival já estava em fatias |
 | Laminar Lord | Flor de um Só | o botão gigante se fecha com o rival dentro e abre sem ninguém, só pétalas |
 | Lobisomem | Banquete de Luar | cada lobo leva um pedaço; o maior leva o resto |
@@ -266,7 +271,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 
 ### Telas
 
-- **Início:** os dez lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira. Vanguarda e Laminar têm um botão de traje ao lado do nome. No celular em pé, os retratos vão em duas fileiras.
+- **Início:** os dez lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira. Vanguarda, Autômato e Laminar têm um botão de traje ao lado do nome. No celular em pé, os retratos vão em duas fileiras.
 - **Lutar:** escolha do rival e do nível (Aprendiz, Guerreiro ou Mestre), melhor de três rounds.
 - **Torre:** dez andares de um round, cada um mais difícil: os outros nove corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
 - **Treino:** sequências para cumprir, botão **Ver**, rival parado, na defensiva ou lutando, e desafio de dano em 30 segundos.
@@ -276,11 +281,12 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **Música:** um tema para as telas e um para cada lutador; na luta toca o de quem está do outro lado e, no treino, o seu. Entra mais percussão quando alguém fica com menos de 35% da vida e no round que decide; abafa na pausa, no golpe final e durante uma provocação. Em Opções, **Música** e **Efeitos** têm volumes separados.
 - **Sons:** golpes, defesas, passos, pousos, quedas e voz são gravações: uma pancada limpa por golpe e, no máximo, mais uma camada (o ar do golpe ou a matéria de quem apanha: madeira, pedra, carne, metal, vapor…), sem mudar muito o tom. Golpe leve não tem voz. Cada lutador tem voz e passo próprios, e o som vem do lado em que ele está. A arquibancada só se mexe: não faz barulho.
 - **Visual:** sete a onze conjuntos prontos por corpo e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
+- **Arrogância do Don Cronos:** no meio da luta ele espana a lapela depois de levar um golpe, derruba a cinza do charuto ou chama com dois dedos quando o rival cai, e confere as horas no pulso se ninguém ataca. São gestos do tronco: não mudam nenhum número e qualquer comando os corta. A regra está em `desdem`, em `naturezas.js`.
 - **Fogo do Chamas:** a cabeça, o antebraço direito e a mão esquerda pegam fogo de verdade, em movimento o tempo todo. A forma da cabeça de fogo é a da folha: a massa ondula da raiz para a ponta, cada mecha balança e estica por conta própria, das pontas soltam-se lascas finas, e tudo se inclina com a corrida e o golpe e cresce com o Calor. Trocar a cor da energia no guarda-roupa troca o fogo inteiro: labaredas, lava, canhão, barreira, entrada, provocação e finalização.
-- **Fotos de perfil:** as doze fecham no rosto, tiradas no próprio jogo com ângulo, altura, zoom e luz de cada lutador, e têm fundo e moldura na cor dele. A cabeça inteira, com crista, chifres e orelhas, é medida e cabe no hexágono: nada passa da moldura. Todas olham para a direita; na luta, a do lado direito espelha, e as duas olham para o centro. Aparecem no início, na tela do rival, na torre e no losango da barra de vida (com dois jogadores, nos dois lados).
+- **Fotos de perfil:** as treze fecham no rosto, tiradas no próprio jogo com ângulo, altura, zoom e luz de cada lutador, e têm fundo e moldura na cor dele. A cabeça inteira, com crista, chifres e orelhas, é medida e cabe no hexágono: nada passa da moldura. Todas olham para a direita; na luta, a do lado direito espelha, e as duas olham para o centro. Aparecem no início, na tela do rival, na torre e no losango da barra de vida (com dois jogadores, nos dois lados).
 - **Botões de cada lutador:** chute, habilidade, defesa, soco, agarrar e esquiva são recortes das folhas de kit de cada um (a Sombra tem um kit por arma). Pulo, forte e a troca de arma, que não vieram nas folhas, e o Cerne inteiro usam os botões desenhados do jogo.
 - **Barra de energia:** tem a cor do poder do lutador (seiva, lava, ácido, aço, ouro, vapor, corte, pétalas, espírito, raio, fogo, sombra), nos dois lados do placar e em cima do rival.
-- **Enquadramento por lutador:** cada um dos doze tem câmera própria (altura, lente e distância) no início e na torre, na tela do rival, na luta de costas e na vitória. No início e na torre todos olham para a direita, como nas fotos; na tela do rival, os dois olham para o centro. O Bruto é visto do chão com lente aberta; o Imperial e o Lord, de baixo, com a arma inteira no quadro; o Laminar e a Sombra, com lente fechada; o Séptico e o Lobisomem, com a câmera inclinada. Na tela do rival, os dois aparecem em meio-corpo, cada um numa metade. Os valores ficam em `quadros.js`; a distância é calculada para caber no espaço livre da tela, deitada ou em pé. No guarda-roupa a câmera é neutra, para comparar as peças.
+- **Enquadramento por lutador:** cada um dos treze tem câmera própria (altura, lente e distância) no início e na torre, na tela do rival, na luta de costas e na vitória. No início e na torre todos olham para a direita, como nas fotos; na tela do rival, os dois olham para o centro. O Bruto é visto do chão com lente aberta; o Imperial e o Lord, de baixo, com a arma inteira no quadro; o Laminar e a Sombra, com lente fechada; o Séptico e o Lobisomem, com a câmera inclinada. Na tela do rival, os dois aparecem em meio-corpo, cada um numa metade. Os valores ficam em `quadros.js`; a distância é calculada para caber no espaço livre da tela, deitada ou em pé. No guarda-roupa a câmera é neutra, para comparar as peças.
 - **Opções:** volume, hora do dia (pôr do sol, noite de lua, amanhecer), imagem leve, tamanho dos botões, controles para canhoto, vibração, tremor da tela e câmera lenta.
 
 | Lutador | A entrada |
@@ -291,6 +297,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 | Vanguarda | uma guarda de honra cruza as lanças e as abre quando ele passa; ele finca o escudo e a muralha de hexágonos se fecha |
 | Imperial | tapete e estandartes; bate a haste no chão uma vez e o sol nasce atrás dele |
 | Autômato | dois faróis acendem no escuro, canos soltam vapor a cada passo e as engrenagens começam a girar |
+| Don Cronos | só a brasa e as lentes no escuro, debaixo de chuva; os postes acendem quando ele passa e um pêndulo de cobre conta os passos. Ele para, e o pêndulo e a chuva param no ar com ele, até que baixa a aba do chapéu e ergue o queixo |
 | Laminar | anda por cima de um fio vermelho entre colunas de pedra; só depois que ele para é que elas caem, cortadas |
 | Lord | um campo de lírios vermelhos se abre; puxa três dedos de lâmina, devolve, e todas as flores se curvam para a lua |
 | Lobisomem | olhos no escuro se apagam até sobrar só o par dele; ele se ergue e a sombra do lobo se ergue contra a lua |
@@ -385,6 +392,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/labaredas.js` | o fogo que nasce da malha do Chamas: pontas presas que crescem e encolhem, lascas que se soltam das mechas do cabelo, línguas dos braços e das mãos e brasas |
 | `src/personagem/fogo.js`, `fogareu.js`, `brasa.js` | os efeitos do Chamas (labaredas, lava, gêiser, cinzas, calor no ar, canhão), as bolas, jorros e feixes de fogo, e as cores do fogo, que seguem a cor da energia |
 | `src/personagem/sombras.js` | névoa negra, cristais, rachaduras, tentáculos, a troca de arma e o Arsenal do Abismo |
+| `src/personagem/terno.js`, `tempo.js` | Don Cronos: o charuto que passa da boca para a mão, a aba do chapéu, a gravata e os braços de pistão; a fumaça em fitas, os fragmentos de âmbar, o mostrador e a fita que rebobina |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato; monta os programas de vídeo dos efeitos enquanto os lutadores entram e guarda um de cada, para nenhum golpe travar o jogo |
 | `src/personagem/main.js` | cena, comandos, rival, partida, torre, treino e câmera |
 | `src/personagem/telas.js`, `index.html`, `style.css` | telas, HUD e guarda-roupa |
@@ -402,6 +410,8 @@ Vale para tudo o que for criado neste jogo:
 `personagem-vanguarda.glb` tem os 52 ossos do esqueleto, sem os da tanga. O escudo (`escudo`, opção `torre`) é preso só ao osso do antebraço esquerdo e acompanha o braço em qualquer animação. Os outros slots são `frisos` (bronze, nas ombreiras), `cinturao` (fivelas), `placas` (tassetas) e `joelheiras` (facetadas). As zonas são `principal` (aço), `junta` (ferro) e `tinta`; o bronze vem do atributo `_MISTURA`, como no Séptico.
 
 `personagem-automato.glb` tem 63 ossos: os 52 do esqueleto e mais 11 que se mexem sozinhos: oito engrenagens (ombro, cotovelo, antebraço e quadril de cada lado), o ponteiro do manômetro e os dois canos das costas. Os slots são `canos` (escapamentos), `engrenagens` (dentadas) e `alcas` (couro).
+
+`personagem-cronos.glb` tem 73 ossos: os 52, doze do sobretudo (três cordas de quatro), as quatro rodas dentadas dos ombros e dos cotovelos, a haste de pistão de cada braço, o chapéu, a gravata e o charuto, que troca de lugar entre a boca e a mão. Os slots são `chapeu` (fedora), `ombreiras` (basalto), `sobretudo` (alfaiate), `gravata` (seda) e `charuto` (brasa). O antebraço corre sobre a haste, então o soco com pistão alcança mais longe de verdade.
 
 `personagem-laminar.glb` tem 56 ossos: os 52 e um para cada lâmina de antebraço e cada tasseta. Os slots são `laminas` (gêmeas), `ombreiras` (pontas), `placas` (duplas) e `aletas` (grevas).
 

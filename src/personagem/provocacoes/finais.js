@@ -6,8 +6,8 @@ import { petala, tintaDeLirio } from './higanbana.js';
 import { bomba } from './vulcao.js';
 
 /** Por dentro de cada corpo não há carne: há o que o move. E os cacos que voam são da matéria dele. */
-export const MIOLO = { original: '#f0b566', bruto: '#ff8a35', septico: '#b6d92e', vanguarda: '#6fd4ff', imperial: '#ffc247', automato: '#ffb04a', laminar: '#ff3b48', lord: '#ff5540', lobisomem: '#8fe6ff', trovao: '#5f9bff', sombra: '#b48aff', chamas: '#ff9a2e' };
-export const CACOS = { original: ['#8a5a30', '#c98f4e', '#5a3a20'], bruto: ['#7d7c84', '#5d5c66', '#94929a'], septico: ['#4d5a22', '#93a834', '#39431c'], vanguarda: ['#7f93a8', '#a9bccd', '#4c5f76'], imperial: ['#c98a2c', '#ffdf8a', '#3d2524'], automato: ['#a5562d', '#f0b95a', '#474b54'], laminar: ['#2a2d38', '#8a90a4', '#c9cedd'], lord: ['#2a1a22', '#8f1526', '#d8c8c0'], lobisomem: ['#2c2848', '#544c88', '#c9f6ff'], trovao: ['#1c2030', '#39405a', '#8fb0e6'], sombra: ['#17101f', '#3a2466', '#6d5a9c'], chamas: ['#4a4446', '#2e2a30', '#ff7a1e'] };
+export const MIOLO = { original: '#f0b566', bruto: '#ff8a35', septico: '#b6d92e', vanguarda: '#6fd4ff', imperial: '#ffc247', automato: '#ffb04a', cronos: '#ffc44d', laminar: '#ff3b48', lord: '#ff5540', lobisomem: '#8fe6ff', trovao: '#5f9bff', sombra: '#b48aff', chamas: '#ff9a2e' };
+export const CACOS = { original: ['#8a5a30', '#c98f4e', '#5a3a20'], bruto: ['#7d7c84', '#5d5c66', '#94929a'], septico: ['#4d5a22', '#93a834', '#39431c'], vanguarda: ['#7f93a8', '#a9bccd', '#4c5f76'], imperial: ['#c98a2c', '#ffdf8a', '#3d2524'], automato: ['#a5562d', '#f0b95a', '#474b54'], cronos: ['#4e4b4d', '#9a5a2d', '#232938'], laminar: ['#2a2d38', '#8a90a4', '#c9cedd'], lord: ['#2a1a22', '#8f1526', '#d8c8c0'], lobisomem: ['#2c2848', '#544c88', '#c9f6ff'], trovao: ['#1c2030', '#39405a', '#8fb0e6'], sombra: ['#17101f', '#3a2466', '#6d5a9c'], chamas: ['#4a4446', '#2e2a30', '#ff7a1e'] };
 
 const Y = V(0, 1, 0);
 export function fecha(P, D, r, X) {
@@ -112,6 +112,23 @@ export const FINAIS = {
         const teto = X.z !== undefined ? X.z - 4.5 : 0; if (no === 1) { const s = limita((t - 3.64) / 0.66), y = s < 1 ? 4.9 * Math.sin(Math.PI * Math.min(1, s * 0.5 + 0.02)) * (s < 0.62 ? 1 : 1) - Math.max(0, s - 0.55) ** 2 * 7.3 : TETO, junto = vai(t, 4.12, 4.3); lut.p.copy(p0).addScaledVector(dir, Math.max(0, teto) * junto).setY(s < 1 ? Math.max(y, s > 0.8 ? TETO : 0) : TETO + 0.02 * Math.sin(relogio * 31)); }
         else if (no === 2) { const s = limita((t - 5.6) / 0.38); lut.p.copy(de).addScaledVector(P.lado, -3 * s).setY(y0 * (1 - s * s) + 2.6 * s * (1 - s)); }
         F.apaga(t, dt, 5.1, 5.8, ['#ffb04a', '#ff7a2a', '#fff1d0'], { sobe: 1.8 }); fogo -= dt; if (X.corre && fogo < 0) { fogo = 0.02; for (const s of [1, -1]) fx.estilhaca(P.mundo(s * 0.95, 0.12, X.z - 1.6), 2, ['#fff1d0', '#ffb35a', '#ff7a2a'], { f: 5, g: 8, cima: 1, t: 0.1, d: 0.4, alonga: 2.6, dir: dir.clone().negate() }); fx.poeira(P.mundo((Math.random() - 0.5) * 2.4, 0, X.z - 2), 1, 3); }
+      } };
+  },
+
+  // ---------- DON CRONOS: o prazo acabou, e o que era do rival volta para a mão dele ----------
+  relogio(P, D, r, X, F) {
+    const { T, fx, b, rx, rz, meta } = P, ouro = ['#ffc44d', '#ff9226', '#ffe6a0'], a = V(), m = V(), d = V(), chapa_ = (g, cor, op, y) => { const q = P.veu(g.rotateX(-Math.PI / 2), cor, { op, ordem: 3 }); q.position.set(rx, y, rz); return q; };
+    const fundo = P.veu(new T.CircleGeometry(1.95, 40).rotateX(-Math.PI / 2), '#120d12', { soma: false, op: 0.6, ordem: 2 }), aro = chapa_(new T.RingGeometry(1.84, 1.98, 48), ouro[0], 0.95, 0.045), fio = chapa_(new T.RingGeometry(1.2, 1.24, 40), ouro[1], 0.8, 0.045), horas = P.veus(new T.PlaneGeometry(0.1, 0.34).rotateX(-Math.PI / 2), ouro[0], 12, { op: 0.95, ordem: 3 }), ponta = [[0.13, 1.6, ouro[2]], [0.17, 1.05, ouro[0]]].map(([w, l, c]) => chapa_(new T.PlaneGeometry(w, l).translate(0, l / 2 - 0.15, 0), c, 1, 0.055)); fundo.position.set(rx, 0.03, rz); X.some = 0; let taxa = 0, g = 0, fechou = 0;
+    return { nome: 'Dívida Quitada', cam: [[3.1, [-5.6, 0.8, 5.6], [0, 2.3, 1.2], [-5.9, 0.7, 6.2], [0, 2.1, 1.9], 1.1], [4.2, [-4.6, 0.7, 7.4], [0, 1.6, 2.6], [-4.9, 0.9, 6.6], [0, 1.6, 2], 1.45], [5.65, [-1.7, 0.5, 3], [0, 1.7, 0], [-1.4, 0.55, 2.7], [0, 1.75, 0], 1]],
+      marcos: [[3.4, () => { P.som('terror'); P.som('trava'); fx.anel(meta, ouro[0], 0.4, 2.4, 0.45, { chao: true }); r.b.fazer('gesto_susto'); }], [3.62, () => { F.segura(); P.som('rebobina'); }], [4.1, () => P.som('rebobina')],
+        [4.42, () => { fechou = 1; D.congela(); P.som('bolso'); P.som('estouro'); P.treme(0.26); F.peito(a); fx.clarao(a, ouro[0], 4.4); fx.clarao(a, '#ffffff', 2); fx.quadros(a, 46, { f: 9, g: 4, t: 0.14, d: 0.9, raio: 0.6 }); fx.anel(meta, ouro[0], 0.8, 6.5, 0.6, { chao: true }); fx.mostrador(P.p0, 2.6, 1.4, { voltas: -4 }); }],
+        [4.7, () => P.som('suga')], [5.2, () => P.som('dreno')], [5.72, () => { P.som('bolso'); P.som('subgrave'); P.treme(0.14); b.osso('LeftHand', a); fx.clarao(a, ouro[0], 1.6); fx.quadros(a, 16, { f: 4, g: 3, t: 0.08, d: 0.7 }); fx.lentes(b, 0.09, '#ffe6a0'); }]],
+      anda({ t, dt, relogio, fim }) {
+        const abre = mola((t - 3.36) / 0.4, 1.1) * (1 - vai(t, 5.5, 5.85)) * (1 - suave(fim)), v = -(2 + 16 * vai(t, 3.6, 4.4)) * (1 - vai(t, 5.4, 5.7)); g += v * dt; for (const q of [fundo, aro, fio, ...ponta]) q.scale.setScalar(Math.max(1e-3, abre)); fundo.scale.y = 1; ponta[0].rotation.y = -g; ponta[1].rotation.y = -g * 0.3 + 1; for (let i = 0; i < 12; i++) { const x = i / 12 * TAU; poe(horas, i, [rx + Math.sin(x) * 1.55 * abre, 0.05, rz + Math.cos(x) * 1.55 * abre], [0, x, 0], Math.max(0, abre) * (i % 3 ? 0.7 : 1.15)); }
+        if (!D.congelado) r.p.y = 0.55 * vai(t, 3.6, 4.3) + 0.02 * Math.sin(relogio * 26) * vai(t, 3.7, 4.3); D.passo(dt);
+        // a cor dele vai embora, vira retrato velho, e o corpo se desmancha em quadrados, de baixo para cima
+        D.u.uTom.value.set('#8f6430'); D.u.uTinge.value = 0.62 * vai(t, 3.7, 4.42); D.u.uGrao.value = 6.5; D.u.uLume.value.set(ouro[0]); D.u.uBanho.value = 0.5 * vai(t, 3.7, 4.4); if (!fechou) return; D.u.uSome.value = 1.02 * vai(t, 4.5, 5.55); X.some = vai(t, 5.5, 5.95);
+        b.osso('LeftHand', m); taxa += dt * 150 * vai(t, 4.45, 4.7) * (1 - vai(t, 5.4, 5.62)); while (taxa > 1) { taxa--; D.ponto(a); const l = d.copy(m).sub(a).length(); fx.quadros(a, 1, { f: l / 0.5, g: 0, dir: d.divideScalar(l), cima: 0, t: 0.105, d: 0.56, raio: 0.05, firme: 0.97 }); } if (dt && t < 5.6 && Math.random() < 14 * dt) { D.ponto(a); d.copy(m).sub(a).normalize(); fx.fitas(a, d, 1, { f: 5, d: 0.9, cauda: 0.4, larg: 0.13, sobe: 0.2, curva: 0.2 }); }
       } };
   },
 

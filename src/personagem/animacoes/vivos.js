@@ -97,3 +97,10 @@ export const boxe = (c, t, k) => {
   const f = t * 0.72, b = sen(f), d = 1 - b * b, h = Math.abs(Math.sin(f * TAU * 1.5)), j = finta(t, 3.9, 0.28, 0.7, 0.36);
   soma(c, k, { qx: 0.088 * b, qy: -0.05 * d + 0.014 * h, tt: -9 * b, qt: -2.4 * b, ti: 5 * d, tg: 8 * b - 6 * j, qg: 3 * b, hg: -6 * b, Ep: 8 * h + 6 * Math.max(0, b), Dp: 8 * h + 8 * Math.max(0, -b), Lel: 3 * h - 12 * j, Rel: 3 * h, Lr: 0.03 * b + 0.26 * j, Rr: -0.03 * b, Lg: 30 * j, Ls: 2 * h, Rs: 2 * h });
 };
+/** Soberba: de pé, ele troca o peso de perna sem pressa e gira os ombros; de vez em quando abre os braços, oferece o queixo e espera alguém tentar. */
+export const soberba = (c, t, k) => {
+  const f = t * 0.21, o = vaivem(f, 1.3), a = cos(f), r = 0.5 + 0.5 * sen(t * 0.24), e = finta(t, 7.4, 1.9, 3.6, 0.24);
+  soma(c, k, { qx: 0.05 * o, qt: -2.4 * o, tt: 2.6 * o, qg: 3 * a, tg: -2 * a, qy: 0.006 * r - 0.006 * Math.abs(o), Ep: 4 * Math.max(0, -o), Dp: 5 * Math.max(0, o), ti: -2.4 * r - 3 * e, hi: 1.2 * r - 5 * e, ht: 3 * sen(t * 0.13) + 4 * e, hg: 6 * sen(t * 0.09), Lel: 1.6 * r + 14 * e, Rel: 1.6 * r + 16 * e, Laz: 2 * a + 44 * e, Raz: -2 * a + 20 * e, Lr: 0.12 * e, Lg: -50 * e, Rg: -50 * e, Ls: 3 * r + 5 * e, Rs: 3 * r + 5 * e });
+};
+/** Fora da luta: a respiração funda de quem está fumando. Solta o ar mais devagar do que puxa. */
+export const fumante = (c, t, k) => { const u = (t / 5.4) % 1, r = u < 0.34 ? liso(u / 0.34) : 1 - liso((u - 0.34) / 0.6), o = sen(t * 0.11); soma(c, k, { ti: -2.6 * r, hi: -1.5 * r + 1.4, Ls: 3.4 * r, Rs: 3.4 * r, qy: 0.005 * r, qx: 0.02 * o, qt: -1 * o, tt: 1.2 * o, hg: 5 * sen(t * 0.07) }); };

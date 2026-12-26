@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Arena do Personagem</title>
-<meta name="claude:search" content="Jogo de combate 3D em terceira pessoa, com câmera de costas, para testar um personagem em blocos. Soco, chute, golpe forte, defesa, habilidade, agarrar, pulo e esquiva contra um adversário, ou treino livre. Estilo low poly com cel-shading, contornos a tinta, ruínas ao pôr do sol e HUD hexagonal, para toque ou teclado. Dez lutadores (e dois trajes de luta) com passiva, ativa e estilo próprios, torre de dez andares, provas de combo e guarda-roupa com peças, pinturas e auras.">
+<meta name="claude:search" content="Jogo de combate 3D em terceira pessoa, com câmera de costas, para testar um personagem em blocos. Soco, chute, golpe forte, defesa, habilidade, agarrar, pulo e esquiva contra um adversário, ou treino livre. Estilo low poly com cel-shading, contornos a tinta, ruínas ao pôr do sol e HUD hexagonal, para toque ou teclado. Dez lutadores (e três trajes de luta) com passiva, ativa e estilo próprios, torre de dez andares, provas de combo e guarda-roupa com peças, pinturas e auras.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,6 +18,7 @@
   <symbol id="i-raiz" viewBox="0 0 64 64"><path fill="currentColor" d="M2 60 10 40 17 24 27 13 38 9 31 18 26 30 25 46 27 60ZM29 60 33 41 41 28 52 21 62 21 53 28 47 39 46 60ZM49 60 52 48 61 41 58 51 59 60Z"/><path d="M12 55 19 36 27 21M36 56 39 42 47 31" stroke="#1a1626" stroke-width="2.4" fill="none"/><path fill="currentColor" d="M38 6 46 2 56 4 50 11 42 12Z"/></symbol>
   <symbol id="i-impacto" viewBox="0 0 64 64"><path fill="currentColor" d="M20 4H44L49 12V25L43 32H21L15 25V12Z"/><path d="M24.500 5V19M32 5V19M39.500 5V19M15 20H49" stroke="#1a1626" stroke-width="2.4" fill="none"/><path fill="currentColor" d="M32 35 37 46H27ZM18 37 25 48 14 50ZM46 37 50 50 39 48ZM6 47 18 54 4 57ZM58 47 60 57 46 54ZM22 51H42L47 60H17Z"/></symbol>
   <symbol id="i-investida" viewBox="0 0 64 64"><path fill="currentColor" d="M27 7 44 3 58 11 62 26 55 45 42 60 31 47 24 26Z"/><path fill="none" stroke="#1a1626" stroke-width="2.4" stroke-linejoin="round" d="M31 12 43 9 53 15 56 26 50 42 42 52 35 43 30 26ZM38 21 45 18 50 26 43 39 37 28Z"/><path fill="currentColor" d="M3 13 20 11 21 16 6 18ZM1 27 19 26 21 31 4 32ZM8 41 25 40 28 45 12 47Z"/></symbol>
+  <symbol id="i-tempo" viewBox="0 0 64 64"><path d="M14 18A24 24 0 1 1 8 34" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/><path fill="currentColor" d="M4 8 24 12 10 27Z"/><path d="M32 20V34L42 41" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path fill="currentColor" d="M29 13H35V17H29ZM29 49H35V53H29ZM47 30H51V36H47ZM14 40H19V44H14Z"/></symbol>
   <symbol id="i-jato" viewBox="0 0 64 64"><path fill="currentColor" d="M25 3H43L42 23 56 29 61 36V42H25L22 36 26 24Z"/><path d="M24 17H43M27 33H46" stroke="#1a1626" stroke-width="2.4" fill="none"/><path fill="currentColor" d="M3 6 12 3 18 8 17 16 9 18 3 13ZM5 22 14 20 19 25 16 32 8 33 3 28Z"/><path fill="currentColor" d="M42 45 47 55H37ZM27 46 33 57 22 58ZM57 46 60 58 50 56ZM14 48 17 58 4 59Z"/></symbol>
   <symbol id="i-laminas" viewBox="0 0 64 64"><path fill="currentColor" d="M4 4 22 11 53 45 50 48 11 22ZM60 4 42 11 11 45 14 48 53 22Z"/><path d="M12 12 46 41M52 12 18 41" stroke="#1a1626" stroke-width="2" fill="none"/><path fill="currentColor" d="M50 44 58 52 52 58 44 50ZM14 44 6 52 12 58 20 50ZM32 44 37 55 32 62 27 55Z"/></symbol>
   <symbol id="i-garras" viewBox="0 0 64 64"><path fill="currentColor" d="M17 3 26 13 23 34 9 60 8 36ZM33 2 42 14 38 37 24 62 24 38ZM49 5 57 16 54 36 41 59 41 38Z"/><path d="M17 14 13 46M33 14 29 48M49 16 46 46" stroke="#1a1626" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
@@ -53,6 +54,7 @@
   <symbol id="i-nada" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" d="M32 7 54 19.500V44.500L32 57 10 44.500V19.500ZM17 47 47 17"/></symbol>
 </defs></svg>
 <canvas id="jogo" aria-label="Arena 3D"></canvas>
+<div id="fita" aria-hidden="true"><i></i><b></b></div>
 <div id="hud">
   <svg class="vida" viewBox="0 0 660 150" role="img" aria-label="Vida e energia do herói">
     <defs><clipPath id="cl"><path d="M75 17 125.2 46V104L75 133 24.8 104V46Z"/></clipPath><clipPath id="c1"><path d="M132 41H604L631 68H159Z"/></clipPath><clipPath id="c2"><path d="M152 91H446L428 108H134Z"/></clipPath></defs>

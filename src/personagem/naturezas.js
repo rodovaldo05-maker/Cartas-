@@ -10,6 +10,8 @@ import septico_ from './animacoes/septico.js';
 import vanguarda_ from './animacoes/vanguarda.js';
 import imperial_ from './animacoes/imperial.js';
 import automato_ from './animacoes/automato.js';
+import cronos_ from './animacoes/cronos.js';
+import { AMBAR } from './tempo.js';
 import laminar_ from './animacoes/laminar.js';
 import lord_ from './animacoes/lord.js';
 import lobisomem_ from './animacoes/lobisomem.js';
@@ -201,7 +203,7 @@ export const NATUREZAS = {
     },
   },
   automato: {
-    nome: 'Autômato', apelido: 'Coração de Caldeira', tipo: 'Vapor · Agilidade e Alcance', resumo: 'Latão ligeiro, com dedos em garra.',
+    traje: 'Vapor', nome: 'Autômato', apelido: 'Coração de Caldeira', tipo: 'Vapor · Agilidade e Alcance', resumo: 'Latão ligeiro, com dedos em garra.',
     passiva: ['Pressão Constante', 'cada esquiva bem-sucedida ou golpe de vapor sobe um nível no manômetro: ataques 10% mais rápidos por 4 segundos, até 3 níveis.'],
     ativa: ['Jato Propulsor', 'uma explosão de vapor nas costas o lança pelo ar, e o pisão na queda joga os inimigos para o alto. No ar, de novo: queda vertical, bem mais forte. Se acertar, mais uma vez: vapor escaldante em volta.'],
     efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], vida: 9500, mitiga: 0.12, cancela: { SSS: 'chute' }, velocidade: 1.08, armadura: false, raio: 0.7, alcance: 0.2, // garras compridas: todo golpe chega um pouco mais longe
@@ -230,11 +232,35 @@ export const NATUREZAS = {
       energia: ['#ff9d30', '#ffd27a', '#ff6a2a', '#46e4ff', '#9dff8a', '#fff1b8'], alcas: ['#6a3a2c', '#3d2a22', '#8a5a3a', '#4a4238', '#5b2f36', '#2f3a34'], '': ['#7d6142', '#7d4a33', '#a08444', '#5c6068', '#5c7a68', '#8d8a80', '#3a3634'],
     },
   },
-  cronos: { // PROVISÓRIO
-    skinDe: 'automato', traje: 'Terno', nome: 'Don Cronos', apelido: 'O Agente do Tempo', tipo: 'Tempo · Pesado', resumo: 'x', passiva: null, ativa: ['Volta Temporal', 'x'],
-    efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], vida: 11400, mitiga: 0.12, velocidade: 0.92, armadura: false, raio: 0.7, alcance: 0.2, vapor: { ritmo: 0.1, dura: 4, max: 3 }, jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 615, lanca: 9.4 }, alivio: { raio: 3.1 },
-    terror: { nome: 'x', cena: 'expresso', cam: { r: 10.4, y: 0.8, mira: 2.5 }, crava: 0.38, cresce: 0.5, abre: 1.5, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, estilo: 'vapor', guarda: { com: 'latao', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, cor: COR.ambar }, esquiva: { quadros: 19, dist: 3.7, livre: 15, encara: true, efeito: 'vapor' }, agarra: 'descarga',
-    acoes: criarAcoes(automato_, KITS.automato), conjuntos: { Terno: cronos() }, rival: { ...cronos(), contra: QUENTE }, abas: { pele: 'Metal' }, paletas: { pele: ['#5a5552'], rosto: ['#a8673a'], junta: ['#2a282c'], energia: ['#ffa53a'], pano: ['#262c3c'], carne: ['#dcd4c9'], '': ['#5a5552'] },
+  cronos: { // o traje do Autômato: corpo de Cerne, ombros e braços de Bruto, tudo dentro de um terno
+    skinDe: 'automato', traje: 'Terno', nome: 'Don Cronos', apelido: 'O Agente do Tempo', tipo: 'Tempo · Pesado, controla o ritmo', resumo: 'Bate com uma mão só e nem tira o charuto da boca. Se der errado, volta dez segundos e nega que aconteceu.',
+    passiva: ['Presença Intimidadora', 'quem chega a menos de 4 metros, ou leva um golpe pesado ou um aparo dele, fica Intimidado por 4 segundos: causa 12% menos dano e recupera energia 20% mais devagar.'],
+    ativa: ['Volta Temporal', 'puxa a aba do chapéu e o relógio corre para trás: ele volta para onde estava 10 segundos antes, intocável, recupera 65% do dano que levou nesse tempo e se livra de ácido, fogo, sangramento e medo. No fim, nega com o dedo. Espera de 22 segundos.'],
+    efeitos: ['volta'], icone: 'tempo', carga: AMBAR, vida: 11400, mitiga: 0.135, escala: [1, 0.86, 0.72, 0.6, 0.48, 0.34], custoH: 60, esperaH: 22, velocidade: 0.92, armadura: false, raio: 0.7, alcance: 0.2,
+    presenca: { raio: 4, dura: 4, fraco: 0.12, cansa: 0.2 }, // `fraco`: dano a menos do Intimidado; `cansa`: energia a menos
+    desdem: { espera: 2.4, longe: 2.5, caiu: ['desdem_ombro', 'desdem_cinza', 'desdem_vem'], tedio: ['desdem_cinza', 'desdem_horas', 'desdem_vem'] }, // os gestos de desprezo: quando o rival cai e quando ele se cansa de esperar (s), só com o rival a mais de `longe` metros
+    volta: { segundos: 10, cura: 0.65, dura: 0.4 }, // quanto do passado ele guarda, que parte do dano volta e quanto demora a viagem
+    terror: { nome: 'Hora Marcada', cena: 'relogio', cam: { r: 10.4, y: 0.8, mira: 2.7 }, crava: 0.8, cresce: 0.9, abre: 1.96, solta: 4.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },
+    estilo: 'tempo', guarda: { com: 'chapelaria', reduz: 0.75, sobe: 6, aparo: 6, folga: 10, rende: 15, cor: AMBAR[0] }, esquiva: { quadros: 22, dist: 3.5, livre: 13, encara: true, efeito: 'fumaca' }, agarra: 'cobranca',
+    acoes: criarAcoes(cronos_, KITS.cronos),
+    conjuntos: {
+      'Terno Carvão': cronos(),
+      'Risca Fina': cronos({ pele: '#5d5a58', rosto: '#a8763c', junta: '#2b2a2c', pano: '#3b3d46', carne: '#e6e0d2', gravata: ['seda', '#7a2430'], chapeu: ['fedora', '#2b2c33'] }),
+      Marfim: cronos({ pele: '#6a635c', rosto: '#b08038', junta: '#3a332e', energia: '#ffb23a', pano: '#cdc3ae', carne: '#2b2830', gravata: ['seda', '#8f2f2c'], chapeu: ['fedora', '#d8cfba'] }),
+      Bordô: cronos({ pele: '#453f45', rosto: '#a8643a', junta: '#2a2226', energia: '#ffa03a', pano: '#4c1a26', carne: '#d8cdbd', gravata: ['seda', '#1f1c24'] }),
+      'Meia-Noite': cronos({ pele: '#33323c', rosto: '#6d7486', junta: '#1d1e26', energia: '#7fc4ff', pano: '#141726', carne: '#aab2c6', gravata: ['seda', '#3a4a7a'], charuto: ['brasa', '#3a3444'] }),
+      Safira: cronos({ pele: '#4a4c55', rosto: '#a87c3c', junta: '#26272e', energia: '#ffc44d', pano: '#1f3466', carne: '#dcd8d0', gravata: ['seda', '#b5863a'] }),
+      Esmeralda: cronos({ pele: '#4b4a44', rosto: '#a07a3a', junta: '#282a26', energia: '#ffcf5a', pano: '#1f3a30', carne: '#ddd6c2', gravata: ['seda', '#8a6a2c'], ombreiras: ['basalto', '#55584e'] }),
+      'Relógio de Ouro': cronos({ pele: '#2f2c2c', rosto: '#c9963c', junta: '#3a2c1c', energia: '#ffe08a', pano: '#1c1a1e', carne: '#e8d6a4', gravata: ['seda', '#c9963c'], acabamento: 'polido', aura: ['brasas'] }),
+    },
+    rival: { ...cronos({ pele: '#3d3638', rosto: '#8a4a34', junta: '#231f22', energia: '#ff6a2a', pano: '#2c1a20', carne: '#b8aca0', gravata: ['seda', '#6a1c22'] }), contra: QUENTE },
+    abas: { pele: 'Basalto', rosto: 'Cobre', junta: 'Juntas', energia: 'Âmbar', pano: 'Terno', carne: 'Camisa', chapeu: 'Chapéu', gravata: 'Gravata', sobretudo: 'Sobretudo', ombreiras: 'Ombreiras', charuto: 'Charuto' },
+    paletas: {
+      pele: ['#4e4b4d', '#5d5a58', '#33323c', '#453f45', '#6a635c', '#4b4a44', '#3d3638', '#7a7470'], rosto: ['#9a5a2d', '#a8763c', '#c9963c', '#6d7486', '#8a4a34', '#8d8a86', '#5a6f66'], junta: ['#262529', '#3a332e', '#1d1e26', '#3a2c1c', '#2a2226', '#4a4a50'],
+      energia: ['#ff9226', '#ffc44d', '#ffe08a', '#ff6a2a', '#7fc4ff', '#9dff8a', '#ff5a6a'], carne: ['#c9c1b6', '#e6e0d2', '#2b2830', '#aab2c6', '#e8d6a4', '#8f2f2c', '#3a4a6a'],
+      ...Object.fromEntries(['pano', 'chapeu', 'sobretudo'].map((s) => [s, ['#232938', '#3b3d46', '#cdc3ae', '#4c1a26', '#141726', '#1f3466', '#1f3a30', '#1c1a1e', '#5a4632']])), gravata: ['#1f2433', '#7a2430', '#8f2f2c', '#3a4a7a', '#b5863a', '#8a6a2c', '#c9963c', '#1f1c24', '#d8d2c6'],
+      '': ['#4e4b4d', '#5d5a58', '#9a5a2d', '#c9963c', '#33323c', '#6a635c', '#232938'],
+    },
   },
   laminar: {
     traje: 'Lâminas',

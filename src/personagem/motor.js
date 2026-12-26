@@ -141,15 +141,15 @@ export class Esqueleto {
     const a = s * az * RAD, e = el * RAD, ce = Math.cos(e), se = Math.sin(e), d = vd.set(Math.sin(a) * ce, se, Math.cos(a) * ce), baixo = ve.set(Math.sin(a) * se, -ce, Math.cos(a) * se), fora = vf.set(s * Math.cos(a), 0, -s * Math.sin(a)), f = C('f');
     const cc = C('c') * RAD, polo = vg.copy(baixo).multiplyScalar(Math.cos(cc)).addScaledVector(fora, Math.sin(cc));
     if (f > 0.001) { qa.copy(ID).slerp(W.Spine2, f); d.applyQuaternion(qa); polo.applyQuaternion(qa); }
-    const M = this.maos[l].copy(d).multiplyScalar(rr * b.L).add(O), w = C('w');
+    const mais = b.mais || 0, ba = b.a + mais, bL = b.L + mais, M = this.maos[l].copy(d).multiplyScalar(rr * bL).add(O), w = C('w'); // `mais`: quanto o braço de pistão está estendido
     if (w > 0.001) { vh.set(this.cx + s * C('cx') * this.L, chao + 0.13, C('cz') * this.L); M.lerp(vh, w); }
     if (b.mira) { M.lerp(b.mira, b.km); } // o punho vai até o corpo do rival
     if (b.haste) M.lerp(b.haste, b.kh); // a mão vai até a haste
     this.desvia(M, 0.1); if (M.y < chao + 0.1) M.y = chao + 0.1;
-    let dist = M.distanceTo(O); const min = Math.max(Math.abs(b.a - b.b) + 0.02, b.L * 0.27), max = b.L * 0.985; d.copy(M).sub(O).divideScalar(dist || 1); if (dist > max || dist < min) { dist = limita(dist, min, max); M.copy(O).addScaledVector(d, dist); }
+    let dist = M.distanceTo(O); const min = Math.max(Math.abs(ba - b.b) + 0.02, bL * 0.27), max = bL * 0.985; d.copy(M).sub(O).divideScalar(dist || 1); if (dist > max || dist < min) { dist = limita(dist, min, max); M.copy(O).addScaledVector(d, dist); }
     polo.addScaledVector(d, -polo.dot(d)); if (polo.lengthSq() < 1e-6) polo.copy(fora).addScaledVector(d, -fora.dot(d)); polo.normalize();
-    const co = limita((b.a * b.a + dist * dist - b.b * b.b) / (2 * b.a * dist), -1, 1), si = Math.sqrt(1 - co * co), E = this.cot[l];
-    for (let v = 0; v < 4; v++) { E.copy(O).addScaledVector(d, co * b.a).addScaledVector(polo, si * b.a); if (!this.dentro(E, 0.03)) break; polo.applyAxisAngle(d, s * (d.dot(Z) >= 0 ? 1 : -1) * 0.22); } // o cotovelo não entra nas costelas
+    const co = limita((ba * ba + dist * dist - b.b * b.b) / (2 * ba * dist), -1, 1), si = Math.sqrt(1 - co * co), E = this.cot[l];
+    for (let v = 0; v < 4; v++) { E.copy(O).addScaledVector(d, co * ba).addScaledVector(polo, si * ba); if (!this.dentro(E, 0.03)) break; polo.applyAxisAngle(d, s * (d.dot(Z) >= 0 ? 1 : -1) * 0.22); } // o cotovelo não entra nas costelas
     const u = vh.copy(E).sub(O).normalize(), g = vi.copy(M).sub(E).normalize(), n = vj.crossVectors(polo, d).normalize();
     base(W[l + 'Arm'], u, n).multiply(b.iu); P[l + 'ForeArm'].copy(E); base(W[l + 'ForeArm'], g, n).multiply(b.if); P[l + 'Hand'].copy(M); b.reto?.copy(W[l + 'ForeArm']);
     let giro = s * C('g') * RAD; if (this.escudo === l) { // braço do escudo: `g` é para onde a face dele aponta (0 = frente, + para fora)

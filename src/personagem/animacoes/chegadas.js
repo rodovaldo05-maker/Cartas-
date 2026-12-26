@@ -5,6 +5,8 @@ const corpo = (q, qr, t, c, op) => ({ q: Array.isArray(q) ? q : [0, q, 0], qr, t
 const CINTO = { boca: 1, c: 66 }, MURO = [-22, -44, 0.72, 140, 0], GARRA = { mL: 0.24, mR: 0.24 }, SAQUE = { L: CINTO, mL: 0.7, pD: [0.05, 0.17, 4, 0, 5], pE: [0.08, -0.13, 40, 0, 7] }, CRUZADOS = { L: [-50, -16, 0.47, 56, 84], R: [-46, -25, 0.45, 50, 84], mL: 0.5, mR: 0.5 }, SOLTOS = { pE: { ar: [10, -84, 0.97], ponta: 44 }, pD: { ar: [150, -84, 0.95], ponta: 50 } };
 const ombro = { R: [64, 50, 0.6, 40, 10], mR: 0.3, sR: 12, L: [36, -60, 0.86, 62, 30], mL: 1 }, pisada = { pE: [0.16, -0.06, 18, 0, 13], pD: [0.05, 0.56, 6, 0, 16, 0.52] };
 
+const PENDE = { L: [20, -70, 0.93, 44, 26], R: [24, -68, 0.92, 44, 24], dL: 'frouxa', dR: 'frouxa' }, NO_CHARUTO = { R: [-12, -1, 0.43, 4, 4, 0, 46], dR: 'charuto', sR: 6 }, LONGE = { R: [22, 2, 0.43, 8, -6, 0, 4], dR: 'charuto', sR: 6 }, ABA = (el) => ({ R: [-9, el, 0.4, 14, 16, 0, 40], dR: 'aba', sR: 12 });
+
 export const CHEGA = {
   // Cerne: chega de cabeça baixa, abre os braços com as palmas para a frente enquanto a árvore cresce, e fecha os punhos
   original: { entrada: cena(5.8,
@@ -65,4 +67,10 @@ export const CHEGA = {
   sombra: { passeio: anda(corpo(0.98, [4, 0, 0], [2, 0, 0], [10, 0, 0], { olho: 0.4, ...CRUZADOS, ...SOLTOS })), entrada: cena(5.7,
     [0, corpo(0.98, [4, 0, 0], [2, 0, 0], [10, 0, 0], { olho: 0.4, ...CRUZADOS, ...SOLTOS })], [1.05, corpo(0.98, [0, 0, 0], [0, 0, 0], [12, 0, 0], { olho: 0.2, ...CRUZADOS, ...SOLTOS })], [1.4, corpo(0.95, [0, 0, 0], [2, 0, 0], [16, 0, 0], { olho: 0, ...CRUZADOS, ...firme(0.1, 0.05, 6) })], [2.1, corpo(0.95, [0, 0, 0], [3, 0, 0], [18, 0, 0], { olho: 0, ...CRUZADOS, ...firme(0.1, 0.05, 6) })],
     [2.5, corpo(0.95, [-3, 0, 0], [-9, 0, 0], [-12, 0, 0], { olho: 0.4, ...juntas(62, -40, 0.93, 60, 10), mL: 0, mR: 0, sL: 8, sR: 8, ...firme(0.13, 0.08, 7) }), 1], [3.5, corpo(0.955, [-3, 0, 0], [-10, 0, 0], [-13, 0, 0], { olho: 0.4, ...juntas(66, -36, 0.93, 60, 8), mL: 0, mR: 0, sL: 9, sR: 9, ...firme(0.13, 0.08, 7) })], [4.5, corpo(0.96, [0, 8, 0], [-3, -2, 0], [-5, 0, 0], { olho: 1, ...CRUZADOS, ...firme(0.12, 0.06, 6) })], [5.7, corpo(0.96, [0, 8, 0], [-3, -2, 0], [-5, 0, 0], { olho: 1, ...CRUZADOS, ...firme(0.12, 0.06, 6) })]) },
+  // Cronos: para de cabeça baixa com o charuto no rosto; leva dois dedos até ele, traga sem pressa, sopra para o alto, baixa a aba num tranco e só então ergue o queixo e olha o rival de cima
+  cronos: { entrada: { fuma: [[0.9, 2.1], [2.75, 3.9]], ...cena(5.6,
+    [0, corpo(0.96, [0, -8, 0], [3, 5, 0], [14, 0, 0], { olho: 0, ...PENDE, ...firme(0.12, 0.07, 7) })], [0.7, corpo(0.955, [0, -8, 0], [4, 5, 0], [16, 0, 0], { olho: 0, ...PENDE, ...firme(0.13, 0.08, 8) })],
+    [2, corpo(0.972, [-2, -8, 0], [-5, 6, 0], [6, -4, 0], { olho: 0, ...PENDE, sL: 6, sR: 6, ...firme(0.13, 0.08, 7) })], [2.4, corpo(0.97, [-2, -8, 0], [-4, 6, 0], [2, -4, 0], { olho: 0, L: PENDE.L, dL: 'frouxa', ...NO_CHARUTO, ...firme(0.13, 0.08, 7) })],
+    [2.75, corpo(0.965, [-3, -8, 0], [-10, 6, 0], [-20, 6, 0], { olho: 0, L: PENDE.L, dL: 'frouxa', ...LONGE, ...firme(0.13, 0.08, 7) })], [3.75, corpo(0.955, [-1, -8, 0], [-4, 6, 0], [-12, 6, 0], { olho: 0, L: PENDE.L, dL: 'frouxa', ...LONGE, ...firme(0.13, 0.08, 8) })],
+    [4.4, corpo(0.95, [2, -10, 0], [4, 5, 0], [8, 0, 0], { olho: 0.6, L: PENDE.L, dL: 'frouxa', ...ABA(20), ...firme(0.14, 0.09, 9) })], [4.7, corpo(0.94, [3, -10, 0], [8, 5, 0], [18, 0, 0], { olho: 0.9, L: PENDE.L, dL: 'frouxa', ...ABA(14), ...firme(0.14, 0.09, 10) }), 1], [4.98, corpo(0.94, [3, -10, 0], [8, 5, 0], [17, 0, 0], { olho: 0.9, L: PENDE.L, dL: 'frouxa', ...ABA(14), ...firme(0.14, 0.09, 10) })], [5.6, corpo(0.965, [-3, -8, 0], [-3, 5, 0], [-13, 4, 0], { olho: 0.8, ...PENDE, sL: 3, sR: 3, ...firme(0.14, 0.09, 7) })]) } },
 };
