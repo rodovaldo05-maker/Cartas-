@@ -80,19 +80,21 @@ export function criarEfeitos(cena, camera, render) {
   const descarta = (r) => { cena.remove(r); r.traverse((o) => { if (o.material && !unico(o.material)) o.material.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.proprio) o.geometry.dispose(); }); };
   const nasce = (o, dur, anda, fim) => { cena.add(o); vivos.push({ o, t: 0, dur, anda, fim }); anda(0, 0); return o; };
   const HEX = new T.RingGeometry(0.86, 1, 6, 1), HEXF = new T.RingGeometry(0.95, 1, 6, 1), HEXC = new T.CircleGeometry(1, 6), OITO = new T.RingGeometry(0.8, 1, 8, 1);
+  /** Põe `o` em `p` com o tamanho `t`, uns `m` metros mais perto da câmera e menor na mesma medida: na tela nada muda, mas o braço de quem bate não tapa a faísca. */
+  const puxa = (o, p, t, m) => { const k = m ? 1 - m / Math.max(m * 2, p.distanceTo(camera.position)) : 1; o.position.lerpVectors(camera.position, p, k); o.scale.setScalar(t * k); };
   /** Anel de impacto poligonal, de frente para a câmera ou deitado no chão. */
-  function anel(p, cor, r0, r1, dur = 0.3, { chao = false, lados = 6, fino = false } = {}) {
-    const m = new T.Mesh(fino ? HEXF : lados === 8 ? OITO : HEX, luz({ color: cor })); m.position.copy(p); m.renderOrder = 4; const gira = Math.random(); if (chao) { m.rotation.x = -Math.PI / 2; m.position.y = 0.05; }
-    return nasce(m, dur, (k) => { const s = 1 - (1 - k) ** 3; m.scale.setScalar(r0 + (r1 - r0) * s); m.material.opacity = (1 - k) ** 1.4; if (!chao) { m.quaternion.copy(camera.quaternion); m.rotateZ(gira + k * 0.6); } else m.rotation.z = gira + k * 0.5; });
+  function anel(p, cor, r0, r1, dur = 0.3, { chao = false, lados = 6, fino = false, perto = 0 } = {}) {
+    const m = new T.Mesh(fino ? HEXF : lados === 8 ? OITO : HEX, luz({ color: cor })); m.position.copy(p); m.renderOrder = 4; const gira = Math.random(), em = p.clone(); if (chao) { m.rotation.x = -Math.PI / 2; m.position.y = 0.05; }
+    return nasce(m, dur, (k) => { const s = 1 - (1 - k) ** 3; if (perto) puxa(m, em, r0 + (r1 - r0) * s, perto); else m.scale.setScalar(r0 + (r1 - r0) * s); m.material.opacity = (1 - k) ** 1.4; if (!chao) { m.quaternion.copy(camera.quaternion); m.rotateZ(gira + k * 0.6); } else m.rotation.z = gira + k * 0.5; });
   }
   const ponta = (n, dentro) => { const s = new T.Shape(); for (let i = 0; i < n * 2; i++) { const r = i % 2 ? dentro * (0.8 + Math.random() * 0.4) : 0.62 + Math.random() * 0.38, a = i * Math.PI / n; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new T.ShapeGeometry(s); };
   const ESTRELAS = [ponta(7, 0.26), ponta(9, 0.3), ponta(8, 0.22)];
   /** Triângulo que abre (ou fecha) de frente para a câmera. */
   function triangulo(p, cor, r0, r1, dur, fino = false) { const m = new T.Mesh(fino ? TRIF : TRI, luz({ color: cor })), g = Math.random() * 0.6 - 0.3; m.position.copy(p); m.renderOrder = 5; nasce(m, dur, (k) => { m.quaternion.copy(camera.quaternion); m.rotateZ(g + k * 0.8); m.scale.setScalar(r0 + (r1 - r0) * (1 - (1 - k) ** 3)); m.material.opacity = (1 - k) ** 1.3; }); }
   /** Clarão em estrela no ponto do impacto. */
-  function clarao(p, cor, tam) {
-    const o = new T.Group(), gm = ESTRELAS[Math.floor(Math.random() * 3)], a = new T.Mesh(gm, luz({ color: cor })), b = new T.Mesh(gm, luz({ color: COR.claro })); b.scale.setScalar(0.6); b.rotation.z = 0.3; b.position.z = 0.02; o.add(a, b); o.position.copy(p); a.renderOrder = b.renderOrder = 6; const gira = Math.random() * 6;
-    nasce(o, 0.17, (k) => { o.quaternion.copy(camera.quaternion); o.rotateZ(gira); o.scale.setScalar(tam * (0.55 + 0.65 * Math.sqrt(k))); a.material.opacity = 1 - k * k; b.material.opacity = 1 - k; });
+  function clarao(p, cor, tam, perto = 0) {
+    const o = new T.Group(), gm = ESTRELAS[Math.floor(Math.random() * 3)], a = new T.Mesh(gm, luz({ color: cor })), b = new T.Mesh(gm, luz({ color: COR.claro })); b.scale.setScalar(0.6); b.rotation.z = 0.3; b.position.z = 0.02; o.add(a, b); o.position.copy(p); a.renderOrder = b.renderOrder = 6; const gira = Math.random() * 6, em = p.clone();
+    nasce(o, 0.17, (k) => { o.quaternion.copy(camera.quaternion); o.rotateZ(gira); puxa(o, em, tam * (0.55 + 0.65 * Math.sqrt(k)), perto); a.material.opacity = 1 - k * k; b.material.opacity = 1 - k; });
   }
 
   // lua crescente para os arcos de corte: cauda transparente → frente clara. `dentes`: borda serrilhada; `fora`: cor do fio de fora
@@ -283,7 +285,7 @@ export function criarEfeitos(cena, camera, render) {
     /** Impacto completo de golpe: laranja e dourado, mais o material de quem bateu. */
     impacto(p, dir, forte, estilo = 'fogo') {
       const azul = estilo === 'trovao', quente = azul ? [COR.cobalto, COR.raio, '#ffffff', '#1a2c86'] : estilo === 'sombra' ? [COR.eter, '#d3a6ff', '#ffffff', '#4a1f96'] : estilo === 'chamas' ? ['#ff6a14', '#ffc53a', '#fff3c0', '#e8380c'].map(fx.tinta) : [COR.golpe, COR.forte, COR.claro, '#ff6a3c']; // o raio negro e a sombra são a exceção ao laranja dos golpes
-      clarao(p, quente[forte ? 1 : 0], forte ? 0.95 : 0.7); anel(p, quente[forte ? 1 : 0], 0.15, forte ? 1.35 : 0.85, forte ? 0.4 : 0.28); if (forte) anel(p, quente[2], 0.1, 1.15, 0.3, { lados: 8, fino: true });
+      const perto = 0.9; clarao(p, quente[forte ? 1 : 0], forte ? 0.68 : 0.52, perto); anel(p, quente[forte ? 1 : 0], 0.15, forte ? 1.2 : 0.8, forte ? 0.4 : 0.28, { perto }); if (forte) anel(p, quente[2], 0.1, 1.15, 0.3, { lados: 8, fino: true, perto });
       estilhaca(p, (forte ? 26 : 13) - (estilo === 'fogo' ? 0 : 5), quente, { f: forte ? 8 : 6, t: forte ? 0.2 : 0.14, dir, alonga: 1.6, d: 0.45, g: 5 }); const n = forte ? 1.7 : 1;
       if (estilo === 'pedra') pedras.solta(p, 7 * n, ['#8a837e', COR.rocha, '#a59a90', COR.argila], { f: 5.5, t: 0.13, dir, d: 0.7, g: 14 });
       else if (estilo === 'acido') estilhaca(p, 8 * n, [COR.acido, COR.bile, COR.lodo], { f: 4.5, t: 0.13, dir, d: 0.6, g: 10, alonga: 0.8 });

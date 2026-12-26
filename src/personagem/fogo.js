@@ -62,11 +62,11 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
 
   // ---------- jorro do chão ----------
   /** Gêiser de lava: o piso racha, a coluna sobe num estalo, fica em pé um instante e afunda. */
-  function geiser(o, raio, alto, dur = 0.55, atraso = 0) {
+  function geiser(o, raio, alto, dur = 0.55, atraso = 0, luz = true) {
     const J = jorroDeLava(A.tom), g = J.g; g.position.set(o.x, 0, o.z); let abriu = false, solta = 0;
     nasce(g, dur + atraso, (k, dt) => {
       const t = k * (dur + atraso) - atraso; g.visible = t > 0; if (t <= 0) return; const x = t / dur, sobe = 1 - (1 - limita(x / 0.24)) ** 3, some = x < 0.5 ? 1 : 1 - ((x - 0.5) / 0.5) ** 1.6;
-      if (!abriu) { abriu = true; racha(V(o.x, 0.02, o.z), raio * 1.5, A.fogo); anel(o, A.sol, raio * 0.4, raio * 2, 0.34, { chao: true }); clarao(V(o.x, 0.5, o.z), A.sol, 0.8 + raio); lava(V(o.x, 0.3, o.z), Math.round(9 * raio + 4), { f: 3 + alto * 1.6 }); }
+      if (!abriu) { abriu = true; racha(V(o.x, 0.02, o.z), raio * 1.5, A.fogo); anel(o, A.sol, raio * 0.4, raio * 2, 0.34, { chao: true }); if (luz) clarao(V(o.x, 0.5, o.z), A.sol, 0.8 + raio); lava(V(o.x, 0.3, o.z), Math.round(9 * raio + 4), { f: 3 + alto * 1.6 }); }
       J.poe(raio, alto, sobe, some, dt);
       solta -= dt; if (dt && solta <= 0 && x < 0.75) { solta = 0.022; chama(V(o.x, alto * Math.random() * sobe * 0.8, o.z), 2, { f: 1.8 + alto * 0.5, dir: CIMA, abre: 0.55, t: 0.12 + raio * 0.16, d: 0.42, raio: raio * 0.5 }); if (Math.random() < 0.4) brasas(V(o.x, alto * 0.6, o.z), 1); }
     });
@@ -121,7 +121,7 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
     jorra(lut, tipo, ponto, dir, forte) {
       const o = lut.p, frente = (z) => V(o.x + dir.x * z, 0, o.z + dir.z * z);
       if (tipo === 'estouro') { explode(ponto.clone().addScaledVector(dir, 0.35), forte ? 1.05 : 0.6, dir); for (let i = 0; i < 3; i++) chama(ponto, 5, { f: 6 + i * 1.6, dir, abre: 0.34, t: 0.22, d: 0.34, atrito: 5, sobe: 0.6 }); }
-      else if (tipo === 'canela') { for (let i = 0; i < 3; i++) chama(ponto, 4, { f: 3.4 + i * 1.4, dir, abre: 0.5, t: 0.2, d: 0.34, atrito: 5, sobe: 1.4 }); brasas(ponto, 8, { f: 4 }); geiser(frente(1.5), 0.34, 0.72, 0.34); } // a lava espirra no pé do rival, sem erguê-lo
+      else if (tipo === 'canela') { for (let i = 0; i < 3; i++) chama(ponto, 4, { f: 3.4 + i * 1.4, dir, abre: 0.5, t: 0.2, d: 0.34, atrito: 5, sobe: 1.4 }); brasas(ponto, 8, { f: 4 }); geiser(frente(1.5), 0.34, 0.72, 0.34, 0, false); } // a lava espirra no pé do rival, sem erguê-lo; o clarão fica onde a canela bate
       else if (tipo === 'geiser') { geiser(frente(1.55), 0.62, 2.1, 0.5); geiser(frente(2.3), 0.42, 1.4, 0.42, 0.06); }
       else if (tipo === 'coluna') { geiser(frente(0.95), 0.5, 2.7, 0.46); chama(ponto, 12, { f: 5, dir: CIMA, abre: 0.4, t: 0.24, d: 0.5 }); }
       else if (tipo === 'fenda') { const c = frente(1.25); explode(c.clone().setY(0.35), 0.9); cratera(c, 1.5, A.fogo); const lado = V(dir.z, 0, -dir.x); [[1.35, 0, 0], [2.05, 0.5, 0.05], [2.05, -0.5, 0.07], [2.7, 0.05, 0.11]].forEach(([z, x, t], i) => geiser(frente(z).addScaledVector(lado, x), 0.46 - i * 0.05, 1.5 - i * 0.2, 0.42, t)); }

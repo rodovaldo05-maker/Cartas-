@@ -172,7 +172,7 @@ export const KITS = {
   },
   sombra_machado: { // Machado de guerra: lento e comprido. Do quadro 8 em diante, golpe leve não o para. Tudo pesa, mas só o fim de cada sequência derruba
     S: g('varre', [13, 7, 20], 620, 6, 4, -4, { derruba: false, armadura: 8, recuo: 12 }), SS: g('talho', [15, 7, 22], 710, 7, 4, -5, { derruba: false, armadura: 8, recuo: 10, desequilibra: true }), SSS: g('onda', [16, 8, 24], 760, 8, 0, -7, { armadura: 8, recuo: 15, derruba: true, empurra: 12, alc: 0.35 }), // Ceifa das Sombras
-    C: g('empurrao', [11, 5, 17], 480, 5, 3, -4, { derruba: false, empurra: 8, recuo: 12 }), CC: g('ceifa', [15, 7, 24], 600, 7, 0, -8, { armadura: 8, recuo: 12, derruba: true }), CS: g('talho', [15, 7, 22], 690, 7, 4, -5, { derruba: false, armadura: 8, recuo: 10, desequilibra: true }), CSS: g('onda', [16, 8, 25], 740, 8, 0, -8, { armadura: 8, recuo: 15, derruba: true, empurra: 12, alc: 0.35 }), // Lua Negra
+    C: g('empurrao', [11, 5, 17], 480, 5, 6, -4, { derruba: false, empurra: 6, recuo: 12 }), CC: g('ceifa', [15, 7, 24], 600, 7, 0, -8, { armadura: 8, recuo: 12, derruba: true }), CS: g('talho', [15, 7, 22], 690, 7, 4, -5, { derruba: false, armadura: 8, recuo: 10, desequilibra: true }), CSS: g('onda', [16, 8, 25], 740, 8, 0, -8, { armadura: 8, recuo: 15, derruba: true, empurra: 12, alc: 0.35 }), // Lua Negra
     SC: g('empurrao', [11, 5, 17], 460, 5, 3, -4, { derruba: false, empurra: 8, recuo: 12 }), SSC: g('gancho', [15, 7, 25], 640, 7, 0, -8, { armadura: 8, recuo: 10, lanca: 8 }), // Gancho do Abismo
     SCS: g('demi', [11, 6, 18], 480, 5, 3, -4, { recuo: 10, tonteia: 0.35 }), SCSS: g('engancha', [15, 7, 25], 680, 7, 0, -8, { armadura: 8, recuo: 10, derruba: true, empurra: 2 }), // Barba do Carrasco
     // >>> forte

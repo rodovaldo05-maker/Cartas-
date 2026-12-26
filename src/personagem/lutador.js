@@ -601,11 +601,18 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
       if (this.forca >= 1) { this.tForca += dt; if (antes < 1) { som('carrega'); fx.clarao(tb, COR.forte, 1.2); fx.anel(tb.clone(), COR.golpe, 0.9, 0.2, 0.25); fx.anel(this.p, COR.golpe, 0.4, 1.7, 0.4, { chao: true }); } }
     }
     /** Os primeiros impactos de um golpe de mais de um (`antes`, na animação): cada um leva a parte dele do dano e segura o rival no lugar para o último. */
+    /** Onde o golpe encosta: por onde o punho, a canela ou a arma `n` entra no corpo do rival, que está na direção `d`. A ponta que já passou para trás dele não conta. */
+    encosta(r, d, n) {
+      if (n === 'Haste') this.b.haste(ta, tb); else this.b.membro(n, ta, tb);
+      const R = r.nat.raio * 0.6, p = V().subVectors(ta, r.p), u = V().subVectors(tb, ta), A = u.x * u.x + u.z * u.z, B = p.x * u.x + p.z * u.z, C = p.x * p.x + p.z * p.z - R * R, q = B * B - A * C;
+      p.addScaledVector(u, C < 0 ? 0 : A < 1e-6 ? 1 : limita(q > 0 ? (-B - Math.sqrt(q)) / A : -B / A, 0, 1)); const D = Math.hypot(p.x, p.z); if (C < 0 || D < 1e-3) { p.x = -d.x * R; p.z = -d.z * R; } else { p.x *= R / D; p.z *= R / D; }
+      p.y = limita(p.y, 0.25, 1.95); return p.add(r.p).addScaledVector(d, -0.05);
+    }
     bateAntes(g, [quando, o], t, f, r) {
       if (o.arco && !this.arcouAntes) { this.arcouAntes = true; fx.arco(this, o.arco, false, this.nat.estilo); } if (t < quando) return; this.nAntes++; this.arcouAntes = false; som(this.vozDe(g, 'soco'), this);
       if (o.chao) { const p = this.p.clone().addScaledVector(f, 0.9); fx.pancada(p, o.chao, this.nat.estilo); som('pedra'); treme(0.14); }
       if (!r || r.fora || r.morto) return; const d = r.p.clone().sub(this.p), h = Math.abs(d.y); d.y = 0; const L = d.length(); d.normalize(); if (h > 1.7 || f.dot(d) < 0.3 || L >= this.alcance(this.acao) + this.folga) return;
-      this.b.membro(lado(o), ta, tb); const p = r.p.clone().addScaledVector(d, -r.nat.raio * 0.7).setY(limita(tb.y, r.p.y + 0.4, r.p.y + 1.9)), z = r.ferir(g.dano * o.dano, d, false, p, true, { alvo: o.alvo, membro: o.membro, lado: o.lado, arco: o.arco, hs: 2, resto: (g.acerto[0] - t) * 60 / this.b.ritmo, mais: 9, menos: 2, empurra: 1, junto: this.juntou, derruba: false, previa: true });
+      const p = this.encosta(r, d, lado(o)), z = r.ferir(g.dano * o.dano, d, false, p, true, { alvo: o.alvo, membro: o.membro, lado: o.lado, arco: o.arco, hs: 2, resto: (g.acerto[0] - t) * 60 / this.b.ritmo, mais: 9, menos: 2, empurra: 1, junto: this.juntou, derruba: false, previa: true });
       if (z === 'acertou') { this.juntou = true; this.conectou(g, true); }
     }
     passoGolpe(a, g, t, f, r) {
@@ -631,7 +638,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos }) {
         this.acertou = true; this.vitima = r; this.pego = true; this.pegada = { fase: 0, dir: this.dir, centro: r.p.clone(), ang: Math.atan2(-d.x, -d.z) }; this.marcos = 0; Object.assign(r, { defende: false, tonto: 0, tDano: 0, tDash: 0, investe: null, jato: null, vulto: null, salto: null, bote: null, pedido: null }); r.b.fazer('preso'); r.dir = Math.atan2(-d.x, -d.z); r.emp.set(0, 0, 0); this.v.set(0, 0, 0); this.emp.set(0, 0, 0); this.b.fazer('arremessar'); som('acerto'); fx.anel(r.p.clone().setY(1.6), COR.golpe, 0.2, 0.9, 0.25); this.aoAcertar?.(); return;
       }
       if (L >= this.alcance(a) + this.folga) return; this.acertou = true;
-      this.b.membro(lado(g), ta, tb); const ponto = tb.clone().lerp(r.p.clone().setY(r.p.y + 1.5), 0.35).addScaledVector(d, -0.05), cheio = this.carregado && g.escudo; if (cheio) { this.descarrega(); fx.carrega(ponto, d, this.nat.brilho); }
+      const ponto = this.encosta(r, d, lado(g)), cheio = this.carregado && g.escudo; if (cheio) { this.descarrega(); fx.carrega(ponto, d, this.nat.brilho); }
       const F = g.carrega ? this.cheio : 0, resta = 1 - (g.antes || []).reduce((n, [, o]) => n + o.dano, 0), q = r.ferir(g.dano * resta * (cheio ? 1.4 : 1) * (1 + 0.6 * F), d, g.forte || cheio, ponto, true, { ...g, junto: this.juntou, resto: (g.dur - t) * 60 / this.b.ritmo, ...(g.afasta && { empurra: Math.max(2, (g.afasta - L) * 8) }), quebra: g.quebra || cheio || F >= 1, tonteia: cheio ? Math.max(0.9, g.tonteia || 0) : g.tonteia, ...(F >= 1 && { hs: g.hs + 3, ...(!g.lanca && { derruba: true }) }) });
       if (q === 'acertou') { this.conectou(g); this.crava(r, g, L, ponto, d); this.semeia(r, g, ponto, d); }
     }

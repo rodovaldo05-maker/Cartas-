@@ -194,7 +194,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 
 Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os dois trajes, o Trovão, o Chamas e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
 
-Soco, chute e golpe forte formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início): de 17 a 21 por lutador; a Sombra tem 63 caminhos, contando as três armas e as sequências que trocam de arma no meio (**T** na lista). A sequência espera 14 quadros depois de cada golpe pelo próximo comando, e trocar de botão no meio muda o final. O golpe forte muda conforme a hora:
+Soco, chute e golpe forte formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início): de 12 a 16 por lutador, feitas com 17 a 34 golpes diferentes; a Sombra tem 39, contando as três armas e as que trocam de arma no meio (**T** na lista). A sequência espera 14 quadros depois de cada golpe pelo próximo comando, e trocar de botão no meio muda o final. O golpe forte muda conforme a hora:
 
 | Quando | O que sai |
 |---|---|
@@ -205,6 +205,27 @@ Soco, chute e golpe forte formam sequências com nome e final próprios (lista e
 | No pulo | mergulho com onda de choque. O chute no pulo é a voadora, e ela emenda no golpe forte ao pousar |
 
 Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão passa pela guarda; esquiva escapa do agarrão. Provocar até o fim rende 15 de energia. A provocação própria de cada lutador rende 34 aos poucos e termina em susto (veja a tabela abaixo). Derrubado, qualquer lutador apoia uma mão no chão, senta, põe o pé e se levanta.
+
+**Estilos de luta.** Cada lutador usa uma arte de verdade, escolhida pelo corpo e pela arma dele. Ela decide a guarda, a passada, o movimento que não para enquanto ele espera, os golpes, o agarrão e o nome de cada técnica, que aparece no perfil, na lista de golpes, na pausa e na apresentação da arena.
+
+| Lutador | Estilo | Como ele fica em guarda | Técnicas de marca |
+|---|---|---|---|
+| Cerne | Karatê Shotokan | base funda e comprida, uma mão à frente e o outro punho recolhido | gyaku-zuki, shutō-uchi, mawashi-geri, ushiro-geri; o agarrão varre a perna (ashi-barai) e soca no chão |
+| Bruto | Sumô | joelhos abertos, bacia baixa, balança de um pé ao outro | tsuppari, teppō, ketaguri, shiko, a arrancada do tachiai |
+| Séptico | Louva-a-deus do norte | mãos em gancho à frente, que beliscam o ar, e o peso na perna de trás | gancho que puxa e garra, chute do escorpião, passo das sete estrelas |
+| Vanguarda | Hoplita e pancrácio | inteiro atrás do escudo, só os olhos de fora | othismós, ponta do escudo, chute de Esparta |
+| Vanguarda Imperial | Lança chinesa | a ponta desenha círculos e procura a garganta | lan, na, zha; varrida sentada, roda de lança |
+| Autômato | Krav Magá | mãos abertas à frente do rosto, passos curtos | palmas, martelo de mão, joelhada na nuca presa, retzev |
+| Laminar | Capoeira de navalha | a ginga: um braço protege o rosto, o outro vai atrás, e trocam a cada passo | armada, queixada, meia-lua de compasso, bênção |
+| Laminar Lord | Kenjutsu e iaidō | chūdan: a ponta na garganta do rival, quase sem se mexer | kesa-giri, nukitsuke, tsuka-ate, nuki-dō |
+| Lobisomem | Garra de tigre (Hung Gar) | base pesada, garras que abrem e fecham | tigre faminto, chute sem sombra, rabo de tigre |
+| Trovão | Boxe peek-a-boo | punhos colados no rosto, cabeça passando por baixo de um fio | rolamento de Dempsey, gancho no fígado, uppercut, sobremão |
+| Chamas | Kickboxing | guarda alta, saltita e ameaça com a perna da frente | chute baixo, circular na costela, chute na troca de base, clinche com joelhos |
+| Sombra (punhos) | Bagua | palmas abertas, cintura em espiral | palma da troca simples, dez mil palmas, arremesso de sombra |
+| Sombra (espada) | Espada e escudo | escudo à frente, espada em cima do ombro | batida de escudo e corte por cima, molinete, borda do escudo |
+| Sombra (machado) | Machado de haste | ponta do cabo à frente, a lâmina em cima do ombro | gancho com a barba, golpe de haste, ponta do cabo, volta inteira |
+
+O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e só no fim chega o punho ou a canela. De tempos em tempos sai uma finta. Golpes básicos não empurram nem derrubam: quem derruba são os finais de sequência, o golpe forte, o agarrão e a habilidade.
 
 **Provocações.** Cada uma é uma cena de 4 segundos causada pelo gesto do lutador, com céu, som e câmera próprios. No clímax, o rival que estiver a menos de 9 m se encolhe e, por 4,5 s, anda 28% mais devagar e bate 15% mais fraco; a IA recua. Quem anda ou apanha antes disso interrompe a cena sem assustar ninguém. As cores e as roupas seguem o conjunto que ele veste.
 
@@ -301,6 +322,7 @@ Para parear no celular: segure **Share** e **PS** juntos até a luz piscar rápi
 - **Enfeite:** uma entrada `{ op, rotulo, de, cor, faz(k) }` no arquivo do corpo, em `enfeites/`; ele aparece sozinho no guarda-roupa. `k.em('Osso')` devolve um grupo com um método por matéria (`g.metal(…)`, `g.pano(…)`, `g.energia(…)`), as formas estão em `formas.js`, e `k.sobre()` e `k.volta()` acham a superfície do corpo, para a peça encostar nela em vez de flutuar. Peça que fica sobre uma junta usa `k.naPele(…)`, que a prende à pele e a faz dobrar com o corpo (no braço, `gira` a deixa de pé quando ele desce da pose em T); saiote usa `pendura(…)`, que sente a coxa, e `k.rampa(…)`, que mede quanto ele precisa abrir. Para esculpir, `esculpe(…)` monta uma casca facetada espelhada e `pinta(…)` desenha seguindo as facetas. Um grupo com `anima` se mexe com o vento, o passo e o pulo.
 - **Traje:** um lutador com `skinDe: 'id do corpo'` e `traje: 'Nome'` em `naturezas.js` aparece como segundo traje daquele corpo, com golpes, passiva e ativa próprios. Arma comprida é um osso chamado `Lanca`; `lanca.mao`, no modelo, diz em que mão ela fica.
 - **Provocação própria:** `gesto_propria` no arquivo de animação do corpo troca a dele, que senão é a comemoração encurtada. Com `aura: true` e um bloco `terror` em `naturezas.js`, ela rende energia aos poucos e assusta, e `terror.cena` escolhe a cena, entre as `CENAS` de `provocacoes/index.js`; `terror.cam` ajusta a câmera (ângulo, distância, altura e mira). `pose`, com `propria: true`, troca a pose do menu.
+- **Golpe:** uma linha com `K.gancho(…)`, `K.circular(…)` ou outra técnica de `animacoes/tecnicas.js` no arquivo do corpo, uma entrada no kit, em `golpes.js`, e o nome dela em `estilos.js`. A forma da mão se escolhe na pose com `dL` e `dR`.
 - **Matéria:** `MATERIAS`, em `materiais.js` (madeira, casca, metal, pedra, cristal, lava, folha, musgo, corda, pano, couro, osso, membrana…). **Pintura ou acabamento:** `PINTURAS` e `ACABAMENTOS`, no mesmo arquivo. **Aura:** `TIPOS`, em `auras.js`.
 
 ### Direção de arte
@@ -334,6 +356,10 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/lutador.js` | regras da luta: comandos, dano, guarda, aparo, agarrão, passivas e ativas |
 | `src/personagem/motor.js` | motor de animação: poses, mãos e pés presos ao alvo, limites das juntas e balanço |
 | `src/personagem/animacoes/` | movimentos comuns (`comum.js`) e o estilo de cada corpo |
+| `src/personagem/animacoes/tecnicas.js` | as técnicas de luta escritas uma vez (jab, gancho, chutes, joelhada, armada, meia-lua…); cada lutador as veste com a base, a altura e as mãos dele |
+| `src/personagem/animacoes/vivos.js` | o movimento constante de cada estilo em guarda (ginga, esquiva de cabeça, ponta da lança em círculos…) e as fintas |
+| `src/personagem/maos.js` | as formas da mão, dedo por dedo: aberta, palma, faca, tigre, gancho, dragão, apontar… |
+| `src/personagem/estilos.js` | o nome do estilo e das técnicas de cada lutador, que a interface mostra |
 | `src/personagem/boneco.js` | monta o boneco, veste as peças e aplica a pose |
 | `src/personagem/materiais.js` | cel-shading, contorno a tinta, matérias, pinturas e acabamentos |
 | `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`, `trovao.js`, `chamas.js`, `sombra.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
@@ -365,11 +391,13 @@ Vale para tudo o que for criado neste jogo:
 
 ### Modelo
 
+**Dobras.** Além dos ossos de cada arquivo, o jogo cria doze ao carregar (`meiasJuntas`, em `boneco.js`): um em cada ombro, cotovelo, pulso, coxa, joelho e tornozelo. Eles giram metade da dobra e metade da torção, e a pele da junta os segue: o cotovelo dobrado não murcha, a joelheira aponta para onde o joelho aponta e a torção do braço se espalha até a mão.
+
 `personagem-blocos.glb`, o Cerne, tem os 52 ossos do esqueleto Mixamo (com pulso e 3 por dedo). O corpo (`corpo`, sempre visível) são 15 peças: cabeça, tronco, quadril e, de cada lado, braço, antebraço, mão, coxa, canela e pé; as fendas acesas ficam no slot `fendas`. Cada vértice leva os atributos `_VEIO` (por onde corre o veio da madeira naquele bloco) e `_MISTURA` (casca, junta e tom), que o material usa para desenhar veios, anéis e casca sem textura. Tudo o que ele veste vem de `enfeites/madeira.js`. Em todos os modelos, cada peça é um nó `slot_opcao` com `extras` `{ slot, opcao, rotulo }`.
 
 `personagem-bruto.glb` tem 54 ossos: os mesmos 52 e `PanoF` e `PanoT`, que balançam a tanga. O corpo tem as mesmas 15 peças, e o equipamento são os slots `cinturao` (pedra), `tanga` (dupla), `placas` (duplas) e `cravos` (piramide). As zonas são `principal` (pedra), `junta` (argila), `pano` e `sombra`. As linhas de tinta entre os blocos são geometria: as do corpo ficam no slot `tracos`, sempre visível, e as de cada equipamento na zona `tinta` dele, para sumirem junto com a peça.
 
-`personagem-septico.glb` tem 57 ossos: os do Bruto e `Espinhos1`–`Espinhos3`, no dorso, com os da mão direita esticados até as pontas da garra (o indicador é a lâmina maior). O equipamento são os slots `cinturao` (aco), `tanga` (tasseta), `placas` (saiote) e `cravos` (cristais). Cada vértice do corpo leva um atributo `_MISTURA` (ácido, carne, tom e poros), que o material usa para passar de uma cor à outra sem textura; em outros programas, sem esse atributo, o modelo aparece só com as cores de cada zona.
+`personagem-septico.glb` tem 58 ossos: os do Bruto, `Espinhos1`–`Espinhos3`, no dorso, e `Mandibula`, que abre a boca quando ele fala, bate, apanha ou urra, com os da mão direita esticados até as pontas da garra (o indicador é a lâmina maior). O equipamento são os slots `cinturao` (aco), `tanga` (tasseta), `placas` (saiote) e `cravos` (cristais). Cada vértice do corpo leva um atributo `_MISTURA` (ácido, carne, tom e poros), que o material usa para passar de uma cor à outra sem textura; em outros programas, sem esse atributo, o modelo aparece só com as cores de cada zona.
 
 `personagem-vanguarda.glb` tem os 52 ossos do esqueleto, sem os da tanga. O escudo (`escudo`, opção `torre`) é preso só ao osso do antebraço esquerdo e acompanha o braço em qualquer animação. Os outros slots são `frisos` (bronze, nas ombreiras), `cinturao` (fivelas), `placas` (tassetas) e `joelheiras` (facetadas). As zonas são `principal` (aço), `junta` (ferro) e `tinta`; o bronze vem do atributo `_MISTURA`, como no Séptico.
 
