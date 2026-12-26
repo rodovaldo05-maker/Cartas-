@@ -51,11 +51,12 @@ const PINTADO = {
  *  O calor é luz própria: soma-se depois da luz da arena. `uPressao` (o Calor da passiva) aviva as rachaduras, acende outras e deixa o ferro ao rubro. A conta de `brasa` é a mesma de scripts/folha-chamas.py. */
 /** Do calor à cor do fogo: vermelho escuro, a cor da energia e, no mais quente, o tom vizinho mais claro (o amarelo, se a energia é laranja). Precisa de `uEnergia`. */
 export const BRASEIRO = `vec3 brasa(float h){h=clamp(h,0.,1.);vec3 E=max(uEnergia,vec3(.004));float m=min(E.r,min(E.g,E.b)),M=max(E.r,max(E.g,E.b));return min(1.,2.2*pow(h,1.7))*pow(E,max(vec3(.05),1.2-clamp(h*2.-1.,0.,1.)*(.95+.75*pow((E-m)/max(M-m,1e-3),vec3(.3)))));}`;
-/** Fogo do cabelo e dos braços: cada ponto anda em ondas que sobem da raiz (parada) para a ponta (que mais se mexe), e faixas mais quentes correm pelas faces. `uChama`: relógio do fogo e Calor. */
+/** Fogo do cabelo e dos braços: cada ponto `p` anda em ondas que sobem da raiz (parada) para a ponta (que mais se mexe). `c`: altura na chama (0 a 1) e distância da raiz; `s`: para onde sobe; `u`: relógio do fogo e Calor. */
+export const ONDA = `vec3 onda(vec3 p,vec2 c,vec3 s,vec2 u){vec3 a=normalize(cross(s,vec3(.31,.17,.93))),b=cross(s,a);float x=dot(p,a)*9.,y=dot(p,b)*11.,f=c.y*19.-u.x*8.;
+  return (.03+.02*u.y)*pow(c.x,1.35)*(a*(sin(f+x)+.45*sin(f*1.9-u.x*3.+y))+b*.8*(cos(f*.9+y+1.3)+.4*sin(f*2.1+x))+s*1.3*(.6*sin(f*.7+x*1.7+y)+.5*sin(u.x*12.+x*3.)));}`;
+/** Na malha acesa: a onda e, na cor, faixas mais quentes que correm pelas faces. */
 const FOGO = {
-  vert: `
-    {float fT=uChama.x,fA=(.03+.02*uChama.y)*pow(chama.x,1.35);vec3 fa=normalize(cross(sobe,vec3(.31,.17,.93))),fb=cross(sobe,fa);float x1=dot(position,fa)*9.,x2=dot(position,fb)*11.,f1=chama.y*19.-fT*8.;
-    transformed+=fA*(fa*(sin(f1+x1)+.45*sin(f1*1.9-fT*3.+x2))+fb*.8*(cos(f1*.9+x2+1.3)+.4*sin(f1*2.1+x1))+sobe*1.3*(.6*sin(f1*.7+x1*1.7+x2)+.5*sin(fT*12.+x1*3.)));}`,
+  vert: 'transformed+=onda(position,chama,sobe,uChama.xy);',
   cor: 'calor=clamp(calor+smoothstep(.05,.4,calor)*(.09*sin(vChama.y*24.-uChama.x*9.+vTom*5.)+.08*sin(uChama.x*(4.+5.*vTom)+vTom*43.)+.07*uChama.y),0.,1.);diffuseColor.rgb*=uEnergia*.5+.35;',
 };
 const MAGMA = {
@@ -224,7 +225,7 @@ export function tinta(m, zona, c, materia = null) {
     if (pintada) s.uniforms.uFolha = { value: a.emissiveMap }; if (magma) { s.uniforms.uPressao = c.pressao; s.uniforms.uChama = c.chama; }
     if (patina) { s.uniforms.uPatina = { value: manchas() }; s.uniforms.uPressao = c.pressao; }
     if (imperio) { s.uniforms.uPano = c.pano; s.uniforms.uCarne = c.carne; s.uniforms.uPressao = c.pressao; }
-    const at = `attribute float tom;varying float vTom,vAlt,vRosto;varying vec3 vP0,vRep;varying vec4 vMix;${rosto ? 'attribute float rosto;' : ''}${rochosa ? `varying vec2 vPin;${solta ? '' : 'attribute vec2 uv1;'}` : ''}${!solta && (mix || lenhosa) ? 'attribute vec4 _mistura;' : ''}${veio ? `attribute vec4 _veio;varying vec4 vVeio;` : ''}${solta ? 'attribute vec3 aresta;varying vec3 vAre;' : ''}${pintada ? 'attribute vec4 _folha;attribute vec2 _folhak;varying vec4 vFolha;varying vec2 vFolhaK;' : ''}${vivo ? 'attribute vec2 chama;attribute vec3 sobe;uniform vec4 uChama;varying vec2 vChama;' : ''}`;
+    const at = `attribute float tom;varying float vTom,vAlt,vRosto;varying vec3 vP0,vRep;varying vec4 vMix;${rosto ? 'attribute float rosto;' : ''}${rochosa ? `varying vec2 vPin;${solta ? '' : 'attribute vec2 uv1;'}` : ''}${!solta && (mix || lenhosa) ? 'attribute vec4 _mistura;' : ''}${veio ? `attribute vec4 _veio;varying vec4 vVeio;` : ''}${solta ? 'attribute vec3 aresta;varying vec3 vAre;' : ''}${pintada ? 'attribute vec4 _folha;attribute vec2 _folhak;varying vec4 vFolha;varying vec2 vFolhaK;' : ''}${vivo ? 'attribute vec2 chama;attribute vec3 sobe;uniform vec4 uChama;varying vec2 vChama;' + ONDA : ''}`;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + at).replace('#include <begin_vertex>', `#include <begin_vertex>
       vTom=tom;vAlt=position.y;vP0=vRep=position;vRosto=${rosto ? 'rosto' : '0.'};${fixa || (mix || lenhosa ? 'vMix=_mistura;' : 'vMix=vec4(0.,0.,.5,0.);')}${rochosa ? (solta ? 'vPin=position.xy*1.1+position.z*vec2(.83,.41);' : 'vPin=uv1;') : ''}${veio ? 'vVeio=_veio;' : ''}${solta ? 'vAre=aresta;' : ''}${pintada ? 'vFolha=_folha;vFolhaK=_folhak;' : ''}${vivo ? 'vChama=chama;' + FOGO.vert : ''}`);
     const base = lenhosa ? (solta ? 'vec3 corP=diffuseColor.rgb;' + MADEIRA.base.replace(/uRosto|uJunta/g, 'corP') : MADEIRA.base) : patina ? PATINA.base : peludo ? PELO.base : imperio ? IMPERIO.base.replace('BREU', c.aco ? 'vec3(.027,.036,.062)' : 'vec3(.016,.017,.017)') : magma ? (pintada ? MAGMA.folha : MAGMA.nua) + MAGMA.base + (vivo ? FOGO.cor : '') : pintada ? PINTADO.folha + PINTADO.base : mix ? MISTURA.base : solta ? 'float eJunta=0.;' : 'float eJunta=step(1.5,vRosto)*step(vRosto,2.5);diffuseColor.rgb=mix(mix(diffuseColor.rgb,uRosto,step(.5,vRosto)),uJunta,eJunta);diffuseColor.rgb*=1.-.86*step(2.5,vRosto);';
