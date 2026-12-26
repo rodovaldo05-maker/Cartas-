@@ -215,8 +215,10 @@ export const SEQUENCIAS = {
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor'], ['SF', 'Morsa a Vapor'], ['SSF', 'Rebitadeira'], ['CF', 'Volante'], ['SCF', 'Virabrequim'], ['F', 'Canhão de Caldeira'], ['DF', 'Trem das Seis'], ['EF', 'Freio de Mão'], ['PF', 'Bate-Estaca']],
 };
 /** A ordem em que o Guerreiro das Sombras passa pelas armas. */
-const PROXIMO = { sombra: 'sombra_espada', sombra_espada: 'sombra_machado', sombra_machado: 'sombra' };
+export const PROXIMO = { sombra: 'sombra_espada', sombra_espada: 'sombra_machado', sombra_machado: 'sombra' };
 /** Dano somado de uma sequência inteira. */
+/** Os golpes por que uma sequência passa, em ordem: [kit, animação]. O T muda de arma no meio. */
+export const passosDe = (id, via) => { let k = id, v = ''; const l = []; for (const c of via) { if (c === 'T') { k = PROXIMO[k]; continue; } v += c; if (c !== 'H' && KITS[k][v]) l.push([k, KITS[k][v].anim]); } return l; };
 export const danoDe = (id, via) => { let k = id, v = '', s = 0; for (const c of via) { if (c === 'T') { k = PROXIMO[k]; continue; } v += c; s += c === 'H' ? KITS[k].H[v.length - 1].dano : KITS[k][v]?.dano || 0; } return s; };
 /** Nome da ação de um caminho: 'SSC' → 'chute_SSC'. */
 export const nomeDe = (via) => ({ S: 'soco_', C: 'chute_', F: 'forte_' })[via.at(-1)] + via;

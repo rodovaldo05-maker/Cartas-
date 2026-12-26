@@ -1,6 +1,6 @@
 // GUERREIRO DAS CHAMAS · A lava escorre da verga e fecha o portão. Ele vem por dentro dela: a cortina se abre para ele passar e se fecha outra vez. Cada pegada fica acesa no piso; quando ele para, um sol de magma nasce às costas dele.
 import { V, TAU, vai, mola, sorte, limita, passa, peca, junta, rocha, ramo, mancha, poe } from '../provocacoes/base.js';
-import { LINGUA } from '../fogo.js';
+import { linguas } from '../fogo.js';
 import { BRASA } from '../brasa.js';
 import { plano, esfarela } from './base.js';
 
@@ -17,7 +17,7 @@ export const chamas = {
     const F = 14, brasa = P.malha(junta(peca(mancha(0.2, 7, 4), fogo('#ffb52e'), { aceso: 1 })), { n: F, u, larg: 0, dupla: true, sombra: false }), crosta = P.malha(junta(peca(mancha(0.31, 7, 4), '#241815')), { n: F, u, larg: 0, dupla: true, sombra: false }), pe_ = []; for (let i = 0; i < F; i++) for (const m of [brasa, crosta]) poe(m, i, [0, -9, 0], null, 0);
     // ---------- o sol: miolo aceso, crosta partida que gira e uma coroa de labaredas ----------
     const R = 2.35, l = [peca(new T.IcosahedronGeometry(R, 2), (m) => { const k = sorte(m.x * 3 + m.y * 5 + m.z * 7); return fogo(k > 0.72 ? '#ffc53a' : k > 0.34 ? '#ff8a1f' : '#ee5510'); }, { aceso: 1, tom: 0.05 })]; for (let i = 0; i < 26; i++) { const y = 1 - (i + 0.5) / 26 * 2, q = Math.sqrt(1 - y * y), a = i * 2.39996; if (sorte(i + 4) < 0.25) continue; l.push(peca(rocha(R * 0.24 * (0.8 + 0.5 * sorte(i)), i, [1.2, 1, 1], 11), (m, n) => BASALTO[Math.floor(sorte(m.x * 5 + n.y * 7 + i) * 4)], { em: [Math.cos(a) * q * R * 0.94, y * R * 0.94, Math.sin(a) * q * R * 0.94], s: i })); }
-    const sol = P.malha(junta(l), { u: us, larg: 0.05, sombra: false }), C = 46, coroa = new T.InstancedMesh(LINGUA, new T.MeshBasicMaterial({ vertexColors: true, fog: false }), C), tinta = ['#ffd65a', '#ff9a26', '#ff6a14', '#e8380c'].map((x) => new T.Color(fogo(x))); coroa.frustumCulled = false; for (let i = 0; i < C; i++) coroa.setColorAt(i, tinta[i % 4]); P.base.add(coroa); sol.visible = false;
+    const sol = P.malha(junta(l), { u: us, larg: 0.05, sombra: false }), C = 46, coroa = linguas(C), tinta = ['#ffd65a', '#ff9a26', '#ff6a14', '#e8380c'].map((x) => new T.Color(fogo(x))); for (let i = 0; i < C; i++) coroa.pinta(i, tinta[i % 3], tinta[i % 3 + 1]); P.base.add(coroa); sol.visible = false;
     return { clima: { ceu: fogo('#6a3428'), nevoa: fogo('#46221d'), luz: fogo('#ffb680'), sol: 0.6, hemi: fogo('#b06048'), claro: 0.8 }, quando: [0.2, 2], resto: 0.9,
       pisa(p, pe, n) { P.som('pisao'); P.som('chama'); P.treme(0.1); pe_.push({ p: p.clone().sub(p0), t: c.t ?? 0, g: sorte(n) * 6 }); fx.racha(p, 0.7, cor); fx.chama(p.clone().setY(0.08), 7, { f: 1.7, t: 0.16, d: 0.5, raio: 0.16 }); fx.brasas(p, 4, { f: 1.4 }); fx.fumaca(p.clone().setY(0.1), 1, { r: 0.12 }); },
       marcos: [[0.3, () => { P.som('geiser'); esfarela(P, 6); }], [1.1, () => { P.som('fornalha'); P.treme(0.06); }], [2.3, () => P.som('queima')],

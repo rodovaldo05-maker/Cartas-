@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tubo, FOLHA } from './enfeites/formas.js';
-import { LINGUA } from './fogo.js';
+import { linguas } from './fogo.js';
 import { paleta } from './brasa.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt), limita = (x) => Math.min(1, Math.max(0, x)), suave = (x) => { x = limita(x); return x * x * (3 - 2 * x); };
@@ -126,7 +126,7 @@ export function criarDefesas(fx, COR) {
 
   /** Barreira Pirotécnica: labaredas e cinzas em redemoinho na frente dos braços cruzados. Três voltas de fogo que correm para o centro, uma casca translúcida e a fuligem por fora. */
   function fogo(b) {
-    const N = 54, M = 30, o = new T.Group(), chama = new T.InstancedMesh(LINGUA, new T.MeshBasicMaterial({ vertexColors: true, fog: false }), N), cinza = new T.InstancedMesh(new T.TetrahedronGeometry(1, 0), new T.MeshBasicMaterial({ color: '#2a211e', fog: false }), M), O = new T.Object3D(), c = new T.Color(); let QUENTES, minha = null; chama.frustumCulled = cinza.frustumCulled = false; chama.renderOrder = 4; cinza.renderOrder = 4;
+    const N = 54, M = 30, o = new T.Group(), chama = linguas(N), fria = new T.Color(), cinza = new T.InstancedMesh(new T.TetrahedronGeometry(1, 0), new T.MeshBasicMaterial({ color: '#2a211e', fog: false }), M), O = new T.Object3D(), c = new T.Color(); let QUENTES, minha = null; chama.frustumCulled = cinza.frustumCulled = false; chama.renderOrder = 4; cinza.renderOrder = 4;
     // a casca: calota facetada, clara na borda e quase vazia no meio (dá para ver o rosto dele)
     const casca = (() => { const A = 12, F = [0.18, 0.55, 0.82, 1.02], P = [], C = [], at = (i, j) => { const a = (j + (i % 2) * 0.5) / A * Math.PI * 2, r = F[i]; return [Math.cos(a) * r, Math.sin(a) * r, -0.34 * r * r]; }, op = [0.04, 0.12, 0.3, 0.62], tom = [[1, 0.75, 0.3], [1, 0.6, 0.16], [1, 0.42, 0.08], [0.95, 0.24, 0.03]]; for (let i = 0; i < 3; i++) for (let j = 0; j < A; j++) for (const T3 of [[[i, j], [i + 1, j], [i + 1, j + 1]], [[i, j], [i + 1, j + 1], [i, j + 1]]]) for (const [x, y] of T3) { P.push(...at(x, y)); C.push(...tom[x], op[x] * (0.8 + 0.4 * ((j * 7 + i * 3) % 5) / 5)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 4)); return new T.Mesh(g, luz({ vertexColors: true })); })(); casca.renderOrder = 3; casca.frustumCulled = false;
     // a cor do fogo dele, refeita quando muda no guarda-roupa
@@ -137,10 +137,10 @@ export function criarDefesas(fx, COR) {
         if (liga && !on && dt) { const e = onde(); fx.chama(e, 14, { f: 3, abre: 1, t: 0.24, d: 0.36, raio: 0.3 }); fx.anel(e, cores().fogo, 0.2, 1.3, 0.26); } on = liga;
         k = liga ? Math.min(1, k + dt / 0.16) : Math.max(0, k - dt / 0.14); pulso *= Math.exp(-6 * dt); o.visible = k > 0.01; if (!o.visible) return; cores(); const t = b.t, h = 1 - (1 - k) ** 2, R = 1.0 * h * (1 + 0.16 * pulso);
         for (let i = 0; i < N; i++) { // cada volta entra numa espiral: nasce fora, corre para dentro e some
-          const v = i % 3, f = (i / N * 3 + t * (0.5 + 0.12 * v)) % 1, a = i * 2.39996 + t * (5.2 - v * 0.7) + f * 2.6, r = R * (1.06 - 0.62 * f), s = (0.2 + 0.1 * Math.sin(i * 7.3)) * Math.sin(Math.PI * Math.min(1, f * 1.15 + 0.06)) * h * (1 + 0.5 * pulso); O.position.set(Math.cos(a) * r, Math.sin(a) * r, -0.34 * r * r + 0.06 * Math.sin(i + t * 9)); O.rotation.set(0, 0, a + 0.42); O.scale.set(s * 0.95, s * 1.75, s * 0.7); O.updateMatrix(); chama.setMatrixAt(i, O.matrix); const u = f * 1.2 + (i % 5) * 0.12, n = Math.max(0, 3.4 - u * 3.2); c.copy(QUENTES[Math.min(4, Math.floor(n))]).lerp(BRANCO, Math.min(0.7, pulso * 0.5)); chama.setColorAt(i, c);
+          const v = i % 3, f = (i / N * 3 + t * (0.5 + 0.12 * v)) % 1, a = i * 2.39996 + t * (5.2 - v * 0.7) + f * 2.6, r = R * (1.06 - 0.62 * f), s = (0.2 + 0.1 * Math.sin(i * 7.3)) * Math.sin(Math.PI * Math.min(1, f * 1.15 + 0.06)) * h * (1 + 0.5 * pulso); O.position.set(Math.cos(a) * r, Math.sin(a) * r, -0.34 * r * r + 0.06 * Math.sin(i + t * 9)); O.rotation.set(0, 0, a + 0.42); O.scale.set(s * 0.95, s * 1.75, s * 0.7); O.updateMatrix(); chama.setMatrixAt(i, O.matrix); const u = f * 1.2 + (i % 5) * 0.12, n = Math.max(0, 3.4 - u * 3.2); const l = Math.min(4, Math.floor(n)), br = Math.min(0.7, pulso * 0.5); chama.pinta(i, c.copy(QUENTES[l]).lerp(BRANCO, br), fria.copy(QUENTES[Math.min(4, l + 1)]).lerp(BRANCO, br * 0.5));
         }
         for (let i = 0; i < M; i++) { const a = i * 1.7 + t * (7 + i % 3), r = R * (0.95 + 0.26 * Math.abs(Math.sin(i * 3.1 + t))), s = (0.03 + 0.03 * Math.abs(Math.sin(i * 5.3))) * h; O.position.set(Math.cos(a) * r, Math.sin(a) * r, -0.3 * r * r + 0.12 * Math.sin(i * 2 + t * 5)); O.rotation.set(t * 5 + i, t * 4, i); O.scale.setScalar(s); O.updateMatrix(); cinza.setMatrixAt(i, O.matrix); }
-        chama.instanceMatrix.needsUpdate = cinza.instanceMatrix.needsUpdate = chama.instanceColor.needsUpdate = true; casca.scale.set(R, R, h); casca.rotation.z = -t * 2.2; casca.material.opacity = (0.75 + 0.12 * Math.sin(t * 17) + pulso * 0.6) * h;
+        chama.instanceMatrix.needsUpdate = cinza.instanceMatrix.needsUpdate = true; casca.scale.set(R, R, h); casca.rotation.z = -t * 2.2; casca.material.opacity = (0.75 + 0.12 * Math.sin(t * 17) + pulso * 0.6) * h;
         if (dt && (solta -= dt) <= 0) { solta = 0.05; const a = Math.random() * 6.28; b.raiz.localToWorld(q.set(Math.cos(a) * R, 1.42 + Math.sin(a) * R, 0.6)); fx.brasas(q, 1, { f: 0.8 }); if (Math.random() < 0.4) fx.cinzas(q, 1, { f: 0.8 }); }
       },
       bate(P, dir, d, forte) { pulso = 1; const e = onde(), f = q.copy(dir).negate().clone(); fx.anel(e, cores().sol, 0.2, forte ? 1.4 : 1.05, 0.3); fx.chama(e, forte ? 14 : 8, { f: 3.6, dir: f, abre: 0.9, t: 0.22, d: 0.36, atrito: 4 }); fx.cinzas(e, forte ? 8 : 4, { f: 3, dir: f }); fx.brasas(e, 6, { f: 3.6, dir: f }); },

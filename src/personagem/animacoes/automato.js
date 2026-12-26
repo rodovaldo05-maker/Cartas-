@@ -11,6 +11,8 @@ import { CHEGA } from './chegadas.js';
 /** O Krav Magá dele, vestido nas técnicas: mãos abertas na altura do rosto e o peso sempre indo para cima do rival. */
 const KV = { h: 0.82, z: 0.34, x: 0.1, i: 8, t: 13, E: { L: [0, 10, 0.58, 22, 34, 0, -30], dL: 'aberta', sL: 6 }, D: { R: [0, 13, 0.48, 24, 34, 0, -26], dR: 'aberta', sR: 6 } };
 const PALMA_E = K.comMao(K.jab(KV), 'L', 'palma'), PALMA_D = { ...K.comMao(K.direto(KV), 'R', 'palma'), bocal: 'Right' };
+/** As mãos na nuca do rival, com os cotovelos fechados: o clinche. */
+const NUCA = { L: [-8, 12, 0.76, 34, 62], R: [-10, 14, 0.76, 34, 62], mL: 0.75, mR: 0.75, sL: 8, sR: 8 };
 export default {
   remate: REMATES.automato, chegada: CHEGA.automato,
   massa: 1.1, sobra: 1.5, mola: [8.5, 0.13], passoT: 0.13, passoAlto: 0.09,
@@ -113,13 +115,14 @@ export default {
       [0, { q: [0, 0.78, -0.1], qr: [-24, 0, 0], t: [-12, 0, 0], c: [-14, 0, 0], olho: 0, L: [50, 0, 0.86, 50, 30], R: [50, 0, 0.86, 50, 30], pE: { ar: [8, -54, 0.88], ponta: 10 }, pD: { ar: [8, -60, 0.88], ponta: 10 } }],
       [0.12, { q: [0, 0.44, -0.24], qr: [-60, 0, 0], t: [-4, 0, 0], olho: 0, L: [70, -10, 0.9, 40, 40], R: [70, -10, 0.9, 40, 40], fL: 1, fR: 1, pE: { ar: [8, -6, 0.9], ponta: 14 }, pD: { ar: [8, -12, 0.9], ponta: 14 } }],
       [0.22, { q: [0, 0.02, -0.22], qr: [-87, 0, 0], t: [2, 0, 0], c: [10, 0, 0], olho: 0, L: [84, -20, 0.95, 20, 60], R: [84, -20, 0.95, 20, 60], fL: 1, fR: 1, pE: { ar: [10, 22, 0.86], ponta: 14 }, pD: { ar: [10, 16, 0.86], ponta: 14 } }, 1]),
-    // trava os ombros do alvo e descarrega a caldeira do peito
-    arremessar: cena(0.9, { },
-      [0, { q: [0, 0.8, 0.04], qr: [12, -6, 0], t: [16, 0, 0], L: [-6, 4, 0.92, 60, 70], R: [-6, 4, 0.92, 60, 70], mL: 0.5, mR: 0.5, pE: [0.11, 0.3, 6, 0, 16], pD: [0.14, -0.26, 36, 14, 16] }],
-      [0.14, { q: [0, 0.74, 0.02], qr: [10, 0, 0], t: [20, 0, 0], c: [4, 0, 0], L: [2, 6, 0.74, 74, 70], R: [2, 6, 0.74, 74, 70], mL: 1, mR: 1, pE: [0.13, 0.28, 8, 0, 20], pD: [0.15, -0.24, 34, 6, 20] }, 1],
-      [0.4, { q: [0, 0.72, 0], qr: [10, 0, 0], t: [24, 0, 0], c: [6, 0, 0], L: [4, 6, 0.7, 74, 70], R: [4, 6, 0.7, 74, 70], mL: 1, mR: 1, pE: [0.13, 0.28, 8, 0, 22], pD: [0.15, -0.24, 34, 6, 22] }],
-      [0.46, { q: [0, 0.84, 0.08], qr: [-4, 0, 0], t: [-18, 0, 0], c: [-6, 0, 0], L: [60, 14, 0.9, 80, 20], R: [60, 14, 0.9, 80, 20], mL: 0, mR: 0, pE: [0.12, 0.34, 6, 0, 14], pD: [0.15, -0.28, 32, 26, 14] }, 1],
-      [0.64, { q: [0, 0.82, 0.04], qr: [0, 0, 0], t: [-8, 0, 0], L: [60, 0, 0.84, 80, 30], R: [60, 0, 0.84, 80, 30], mL: 0.1, mR: 0.1, pE: [0.12, 0.34, 6, 0, 14], pD: [0.15, -0.28, 32, 16, 14] }], [0.9, {}]),
+    // clinche do Krav Magá: prende a nuca, duas joelhadas seguidas, abre distância com as palmas e descarrega a caldeira do peito
+    arremessar: cena(1.24, { solta: 0.82 },
+      [0, { q: [0, 0.8, 0.04], qr: [12, -6, 0], t: [16, 0, 0], ...NUCA, pE: [0.11, 0.3, 6, 0, 16], pD: [0.14, -0.26, 36, 14, 16] }],
+      ...K.clinche(KV, 0.14, 0.24, NUCA), [0.36, { q: [0, 0.8, -0.02], qr: [6, -18, 0], t: [18, 6, 0], c: [6, 0, 0], ...NUCA, pE: [0.11, 0.26, 8, 0, 14], pD: [0.14, -0.32, 42, 18, 14] }],
+      ...K.clinche(KV, 0.42, 0.52, NUCA),
+      [0.7, { q: [0, 0.74, -0.04], qr: [12, 0, 0], t: [26, 0, 0], c: [8, 0, 0], L: [-6, 2, 0.6, 60, 60, 0, -50], R: [-6, 2, 0.6, 60, 60, 0, -50], dL: 'palma', dR: 'palma', pE: [0.13, 0.3, 8, 0, 20], pD: [0.15, -0.28, 34, 8, 20] }],
+      [0.82, { q: [0, 0.84, 0.08], qr: [-4, 0, 0], t: [-18, 0, 0], c: [-6, 0, 0], L: [60, 14, 0.9, 80, 20], R: [60, 14, 0.9, 80, 20], mL: 0, mR: 0, pE: [0.12, 0.36, 6, 0, 14], pD: [0.15, -0.3, 32, 26, 14] }, 1],
+      [1, { q: [0, 0.82, 0.04], qr: [0, 0, 0], t: [-8, 0, 0], L: [60, 0, 0.84, 80, 30], R: [60, 0, 0.84, 80, 30], mL: 0.1, mR: 0.1, pE: [0.12, 0.34, 6, 0, 14], pD: [0.15, -0.28, 32, 16, 14] }], [1.24, {}]),
     // a torre varre de um lado ao outro, para, e abre os braços soltando o vapor
     // provocação dele: estende o braço, agarra a corda do apito e puxa duas vezes; abre os braços quando a máquina freia às costas dele, bombeia no compasso das bielas e aponta. A locomotiva está em ../provocacoes/expresso.js
     gesto_propria: cena(4, { aura: true },

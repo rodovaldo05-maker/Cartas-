@@ -4,6 +4,7 @@ import * as T from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { carregarModelo } from './boneco.js';
 import { criarLutador, limita, V, dirDe, difAng, amort, CUSTO, GOLPE } from './lutador.js';
+import { estiloDe } from './estilos.js';
 import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
 import { KITS, nomeDe, danoDe } from './golpes.js';
 import { criarArena, RAIO } from './arena.js';
@@ -251,7 +252,7 @@ let corte = false;
 const abertura = criarAbertura({ luzes, fx, som, treme: (n) => fx.treme(n), dupla: () => [heroi, rival], retrato: () => camera.aspect < 1, avisos: {
   cala() { $('#entrada').className = 'on cena'; },
   nome(l) {
-    const eu = l === heroi, n = l.nat, e = $('#entrada'), nome = (!eu && rival.apelido) || n.nome; $('#e-quem').textContent = dupla ? 'Jogador ' + (eu ? 1 : 2) : eu ? 'Você' : tipo === 'torre' ? `${andar + 1}º andar` : 'Rival'; $('#e-nome').textContent = nome; $('#e-apelido').textContent = n.apelido; $('#e-tipo').textContent = n.tipo;
+    const eu = l === heroi, n = l.nat, e = $('#entrada'), nome = (!eu && rival.apelido) || n.nome; $('#e-quem').textContent = dupla ? 'Jogador ' + (eu ? 1 : 2) : eu ? 'Você' : tipo === 'torre' ? `${andar + 1}º andar` : 'Rival'; $('#e-nome').textContent = nome; $('#e-apelido').textContent = n.apelido; $('#e-tipo').textContent = estiloDe(l.id).nome;
     e.className = ''; void e.offsetWidth; e.className = 'on ' + (eu ? 'eu' : 'ou') + (nome.length > 11 ? ' longo' : nome.length > 7 ? ' medio' : '');
   },
   conta(n) { if (estado !== 'contagem') { prepara(); modo('contagem'); } const e = $('#conta'); $('#conta small').textContent = tipo === 'torre' ? andar + 1 + 'º andar' : 'Round ' + round; $('#conta b').textContent = n; e.className = ''; void e.offsetWidth; e.className = 'on' + (n === 3 ? ' um' : ''); },

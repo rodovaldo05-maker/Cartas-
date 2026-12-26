@@ -59,7 +59,7 @@ export const NATUREZAS = {
     passiva: null, ativa: ['Raízes Vivas', 'soca o chão e faz uma fileira de raízes brotar até o rival.'],
     efeitos: ['onda'], icone: 'raiz', carga: [COR.energia, COR.gelo], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
     terror: { nome: 'A Mata Acorda', cena: 'floresta', lume: '#a6e04a', cam: { r: 10.2, y: 0.8, mira: 2.6 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
-    estilo: 'fogo', guarda: { com: 'raizes', reduz: 0.93, sobe: 6, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'erguer',
+    estilo: 'fogo', guarda: { com: 'raizes', reduz: 0.93, sobe: 6, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'varre',
     acoes: criarAcoes(original_, KITS.original),
     conjuntos: {
       Carvalho: original(),
@@ -361,11 +361,11 @@ export const NATUREZAS = {
     acoes: criarAcoes(chamas_, KITS.chamas),
     conjuntos: {
       Chamas: chamas(),
-      Obsidiana: chamas({ pele: '#35333c', rosto: '#7a7482', junta: '#3a2f33', energia: '#ff4a1c', acabamento: 'polido', topo: ['chifres'], ombreiras: ['obsidiana'], placas: ['obsidiana'], cinturao: ['cranio'], aura: ['brasas'] }),
-      Vulcão: chamas({ pele: '#5a4038', rosto: '#8a5a48', junta: '#5a1f1a', energia: '#ffb02e', ombreiras: ['vulcao'], dorso: ['chamines'], correntes: ['rubro'], tanga: ['elos'], aura: ['brasas'], provoca: 'peito' }),
-      Solar: chamas({ pele: '#7a6a52', rosto: '#b08a4c', junta: '#7a5a3a', energia: '#ffd24a', acabamento: 'polido', topo: ['halo'], ombreiras: ['placas', '#b08a4c'], cinturao: ['sol'], tanga: ['labaredas'], placas: ['laminas', '#8a6a3a'], vitoria: 'punho' }),
-      'Fogo-Fátuo': chamas({ pele: '#4a5262', rosto: '#8a96ae', junta: '#2c3a4a', energia: '#4ab4ff', topo: ['carneiro'], dorso: ['asas'], correntes: ['grilhoes'], tanga: ['labaredas', '#1f3350'], aura: ['estilhacos'] }),
-      Cinzas: chamas({ pele: '#a49a8c', rosto: '#c4b8a4', junta: '#7a6a50', energia: '#ff9a4a', topo: ['coroa', '#6b6462'], dorso: ['ancora'], correntes: ['amuletos'], cinturao: ['correntes'], aura: ['vapor', '#b8b0a8'], provoca: 'pescoco' }),
+      Obsidiana: chamas({ pele: '#35333c', rosto: '#7a7482', junta: '#3a2f33', energia: '#ff4a1c', acabamento: 'polido', topo: ['chifres'], ombreiras: ['obsidiana'], placas: ['obsidiana'], cinturao: ['cranio'], aura: ['estilhacos', '#3d3846'] }),
+      Vulcão: chamas({ pele: '#5a4038', rosto: '#8a5a48', junta: '#5a1f1a', energia: '#ff9416', ombreiras: ['vulcao'], dorso: ['chamines'], correntes: ['rubro'], tanga: ['elos'], aura: ['brasas'], provoca: 'peito' }),
+      Solar: chamas({ pele: '#7a6a52', rosto: '#b08a4c', junta: '#7a5a3a', energia: '#ffdc5e', acabamento: 'polido', topo: ['halo'], ombreiras: ['placas', '#b08a4c'], cinturao: ['sol'], tanga: ['labaredas'], placas: ['laminas', '#8a6a3a'], aura: ['brilho'], vitoria: 'punho' }),
+      'Fogo-Fátuo': chamas({ pele: '#4a5262', rosto: '#8a96ae', junta: '#2c3a4a', energia: '#4ab4ff', topo: ['carneiro'], dorso: ['asas'], correntes: ['grilhoes'], tanga: ['labaredas', '#1f3350'], aura: ['fatuo'] }),
+      Cinzas: chamas({ pele: '#a49a8c', rosto: '#c4b8a4', junta: '#7a6a50', energia: '#ff9a4a', topo: ['coroa', '#6b6462'], dorso: ['ancora'], correntes: ['amuletos'], cinturao: ['correntes'], aura: ['cinza'], provoca: 'pescoco' }),
       Profano: chamas({ pele: '#40344a', rosto: '#7a6590', junta: '#3a2a4a', energia: '#c45cff', topo: ['chifres', '#1d1626'], ombreiras: ['placas'], cinturao: ['cranio'], tanga: ['labaredas', '#3a1a4a'], placas: ['obsidiana'], correntes: ['rubro'], aura: ['runas'] }),
     },
     fixos: ['crista'], // o cabelo é o fogo dele: dá para mudar a cor, não para apagar

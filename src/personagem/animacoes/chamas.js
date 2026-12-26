@@ -14,6 +14,8 @@ const juntas = (az, el, r, c = 40, g = 40, p) => ({ L: [az, el, r, c, g, p], R: 
 const ALTO = { L: [-4, 6, 0.52, 28, 30], R: [-10, 8, 0.46, 26, 34] };
 /** O kickboxing dele, vestido nas técnicas: alto, leve, na ponta dos pés, com a outra mão sempre na altura do rosto. */
 const KB = { h: 0.87, z: 0.3, x: 0.08, i: 5, t: 9, E: { L: [-4, 12, 0.54, 18, 30] }, D: { R: [-10, 13, 0.46, 18, 30] } };
+/** As mãos na nuca do rival, com os cotovelos fechados: o clinche. */
+const NUCA = { L: [-8, 12, 0.76, 34, 62], R: [-10, 14, 0.76, 34, 62], mL: 0.75, mR: 0.75, sL: 8, sR: 8 };
 /** Encontrão com o crânio: o ombro esquerdo à frente, o braço dobrado contra a barriga. */
 const CRANIO = { L: [-38, -40, 0.46, 84, 50], R: [46, -30, 0.7, 60, 40] };
 /** As palmas viradas para a frente, uma em cima da outra, em volta da bola de fogo. */
@@ -108,14 +110,15 @@ export default {
       [0.13, { q: [0, 0.8, -0.1], qr: [0, -44, 0], t: [-4, -18, 0], c: [-2, 10, 0], L: [70, 16, 0.86, 60, 30], R: [100, 20, 0.88, 60, 30], sL: 10, sR: 10, pE: [0.1, 0.26, 0, 4, 14], pD: [0.13, -0.3, 46, 6, 18] }],
       [0.235, { q: [0, 0.82, 0.18], qr: [14, 4, 0], t: [18, 10, 0], c: [-4, 0, 0], L: [2, 4, 0.985, 50, 70], R: [-6, 6, 0.985, 50, 70], mL: 0.1, mR: 0.1, sL: 14, sR: 14, pE: [0.09, 0.44, 2, 0, 16], pD: [0.1, -0.3, 16, 44, 4] }, 1],
       [0.4, { q: [0, 0.8, 0.02], qr: [2, -8, 0], t: [2, 0, 0], ...juntas(20, -14, 0.6, 60, 40), mL: 1, mR: 1, sL: 8, sR: 8, pE: [0.11, 0.36, 6, 0, 18], pD: [0.13, -0.28, 32, 10, 18] }], [0.76, {}]),
-    // recolhe as correntes, prende o rival no peito e abre a fornalha: o fogo sai do próprio corpo
-    arremessar: cena(1.22, { solta: 0.86, ruge: true },
+    // clinche de kickboxing: as correntes trazem o rival, as mãos prendem a nuca, dois joelhos em brasa e a fornalha do peito se abre: o fogo sai do próprio corpo
+    arremessar: cena(1.26, { solta: 0.9, ruge: true },
       [0, { q: [0, 0.82, 0.12], qr: [10, 0, 0], t: [14, 0, 0], ...juntas(4, 4, 0.94, 50, 60), mL: 0.9, mR: 0.9, pE: [0.11, 0.4, 4, 0, 16], pD: [0.12, -0.28, 24, 30, 12] }],
-      [0.16, { q: [0, 0.74, -0.12], qr: [-6, 0, 0], t: [-10, 0, 0], c: [2, 0, 0], ...juntas(48, -20, 0.6, 76, 40), mL: 1, mR: 1, sL: 14, sR: 14, pE: [0.13, 0.28, 8, 0, 22], pD: [0.15, -0.28, 30, 8, 22] }, 1],
-      [0.3, { q: [0, 0.82, 0.06], qr: [4, 0, 0], t: [8, 0, 0], c: [4, 0, 0], ...juntas(-10, 2, 0.6, 66, 60), mL: 0.7, mR: 0.7, sL: 10, sR: 10, pE: [0.13, 0.3, 8, 0, 18], pD: [0.14, -0.24, 28, 14, 18] }],
-      ...[0.42, 0.52, 0.62, 0.72].map((t, i) => [t, { q: [i % 2 ? 0.012 : -0.012, 0.82 - i * 0.012, 0.04], qr: [2 - i, i % 2 ? 2 : -2, 0], t: [6 - i * 3, 0, 0], c: [2 - i * 4, 0, i % 2 ? 2 : -2], ...juntas(-10 + i, 2 + i, 0.6, 66, 60), mL: 0.7, mR: 0.7, sL: 10 + i * 2, sR: 10 + i * 2, pE: [0.14, 0.3, 8, 0, 19], pD: [0.15, -0.24, 28, 14, 19] }]),
-      [0.86, { q: [0, 0.86, 0.1], qr: [-12, 0, 0], t: [-20, 0, 0], c: [-18, 0, 0], olho: 0.6, ...juntas(62, 12, 0.93, 60, 10, -20), mL: 0, mR: 0, sL: 18, sR: 18, pE: [0.15, 0.34, 8, 0, 16], pD: [0.16, -0.26, 28, 20, 14] }, 1],
-      [1, { q: [0, 0.85, 0.08], qr: [-10, 0, 0], t: [-16, 0, 0], c: [-12, 0, 0], olho: 0.7, ...juntas(66, 4, 0.93, 60, 10, -20), mL: 0.05, mR: 0.05, sL: 14, sR: 14, pE: [0.15, 0.34, 8, 0, 17], pD: [0.16, -0.26, 28, 20, 14] }], [1.22, {}]),
+      [0.15, { q: [0, 0.76, -0.12], qr: [-6, 0, 0], t: [-10, 0, 0], c: [2, 0, 0], ...juntas(48, -20, 0.6, 76, 40), mL: 1, mR: 1, sL: 14, sR: 14, pE: [0.12, 0.26, 8, 0, 20], pD: [0.14, -0.3, 34, 8, 20] }, 1],
+      ...K.clinche(KB, 0.24, 0.33, NUCA), [0.45, { q: [0, 0.85, -0.02], qr: [6, -10, 0], t: [14, 4, 0], c: [6, 0, 0], ...NUCA, pE: [0.1, 0.26, 8, 0, 12], pD: [0.12, -0.3, 40, 18, 12] }],
+      ...K.clinche(KB, 0.49, 0.58, NUCA, true),
+      [0.74, { q: [0, 0.76, 0.02], qr: [6, 0, 0], t: [18, 0, 0], c: [10, 0, 0], ...juntas(-14, -6, 0.5, 70, 60), mL: 1, mR: 1, sL: 16, sR: 16, pE: [0.14, 0.3, 8, 0, 20], pD: [0.15, -0.24, 28, 14, 20] }],
+      [0.9, { q: [0, 0.86, 0.1], qr: [-12, 0, 0], t: [-20, 0, 0], c: [-18, 0, 0], olho: 0.6, ...juntas(62, 12, 0.93, 60, 10, -20), mL: 0, mR: 0, sL: 18, sR: 18, pE: [0.15, 0.34, 8, 0, 16], pD: [0.16, -0.26, 28, 20, 14] }, 1],
+      [1.04, { q: [0, 0.85, 0.08], qr: [-10, 0, 0], t: [-16, 0, 0], c: [-12, 0, 0], olho: 0.7, ...juntas(66, 4, 0.93, 60, 10, -20), mL: 0.05, mR: 0.05, sL: 14, sR: 14, pE: [0.15, 0.34, 8, 0, 17], pD: [0.16, -0.26, 28, 20, 14] }], [1.26, {}]),
 
     // CATÁSTROFE SOLAR — recua os braços (0 a 1); a bola cresce entre as palmas, ele a empurra e o feixe sai (1 a 2). Quem fere e desenha é `passoCanhao` (../lutador.js): as fases daqui casam com os quadros dele
     habilidade: fases({ membro: 'Ambos', forte: true, mira: false, ruge: true },

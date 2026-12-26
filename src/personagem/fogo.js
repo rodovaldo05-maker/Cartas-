@@ -8,13 +8,19 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), CIMA = V(0, 1, 0), li
 /** A cor de uma labareda no ponto `k` da vida dela. */
 const corDa = (vida, k, o) => { let i = 1; while (i < vida.length - 1 && vida[i][1] < k) i++; const [a, t0] = vida[i - 1], [b, t1] = vida[i]; return o.copy(a).lerp(b, limita((k - t0) / (t1 - t0))); };
 
-/** Língua de fogo: gota de cinco lados com a ponta torta, um tom por face e a ponta mais escura que a barriga. */
+/** Língua de fogo: cinco lados, barriga baixa e ponta comprida que torce para trás. Só o claro e o escuro de cada face; a cor vem de `linguas`. */
 export const LINGUA = (() => {
-  const N = 5, A = [[0, -0.42, 0], [0.4, -0.14, 0], [0.46, 0.14, 0.05], [0.24, 0.62, 0.12], [0, 1.15, 0.05]], P = [], C = [], at = (i, j) => { const [r, y, d] = A[i], a = (j + (i % 2) * 0.5) / N * Math.PI * 2; return [Math.cos(a) * r + d, y, Math.sin(a) * r]; };
-  const tri = (a, b, c, t) => { P.push(...a, ...b, ...c); for (const v of [a, b, c]) { const q = t * (1.18 - 0.42 * limita((v[1] + 0.2) / 1.35)); C.push(q, q * (1 - 0.2 * limita(v[1])), q * (1 - 0.3 * limita(v[1]))); } };
-  for (let i = 0; i < 4; i++) for (let j = 0; j < N; j++) { const t = [1, 0.84, 1.08, 0.78, 0.94][(i * 2 + j) % 5]; if (i) tri(at(i, j), at(i + 1, j), at(i, j + 1), t); if (i < 3) tri(at(i, j + 1), at(i + 1, j), at(i + 1, j + 1), t * 0.92); }
+  const N = 5, A = [[0, -0.36, 0], [0.27, -0.2, 0], [0.4, 0.06, 0.03], [0.31, 0.42, 0.12], [0.17, 0.82, 0.07], [0, 1.28, -0.12]], P = [], C = [], at = (i, j) => { const [r, y, d] = A[i], a = (j + (i % 2) * 0.5) / N * Math.PI * 2; return [Math.cos(a) * r + d, y, Math.sin(a) * r]; };
+  const tri = (a, b, c, t) => { P.push(...a, ...b, ...c); for (let k = 0; k < 9; k++) C.push(t); }, F = A.length - 1;
+  for (let i = 0; i < F; i++) for (let j = 0; j < N; j++) { const t = [1, 0.9, 1.06, 0.84, 0.96][(i * 2 + j) % 5]; if (i) tri(at(i, j), at(i + 1, j), at(i, j + 1), t); if (i < F - 1) tri(at(i, j + 1), at(i + 1, j), at(i + 1, j + 1), t * 0.94); }
   return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(P, 3)).setAttribute('color', new T.Float32BufferAttribute(C, 3));
 })();
+/** Um punhado de línguas numa malha só. Cada uma tem duas cores (`pinta`): a da barriga, quente, e a da ponta, que já está esfriando. */
+export function linguas(n) {
+  const ponta = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3), mat = new T.MeshBasicMaterial({ vertexColors: true, fog: false }), m = new T.InstancedMesh(LINGUA.clone().setAttribute('ponta', ponta), mat, n), c = new T.Color('#ffffff'); m.frustumCulled = false; for (let i = 0; i < n; i++) m.setColorAt(i, c);
+  mat.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec3 ponta;\nvoid main() {').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb=color*mix(instanceColor.rgb,ponta,smoothstep(0.,1.05,position.y));'); };
+  m.pinta = (i, barriga, alto) => { m.setColorAt(i, barriga); alto.toArray(ponta.array, i * 3); m.instanceColor.needsUpdate = ponta.needsUpdate = true; }; return m;
+}
 /** Elo de corrente: aro oval de oito gomos, deitado ao longo de y. */
 const ELO = (() => { const g = new T.TorusGeometry(0.5, 0.16, 4, 8); g.scale(0.72, 1.15, 1); const q = g.toNonIndexed(), P = q.attributes.position, C = []; for (let i = 0; i < P.count; i += 3) { const t = 0.7 + 0.5 * Math.abs(Math.sin(i * 0.9)); for (let k = 0; k < 3; k++) C.push(t, t, t); } q.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return q; })();
 
@@ -24,17 +30,17 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
   let A = paleta(); const nasce = (o, dur, anda, fim) => { const minha = A; return poeNaCena(o, dur, (k, dt) => { const era = A; A = minha; anda(k, dt); A = era; }, fim); };
 
   // ---------- labaredas ----------
-  const N = 420, malha = new T.InstancedMesh(LINGUA, new T.MeshBasicMaterial({ vertexColors: true, fog: false }), N), L = Array.from({ length: N }, () => ({ p: V(), v: V(), vida: 0, d: 1, t: 1, g: 0, w: 0, fina: 1, atrito: 2, frio: 0, tons: A.vida })); malha.frustumCulled = false; malha.renderOrder = 3; M.makeScale(0, 0, 0); for (let i = 0; i < N; i++) { malha.setMatrixAt(i, M); malha.setColorAt(i, cor.set('#fff')); } cena.add(malha); let vez = 0;
-  /** Solta `n` labaredas em `o`. f: força; dir/abre: para onde e quanto espalha; sobe: empuxo; t: tamanho; d: duração (s); fina: quanto estica; frio: 0 nasce branca de quente, 0,5 nasce laranja. */
-  function chama(o, n, { f = 1.6, dir = null, abre = 0.6, sobe = 3.2, t = 0.16, d: dur = 0.42, raio = 0.08, fina = 1, atrito = 2.4, frio = 0 } = {}) {
-    for (let k = 0; k < n; k++) { const e = L[vez = (vez + 1) % N]; e.v.randomDirection().multiplyScalar(abre); if (dir) e.v.add(dir); else e.v.y = Math.abs(e.v.y) + 0.3; e.v.multiplyScalar(f * acaso(0.55, 1.2)); e.p.randomDirection().multiplyScalar(raio * Math.random()).add(o); e.tons = A.vida; e.vida = e.d = dur * acaso(0.65, 1.25); e.t = t * acaso(0.6, 1.3); e.g = sobe; e.w = Math.random() * 6.28; e.fina = fina * acaso(0.85, 1.25); e.atrito = atrito; e.frio = frio; }
+  const N = 420, malha = linguas(N), fria = new T.Color(), L = Array.from({ length: N }, () => ({ p: V(), v: V(), vida: 0, d: 1, t: 1, g: 0, w: 0, fina: 1, atrito: 2, frio: 0, deita: 0, tons: A.vida })); malha.renderOrder = 3; M.makeScale(0, 0, 0); for (let i = 0; i < N; i++) malha.setMatrixAt(i, M); cena.add(malha); let vez = 0;
+  /** Solta `n` labaredas em `o`. f: força; dir/abre: para onde e quanto espalha; sobe: empuxo; t: tamanho; d: duração (s); fina: quanto estica; frio: 0 nasce branca de quente, 0,5 nasce laranja; deita: quanto se deita para onde vai, mesmo devagar (sem isso, fogo lento aponta para cima). */
+  function chama(o, n, { f = 1.6, dir = null, abre = 0.6, sobe = 3.2, t = 0.16, d: dur = 0.42, raio = 0.08, fina = 1, atrito = 2.4, frio = 0, deita = 0 } = {}) {
+    for (let k = 0; k < n; k++) { const e = L[vez = (vez + 1) % N]; e.v.randomDirection().multiplyScalar(abre); if (dir) e.v.add(dir); else e.v.y = Math.abs(e.v.y) + 0.3; e.v.multiplyScalar(f * acaso(0.55, 1.2)); e.p.randomDirection().multiplyScalar(raio * Math.random()).add(o); e.tons = A.vida; e.vida = e.d = dur * acaso(0.65, 1.25); e.t = t * acaso(0.6, 1.3); e.g = sobe; e.w = Math.random() * 6.28; e.fina = fina * acaso(0.85, 1.25); e.atrito = atrito; e.frio = frio; e.deita = deita; }
   }
   function passo(dt) {
     let mexeu = false; L.forEach((e, i) => {
       if (e.vida <= 0) return; mexeu = true; e.vida -= dt; e.v.multiplyScalar(Math.exp(-e.atrito * dt)); e.v.y += e.g * dt; e.p.addScaledVector(e.v, dt); if (e.p.y < 0.04) { e.p.y = 0.04; e.v.y = Math.abs(e.v.y) * 0.4; }
       const k = 1 - Math.max(0, e.vida / e.d), s = e.vida <= 0 ? 0 : e.t * Math.min(1, 0.45 + k * 4) * (k < 0.35 ? 1 : 1 - ((k - 0.35) / 0.65) ** 1.5), a = e.v.length(); // deita para onde vai; parada, aponta para cima
-      d.copy(CIMA).lerp(u.copy(e.v).divideScalar(a || 1), limita(a * 0.34)).normalize(); Q.setFromUnitVectors(CIMA, d).multiply(Q2.setFromAxisAngle(CIMA, e.w)); malha.setMatrixAt(i, M.compose(e.p, Q, E.set(s * (1 - 0.25 * k), s * e.fina * (1 + 0.5 * limita(a * 0.18)), s * (1 - 0.25 * k)))); malha.setColorAt(i, corDa(e.tons, e.frio + (1 - e.frio) * k, cor));
-    }); if (mexeu) malha.instanceMatrix.needsUpdate = malha.instanceColor.needsUpdate = true;
+      d.copy(CIMA).lerp(u.copy(e.v).divideScalar(a || 1), Math.max(limita(a * 0.34), e.deita * (1 - 0.6 * k))).normalize(); Q.setFromUnitVectors(CIMA, d).multiply(Q2.setFromAxisAngle(CIMA, e.w)); malha.setMatrixAt(i, M.compose(e.p, Q, E.set(s * (1 - 0.25 * k), s * e.fina * (1 + 0.5 * limita(a * 0.18)), s * (1 - 0.25 * k)))); const h = e.frio + (1 - e.frio) * k; malha.pinta(i, corDa(e.tons, h, cor), corDa(e.tons, Math.min(1, h + 0.3), fria));
+    }); if (mexeu) malha.instanceMatrix.needsUpdate = true;
   }
   const brasas = (o, n, op) => estilhaca(o, n, [A.sol, A.fogo, A.magma, A.claro], { f: 2.2, g: -1.8, cima: 1, t: 0.055, d: 0.9, raio: 0.2, ...op });
   const cinzas = (o, n, op) => { estilhaca(o, n, [A.cinza, A.fuligem, '#55494a', '#6d5f5c'], { f: 1.6, g: -0.7, cima: 0.9, t: 0.075, d: 1.1, raio: 0.3, ...op }); };
@@ -88,6 +94,7 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
     return { g, poe(o, raio, alto, dt) { g.visible = raio > 0.01 && alto > 0.02; if (!g.visible) return; g.position.set(...o); J.poe(raio, alto, 1, 1, dt); } };
   }
 
+  const caminhos = new WeakMap(); // por onde andou cada punho e cada pé, de um quadro para o outro
   const fogo = {
     /** Daqui em diante o fogo é deste lutador. `tinta`: uma cor da folha na paleta dele. */
     tinge(l) { A = paleta(donoDoFogo(l)?.b.visual.energia); }, tinta: (hex) => A.q(hex),
@@ -97,7 +104,7 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
     amostraFogo() { const elo = new T.InstancedMesh(ELO, new T.MeshBasicMaterial({ vertexColors: true, fog: false }), 1); elo.setColorAt(0, cor); return [bolaDeFogo(1).g, jorroDeLava().g, solVivo().g, feixeDeFogo().g, miragem(), elo]; },
     apagaFogo() { for (const e of L) e.vida = Math.min(e.vida, 0.001); passo(0.01); },
     /** Impacto comum dele: labaredas na direção do golpe e gotas de lava. */
-    impactoDeFogo(o, dir, forte) { chama(o, forte ? 12 : 6, { f: forte ? 4.4 : 3.2, dir: dir.clone().multiplyScalar(0.8), abre: 0.8, t: forte ? 0.22 : 0.16, d: 0.36, atrito: 4.5 }); lava(o, forte ? 5 : 2, { f: 4, dir, t: 0.07, cima: 1 }); if (forte) fumaca(o, 2, { r: 0.13, dir }); },
+    impactoDeFogo(o, dir, forte) { chama(o, forte ? 14 : 9, { f: forte ? 4.4 : 3.6, dir: dir.clone().multiplyScalar(0.8), abre: 0.85, t: forte ? 0.24 : 0.19, d: 0.38, atrito: 4.5 }); if (!forte) brasas(o, 5, { f: 3.4, dir, d: 0.5 }); lava(o, forte ? 5 : 2, { f: 4, dir, t: 0.07, cima: 1 }); if (forte) fumaca(o, 2, { r: 0.13, dir }); },
     /** O que o corpo dele solta sozinho: a brasa da mão, do antebraço e do cabelo. `k`: Calor, de 0 a 1. */
     arde(b, k, dt) {
       const r = dt * 60; if (Math.random() < (0.1 + 0.34 * k) * r) { const l = Math.random() < 0.55 ? 'Left' : 'Right', a = osso(b, l + 'Hand'), c = osso(b, l + 'ForeArm'); a.lerp(c, l === 'Left' ? Math.random() * 0.25 : 0.2 + Math.random() * 0.6); chama(a, 1, { f: 0.5, abre: 0.5, t: 0.07 + 0.06 * k, d: 0.36, raio: 0.07, frio: 0.08 }); }
@@ -113,23 +120,29 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
     /** O fogo que cada golpe da tabela solta (`jorra`, em golpes.js). */
     jorra(lut, tipo, ponto, dir, forte) {
       const o = lut.p, frente = (z) => V(o.x + dir.x * z, 0, o.z + dir.z * z);
-      if (tipo === 'estouro') { explode(ponto.clone().addScaledVector(dir, 0.35), forte ? 1.15 : 0.8, dir); for (let i = 0; i < 3; i++) chama(ponto, 5, { f: 6 + i * 1.6, dir, abre: 0.34, t: 0.22, d: 0.34, atrito: 5, sobe: 0.6 }); }
+      if (tipo === 'estouro') { explode(ponto.clone().addScaledVector(dir, 0.35), forte ? 1.05 : 0.6, dir); for (let i = 0; i < 3; i++) chama(ponto, 5, { f: 6 + i * 1.6, dir, abre: 0.34, t: 0.22, d: 0.34, atrito: 5, sobe: 0.6 }); }
       else if (tipo === 'canela') { for (let i = 0; i < 3; i++) chama(ponto, 4, { f: 3.4 + i * 1.4, dir, abre: 0.5, t: 0.2, d: 0.34, atrito: 5, sobe: 1.4 }); brasas(ponto, 8, { f: 4 }); geiser(frente(1.5), 0.34, 0.72, 0.34); } // a lava espirra no pé do rival, sem erguê-lo
       else if (tipo === 'geiser') { geiser(frente(1.55), 0.62, 2.1, 0.5); geiser(frente(2.3), 0.42, 1.4, 0.42, 0.06); }
       else if (tipo === 'coluna') { geiser(frente(0.95), 0.5, 2.7, 0.46); chama(ponto, 12, { f: 5, dir: CIMA, abre: 0.4, t: 0.24, d: 0.5 }); }
       else if (tipo === 'fenda') { const c = frente(1.25); explode(c.clone().setY(0.35), 0.9); cratera(c, 1.5, A.fogo); const lado = V(dir.z, 0, -dir.x); [[1.35, 0, 0], [2.05, 0.5, 0.05], [2.05, -0.5, 0.07], [2.7, 0.05, 0.11]].forEach(([z, x, t], i) => geiser(frente(z).addScaledVector(lado, x), 0.46 - i * 0.05, 1.5 - i * 0.2, 0.42, t)); }
       else if (tipo === 'cranio') fogo.cospe(lut.b, dir);
     },
-    /** Roda de Fogo: uma parede baixa de labaredas nasce atrás do pé. */
-    roda(b) { const a = osso(b, 'RightFoot'), c = osso(b, 'RightLeg'); risco(a, c, 3); chama(a, 2, { f: 0.9, abre: 0.6, t: 0.3, d: 0.5, sobe: 2 }); if (Math.random() < 0.6) brasas(a, 1); },
+    /** O punho ou o pé que bate arrasta fogo: as línguas nascem no caminho dele e ficam deitadas para trás. */
+    arrasta(b, membro, forte) {
+      const m = caminhos.get(b) || {}, a = osso(b, membro), e = (m[membro] ??= { p: V(), t: -1 }); caminhos.set(b, m); const dt = b.t - e.t, L = d.copy(a).sub(e.p).length();
+      if (dt > 0 && dt < 0.06 && L / dt > 2.2) { const r = d.multiplyScalar(-0.75 / L).clone(), n = forte ? 3 : 2; r.y += 0.16; for (let i = 0; i < n; i++) chama(q.copy(e.p).lerp(a, (i + Math.random()) / n).clone(), 1, { f: 1.9, dir: r, abre: 0.14, t: forte ? 0.23 : 0.15, d: 0.26, raio: 0.04, fina: 1.5, sobe: 2.4, frio: 0.04, deita: 0.86 }); if (Math.random() < 0.5) brasas(a, 1, { f: 1, d: 0.5 }); }
+      e.p.copy(a); e.t = b.t;
+    },
+    /** Roda de Fogo: a canela inteira deixa uma parede baixa de labaredas atrás do pé. */
+    roda(b) { fogo.arrasta(b, 'RightFoot', true); risco(osso(b, 'RightFoot'), osso(b, 'RightLeg'), 2); },
 
     // ---------- esquiva ----------
     /** O corpo se desfaz em brasas e cinzas. */
     desfazCinzas(b) { for (const n of ['Head', 'Spine2', 'Hips', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot']) { const a = osso(b, n); cinzas(a, 4, { f: 1.4, raio: 0.16 }); brasas(a, 3, { f: 1.4, raio: 0.16, d: 0.8 }); } clarao(osso(b, 'Spine2'), A.sol, 1.2); fantasma(b, [A.fuligem, A.magma], 0.3, 0.6); },
     /** E se junta outra vez dentro de uma labareda. */
-    refazFogo(b) { const o = b.raiz.position, c = osso(b, 'Spine2'); clarao(c, A.q('#fff0b8'), 1.4); anel(V(o.x, 0, o.z), A.fogo, 1.7, 0.4, 0.26, { chao: true }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; chama(V(o.x + Math.cos(a) * 0.45, 0.1 + Math.random() * 0.5, o.z + Math.sin(a) * 0.45), 2, { f: 3, dir: V(-Math.cos(a) * 0.2, 1, -Math.sin(a) * 0.2), abre: 0.2, t: 0.26, d: 0.46 }); } brasas(c, 12, { f: 3, raio: 0.4 }); },
+    refazFogo(b) { const o = b.raiz.position, c = osso(b, 'Spine2'); clarao(c, A.sol, 0.95); anel(V(o.x, 0, o.z), A.fogo, 1.7, 0.4, 0.26, { chao: true }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; chama(V(o.x + Math.cos(a) * 0.45, 0.1 + Math.random() * 0.5, o.z + Math.sin(a) * 0.45), 2, { f: 3, dir: V(-Math.cos(a) * 0.2, 1, -Math.sin(a) * 0.2), abre: 0.2, t: 0.26, d: 0.46 }); } brasas(c, 12, { f: 3, raio: 0.4 }); },
     /** Rastro de fuligem rente ao chão. */
-    fuligem(o, dir) { chama(V(o.x, 0.15, o.z), 2, { f: 0.7, abre: 0.6, t: 0.17, d: 0.5, raio: 0.25, frio: 0.15 }); cinzas(V(o.x, o.y + 0.7, o.z), 3, { f: 1, raio: 0.42, dir: dir.clone().negate() }); if (Math.random() < 0.6) fumaca(V(o.x, 0.6, o.z), 1, { r: 0.18 }); },
+    fuligem(o, dir) { chama(V(o.x, 0.15, o.z), 2, { f: 0.7, abre: 0.6, t: 0.17, d: 0.5, raio: 0.25, frio: 0.15 }); cinzas(V(o.x, o.y + 0.7, o.z), 3, { f: 1, raio: 0.42, dir: dir.clone().negate() }); if (Math.random() < 0.4) fumaca(V(o.x, 0.5, o.z), 1, { r: 0.1, d: 0.55 }); },
 
     // ---------- agarrão ----------
     /** Dentro da fornalha: o fogo passa do peito dele para o do rival. */
