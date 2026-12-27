@@ -17,6 +17,7 @@ import { behemoth } from './behemoth.js';
 import { peste } from './peste.js';
 import { arauto } from './arauto.js';
 import { eclipse } from './eclipse.js';
+import { almas } from './almas.js';
 
 /** Como cada lutador entra na arena antes da luta. As poses estão em ../animacoes/chegadas.js. */
-export const CHEGADAS = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, arauto, sombra, chamas, eclipse, almas: sombra };
+export const CHEGADAS = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, arauto, sombra, chamas, eclipse, almas };

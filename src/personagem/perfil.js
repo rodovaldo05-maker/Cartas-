@@ -15,11 +15,12 @@ import chamas from '../../assets/personagem/retratos/chamas.webp';
 import behemoth from '../../assets/personagem/retratos/behemoth.webp';
 import peste from '../../assets/personagem/retratos/peste.webp';
 import eclipse from '../../assets/personagem/retratos/eclipse.webp';
+import almas from '../../assets/personagem/retratos/almas.webp';
 import arauto from '../../assets/personagem/retratos/arauto.webp';
 import espantalho from '../../assets/personagem/retratos/espantalho.webp';
 import sombra from '../../assets/personagem/retratos/sombra.webp';
 
-const FOTO = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, arauto, sombra, almas: sombra, chamas, eclipse };
+const FOTO = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, arauto, sombra, almas, chamas, eclipse };
 /** Fundo (claro no alto, escuro embaixo) e moldura. */
 export const CORES = {
   original: ['#58ab63', '#123a30', '#a6e08a'], espantalho: ['#d9762c', '#241a1c', '#ffb14a'], bruto: ['#e8843a', '#5a2212', '#ffb36b'], behemoth: ['#d99a3c', '#35201c', '#ffcf6b'], septico: ['#d3e04c', '#4d5c12', '#e9f27a'], peste: ['#c22a30', '#17141a', '#efe0c4'], vanguarda: ['#b8e0f7', '#3f74a8', '#c8e4f6'],

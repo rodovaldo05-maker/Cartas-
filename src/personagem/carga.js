@@ -1,4 +1,4 @@
-// A tela de carregamento. Ela mora no index.html e no style.css e aparece antes de qualquer script; aqui ela só recebe o andamento de verdade: um retrato acende a cada lutador que fica pronto.
+// A tela de carregamento. Ela mora no index.html e no style.css e aparece antes de qualquer script; aqui ela só recebe o andamento de verdade: o retrato acende quando o lutador fica pronto.
 // Tem três jeitos: a abertura do jogo, os dois retratos frente a frente antes de uma luta (`luta`) e um aviso pequeno ao vestir alguém pela primeira vez (`mini`).
 // Tudo o que se mexe nela é `transform` ou `opacity`: continua andando mesmo com o jogo ocupado montando um corpo.
 import { NATUREZAS } from './naturezas.js';
@@ -13,11 +13,13 @@ export const respira = () => new Promise((r) => { let foi = false; const vai = (
 
 export function criarCarga() {
   const e = $('#carrega'), fila = $('#cg-fila'), diz = $('#cg-diz'), barra = $('#cg-barra'), dica = $('#cg-dica'), caras = {}; let n = Math.floor(Math.random() * DICAS.length), roda = 0;
-  const novaDica = () => { dica.textContent = DICAS[n++ % DICAS.length]; }, abre = (jeito) => { e.className = jeito; e.hidden = false; if (jeito !== 'mini') novaDica(); }, enche = (k, s = 0.3) => { barra.style.transition = `transform ${s}s ease-out`; barra.style.transform = `scaleX(${k})`; };
+  const novaDica = () => { if (e.classList.contains('falhou')) return; dica.textContent = DICAS[n++ % DICAS.length]; }, abre = (jeito) => { e.className = jeito; e.hidden = false; if (jeito !== 'mini') novaDica(); }, enche = (k, s = 0.3) => { barra.style.transition = `transform ${s}s ease-out`; barra.style.transform = `scaleX(${k})`; };
   return {
     respira,
-    /** Abertura: a fila de retratos apagados. */
-    abre() { abre(''); fila.replaceChildren(...Object.keys(NATUREZAS).map((id) => { const c = caras[id] = document.createElement('span'); c.append(perfil(id)); return c; })); roda = setInterval(novaDica, 4200); },
+    /** Abertura do jogo. */
+    abre() { abre(''); roda = setInterval(novaDica, 4200); },
+    /** Os retratos de quem vai aparecer primeiro, apagados até o corpo ficar pronto. */
+    quem(ids) { fila.replaceChildren(...ids.map((id) => { const c = caras[id] = document.createElement('span'); c.append(perfil(id)); return c; })); },
     /** `k` de 0 a 1; `s` = em quantos segundos a barra chega lá. */
     async passo(texto, k, s) { diz.textContent = texto; enche(k, s); await respira(); },
     pronto(id) { caras[id]?.classList.add('on'); },

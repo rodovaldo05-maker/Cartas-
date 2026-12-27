@@ -28,13 +28,14 @@ const FOTOS = {
   trovao: { s: -0.25, e: 0.95, luz: '#8ab8ff', folga: 0.9 },
   eclipse: { s: -0.45, e: 0.95, luz: '#ffb050', chama: 0.1, folga: 0.87 },
   chamas: { s: -0.1, e: 0.95, luz: '#ff9a4a', chama: 0.1, lado: 0.055, folga: 0.87 },
+  almas: { s: -0.12, e: 1.0, luz: '#c89aff', folga: 0.84, alma: 2 },
   sombra: { s: 0.05, e: 0.95, luz: '#c89aff', folga: 0.8 },
 };
 const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await nav.newPage({ viewport: { width: 760, height: 1000 } });
-await p.goto(pathToFileURL(process.env.PAGINA || path.join(root, 'ArenaPersonagem.html')).href); await p.waitForFunction('window.__arena', null, { timeout: 30000 }); mkdirSync(saida, { recursive: true });
+await p.goto(pathToFileURL(process.env.PAGINA || path.join(root, 'ArenaPersonagem.html')).href); await p.waitForFunction('window.__arena', null, { timeout: 30000 }); await p.evaluate(() => window.__arena.todos()); mkdirSync(saida, { recursive: true });
 for (const [id, f] of Object.entries(FOTOS).filter(([id]) => process.argv.length < 3 || process.argv.includes(id))) {
   const [url, pontos, metros] = await p.evaluate(([id, f, LADO]) => {
-    const A = window.__arena, h = A.heroi, R = A.render, cena = A.cena; A.congela = true; A.abrirMenu(); h.vira(id, Object.values(A.NATUREZAS[id].conjuntos)[0]); h.nasce(0, 0, 0); h.b.fazer(f.gesto || 'pose'); h.foco = false; for (let i = 0; i < (f.t || 0.7) * 60; i++) A.passo(1 / 60);
+    const A = window.__arena, h = A.heroi, R = A.render, cena = A.cena; A.congela = true; A.abrirMenu(); h.vira(id, Object.values(A.NATUREZAS[id].conjuntos)[0]); h.nasce(0, 0, 0); if (f.alma) h.assume(f.alma, true); h.b.fazer(f.gesto || 'pose'); h.foco = false; for (let i = 0; i < (f.t || 0.7) * 60; i++) A.passo(1 / 60);
     const W = 640, H = Math.round(W / 0.87), C = A.camera.constructor, V = A.camera.position.constructor, cam = new C(16, W / H, 0.1, 40), alvo = new V(); cena.updateMatrixWorld(true); h.b.osso('Head', alvo);
     // de longe e com lente fechada, para o rosto não deformar
     const g = h.b.raiz.rotation.y + LADO - (f.mais || 0), alto = 1, d = alto / 2 / Math.tan(8 * Math.PI / 180), centro = alvo.clone(), poe = (x, y, v) => { const k = v / alto; alvo.set(centro.x + Math.cos(g) * x, centro.y + y, centro.z - Math.sin(g) * x); cam.position.set(alvo.x + Math.sin(g) * d * k, alvo.y + f.s * d * k / 5, alvo.z + Math.cos(g) * d * k); cam.lookAt(alvo); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); };

@@ -16,5 +16,6 @@ import trovao from './enfeites/trovao.js';
 import sombra from './enfeites/sombra.js';
 import chamas from './enfeites/chamas.js';
 import espantalho from './enfeites/espantalho.js';
+import almas from './enfeites/almas.js';
 
-export const ENFEITES = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial: {}, automato, cronos: {}, laminar, lord: {}, lobisomem, anubis: {}, trovao, arauto, sombra, chamas, eclipse, almas: {} };
+export const ENFEITES = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial: {}, automato, cronos: {}, laminar, lord: {}, lobisomem, anubis: {}, trovao, arauto, sombra, chamas, eclipse, almas };

@@ -12,7 +12,7 @@ const mistura = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), rampa = (a, b,
 
 // ---------- céu ----------
 /** Ruído de valor que fecha na horizontal, para as faixas de nuvem. */
-function ruido(nx, ny) { const g = Array.from({ length: nx * ny }, rnd), s = (x) => x * x * (3 - 2 * x); return (u, v) => { const x = u * nx, y = T.MathUtils.clamp(v, 0, 0.999) * (ny - 1), i = Math.floor(x), j = Math.floor(y), a = s(x - i), b = s(y - j), at = (p, q) => g[(p % nx) + Math.min(q, ny - 1) * nx]; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; }; }
+function ruido(nx, ny) { const g = Float64Array.from({ length: nx * ny }, rnd), s = (x) => x * x * (3 - 2 * x), at = (p, q) => g[(p % nx) + Math.min(q, ny - 1) * nx]; return (u, v) => { const x = u * nx, y = T.MathUtils.clamp(v, 0, 0.999) * (ny - 1), i = Math.floor(x), j = Math.floor(y), a = s(x - i), b = s(y - j); return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; }; }
 /** Horas do dia. `faixas`: do horizonte ao alto; `nuvens`: escura e clara, embaixo e no alto. O pôr do sol é o da direção de arte. */
 export const HORAS = {
   poente: { nome: 'Pôr do sol', faixas: [[252, 190, 112], [226, 128, 88], [122, 78, 102], [60, 52, 96], [28, 30, 72]], astro: [255, 206, 132], nuvens: [[146, 86, 96], [80, 62, 102], [244, 156, 100], [126, 84, 110]], nevoa: '#8c7a86', luz: ['#ffcf98', 3.1], ceu: ['#a4aee0', '#7c6a56', 1.3], bruma: ['#c9a3a2', '#a08ea6'] },
@@ -20,17 +20,17 @@ export const HORAS = {
   aurora: { nome: 'Amanhecer', faixas: [[255, 220, 190], [246, 176, 170], [186, 152, 196], [118, 142, 206], [72, 104, 180]], astro: [255, 232, 190], nuvens: [[206, 150, 170], [140, 140, 196], [255, 206, 176], [196, 176, 214]], nevoa: '#b3a0b2', luz: ['#ffe2c4', 2.9], ceu: ['#c8d4ff', '#94887f', 1.5], bruma: ['#f0d2cc', '#c9bbd6'] },
 };
 function ceu({ faixas: F, astro, nuvens, estrelas }) {
-  const W = 1024, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H);
+  const W = 1024, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H), D = im.data, C = [0, 0, 0], tinge = (a, b, k) => { a[0] += (b[0] - a[0]) * k; a[1] += (b[1] - a[1]) * k; a[2] += (b[2] - a[2]) * k; }; // conta feita no lugar: são 400 mil pontos na abertura do jogo
   const n1 = ruido(7, 12), n2 = ruido(17, 30), n3 = ruido(41, 70), sol = Math.atan2(SOL.z, -SOL.x) / (2 * PI);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const u = x / W, h = 1 - y / H; let d = Math.abs(((u - sol) % 1 + 1.5) % 1 - 0.5) * 2; d = 1 - Math.min(1, d); // 1 na direção do sol
     const p = 0.72 + 0.28 * d;
-    let cor = mistura(F[0], F[1], rampa(0, 0.14 * p, h)); cor = mistura(cor, F[2], rampa(0.1 * p, 0.36 * p, h)); cor = mistura(cor, F[3], rampa(0.26, 0.52, h)); cor = mistura(cor, F[4], rampa(0.45, 0.9, h));
-    cor = mistura(cor, astro, rampa(0.72, 1, d) * (1 - rampa(0, 0.2, h)) * 0.75);
+    C[0] = F[0][0]; C[1] = F[0][1]; C[2] = F[0][2]; tinge(C, F[1], rampa(0, 0.14 * p, h)); tinge(C, F[2], rampa(0.1 * p, 0.36 * p, h)); tinge(C, F[3], rampa(0.26, 0.52, h)); tinge(C, F[4], rampa(0.45, 0.9, h));
+    tinge(C, astro, rampa(0.72, 1, d) * (1 - rampa(0, 0.2, h)) * 0.75);
     // nuvens chapadas em dois tons
     const n = n1(u, h * 1.25) * 0.55 + n2(u, h * 1.15) * 0.3 + n3(u, h) * 0.15, k = rampa(0.5, 0.56, n), k2 = rampa(0.58, 0.63, n), alto = 1 - rampa(0.62, 0.92, h), chao = rampa(0.03, 0.12, h);
-    cor = mistura(cor, h < 0.3 ? nuvens[0] : nuvens[1], k * 0.5 * alto * chao); cor = mistura(cor, h < 0.34 ? nuvens[2] : nuvens[3], k2 * 0.42 * alto * chao * (0.45 + 0.55 * d));
-    im.data.set([cor[0], cor[1], cor[2], 255], (y * W + x) * 4);
+    tinge(C, h < 0.3 ? nuvens[0] : nuvens[1], k * 0.5 * alto * chao); tinge(C, h < 0.34 ? nuvens[2] : nuvens[3], k2 * 0.42 * alto * chao * (0.45 + 0.55 * d));
+    const o = (y * W + x) * 4; D[o] = C[0]; D[o + 1] = C[1]; D[o + 2] = C[2]; D[o + 3] = 255;
   }
   g.putImageData(im, 0, 0);
   if (estrelas) for (let i = 0; i < 260; i++) { const x = rnd() * W, y = rnd() * H * 0.72, r = rnd() < 0.12 ? 2 : 1; g.fillStyle = `rgba(226,236,255,${(0.25 + rnd() * 0.65) * (1 - y / H)})`; g.fillRect(x, y, r, r); }

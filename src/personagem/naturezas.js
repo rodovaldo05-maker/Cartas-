@@ -67,7 +67,7 @@ const arauto = vis({ cachecol: 'indigo', ombreira: 'laminas', bracal: 'bobina', 
 
 const trovao = vis({ crina: 'laminas', ombreira: 'caveira', cinturao: 'adaga', placas: 'tassetas', tabardo: 'chamas', capa: 'rasgada', joelheiras: 'cunha' }, { pele: '#505967', rosto: '#566070', junta: '#312f2f', energia: '#4aa0ff', pano: '#28467e', carne: '#e6b496' });
 
-const almas = vis({ ombreira: 'traje', manto: 'traje', cinto: 'traje', cordao: 'traje', saiote: 'traje', bracal: 'traje', joelheira: 'traje' }, { pele: '#3a363e', rosto: '#d6cbc6', junta: '#76349e', energia: '#b44cff' });
+const almas = vis({ ombreira: 'traje', manto: 'traje', cinto: 'traje', cordao: 'traje', saiote: 'traje', bracal: 'traje', joelheira: 'traje', topo: null, costas: null }, { pele: '#3a363e', rosto: '#d6cbc6', junta: '#76349e', energia: '#b44cff' });
 const sombra = vis({ capuz: 'manto', ombreiras: 'aro', cinturao: 'vertice', placas: 'tassetas', tabardo: 'estandarte', saiote: 'rasgado', joelheiras: 'bloco', espada: 'sombra', escudo: 'sombra', machado: 'sombra' }, { pele: '#343d4b', rosto: '#8494a8', junta: '#282c37', energia: '#a850ff', pano: '#1e2631', carne: '#c6d8ec' });
 
 const chamas = vis({ crista: 'fogo', ombreiras: 'cranio', cinturao: 'bola', tanga: 'rasgada', placas: 'saiote', correntes: 'ferro' }, { pele: '#56504f', rosto: '#8f8a88', junta: '#704a36', energia: '#ff7a1e' });
@@ -86,7 +86,7 @@ export const NATUREZAS = {
     raizes: { alcance: 9, prende: 0.62, primeiro: 0.27, lanca: 10.5, erra: 1.35 }, // metros; segundos entre a palma no chão e o punho; parte do dano da pegada; impulso para cima; quanto o rival pode ter andado e ainda ser pego
     terror: { nome: 'A Mata Acorda', cena: 'floresta', lume: '#a6e04a', cam: { r: 10.2, y: 0.8, mira: 2.6 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'fogo', guarda: { com: 'raizes', reduz: 0.93, sobe: 6, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'varre',
-    acoes: criarAcoes(original_, KITS.original),
+    acoes: () => criarAcoes(original_, KITS.original),
     conjuntos: {
       Carvalho: original(),
       Bétula: original({ pele: '#e2d3b8', rosto: '#d9d3c6', junta: '#8a6a4c' }),
@@ -115,7 +115,7 @@ export const NATUREZAS = {
     cone: { alcance: 6.4, abertura: 0.62, empurra: 6, lanca: 9 }, desaba: { alcance: 3.6 },
     terror: { nome: 'Arranca-Montanha', cena: 'rochedo', cam: { r: 9.6, y: 0.7, mira: 2.4 }, crava: 0.4, cresce: 0.5, abre: 1.5, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'pedra', guarda: { com: 'pedra', reduz: 0.94, sobe: 8, aparo: 6, folga: 12, cor: COR.argila }, esquiva: { quadros: 22, dist: 2.7, livre: 6, encara: true, efeito: 'arrasta' }, agarra: 'giro',
-    acoes: criarAcoes(bruto_, KITS.bruto),
+    acoes: () => criarAcoes(bruto_, KITS.bruto),
     conjuntos: {
       Rocha: bruto(),
       Basalto: bruto({ pele: '#45464f', junta: '#c2542c' }),
@@ -144,7 +144,7 @@ export const NATUREZAS = {
     jurassica: { veloc: 13.5, dura: 0.92, contato: 1.5, largura: 1.15, cheio: 1.5, empurra: 17 }, // m/s; segundos no máximo; onde o chifre pega; largura do caminho; dano com o Ímpeto cheio (vezes); empurrão
     terror: { nome: 'A Era Acorda', cena: 'era', lume: '#ffb42a', brilho: '#ffe08a', cam: { r: 11.4, y: 0.7, mira: 3 }, crava: 0.42, cresce: 0.4, abre: 1.5, solta: 3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'fossil', guarda: { com: 'carapaca', reduz: 0.78, sobe: 7, aparo: 6, folga: 12, cor: '#ffc45a' }, esquiva: { quadros: 23, dist: 3.4, livre: 10, encara: true, efeito: 'galope' }, agarra: 'extincao', braco: 0.8,
-    acoes: criarAcoes(behemoth_, KITS.behemoth),
+    acoes: () => criarAcoes(behemoth_, KITS.behemoth),
     conjuntos: {
       Fóssil: behemoth(),
       Âmbar: behemoth({ ombreira: ['cristais', null], dorso: ['geodo', null], pele: '#4a3a2a', rosto: '#f0c878', junta: '#a8541c', energia: '#ffd23a' }),
@@ -172,7 +172,7 @@ export const NATUREZAS = {
     poca: { dist: 2.2, raio: 1.6, dura: 4, dano: 30, ritmo: 0.5, lento: 0.75 },
     terror: { nome: 'Garra do Pântano', cena: 'pantano', lume: '#c4d650', cam: { r: 9.6, y: 0.8, mira: 2.4 }, crava: 0.42, cresce: 0.4, abre: 1.5, solta: 3.72, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'acido', guarda: { com: 'membrana', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, reflete: 0.05, cor: COR.bile }, esquiva: { quadros: 19, dist: 3.5, livre: 16, efeito: 'desliza' }, agarra: 'injeta',
-    acoes: criarAcoes(septico_, KITS.septico),
+    acoes: () => criarAcoes(septico_, KITS.septico),
     conjuntos: {
       Tóxico: septico(),
       Pântano: septico({ pele: '#2f3f39', rosto: '#617f33', junta: '#4a3a48', energia: '#b8ff4a' }),
@@ -201,7 +201,7 @@ export const NATUREZAS = {
     destila: { alcance: 6, minimo: 1.6, raio: 1.75, voo: 0.42, estouro: 2.3, porCarga: 95, detona: 520, poca: { raio: 1.75, dura: 4.6, dano: 34, ritmo: 0.5, lento: 0.68, trava: 6, cor: ['#ff2438', '#7a0f1c', '#ff9a8a'] } }, // até onde o frasco vai (m); segundos no ar; raio da explosão; dano a mais por carga e com as 4; a poça (`trava`: quadros a mais que ele fica travado em cima dela)
     terror: { nome: 'A Consulta', cena: 'laboratorio', lume: '#ff3a3a', brilho: '#ffd2c2', cam: { r: 10.4, y: 0.7, mira: 2.8 }, crava: 0.6, cresce: 0.5, abre: 1.3, solta: 3.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'peste', guarda: { com: 'quarentena', reduz: 0.73, sobe: 6, aparo: 6, folga: 12, cor: '#ff5a5a', recua: 5 }, esquiva: { quadros: 22, dist: 3.5, livre: 12, encara: true, efeito: 'bico' }, agarra: 'inocula', braco: 0.9,
-    acoes: criarAcoes(peste_, KITS.peste),
+    acoes: () => criarAcoes(peste_, KITS.peste),
     conjuntos: {
       Médico: peste(),
       Boticário: peste({ dorso: ['alambique', null], cartola: ['larga', '#4a3a2c'], cinturao: ['grimorio', '#5a4028'], pele: '#4a3a2c', rosto: '#e6d2a0', junta: '#3f6a4a', energia: '#7dff6a' }),
@@ -230,7 +230,7 @@ export const NATUREZAS = {
     terror: { nome: 'Falange de Aço', cena: 'falange', cam: { r: 9.8, y: 1.1, mira: 2.05 }, crava: 0.32, cresce: 0.3, abre: 1.5, solta: 3.72, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'aco', guarda: { com: 'escudo', reduz: 0.95, sobe: 5, aparo: 8, folga: 12, cor: COR.aco }, esquiva: { quadros: 20, dist: 2.6, livre: 12, encara: true }, agarra: 'prensa',
     fixos: ['escudo'], // faz parte do braço: dá para mudar a cor, não para tirar
-    acoes: criarAcoes(vanguarda_, KITS.vanguarda),
+    acoes: () => criarAcoes(vanguarda_, KITS.vanguarda),
     conjuntos: {
       Sentinela: vanguarda(),
       Legião: vanguarda({ pele: '#363e4c', rosto: '#a37f45', junta: '#33312f' }),
@@ -260,7 +260,7 @@ export const NATUREZAS = {
     terror: { nome: 'Mil Lanças do Império', cena: 'lancas', cam: { r: 10.8, y: 0.6, mira: 3.1 }, crava: 0.4, cresce: 0.5, abre: 1.52, solta: 3.78, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'aco', guarda: { com: 'haste', reduz: 0.93, sobe: 6, aparo: 6, folga: 12, cor: COR.forte, contra: true }, esquiva: { quadros: 21, dist: 2.7, livre: 10, encara: true }, agarra: 'empala', braco: 0.75, // `contra`: aparar já devolve uma estocada; `braco`: alcance a mais do agarrão
     fixos: ['lanca'], // está sempre na mão
-    acoes: criarAcoes(imperial_, KITS.imperial),
+    acoes: () => criarAcoes(imperial_, KITS.imperial),
     conjuntos: {
       Imperador: imperial(),
       Pretoriano: imperial({ pele: '#23262d', rosto: '#8f9299', junta: '#2f2b2c', energia: '#6fe6ff', pano: '#5a2a7a' }),
@@ -288,7 +288,7 @@ export const NATUREZAS = {
     alivio: { raio: 3.1 },
     terror: { nome: 'Expresso das Caldeiras', cena: 'expresso', cam: { r: 10.4, y: 0.8, mira: 2.5 }, crava: 0.38, cresce: 0.5, abre: 1.5, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'vapor', guarda: { com: 'latao', reduz: 0.93, sobe: 7, aparo: 5, folga: 10, cor: COR.ambar }, esquiva: { quadros: 19, dist: 3.7, livre: 15, encara: true, efeito: 'vapor' }, agarra: 'descarga',
-    acoes: criarAcoes(automato_, KITS.automato),
+    acoes: () => criarAcoes(automato_, KITS.automato),
     conjuntos: {
       Latão: automato(),
       Cobre: automato({ pele: '#7d4a33', rosto: '#5f8a80', junta: '#3f3b3a' }),
@@ -318,7 +318,7 @@ export const NATUREZAS = {
     volta: { segundos: 10, cura: 0.4, alcance: 9, dano: 960, guardado: 0.6, fim: 1.98 }, // quanto do passado ele guarda e que parte do dano volta; metros da parada; dano dos três golpes juntos; parte dele em quem estava de guarda; segundos até o tempo andar de novo
     terror: { nome: 'Hora Marcada', cena: 'relogio', cam: { r: 10.4, y: 0.8, mira: 2.7 }, crava: 0.8, cresce: 0.9, abre: 1.96, solta: 4.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },
     estilo: 'tempo', guarda: { com: 'chapelaria', reduz: 0.75, sobe: 6, aparo: 6, folga: 10, rende: 15, cor: AMBAR[0] }, esquiva: { quadros: 22, dist: 3.5, livre: 13, encara: true, efeito: 'fumaca' }, agarra: 'cobranca',
-    acoes: criarAcoes(cronos_, KITS.cronos),
+    acoes: () => criarAcoes(cronos_, KITS.cronos),
     conjuntos: {
       'Terno Carvão': cronos(),
       'Risca Fina': cronos({ pele: '#5d5a58', rosto: '#a8763c', junta: '#2b2a2c', pano: '#3b3d46', carne: '#e6e0d2', gravata: ['seda', '#7a2430'], chapeu: ['fedora', '#2b2c33'] }),
@@ -349,7 +349,7 @@ export const NATUREZAS = {
     vulto: { alcance: 4.6 }, execucao: { raio: 2.3, espera: 8 }, // `espera`: quadros entre a queda e a explosão
     terror: { nome: 'Seis Cortes Mudos', cena: 'cortes', cam: { r: 9.2, y: 0.9, mira: 1.75, foco: 0.55 }, crava: 0.3, cresce: 0.3, abre: 2.02, solta: 3.66, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'lamina', guarda: { com: 'laminas', reduz: 0.92, sobe: 6, aparo: 6, folga: 14, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4, livre: 13, cancela: true, efeito: 'sombras' }, agarra: 'volta',
-    acoes: criarAcoes(laminar_, KITS.laminar),
+    acoes: () => criarAcoes(laminar_, KITS.laminar),
     fixos: ['laminas'], // fazem parte do antebraço: dá para mudar a cor, não para tirar
     conjuntos: {
       Carmesim: laminar(),
@@ -381,7 +381,7 @@ export const NATUREZAS = {
     jardim: { raio: 4.2, fecha: 9, saca: 20, passo: 6, guarda: 46, abre: 58, corte: 0.1, final: 0.45, flor: 2.6 }, // raio da tempestade; quadros de cada momento; parte do dano em cada corte e na flor
     estilo: 'flor', guarda: { com: 'katana', reduz: 0.92, sobe: 6, aparo: 7, folga: 12, some: 6, cor: COR.carmesim }, esquiva: { quadros: 16, dist: 4.5, livre: 12, cancela: true, efeito: 'petalas' }, agarra: 'lotus', braco: 0.55, // `some`: quadros desfeito em pétalas depois do aparo
     fixos: ['katana', 'flor'], // a katana e a lótus fazem parte dele
-    acoes: criarAcoes(lord_, KITS.lord),
+    acoes: () => criarAcoes(lord_, KITS.lord),
     conjuntos: {
       Demônio: lord(),
       Sakura: lord({ pele: '#a59a9f', rosto: '#a8486a', junta: '#4a3438', energia: '#ff5c9a', pano: '#7a2f52' }),
@@ -408,7 +408,7 @@ export const NATUREZAS = {
     bote: { alcance: 4.4, alto: 0.7, gira: 0.95 }, dreno: { raio: 2.7, cura: 0.05 }, presa: { cura: 0.04 }, // `alto` e `gira`: altura do salto e do chute duplo, em metros
     terror: { nome: 'Lua do Abismo', cena: 'alcateia', cam: { r: 9.6, y: 0.7, mira: 2.4 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.72, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'eter', guarda: { com: 'jade', reduz: 0.92, sobe: 6, aparo: 6, folga: 10, cor: COR.nucleo }, esquiva: { quadros: 18, dist: 4, livre: 14, cancela: true, efeito: 'espectro' }, agarra: 'presa',
-    acoes: criarAcoes(lobisomem_, KITS.lobisomem),
+    acoes: () => criarAcoes(lobisomem_, KITS.lobisomem),
     fixos: ['mascara'], sem: { mascara: 'Rosto descoberto' }, // faz parte dele: nos conjuntos e no sorteio vai sempre com uma; só fica sem se a pessoa escolher
     conjuntos: {
       Espectral: lobisomem(),
@@ -442,7 +442,7 @@ export const NATUREZAS = {
     terror: { nome: 'Veredito de Ma’at', cena: 'balanca', lume: '#35ead9', brilho: '#f0b84a', cam: { r: 11.4, y: 0.6, mira: 3.2 }, crava: 0.86, cresce: 0.7, abre: 2.1, solta: 4.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'areia', guarda: { com: 'maat', reduz: 0.7, sobe: 6, aparo: 6, folga: 14, cor: '#2fe0d0', cega: 0.5 }, esquiva: { quadros: 22, dist: 3.7, livre: 14, encara: true, efeito: 'areia' }, agarra: 'mumia', braco: 1.25, // `cega`: o aparo joga areia nos olhos do atacante (s)
     fixos: ['lanca'],
-    acoes: criarAcoes(anubis_, KITS.anubis),
+    acoes: () => criarAcoes(anubis_, KITS.anubis),
     conjuntos: {
       Julgador: anubis(),
       Osíris: anubis({ pele: '#d8d2c2', rosto: '#a88a4a', junta: '#6a6a4e', energia: '#58e07a', pano: '#1f4a3a', carne: '#2f4a3c' }),
@@ -474,7 +474,7 @@ export const NATUREZAS = {
     terror: { nome: 'Noite no Milharal', cena: 'milharal', lume: '#ff8a2a', brilho: '#ffc53a', cam: { r: 11, y: 0.7, mira: 3 }, crava: 0.9, cresce: 0.8, abre: 2, solta: 4.5, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'palha', guarda: { com: 'cordas', reduz: 0.72, sobe: 6, aparo: 6, folga: 14, cor: '#ff9a3a', sopra: 9 }, esquiva: { quadros: 22, dist: 3.3, livre: 12, encara: true, efeito: 'palha' }, agarra: 'marionete', braco: 0.5,
     desdem: { espera: 2.6, longe: 2.6, caiu: ['desdem_ve', 'desdem_palmas', 'desdem_colo'], tedio: ['desdem_colo', 'desdem_ombro', 'desdem_perna', 'desdem_afago', 'desdem_sorri', 'desdem_palmas'], ofendido: ['desdem_sorri', 'desdem_ve'] }, // os gestos dele: cruel com o rival, carinhoso com o gato
-    acoes: criarAcoes(espantalho_, KITS.espantalho),
+    acoes: () => criarAcoes(espantalho_, KITS.espantalho),
     conjuntos: {
       Cinzas: espantalho(),
       Milharal: espantalho({ pele: '#6a5a3a', rosto: '#a86a2c', junta: '#e0bf72', energia: '#ffb52e' }),
@@ -509,7 +509,7 @@ export const NATUREZAS = {
     trovoada: { alcance: 5, corre: 10, soco: 11, pilar: 17, raio: 3.4, parte: 0.45, cheio: 1920 }, // até onde o avanço chega (m); quadros da corrida, do punho e do pilar; raio da onda; parte do dano no punho (o resto é do pilar); dano com as três cargas
     terror: { nome: 'Punhos da Tempestade', cena: 'tempestade', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.38, cresce: 0.25, abre: 1.56, solta: 3.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'trovao', guarda: { com: 'manoplas', reduz: 0.93, sobe: 6, aparo: 6, folga: 11, cor: COR.raio, choca: 6.5 }, esquiva: { quadros: 17, dist: 4.1, livre: 10, efeito: 'raio' }, agarra: 'choque', // `choca`: o aparo solta a estática e empurra quem bateu
-    acoes: criarAcoes(trovao_, KITS.trovao),
+    acoes: () => criarAcoes(trovao_, KITS.trovao),
     conjuntos: {
       Trovão: trovao(),
       Tempestade: trovao({ pele: '#3c4250', rosto: '#7d8798', junta: '#262a33', energia: '#7ac8ff', pano: '#1c2a4a', crina: ['coriscos'], ombreira: ['bobina'], capa: ['condutores'], joelheiras: ['esporoes'], aura: ['raios'] }),
@@ -537,7 +537,7 @@ export const NATUREZAS = {
     canhao: { sai: 4, fim: 66, golpes: 12, cada: 4.9, parte: 0.6, larg: 0.85, mira: 2.2, raio: 3.1 }, // quadros em que o feixe sai e acaba; golpes e de quantos em quantos quadros; parte do dano no feixe (o resto é da explosão); meia largura; quanto ele acompanha o rival; raio da explosão
     terror: { nome: 'O Vulcão Desperta', cena: 'vulcao', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.42, cresce: 0.3, abre: 2.2, solta: 3.6, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'chamas', guarda: { com: 'fogo', reduz: 0.7, sobe: 6, aparo: 6, folga: 11, cor: BRASA.sol, explode: 420, sopra: 11 }, esquiva: { quadros: 23, dist: 4.4, livre: 15, efeito: 'cinzas' }, agarra: 'fornalha', braco: 0.75, // `explode` e `sopra`: dano e empurrão da explosão do aparo; `braco`: até onde as correntes chegam a mais (m)
-    acoes: criarAcoes(chamas_, KITS.chamas),
+    acoes: () => criarAcoes(chamas_, KITS.chamas),
     conjuntos: {
       Chamas: chamas(),
       Obsidiana: chamas({ pele: '#35333c', rosto: '#7a7482', junta: '#3a2f33', energia: '#ff4a1c', acabamento: 'polido', topo: ['chifres'], ombreiras: ['obsidiana'], placas: ['obsidiana'], cinturao: ['cranio'], aura: ['estilhacos', '#3d3846'] }),
@@ -566,7 +566,7 @@ export const NATUREZAS = {
     colapso: { junta: 34, cai: 7, puxao: 10, raio: 3.4, maisRaio: 0.3, porZona: 0.22, puxa: 11, alto: 3.1, frente: 1.9, lanca: 7.5, empurra: 6, mais: 2 }, // quadros em que o sol puxa e em que ele cai; metros de onde ele puxa, do estouro e a mais por zona; parte do dano a mais por zona; velocidade do puxão (m/s); altura do sol e distância à frente; impulso para cima; empurrão, e a mais por zona
     terror: { nome: 'Coroação do Sol Negro', cena: 'coroacao', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.5, cresce: 0.3, abre: 2.7, solta: 3.9, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'eclipse', guarda: { com: 'orbe', reduz: 0.74, sobe: 6, aparo: 6, folga: 11, cor: BRASA.sol }, esquiva: { quadros: 22, dist: 4.1, livre: 11, encara: true, efeito: 'cinza' }, agarra: 'eclipse', braco: 1.2,
-    acoes: criarAcoes(eclipse_, KITS.eclipse),
+    acoes: () => criarAcoes(eclipse_, KITS.eclipse),
     conjuntos: {
       Eclipse: eclipse(),
       'Lua de Sangue': eclipse({ pele: '#2a2226', rosto: '#b8742e', junta: '#5a0e16', energia: '#ff3a24', halo: ['lua', '#c8502e'], ombreira: ['lamina'], faixa: ['estola', '#7a1018'], tassetas: ['penas'], aura: ['brasas'] }),
@@ -593,7 +593,7 @@ export const NATUREZAS = {
     curto: { gasta: 5, ate: 11, alcance: 5.2, danos: [620, 830, 1040, 1250] }, // quadro em que as cargas são gastas e o avanço começa; quadro em que ele acaba; metros; dano por carga
     terror: { nome: 'Para-Raios Vivo', cena: 'pararaios', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.86, cresce: 0.25, abre: 1.5, solta: 2.8, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'tempestade', guarda: { com: 'intercepta', reduz: 0.8, sobe: 5, aparo: 4, folga: 12, cor: '#6aa8ff' }, esquiva: { quadros: 18, dist: 3.6, livre: 11, encara: true, efeito: 'arco' }, agarra: 'suprema', braco: 0.55,
-    acoes: criarAcoes(arauto_, KITS.arauto),
+    acoes: () => criarAcoes(arauto_, KITS.arauto),
     conjuntos: {
       Tempestade: arauto(),
       Cobalto: arauto({ topo: ['penacho', null], costas: ['asas', null], pele: '#26344a', rosto: '#a8b4c4', junta: '#1f3a8a', energia: '#5ac8ff' }),
@@ -621,16 +621,27 @@ export const NATUREZAS = {
       { postura: 'Sombra', kit: 'almas_umbra', velocidade: 1.16, alcance: 0, mitiga: 0.08, agarra: 'abraco', rastro: { corta: 0.8 } }, // DEF 68
     ],
     troca: { espera: 84, embalo: 0.1, janela: 0.5, brinde: 10 },
-    terror: { nome: 'A Outra Metade', cena: 'vulto', cam: { r: 10.4, y: 0.6, mira: 2.95 }, crava: 0.42, cresce: 0.3, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },
+    terror: { nome: 'As Três Vozes', cena: 'vozes', cam: { r: 10.8, y: 0.6, mira: 3.1 }, crava: 0.42, cresce: 0.3, abre: 1.5, solta: 3.85, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },
     estilo: 'sombra', velocidade: 1.04, alcance: 0, guarda: { com: 'manopla', reduz: 0.72, sobe: 6, aparo: 6, folga: 11, cor: COR.eter }, esquiva: { quadros: 22, dist: 4.2, livre: 12, efeito: 'veu' }, agarra: 'seda', braco: 0.2,
-    acoes: Object.assign(criarAcoes(fluxo, KITS.almas), { posturas: [null, criarAcoes(impacto, KITS.almas_impacto), criarAcoes(umbra, KITS.almas_umbra)] }),
-    conjuntos: { Almas: almas() },
+    acoes: () => Object.assign(criarAcoes(fluxo, KITS.almas), { posturas: [null, criarAcoes(impacto, KITS.almas_impacto), criarAcoes(umbra, KITS.almas_umbra)] }),
+    conjuntos: {
+      Almas: almas(),
+      'Lua de Osso': almas({ pele: '#332e36', rosto: '#ece2d2', junta: '#5a2a86', energia: '#c79bff', topo: ['diadema'], ombreira: ['luas'], manto: ['contas'], cinto: ['fases'], bracal: ['rosario'], joelheira: ['minguante'], aura: ['runas'] }),
+      Exorcista: almas({ pele: '#2c2a30', rosto: '#ddd2bc', junta: '#a02a34', energia: '#ff5a4a', saiote: ['selos'], bracal: ['rosario'], cordao: ['borlas'], manto: ['contas'], costas: ['fogos'], topo: ['diadema'] }),
+      Corvo: almas({ pele: '#25232c', rosto: '#8f8a9a', junta: '#3a2f6a', energia: '#8f7bff', manto: ['penas'], topo: ['chifres'], ombreira: ['cacos'], bracal: ['foices'], saiote: ['escamas'], aura: ['cinza'] }),
+      'Eclipse Frio': almas({ pele: '#28323c', rosto: '#c4d4dc', junta: '#1f5a7a', energia: '#54e0ff', ombreira: ['luas'], cinto: ['fases'], cordao: ['lanterna'], saiote: ['escamas'], joelheira: ['minguante'], bracal: ['foices'], aura: ['fatuo'] }),
+      'Templo de Jade': almas({ pele: '#2c3832', rosto: '#dfe2c8', junta: '#2a6a4a', energia: '#5cffb0', manto: ['contas'], cordao: ['borlas'], saiote: ['selos'], cinto: ['fases'], costas: ['fogos'], topo: ['diadema'] }),
+      'Rei dos Mortos': almas({ pele: '#3a3024', rosto: '#e0b862', junta: '#5a1f2a', energia: '#ffc24a', acabamento: 'polido', topo: ['chifres'], ombreira: ['luas'], manto: ['penas', '#2a1c1e'], cinto: ['fases'], saiote: ['escamas', '#6a4a24'], joelheira: ['minguante'], cordao: ['lanterna', '#7a5a2a'], aura: ['brilho'] }),
+    },
     rival: { ...almas({ pele: '#4a3834', rosto: '#e0c8a0', junta: '#8a3a1e', energia: '#ff8a3a' }), contra: QUENTE },
-    abas: { pele: 'Tecido', rosto: 'Marfim', junta: 'Seda', energia: 'Almas', ombreira: 'Ombros', manto: 'Manto', cinto: 'Cinto', cordao: 'Cordão', saiote: 'Saiote', bracal: 'Braçais', joelheira: 'Joelhos' },
-    paletas: { pele: ['#3a363e'], rosto: ['#d6cbc6'], junta: ['#76349e'], energia: ['#b44cff'], '': ['#3a363e'] },
+    abas: { pele: 'Tecido', rosto: 'Marfim', junta: 'Seda', energia: 'Almas', ombreira: 'Ombros', manto: 'Manto', cinto: 'Cinto', cordao: 'Cordão', saiote: 'Saiote', bracal: 'Braçais', joelheira: 'Joelhos', topo: 'Capuz', costas: 'Costas' },
+    paletas: {
+      pele: ['#3a363e', '#25232c', '#332e36', '#28323c', '#2c3832', '#3a3024', '#4a3834', '#5a5866'], rosto: ['#d6cbc6', '#ece2d2', '#c4d4dc', '#dfe2c8', '#e0b862', '#8f8a9a', '#b0897a', '#ddd2bc'], junta: ['#76349e', '#5a2a86', '#3a2f6a', '#1f5a7a', '#2a6a4a', '#a02a34', '#5a1f2a', '#8a3a1e'],
+      energia: ['#b44cff', '#c79bff', '#8f7bff', '#54e0ff', '#5cffb0', '#ffc24a', '#ff5a4a', '#ffffff'], '': ['#d6cbc6', '#4a4658', '#221d2e', '#76349e', '#e0b862', '#c4d4dc', '#a02a34', '#e6dccb'],
+    },
   },
   sombra: {
-    nome: 'Sombra', apelido: 'Guerreiro das Sombras', tipo: 'Versátil · Sombra', resumo: 'Um manto vivo que vira arma. Punhos e magia, espada e escudo ou machado: troca no meio do combo.',
+    traje: 'Manto', nome: 'Sombra', apelido: 'Guerreiro das Sombras', tipo: 'Versátil · Sombra', resumo: 'Um manto vivo que vira arma. Punhos e magia, espada e escudo ou machado: troca no meio do combo.',
     passiva: ['Arsenal das Sombras', 'a tecla E (ou o botão Troca) muda de arma na hora, até no fim de um golpe, e a sequência continua com a arma nova. Trocar no meio de um combo deixa o próximo golpe 10% mais rápido.'],
     ativa: ['Arsenal do Abismo', 'dois socos e um estouro de magia, investida de escudo com corte que sobe, e o machado gigante que racha o chão: as três armas em um golpe só. Depois que arma, nada o interrompe. Custa 60 de energia.'],
     efeitos: ['arsenal'], icone: 'arsenal', carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10400, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.32], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
@@ -644,7 +655,7 @@ export const NATUREZAS = {
     arsenal: { socos: [0, 9], estouro: 20, escudo: 37, corte: 48, machado: 76, alcance: 5.2, raio: 3, parte: [0.09, 0.09, 0.18, 0.16, 0.18, 0.3], gigante: 1.75 }, // quadros de cada impacto, contados do fim da preparação; até onde ele persegue (m); raio das rachaduras; parte do dano de cada um; tamanho do machado
     terror: { nome: 'A Outra Metade', cena: 'vulto', cam: { r: 10.4, y: 0.6, mira: 2.95 }, crava: 0.42, cresce: 0.3, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'sombra', velocidade: 1.18, alcance: 0, guarda: { com: 'veu', reduz: 0.944, sobe: 6, aparo: 6, folga: 11, cor: COR.eter, rende: 10 }, esquiva: { quadros: 17, dist: 4.2, livre: 11, efeito: 'veu' }, agarra: 'veu', braco: 0.5, // `rende`: energia que o aparo devolve
-    acoes: Object.assign(criarAcoes(sombra_, KITS.sombra), { posturas: [null, criarAcoes(sombraEspada_, KITS.sombra_espada), criarAcoes(sombraMachado_, KITS.sombra_machado)] }),
+    acoes: () => Object.assign(criarAcoes(sombra_, KITS.sombra), { posturas: [null, criarAcoes(sombraEspada_, KITS.sombra_espada), criarAcoes(sombraMachado_, KITS.sombra_machado)] }),
     fixos: ['capuz', 'espada', 'escudo', 'machado'], // o capuz carrega os adornos da cabeça, e as armas são moldadas por ele: dá para trocar a forma e a cor, não para tirar
     conjuntos: {
       Sombra: sombra(),
@@ -666,8 +677,11 @@ export const NATUREZAS = {
   },
 };
 // Quem luta com mais de uma arma: cada postura é a natureza inteira com o que ela muda por cima
-for (const n of Object.values(NATUREZAS)) if (n.posturas) { n.acoes.posturas[0] = n.acoes; n.posturas = n.posturas.map((p, i) => ({ ...n, ...p, guarda: { ...n.guarda, ...p.guarda }, acoes: n.acoes.posturas[i] })); }
+for (const n of Object.values(NATUREZAS)) if (n.posturas) n.posturas = n.posturas.map((p, i) => tardia({ ...n, ...p, guarda: { ...n.guarda, ...p.guarda } }, () => n.acoes.posturas[i]));
+/** Os golpes de cada um só são montados quando ele entra em cena: fazer os de todos atrasava a abertura do jogo. */
+function tardia(n, faz) { return Object.defineProperty(n, 'acoes', { configurable: true, enumerable: false, get() { const a = faz(); if (a.posturas) a.posturas[0] = a; Object.defineProperty(n, 'acoes', { value: a, writable: true }); return a; } }); }
+for (const n of Object.values(NATUREZAS)) tardia(n, n.acoes);
 /** Corpos do elenco. Uma skin (`skinDe`) é o mesmo lutador com outra armadura e outra arma: tem golpes próprios e aparece como traje do corpo dela. */
 export const CORPOS = Object.keys(NATUREZAS).filter((id) => !NATUREZAS[id].skinDe);
 export const corpoDe = (id) => NATUREZAS[id].skinDe || id;
-export const trajesDe = (id) => Object.keys(NATUREZAS).filter((x) => corpoDe(x) === corpoDe(id));
+export const trajesDe = (id) => Object.keys(NATUREZAS).filter((x) => corpoDe(x) === corpoDe(id)).sort((a, b) => !!NATUREZAS[a].skinDe - !!NATUREZAS[b].skinDe); // o traje original vem primeiro

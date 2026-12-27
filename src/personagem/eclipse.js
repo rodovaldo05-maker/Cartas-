@@ -108,7 +108,7 @@ export function criarEclipse({ camera, veu, luz, estilhaca, pedras, clarao, anel
       });
     },
     /** Quem está sendo puxado: a cinza e as fagulhas se soltam do corpo dele na direção do sol. */
-    arrasta(b, sol, dt) { if (Math.random() > dt * 34) return; const p = osso(b, ['Spine2', 'LeftHand', 'RightHand', 'Hips', 'LeftLeg', 'RightLeg'][Math.floor(Math.random() * 6)]), v = sol.clone().sub(p); fx.chama(p, 1, { f: 2 + v.length() * 1.5, dir: v.normalize(), abre: 0.1, t: 0.12, d: 0.3, sobe: 0, atrito: 0.6 }); po(V(p.x, 0.12, p.z), 1, { f: 3.4, dir: v, firme: 0.8, g: 0, d: 0.4 }); },
+    puxaBrasa(b, sol, dt) { if (Math.random() > dt * 34) return; const p = osso(b, ['Spine2', 'LeftHand', 'RightHand', 'Hips', 'LeftLeg', 'RightLeg'][Math.floor(Math.random() * 6)]), v = sol.clone().sub(p); fx.chama(p, 1, { f: 2 + v.length() * 1.5, dir: v.normalize(), abre: 0.1, t: 0.12, d: 0.3, sobe: 0, atrito: 0.6 }); po(V(p.x, 0.12, p.z), 1, { f: 3.4, dir: v, firme: 0.8, g: 0, d: 0.4 }); },
     /** A queda: o clarão, o pilar de fogo no meio, a parede de chamas que corre até `R` e um pilar por zona que ele engoliu. */
     colapsoSolar(p, R, n) {
       const c = chao(p), J = jorroDeLava(fx.tomDoFogo()), g = J.g, dur = 0.85; g.position.copy(c); let solta = 0; nasce(g, dur, (k, dt) => { J.poe(0.95 + 0.14 * n, 6.4 + 0.6 * n, 1 - (1 - limita(k / 0.16)) ** 3, k < 0.42 ? 1 : 1 - ((k - 0.42) / 0.58) ** 1.5, dt); solta -= dt; if (dt && solta <= 0 && k < 0.6) { solta = 0.02; fx.chama(V(c.x, 5 * Math.random(), c.z), 2, { f: 4, dir: CIMA, abre: 0.7, t: 0.3, d: 0.5, raio: 0.7 }); } });

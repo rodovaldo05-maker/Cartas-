@@ -200,19 +200,24 @@ export class Boneco {
   /** Monta um enfeite na primeira vez em que ele é usado; daí em diante é uma peça como as outras. A forma é calculada uma vez por corpo e dividida entre os dois lutadores. */
   enfeita(slot, op) {
     const M = this.modelo, def = M.enfeites[slot].find((d) => d.op === op); if (!def || this.pecas[slot]?.[op]) return;
-    const pronto = ((M.prontos ??= {})[slot + '|' + op] ??= construir(def, M.medidas)), corpo = this.corpoInteiro, B = this.esqueleto, zonas = {}, nos = [], vivos = [], grupos = [];
+    const almas = this.pecas.corpo.inteiro.nos.filter((n) => n.userData.alma !== undefined).sort((a, b) => a.userData.alma - b.userData.alma), nos = [], zonas = {}, vivos = [];
+    if (almas.length < 2) this.monta(def, slot + '|' + op, M.medidas, this.corpoInteiro, { nos, zonas, vivos });
+    else for (const c of almas) { const a = c.userData.alma, m = (M.medidasDe ??= [])[a] ??= medir(c.isSkinnedMesh ? c : c.children[0], this.esqueleto, this.sk); this.monta(def, slot + '|' + op + '|' + a, m, this.corpoInteiro, { nos, zonas, vivos }, a); } // três corpos: a peça é medida em cada um e aparece com a alma dela
+    const peca = (this.pecas[slot] ??= {})[op] = { nos, zonas, def, info: { slot, opcao: op, rotulo: def.rotulo, tapa: def.tapa } }; for (const v of vivos) this.vivos.push({ ...v, peca });
+  }
+  monta(def, chave, medidas, corpo, { nos, zonas, vivos }, alma) {
+    const pronto = ((this.modelo.prontos ??= {})[chave] ??= construir(def, medidas)), B = this.esqueleto, grupos = [];
     for (const v of pronto.vivas) { // cada parte que se mexe é um osso a mais, preso ao osso do corpo que a carrega
       const o = new T.Group(); if (v.onde) o.position.copy(v.onde); grupos.push(o); if (v.anima) vivos.push({ o, f: v.anima, avesso: v.avesso });
       if (v.pai >= 0) grupos[v.pai].add(o); else { const i = B.bones.findIndex((q) => q.name.replace(/^mixamorig:?/, '') === v.osso), base = new T.Group(); base.matrixAutoUpdate = false; base.matrix.copy(B.boneInverses[i]); B.bones[i].add(base); base.add(o); }
     }
     const solto = corpo.bindMatrix.clone().invert(), E = grupos.length ? new T.Skeleton([...B.bones, ...grupos], [...B.boneInverses, ...grupos.map(() => solto)]) : B;
     for (const { zona, g } of pronto.zonas) {
-      const faz = (mat, ordem = 0) => { const o = new T.SkinnedMesh(g, mat); o.renderOrder = ordem; o.frustumCulled = false; o.bind(E, corpo.bindMatrix); return o; }, z = zonas[zona] = { mat: null }; let m;
-      if (zona === 'energia') { m = faz(z.mat = new T.MeshBasicMaterial({ fog: false })); m.add(faz(halo(this.cor, '.022'), 2), faz(TRACO_FINO)); }
-      else { m = faz(z.mat = tinta({ material: new T.MeshBasicMaterial(), geometry: g }, zona, this.cor, materiaDe(def, zona))); m.castShadow = m.receiveShadow = true; if (materiaDe(def, zona) !== 'limo') m.add(faz(TRACO_FINO), faz(TRACO_FORTE)); }
+      const faz = (mat, ordem = 0) => { const o = new T.SkinnedMesh(g, mat); o.renderOrder = ordem; o.frustumCulled = false; o.bind(E, corpo.bindMatrix); if (alma !== undefined) o.userData.alma = alma; return o; }, z = zonas[zona] ??= { mat: null }; let m;
+      if (zona === 'energia') { m = faz(z.mat ??= new T.MeshBasicMaterial({ fog: false })); m.add(faz(halo(this.cor, '.022'), 2), faz(TRACO_FINO)); }
+      else { m = faz(z.mat ??= tinta({ material: new T.MeshBasicMaterial(), geometry: g }, zona, this.cor, materiaDe(def, zona))); m.castShadow = m.receiveShadow = true; if (materiaDe(def, zona) !== 'limo') m.add(faz(TRACO_FINO), faz(TRACO_FORTE)); }
       corpo.parent.add(m); nos.push(m);
     }
-    const peca = (this.pecas[slot] ??= {})[op] = { nos, zonas, def, info: { slot, opcao: op, rotulo: def.rotulo, tapa: def.tapa } }; for (const v of vivos) this.vivos.push({ ...v, peca });
   }
 
   fazer(nome, ritmo = 1) {

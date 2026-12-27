@@ -50,7 +50,7 @@
   <symbol id="i-espada" viewBox="0 0 64 64"><g fill="currentColor"><path d="M59 4 57 17 30 44 20 34 47 7Z"/><path d="M13 32 32 51 28 55 22 50 13 60 4 51 14 42 9 36Z"/></g><path d="M52 11 27 36" stroke="#17172e" stroke-width="2.6" fill="none"/></symbol>
   <symbol id="i-almas" viewBox="0 0 64 64"><g fill="currentColor"><path d="M32 5C42 9 46 19 45 31L52 58 42 53 32 60 22 53 12 58 19 31C18 19 22 9 32 5ZM32 15C26 18 24 25 26 33L32 40 38 33C40 25 38 18 32 15Z"/><path opacity=".6" d="M17 12C8 15 5 24 6 33L2 54 9 51 14 32C13 24 14 17 17 12ZM47 12C56 15 59 24 58 33L62 54 55 51 50 32C51 24 50 17 47 12Z"/></g><path d="M35.5 21.5A6 6 0 1 0 35.5 32 5 5 0 0 1 35.5 21.5Z" fill="currentColor"/></symbol>
   <symbol id="i-fluxo" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M55 38A24 24 0 1 1 46 13" stroke-width="6"/><path d="M42 32A11 11 0 1 1 33 21C40 20 46 24 48 30" stroke-width="5" opacity=".75"/></g><path fill="currentColor" d="M43 4 57 12 44 22Z"/></symbol>
-  <symbol id="i-impacto" viewBox="0 0 64 64"><path fill="currentColor" d="M34 3 39 18 54 9 47 24 62 29 48 35 57 50 41 43 36 60 28 45 13 55 19 39 3 35 18 28 8 12 25 20Z" opacity=".55"/><path fill="currentColor" d="M20 26 27 20 34 21 40 20 45 25 45 38 39 45 26 45 20 39Z"/><path d="M27 21V31M33.5 22V31M39.5 21V31M20 34H32" stroke="#120a1c" stroke-width="2.2" fill="none"/></symbol>
+  <symbol id="i-osso" viewBox="0 0 64 64"><path fill="currentColor" d="M34 3 39 18 54 9 47 24 62 29 48 35 57 50 41 43 36 60 28 45 13 55 19 39 3 35 18 28 8 12 25 20Z" opacity=".55"/><path fill="currentColor" d="M20 26 27 20 34 21 40 20 45 25 45 38 39 45 26 45 20 39Z"/><path d="M27 21V31M33.5 22V31M39.5 21V31M20 34H32" stroke="#120a1c" stroke-width="2.2" fill="none"/></symbol>
   <symbol id="i-vulto" viewBox="0 0 64 64"><path fill="currentColor" d="M27 4 33 3 35 26 38 26 40 4 46 5 45 32 50 36 48 50 40 61H24L16 50 15 38 21 34 25 40 28 38Z"/><path fill="currentColor" opacity=".5" d="M12 6 17 12 14 22 9 28 6 18ZM54 40 60 44 58 54 52 60 53 50Z"/></symbol>
   <symbol id="i-machado" viewBox="0 0 64 64"><path d="M10 60 44 12" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" fill="none"/><path fill="currentColor" d="M37 13C27 7 16 9 8 18 14 19 18 22 19 28 24 25 30 26 34 30L45 15ZM45 18 52 2 55 14 62 20 50 25Z"/></symbol>
   <symbol id="i-troca" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"><path d="M52 26A21 21 0 0 0 14 21M12 38A21 21 0 0 0 50 43"/></g><path fill="currentColor" d="M8 8 26 20 9 30ZM56 56 38 44 55 34Z"/></symbol>
@@ -163,6 +163,20 @@
 <section id="ajustes" role="dialog" aria-modal="true" aria-labelledby="aj-t" hidden>
   <div class="painel"><header><h2 id="aj-t">Opções</h2><button id="aj-fecha" class="quadrado" aria-label="Fechar"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-fecha"/></svg></button></header><div class="guias" id="aj-guias"></div><div class="rola" id="aj-corpo"></div></div>
 </section>
+<script>
+// Se algo quebrar antes de o jogo abrir, a tela de carregamento diz o que houve e deixa tentar de novo, em vez de ficar parada para sempre.
+(function () {
+  var e = document.getElementById('carrega');
+  function falha(m) {
+    if (window.__arena || e.querySelector('button')) return;
+    document.getElementById('cg-diz').textContent = 'O jogo não conseguiu abrir';
+    document.getElementById('cg-dica').textContent = /webgl|context/i.test(m) ? 'Este navegador não liberou o 3D. Feche outras abas e jogos, ou use o Chrome atualizado.' : 'Pode ser falta de memória. Feche outros aplicativos e tente de novo.';
+    var b = document.createElement('button'); b.textContent = 'Tentar de novo'; b.onclick = function () { location.reload(); }; e.classList.add('falhou'); e.appendChild(b);
+  }
+  addEventListener('error', function (x) { if (x.message) falha(x.message); });
+  addEventListener('unhandledrejection', function (x) { falha(String(x.reason && x.reason.message || x.reason)); });
+})();
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
