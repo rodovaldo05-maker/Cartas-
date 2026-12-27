@@ -10,8 +10,9 @@ import { lord } from './lord.js';
 import { lobisomem } from './lobisomem.js';
 import { anubis } from './anubis.js';
 import { trovao } from './trovao.js';
+import { espantalho } from './espantalho.js';
 import { sombra } from './sombra.js';
 import { chamas } from './chamas.js';
 
 /** Como cada lutador entra na arena antes da luta. As poses estão em ../animacoes/chegadas.js. */
-export const CHEGADAS = { original, bruto, septico, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, sombra, chamas };
+export const CHEGADAS = { original, espantalho, bruto, septico, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, sombra, chamas };

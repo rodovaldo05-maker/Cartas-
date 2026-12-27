@@ -10,6 +10,7 @@ import { Fogueira, medeChama, espalha } from './labaredas.js';
 import { Esqueleto, Emenda, Molas, Pes, RESOLVIDOS, I, N, ehBaixo, le, formaEm, passada } from './motor.js';
 import { FORMAS, VIDA, PRESSA, FASE } from './maos.js';
 import { Terno } from './terno.js';
+import { Estopa } from './estopa.js';
 
 const RAD = Math.PI / 180;
 const Q = (x = 0, y = 0, z = 0, ordem = 'XYZ') => new T.Quaternion().setFromEuler(new T.Euler(x * RAD, y * RAD, z * RAD, ordem));
@@ -25,7 +26,7 @@ export async function carregarModelo(buffer) {
   g.scene.updateMatrixWorld(true);
   g.scene.traverse((o) => { const u = o.userData; if (u.slot) { (catalogo[u.slot] ??= []).push(u); if (u.slot === 'corpo') corpo.push(o); } if (o.isSkinnedMesh) malhas.push(o); });
   for (const m of malhas) prepara(m.geometry, g.scene.userData.imperio, g.scene.userData.magma);
-  let fogo = null; if (g.scene.userData.magma) { // para onde cada chama sobe: no cabelo é o alto; no braço, o alto da pose da folha, contado no braço esticado em que o corpo foi montado
+  let fogo = null; if (g.scene.userData.magma === true) { // para onde cada chama sobe: no cabelo é o alto; no braço, o alto da pose da folha, contado no braço esticado em que o corpo foi montado
     const P = g.scene.userData.pose, sobe = (n) => { const q = new T.Quaternion(), L = []; for (let o = g.scene.getObjectByName('mixamorig' + n); o; o = o.parent) { const k = P[o.name.replace(/^mixamorig:?/, '')]; if (k) L.unshift(k); } for (const k of L) q.multiply(new T.Quaternion(...k)); return EIXO_Y.clone().applyQuaternion(q.invert()); };
     fogo = { ForeArm: sobe('RightForeArm'), Hand: sobe('LeftHand'), pontos: [] };
     for (const m of malhas) { let n = m; while (!n.userData.slot) n = n.parent; const s = n.userData.slot; if (/^(crista|labaredas)$/.test(s)) fogo.pontos.push(...medeChama(m.geometry, m.skeleton.bones, s === 'crista' ? [{ de: /./, cima: EIXO_Y }] : [{ de: /^RightFogo/, cima: fogo.ForeArm }, { de: /^LeftFogo/, cima: fogo.Hand }]).map((l) => ({ s, l }))); }
@@ -58,11 +59,11 @@ function meiasJuntas(peles) {
   }
 }
 /** Atributos do traço: `suave` (normal média de cada bloco, para o contorno sair fechado) e `tom` (pequena variação de cor por face). */
-function prepara(g, relevo, magma) { // `relevo`: detalhe miúdo (segundo canal da mistura) leva contorno fino; no corpo pintado o contorno é o da folha, e os dentes quase não têm
+export function prepara(g, relevo, magma) { // `relevo`: detalhe miúdo (segundo canal da mistura) leva contorno fino; no corpo pintado o contorno é o da folha, e os dentes quase não têm
   const P = g.attributes.position, N = g.attributes.normal, soma = new Map(), k = (i) => `${Math.round(P.getX(i) * 5e3)},${Math.round(P.getY(i) * 5e3)},${Math.round(P.getZ(i) * 5e3)}`;
   for (let i = 0; i < P.count; i++) { const c = k(i); if (!soma.has(c)) soma.set(c, []); const l = soma.get(c), n = new T.Vector3().fromBufferAttribute(N, i); if (!l.some((q) => q.dot(n) > 0.995)) l.push(n); }
   const s = new Float32Array(P.count * 3), t = new Float32Array(P.count);
-  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().multiplyScalar(magma && g.attributes._mistura?.getX(i) > 0.75 ? 0 : /* fogo não tem contorno a tinta */ relevo === 'terno' ? Math.max(0, 1 - (g.attributes._mistura?.getY(i) || 0) * 1.2) : relevo && g.attributes._mistura?.getY(i) > 0.5 ? 0.3 : !g.attributes._folhak ? 1 : g.attributes._folhak.getY(i) ? 0.62 : 0.22).toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
+  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().multiplyScalar(magma && g.attributes._mistura?.getX(i) > 0.75 ? 0 : /* fogo não tem contorno a tinta */ relevo === 'terno' ? Math.max(0, 1 - (g.attributes._mistura?.getY(i) || 0) * 1.2) : relevo && g.attributes._mistura?.getY(i) > 0.5 ? 0.3 : !g.attributes._folhak ? 1 : !g.attributes._folhak.getY(i) ? 0.22 : g.attributes._folhak.getY(i) > 0.99 ? 0.62 : 0 /* rosto que abre a boca: sem risco na emenda */).toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
   g.setAttribute('suave', new T.BufferAttribute(s, 3)); g.setAttribute('tom', new T.BufferAttribute(t, 1));
 }
 
@@ -93,7 +94,7 @@ export class Boneco {
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
     this.pecas = {}; this.brilho = 0; this.carga = 0;
-    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, pano: { value: new T.Color('#7a1a24') }, carne: { value: new T.Color('#d39a78') }, aco: modelo.imperio === 'aco', aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, chama: { value: new T.Vector4() }, breu: { value: 0 }, corpo: modelo.magma ? 'magma' : modelo.patina ? 'latao' : modelo.polido ? 'lamina' : modelo.fosco ? 'aco' : modelo.garra ? 'quitina' : modelo.pelo ? 'pelo' : modelo.imperio ? (modelo.imperio === 'terno' ? 'terno' : 'imperio') : modelo.pose ? 'pedra' : 'madeira', padrao: { value: 0 }, tinta2: { value: new T.Color(COR_PINTURA) }, acabado: { value: 0 }, pressao: { value: 0 } };
+    this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, pano: { value: new T.Color('#7a1a24') }, carne: { value: new T.Color('#d39a78') }, aco: modelo.imperio === 'aco', aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, chama: { value: new T.Vector4() }, breu: { value: 0 }, corpo: modelo.magma ? (modelo.magma === true ? 'magma' : modelo.magma) : modelo.patina ? 'latao' : modelo.polido ? 'lamina' : modelo.fosco ? 'aco' : modelo.garra ? 'quitina' : modelo.pelo ? 'pelo' : modelo.imperio ? (modelo.imperio === 'terno' ? 'terno' : 'imperio') : modelo.pose ? 'pedra' : 'madeira', padrao: { value: 0 }, tinta2: { value: new T.Color(COR_PINTURA) }, acabado: { value: 0 }, pressao: { value: 0 } };
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
     this.corpoInteiro = malhas.find((m) => m.userData.slot === 'corpo'); const esqueleto = this.esqueleto = this.corpoInteiro.skeleton;
@@ -155,7 +156,7 @@ export class Boneco {
     this.fio = modelo.fio && Object.fromEntries(['Left', 'Right'].map((l) => { const o = this.corpo.getObjectByName(l + 'Lamina'), m = o.matrixWorld.clone().invert(); return [l, { o, p: modelo.fio[l].map((k) => new T.Vector3(...k).applyMatrix4(m)) }]; })); // o fio de cada lâmina: base, meio e ponta
     this.canos = ['Left', 'Right'].map((l) => this.corpo.getObjectByName(l + 'Cano')).filter(Boolean).map((o, i) => ({ l: i ? -1 : 1, ...solto(o.name) })); this.tombo = 0; // escapamentos: inclinam para trás no impulso
     this.bocas = modelo.bocas && modelo.bocas.canos.map(([x, y, z, a, b, c], i) => { const o = this.canos[i]?.o || this.ossos[modelo.bocas.osso].o, m = o.matrixWorld.clone().invert(); return { o, p: new T.Vector3(x, y, z).applyMatrix4(m), d: new T.Vector3(a, b, c).transformDirection(m) }; }); // por onde sai o vapor
-    this.abreBoca = 0; this.ourica = 0; this.furia = 0; this.voz = 0; this.vozA = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); else this.mandibula = solto('Mandibula'); if (this.corpo.getObjectByName('LeftAba')) this.chacal = this.criaChacal(); if (modelo.magma) this.magma = this.criaMagma(); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa(); if (modelo.charuto) this.terno = new Terno(this, modelo.charuto);
+    this.abreBoca = 0; this.ourica = 0; this.furia = 0; this.voz = 0; this.vozA = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); else this.mandibula = solto('Mandibula'); if (this.corpo.getObjectByName('LeftAba')) this.chacal = this.criaChacal(); if (modelo.magma === true) this.magma = this.criaMagma(); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa(); if (modelo.charuto) this.terno = new Terno(this, modelo.charuto); if (modelo.magma === 'estopa') { this.estopa = new Estopa(this); this.cor.frio.value.set(0.36, 0.38, 0.58); this.cor.sombra.value.set(0.2, 0.17, 0.2); } // a sombra dele não puxa para o verde: a palha continua cor de palha
     this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0; this.andaP = 0; this.curva = 0; this.arranca = 0; this.trocou = 0; this.volta = 0; this.cambota = 0;
     this.acao = null; this.tAcao = 0; this.ritmo = 1; this.luta = 0; this.pesoLuta = 0;
     this.vestir(visual);
@@ -358,12 +359,12 @@ export class Boneco {
     s.raiz.updateMatrixWorld(true);
     if (s.pesoFolha > 0.99) { let baixo = Infinity; for (const p of s.solas) baixo = Math.min(baixo, v.setFromMatrixPosition(p.o.matrixWorld).y - s.raiz.position.y - p.y); s.yFolha = (s.yFolha || 0) - baixo; s.corpo.position.y -= baixo; s.raiz.updateMatrixWorld(true); }
 
-    if (sk.lanca?.bainha) s.vivaBainha(dt); if (s.voz > 0) { s.voz -= dt; s.abreBoca = Math.max(s.abreBoca, s.vozA); } if (s.lobo) s.vivaLobo(dt, ativa); if (s.mandibula) s.vivaBoca(dt, ativa); if (s.chacal) s.vivaChacal(dt, ativa); if (s.magma) s.vivaMagma(dt, ativa, e); if (s.capa) s.vivaCapa(dt); s.terno?.vive(dt, vez[1] === 'charuto');
+    if (sk.lanca?.bainha) s.vivaBainha(dt); if (s.voz > 0) { s.voz -= dt; s.abreBoca = Math.max(s.abreBoca, s.vozA); } if (s.lobo) s.vivaLobo(dt, ativa); if (s.mandibula) s.vivaBoca(dt, ativa); if (s.chacal) s.vivaChacal(dt, ativa); if (s.magma) s.vivaMagma(dt, ativa, e); if (s.capa) s.vivaCapa(dt); s.terno?.vive(dt, vez[1] === 'charuto'); s.estopa?.vive(dt, vez[1] === 'revolver');
     this.quadroPernas = null; for (const e of s.vivos) if (e.peca.mostra) e.f(e.o, s.t, s, dt, e); // enfeites que balançam, giram e flutuam; por último, porque os da cintura precisam saber onde as coxas pararam
 
     // clarão ao levar dano; as fendas pulsam e acendem com a carga
     s.brilho = Math.max(0, s.brilho - dt * 9); s.carga = Math.max(0, s.carga - dt * 2.2);
-    const clarao = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = s.cor.aco ? forca * s.cor.pressao.value : forca; if ((s.cor.aco || s.magma || s.chacal) && !s.agulha) s.cor.pressao.value += (Math.min(1, s.pressao / 3) - s.cor.pressao.value) * Math.min(1, dt * 8);
+    const clarao = s.corBrilho || BRANCO, forca = 0.85 + Math.sin(s.t * 2.6) * 0.15 + s.carga * 1.6; s.cor.forca.value = s.cor.aco ? forca * s.cor.pressao.value : forca; if ((s.cor.aco || s.magma || s.chacal || s.estopa) && !s.agulha) s.cor.pressao.value += (Math.min(1, s.pressao / 3) - s.cor.pressao.value) * Math.min(1, dt * 8);
     s.cor.aceso.value += (s.armadura - s.cor.aceso.value) * Math.min(1, dt * 14);
     if (s.miolo) s.miolo.mat.color.copy(s.miolo.base).lerp(CLARO, (s.modelo.pose ? 0.12 : 0.45) + Math.min(0.45, s.carga * 0.45)).multiplyScalar(s.cor.aco ? 0.03 + 0.97 * s.cor.pressao.value : 1);
     if (s.brilho > 0 || s.aceso) { s.aceso = s.brilho > 0; for (const ops of Object.values(s.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.copy(clarao).multiplyScalar(s.brilho * 0.2); }
@@ -386,7 +387,7 @@ export class Boneco {
     for (const q of this.tassetas) { const alvo = Math.max(0, (q.l === 'Left' ? a : b) * 0.8 - 5) + p.x * 0.12; q.a += (alvo - q.a) * Math.min(1, dt * 18); q.o.quaternion.copy(q.aberto).multiply(tmp.setFromAxisAngle(q.eixo, -q.a * RAD)); } // cada tasseta sobe com a coxa do seu lado
     const f = Math.max(0, Math.max(a, b) * 0.92 - 6), t = Math.max(0, -Math.min(a, b) * 0.9 - 4 + p.x * 0.35), k = Math.min(1, dt * 22);
     if (this.lotus) { this.vico += (this.flor - this.vico) * Math.min(1, dt * 6); const viva = this.vico > 0.7 ? 1 : 0; this.lotus.scale.setScalar(1 + 0.02 * Math.sin(this.t * 2.4) + this.vico * 0.12 + viva * 0.13 * Math.max(0, Math.sin(this.t * 13)) ** 2); }
-    p.f = (p.f || 0) + (f - (p.f || 0)) * k; p.t = (p.t || 0) + (t - (p.t || 0)) * k; if (!PanoF) return; if (this.barra) { const g = this.barra; g.a += (p.f * 0.35 - g.a) * Math.min(1, dt * 7); g.o.quaternion.copy(g.aberto).multiply(tmp.setFromAxisAngle(g.eixo, (g.a - p.f * 0.2 + onda * 0.8) * RAD)); } // os enfeites pendurados na cintura também leem `f` (frente) e `t` (trás), em graus
+    p.f = (p.f || 0) + (f - (p.f || 0)) * k; p.t = (p.t || 0) + (t - (p.t || 0)) * k; if (!PanoF) { PanoT?.alvo.copy(PanoT.pre).multiply(Q(p.t + onda * 0.5, 0, p.z * 0.3)).multiply(PanoT.pos); return; } if (this.barra) { const g = this.barra; g.a += (p.f * 0.35 - g.a) * Math.min(1, dt * 7); g.o.quaternion.copy(g.aberto).multiply(tmp.setFromAxisAngle(g.eixo, (g.a - p.f * 0.2 + onda * 0.8) * RAD)); } // os enfeites pendurados na cintura também leem `f` (frente) e `t` (trás), em graus
     PanoF.alvo.copy(PanoF.pre).multiply(Q(-p.f - onda * 0.5, 0, p.z * 0.3)).multiply(PanoF.pos); if (PanoT) PanoT.alvo.copy(PanoT.pre).multiply(Q(p.t + onda * 0.5, 0, p.z * 0.3)).multiply(PanoT.pos);
   }
 

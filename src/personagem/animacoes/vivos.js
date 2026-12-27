@@ -110,3 +110,10 @@ export const soberba = (c, t, k) => {
 };
 /** Fora da luta: a respiração funda de quem está fumando. Solta o ar mais devagar do que puxa. */
 export const fumante = (c, t, k) => { const u = (t / 5.4) % 1, r = u < 0.34 ? liso(u / 0.34) : 1 - liso((u - 0.34) / 0.6), o = sen(t * 0.11); soma(c, k, { ti: -2.6 * r, hi: -1.5 * r + 1.4, Ls: 3.4 * r, Rs: 3.4 * r, qy: 0.005 * r, qx: 0.02 * o, qt: -1 * o, tt: 1.2 * o, hg: 5 * sen(t * 0.07) }); };
+/** Marionete: os ombros descem um de cada vez, a cabeça rola de lado e os braços moles chegam depois. Finta: o corpo escorre, como se fosse cair, e de repente um fio o puxa de volta. */
+export const marionete = (c, t, k) => {
+  const f = t * 0.46, b = sen(f), a = sen(f - 0.16), m = sen(f - 0.3), j = finta(t, 5.2, 0.72, 2.4, 0.62), e = finta(t, 5.2, 0.24, 1.72, 0.3);
+  soma(c, k, { qx: 0.05 * b, qt: -2.4 * b, tt: 5 * a, tg: 5 * a, qg: -2 * b, qy: -0.02 * Math.abs(b) - 0.055 * j + 0.012 * e, ti: 9 * j - 5 * e, hi: 9 * j - 7 * e, ht: 5 * m - 9 * j, hg: -6 * a, Ls: 6 * b + 7 * e, Rs: -6 * b + 7 * e, Laz: 7 * m, Lel: 5 * a - 16 * j + 12 * e, Lr: 0.05 * m, Ld: 14 * m, Raz: -4 * m, Rel: -4 * a + 5 * e, Rd: -10 * m, Ej: 5 * j, Dj: 5 * j, Ep: 5 * Math.max(0, -b), Dp: 6 * Math.max(0, b) });
+};
+/** Fora da luta, pendurado: gira de leve de um lado para o outro, como um boneco no prego. */
+export const pendurado = (c, t, k) => { const f = t * 0.16, o = sen(f), a = sen(f - 0.18), r = 0.5 + 0.5 * sen(t * 0.27); soma(c, k, { qx: 0.022 * o, qt: -1.2 * o, tt: 2.6 * a, tg: 3 * a, ht: 4 * sen(f - 0.3), hg: 4 * sen(t * 0.09), ti: -1.6 * r, hi: 0.8 * r, Ls: 2.4 * r + 1.6 * o, Rs: 2.4 * r - 1.6 * o, Laz: 4 * a, Raz: -4 * a, Ld: 6 * a, Rd: -6 * a, qy: 0.005 * r }); };

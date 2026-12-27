@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { carregarModelo } from './boneco.js';
+import { carregarGato } from './gato.js';
 import { criarLutador, limita, V, dirDe, difAng, amort, CUSTO, GOLPE } from './lutador.js';
 import { estiloDe } from './estilos.js';
 import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
@@ -29,6 +30,8 @@ import glbLord from '../../assets/personagem/personagem-lord.glb';
 import glbImperial from '../../assets/personagem/personagem-imperial.glb';
 import glbAutomato from '../../assets/personagem/personagem-automato.glb';
 import glbAnubis from '../../assets/personagem/personagem-anubis.glb';
+import glbEspantalho from '../../assets/personagem/personagem-espantalho.glb';
+import glbGato from '../../assets/personagem/personagem-gato.glb';
 import glbCronos from '../../assets/personagem/personagem-cronos.glb';
 import glbLaminar from '../../assets/personagem/personagem-laminar.glb';
 import glbLobisomem from '../../assets/personagem/personagem-lobisomem.glb';
@@ -181,7 +184,7 @@ function valor({ v, fim, dano }, h, d) {
 function escolheRota(id, h, d, inicio = '') { const l = rotasDe(id).filter((r) => r.v.startsWith(inicio) && r.v.length > inicio.length), w = l.map((r) => valor(r, h, d)); let s = Math.random() * w.reduce((a, b) => a + b, 0); return l[w.findIndex((x) => (s -= x) <= 0)] || l[0]; }
 function sorteiaPlano(id, h = heroi, d = V(0, 0, 1)) { const { v } = escolheRota(id, h, d); ia.ultimo = v; ia.carrega = v[0] === 'F' && (h.tonto > 0.5 || h.defende || Math.random() < 0.25); return Math.random() < ia.nivel.inteiro ? v : v.slice(0, 1 + Math.floor(Math.random() * v.length)); }
 /** Temperamento de cada corpo: quanto demora entre decisões, quanto devolve depois de bloquear e quanto o golpe dele pesa quando é o rival. O Bruto é lento e não recua; o Vanguarda vive do contra-ataque. */
-const TEMPERAMENTO = { original: [0.85, 0.6, 1.15], bruto: [1.7, 0.3, 0.72], septico: [1, 0.45, 1], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], cronos: [1.35, 0.75, 0.86], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1], anubis: [1.1, 0.85, 1], trovao: [0.9, 0.6, 1], sombra: [0.95, 0.6, 1.05], chamas: [1, 0.5, 1] };
+const TEMPERAMENTO = { original: [0.85, 0.6, 1.15], espantalho: [0.95, 0.7, 0.98], bruto: [1.7, 0.3, 0.72], septico: [1, 0.45, 1], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], cronos: [1.35, 0.75, 0.86], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1], anubis: [1.1, 0.85, 1], trovao: [0.9, 0.6, 1], sombra: [0.95, 0.6, 1.05], chamas: [1, 0.5, 1] };
 /** Quem tem mais de uma arma escolhe pela distância e pela situação: a lança dos punhos de longe, o machado contra a guarda e a meia distância, a espada quando apanha. No meio do combo, às vezes passa para outra e segue a sequência. */
 function trocaDeArma(e, h, L, d, dt, { livre, ameaca }) {
   ia.arma = (ia.arma ?? 1.5) - dt; const N = ia.nivel, i = e.postura;
@@ -467,7 +470,7 @@ function filmar(dt) {
 /** Desenha a cena: numa tela só ou, com a tela dividida, uma metade para cada câmera: lado a lado no celular deitado; em pé, o jogador 1 embaixo. A sombra é calculada uma vez. */
 function desenha() {
   const duelo = estado === 'vs'; if (!duelo && !dividida()) { render.render(cena, camera); return; } const W = innerWidth, H = innerHeight, m = Math.round(W / 2), n = Math.round(H / 2), auto = render.shadowMap.autoUpdate; render.setScissorTest(true);
-  (W < H && !duelo ? [[camera, 0, 0, W, n], [camera2, 0, n, W, H - n]] : [[camera, 0, 0, m, H], [camera2, m, 0, W - m, H]]).forEach(([c, ...q], i) => { render.setViewport(...q); render.setScissor(...q); render.shadowMap.autoUpdate = auto && !i; if (duelo) { heroi.b.raiz.visible = fundos[0].grupo.visible = !i; rival.b.raiz.visible = fundos[1].grupo.visible = !!i; } render.render(cena, c); }); if (duelo) heroi.b.raiz.visible = rival.b.raiz.visible = true; // na tela do rival, um não aparece na metade do outro
+  (W < H && !duelo ? [[camera, 0, 0, W, n], [camera2, 0, n, W, H - n]] : [[camera, 0, 0, m, H], [camera2, m, 0, W - m, H]]).forEach(([c, ...q], i) => { render.setViewport(...q); render.setScissor(...q); render.shadowMap.autoUpdate = auto && !i; if (duelo) { heroi.b.raiz.visible = fundos[0].grupo.visible = !i; rival.b.raiz.visible = fundos[1].grupo.visible = !!i; if (heroi.gato) heroi.gato.raiz.visible = !i; if (rival.gato) rival.gato.raiz.visible = !!i; } render.render(cena, c); }); if (duelo) { heroi.b.raiz.visible = rival.b.raiz.visible = true; for (const l of [heroi, rival]) if (l.gato) l.gato.raiz.visible = true; } // na tela do rival, um não aparece na metade do outro
   render.shadowMap.autoUpdate = auto; render.setScissorTest(false); render.setViewport(0, 0, W, H);
 }
 
@@ -513,7 +516,7 @@ function prendeNaLinha(dt) {
 }
 const ESC = (id, x) => { $(id).style.transform = `scaleX(${limita(x, 0, 1)})`; }, atraso = [100, 100], firmes = [100, 100], acidos = ['0', '0'], cargas = ['0', '0'], caras = ['', ''], tp = V();
 /** Contador de cada passiva, em três hexágonos: [acesos, tempo que resta (0 a 1), completo]. */
-const cargasDe = (l) => { const k = l.nat; return k.peso ? [Math.min(3, Math.ceil(l.peso / k.peso.max * 3 - 0.35)), l.peso / k.peso.max, l.peso >= k.peso.max] : k.calor ? [l.tNova > 0 ? 3 : Math.floor(l.calor / 33.4), l.tNova > 0 ? l.tNova / k.calor.nova : l.calor / 100, l.tNova > 0] : k.vapor ? [l.pressao, l.tPressao / k.vapor.dura, l.pressao >= k.vapor.max] : k.petala ? [Math.ceil((l.rival?.petalas || 0) * 0.6), (l.rival?.tPetala || 0) / k.petala.dura, l.rival?.petalas >= k.petala.avisa] : k.fenda ? [l.rival?.fendas || 0, (l.rival?.tFenda || 0) / k.fenda.dura, l.rival?.fendas >= k.fenda.max] : k.baluarte ? [l.carregado ? 3 : l.blocos, l.carregado || l.blocos ? 1 : 0, l.carregado] : k.navalha ? [l.navalha >= k.navalha.max ? 3 : Math.min(3, l.fios % k.navalha.cada || (l.navalha ? 3 : 0)), l.tFio / TCOMBO, l.navalha > 0] : k.frenesi ? [l.frenesi, l.frenesi / k.frenesi.max, l.frenesi >= k.frenesi.max] : k.troca ? [l.postura + 1, l.tAparo > 0 ? 1 : 1 - l.tTroca / (k.troca.espera / 60), l.embalo > 0 || l.tAparo > 0] : k.presenca ? [l.rival?.intimidado > 0 ? 3 : 0, (l.rival?.intimidado || 0) / k.presenca.dura, l.rival?.intimidado > 0] : k.condutor ? [l.raios, l.raios ? l.tRaio / k.condutor.dura : 0, l.eletrico] : [0, 0, false]; };
+const cargasDe = (l) => { const k = l.nat; return k.pavor ? [Math.ceil((l.rival?.pavor || 0) * 0.6), (l.rival?.tPavor || 0) / k.pavor.dura, l.rival?.pavor >= k.pavor.max] : k.peso ? [Math.min(3, Math.ceil(l.peso / k.peso.max * 3 - 0.35)), l.peso / k.peso.max, l.peso >= k.peso.max] : k.calor ? [l.tNova > 0 ? 3 : Math.floor(l.calor / 33.4), l.tNova > 0 ? l.tNova / k.calor.nova : l.calor / 100, l.tNova > 0] : k.vapor ? [l.pressao, l.tPressao / k.vapor.dura, l.pressao >= k.vapor.max] : k.petala ? [Math.ceil((l.rival?.petalas || 0) * 0.6), (l.rival?.tPetala || 0) / k.petala.dura, l.rival?.petalas >= k.petala.avisa] : k.fenda ? [l.rival?.fendas || 0, (l.rival?.tFenda || 0) / k.fenda.dura, l.rival?.fendas >= k.fenda.max] : k.baluarte ? [l.carregado ? 3 : l.blocos, l.carregado || l.blocos ? 1 : 0, l.carregado] : k.navalha ? [l.navalha >= k.navalha.max ? 3 : Math.min(3, l.fios % k.navalha.cada || (l.navalha ? 3 : 0)), l.tFio / TCOMBO, l.navalha > 0] : k.frenesi ? [l.frenesi, l.frenesi / k.frenesi.max, l.frenesi >= k.frenesi.max] : k.troca ? [l.postura + 1, l.tAparo > 0 ? 1 : 1 - l.tTroca / (k.troca.espera / 60), l.embalo > 0 || l.tAparo > 0] : k.presenca ? [l.rival?.intimidado > 0 ? 3 : 0, (l.rival?.intimidado || 0) / k.presenca.dura, l.rival?.intimidado > 0] : k.condutor ? [l.raios, l.raios ? l.tRaio / k.condutor.dura : 0, l.eletrico] : [0, 0, false]; };
 /** As barras do alto à direita repetem as do rival, que nas outras visões ficam em cima da cabeça dele. */
 const ESPELHO = ['hp1', 'at1', 'en1', 'fi1', 'ac1', 'pr1', 'pt1'].map((n) => [n, n + 'b']);
 /** O estado dos botões da tela: energia que falta, elo que pode sair, arma da vez. */
@@ -540,8 +543,8 @@ function quadro(agora) {
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
 /** Os modelos vêm compactados (gzip). Navegador sem DecompressionStream abre pela biblioteca. */
-const abre = async (z) => carregarModelo(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
-const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, cronos: glbCronos, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, anubis: glbAnubis, trovao: glbTrovao, sombra: glbSombra, chamas: glbChamas }).map(async ([id, g]) => [id, await abre(g)])));
+const abre = async (z, le = carregarModelo) => le(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
+const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, espantalho: glbEspantalho, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, cronos: glbCronos, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, anubis: glbAnubis, trovao: glbTrovao, sombra: glbSombra, chamas: glbChamas }).map(async ([id, g]) => [id, await abre(g)])));
 for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
 /** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
 function atualiza(id, v) {
@@ -550,7 +553,7 @@ function atualiza(id, v) {
   if (antigo) for (const k of ['pele', 'rosto', 'junta']) v[k] = base[k]; return Object.assign(v, { ...copia(base), ...v });
 }
 for (const id in visuais) atualiza(id, visuais[id]);
-const Lutador = criarLutador({ cena, fx, som, jogo, modelos }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
+const Lutador = criarLutador({ cena, fx, som, jogo, modelos, gato: await abre(glbGato, carregarGato) }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
 heroi.rival = rival; rival.rival = heroi; jogo.heroi = heroi;
 /** Golpe que pegou: sobe o combo de quem bateu e treme o controle dos dois, mais o de quem apanhou. */
 function acertou(j, g) {

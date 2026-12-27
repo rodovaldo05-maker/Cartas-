@@ -15,6 +15,8 @@ export const LADO = -0.5;
 export const QUADROS = {
   // equilibrado: na altura do peito
   original: { palco: { cam: 1.3, topo: 2.85, larg: 1.5, lente: 46 }, duelo: { a: 0.55, cam: 1.75, mira: 1.9, alto: 1.42, lente: 38 }, luta: { D: 4.45, lado: 1.04, sobe: 0.68, abre: 0.03 }, vitoria: { a: 0.35, cam: 1, topo: 3.4, larg: 1.6, lente: 48 } },
+  // assombração: do chão, com a cartola no alto e o gato ao lado
+  espantalho: { palco: { cam: 0.6, topo: 3.45, larg: 2.5, lente: 50 }, duelo: { a: 0.6, cam: 1.3, mira: 2.05, alto: 1.75, lente: 44 }, luta: { D: 4.8, lado: 1.3, sobe: 0.85, abre: 0.09 }, vitoria: { a: 0.35, cam: 0.6, topo: 3.5, larg: 2.7, lente: 52 } },
   // montanha: do chão, com lente aberta
   bruto: { palco: { cam: 0.4, topo: 2.95, larg: 2.05, lente: 64 }, duelo: { a: 0.55, cam: 1.15, mira: 1.86, alto: 1.6, lente: 56 }, luta: { D: 4.85, lado: 1.42, sobe: 0.82, abre: 0.1 }, vitoria: { a: 0.1, cam: 0.35, topo: 2.9, larg: 2.6, lente: 62 } },
   // à espreita: quadro torto

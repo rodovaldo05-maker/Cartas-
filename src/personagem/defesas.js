@@ -5,6 +5,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { tubo, FOLHA } from './enfeites/formas.js';
 import { linguas } from './fogo.js';
 import { paleta } from './brasa.js';
+import { cel, contorno, estado } from './balanca.js';
+import { peca, junta } from './provocacoes/base.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt), limita = (x) => Math.min(1, Math.max(0, x)), suave = (x) => { x = limita(x); return x * x * (3 - 2 * x); };
 const TINTA = '#0c0e18', BRANCO = new T.Color('#ffffff');
@@ -152,12 +154,31 @@ export function criarDefesas(fx, COR) {
   // ---------- corpo e arma: nada na frente dele; quem fala é o material que recebe a pancada ----------
   /** Entre os dois antebraços, um pouco à frente: é ali que o golpe bate. */
   const nosBracos = (b, dir, t = 0.55) => { p.set(0, 0, 0); for (const l of ['Left', 'Right']) { b.osso(l + 'ForeArm', q); b.osso(l + 'Hand', r); p.add(q.lerp(r, t)); } return p.multiplyScalar(0.5).addScaledVector(dir, -0.2); };
+  /** Muralha de Corda do Espantalho: a corda sobe das mangas e se enrola nos dois antebraços cruzados, e uma terceira dá a volta por trás e fecha o xis. Onde a pancada bate, a brasa aparece por dentro. */
+  function cordas(b) {
+    const FIO = ['#b7965f', '#8f7142', '#cba974'], espira = (voltas, R, r, N = 58) => { const pts = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, a = t * voltas * Math.PI * 2, k = R * (1 - 0.2 * t); return V(Math.cos(a) * k, t, Math.sin(a) * k); }); return tubo(pts, r, { n: 5 }); }, braco = junta(peca(espira(4.6, 0.155, 0.03), (m, n, f) => FIO[(f >> 3) % 3], { idade: -1 })), nos = [];
+    const u = estado(fx.tinta('#ff7a1e'), { topo: 9 }), geo = (g) => { const P = g.attributes.position, I = g.attributes.idade; for (let i = 0; i < P.count; i++) I.setX(i, Math.max(0, P.getY(i)) * 0.8); g.attributes.eixo.array.set(P.array); return g; }; geo(braco);
+    const pele = cel(u, { cresce: true, dupla: true }), risco = contorno(u, 0.012, { cresce: true }), faz = () => { const m = new T.Mesh(braco, pele), t = new T.Mesh(braco, risco); m.add(t); m.frustumCulled = t.frustumCulled = false; m.visible = false; m.userData.proprio = true; b.raiz.add(m); nos.push(m); return m; }, E = faz(), D = faz(); let k = 0, pulso = 0, on = false, tb = 0; const inv = new T.Matrix4(), y = V(), x = V(), z = V(), meio = () => { b.osso('LeftForeArm', p); b.osso('RightForeArm', q); p.lerp(q, 0.5); return p.addScaledVector(frente(b), 0.2).clone(); };
+    const veste = (m, cot, mao) => { b.osso(cot, p); b.osso(mao, q); inv.copy(b.raiz.matrixWorld).invert(); p.applyMatrix4(inv); q.applyMatrix4(inv); y.subVectors(q, p); const L = y.length(); y.normalize(); x.set(0, 0, 1).addScaledVector(y, -y.z).normalize(); z.crossVectors(x, y); m.matrixAutoUpdate = false; m.matrix.makeBasis(x, y.multiplyScalar(L * 0.92), z).setPosition(p.addScaledVector(y, 0.06)); m.matrixWorldNeedsUpdate = true; };
+    return {
+      passo(liga, dt) {
+        if (liga && !on && dt) { const c = meio(); fx.corda((v) => b.osso('LeftHand', v), (v) => b.osso('RightForeArm', v), 0.42, (t) => t / 0.12, () => on, { larg: 0.03, onda: 0.5 }); fx.corda((v) => b.osso('RightHand', v), (v) => b.osso('LeftForeArm', v), 0.42, (t) => t / 0.12, () => on, { larg: 0.03, onda: 0.5 }); fx.palhinha(c, 5, { f: 1.8 }); } on = liga;
+        k = liga ? Math.min(1, k + dt / 0.16) : Math.max(0, k - dt / 0.14); pulso *= Math.exp(-6 * dt); for (const m of nos) m.visible = k > 0.02; if (k <= 0.02) return; u.uCresce.value = k * 1.1; u.uBanho.value = 0.35 + pulso * 1.6; u.uLume.value.set(fx.tinta(pulso > 0.6 ? '#ffd05a' : '#ff7a1e')); veste(E, 'LeftForeArm', 'LeftHand'); veste(D, 'RightForeArm', 'RightHand');
+        if (dt && on && (tb -= dt) <= 0) { tb = 0.09; b.osso(Math.random() < 0.5 ? 'LeftHand' : 'RightHand', q); fx.brasas(q, 1, { f: 0.5, raio: 0.12, d: 0.7, t: 0.04 }); }
+      },
+      bate(P, dir, d, forte) { pulso = 1; const c = meio(), f = fora(dir); fx.anel(c, fx.tinta('#ff7a1e'), 0.18, forte ? 1.05 : 0.8, 0.28); fx.brasas(c, forte ? 12 : 7, { f: 4.6, dir: f, d: 0.5 }); fx.palhinha(c, forte ? 9 : 5, { f: 4, dir: f, cores: FIO }); fx.chama(c, forte ? 5 : 3, { f: 2.4, dir: f, t: 0.12, d: 0.3 }); },
+      apara(P, dir) { pulso = 2; const c = meio(), f = fora(dir); fx.clarao(c, fx.tinta('#ffb52e'), 1.2); fx.penas(c, 9, { f: 4.4, dir: f }); fx.palhinha(c, 10, { f: 6, dir: f, cores: FIO }); fx.explode(c, 0.45, f, { cinza: 1 }); },
+      quebra(P, dir) { k = 0; const c = meio(); fx.palhinha(c, 26, { f: 6.4, dir, firme: 0.3, raio: 0.4, cores: FIO }); fx.brasas(c, 16, { f: 5, dir, firme: 0.3 }); fx.cinzas(c, 8, { f: 2.6, raio: 0.4 }); fx.anel(c, fx.tinta('#ff7a1e'), 0.3, 1.6, 0.4); },
+    };
+  }
+
   const fora = (dir) => V(-dir.x, 0.25, -dir.z).normalize();
   /** Aviso de guarda armada: um brilho curto no lugar onde ele vai receber o golpe. Dura o tempo do aparo. */
   const arma = (faz) => { let on = false; return (liga, dt) => { if (liga && !on && dt) faz(); on = liga; }; };
   const frente = (b) => V(Math.sin(b.raiz.rotation.y), 0, Math.cos(b.raiz.rotation.y));
 
   const TIPOS = {
+    cordas,
     raizes, membrana, veu, fogo,
     /** Bruto: os antebraços de pedra fechados na frente do rosto. */
     pedra: (b) => ({

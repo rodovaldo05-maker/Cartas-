@@ -16,6 +16,7 @@ import laminar_ from './animacoes/laminar.js';
 import lord_ from './animacoes/lord.js';
 import lobisomem_ from './animacoes/lobisomem.js';
 import anubis_ from './animacoes/anubis.js';
+import espantalho_ from './animacoes/espantalho.js';
 import trovao_ from './animacoes/trovao.js';
 import chamas_ from './animacoes/chamas.js';
 import sombra_ from './animacoes/sombra.js';
@@ -51,6 +52,8 @@ const lobisomem = vis({ mascara: 'nucleo', coleira: 'espinhos', algemas: 'jade',
 
 const anubis = vis({ nemes: 'listrado', colar: 'wesekh', ombreira: 'escaravelho', bracal: 'folha', faixas: 'mumia', cinturao: 'losango', saiote: 'linho', tabardo: 'ankh', grevas: 'losango', lanca: 'tahtib' }, { pele: '#b3aea4', rosto: '#a07a48', junta: '#64564a', energia: '#2fe0d0', pano: '#3a3452', carne: '#38373e' });
 
+const espantalho = vis({ cartola: 'chifres', colar: 'estopa', cruz: 'corda', ombreira: 'espigoes', bracal: 'tabuas', cinturao: 'corda', saiote: 'estopa', grevas: 'espigoes', capa: 'cinzas' }, { pele: '#40413d', rosto: '#7d3b12', junta: '#ac8e5f', energia: '#ff7a1e' });
+
 const trovao = vis({ crina: 'laminas', ombreira: 'caveira', cinturao: 'adaga', placas: 'tassetas', tabardo: 'chamas', capa: 'rasgada', joelheiras: 'cunha' }, { pele: '#505967', rosto: '#566070', junta: '#312f2f', energia: '#4aa0ff', pano: '#28467e', carne: '#e6b496' });
 
 const sombra = vis({ capuz: 'manto', ombreiras: 'aro', cinturao: 'vertice', placas: 'tassetas', tabardo: 'estandarte', saiote: 'rasgado', joelheiras: 'bloco', espada: 'sombra', escudo: 'sombra', machado: 'sombra' }, { pele: '#343d4b', rosto: '#8494a8', junta: '#282c37', energia: '#a850ff', pano: '#1e2631', carne: '#c6d8ec' });
@@ -62,7 +65,7 @@ export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', 
 
 export const NATUREZAS = {
   original: {
-    nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio', resumo: 'Talhado num tronco só. Ágil, sem ponto fraco.',
+    traje: 'Carvalho', nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio', resumo: 'Talhado num tronco só. Ágil, sem ponto fraco.',
     passiva: null, ativa: ['Raízes Vivas', 'soca o chão e faz uma fileira de raízes brotar até o rival.'],
     efeitos: ['onda'], icone: 'raiz', carga: [COR.energia, COR.gelo], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
     terror: { nome: 'A Mata Acorda', cena: 'floresta', lume: '#a6e04a', cam: { r: 10.2, y: 0.8, mira: 2.6 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
@@ -386,6 +389,37 @@ export const NATUREZAS = {
       pele: ['#b3aea4', '#e2dccb', '#d8d2c2', '#cbbfa6', '#a48c78', '#9aa2b4', '#77705f', '#4a4648'], rosto: ['#a07a48', '#c49a42', '#d0a23c', '#a88a4a', '#a85a34', '#8e98a8', '#6a5a3c'], junta: ['#64564a', '#7a6a58', '#5c4634', '#4e3a34', '#6a6a4e', '#474a5a', '#b0a48e'],
       energia: ['#2fe0d0', '#4ad0ff', '#58e07a', '#ffc23a', '#ff5a3c', '#a9c8ff', '#b9f04a', '#d88aff'], pano: ['#3a3452', '#1f3f7a', '#2a5a66', '#1f4a3a', '#7a2430', '#6a1f22', '#28305a', '#8a6a2c'], carne: ['#38373e', '#2a282c', '#42282a', '#2f4a3c', '#2c3040', '#4a3e34', '#6a625a', '#a8a296'],
       '': ['#a07a48', '#c49a42', '#a85a34', '#8e98a8', '#b3aea4', '#3a3452', '#38373e', '#64564a'],
+    },
+  },
+  espantalho: { // o mesmo tronco do Cerne depois do incêndio: vestido de estopa, cruel com quem luta e só carinho com o gato dele
+    skinDe: 'original', traje: 'Espantalho', nome: 'Espantalho', apelido: 'Das Cinzas', tipo: 'Medo · Invocação', resumo: 'Corpo mole, golpes que estalam. Junta Pavor no rival e o cobra a bala. Quem o ajuda é o gato.',
+    passiva: ['Corvo e Brasa', 'golpes fortes, bloqueios perfeitos e os avanços do Gato de Brasa põem Pavor no rival, até 5 cargas por 10 s. Cada carga atrasa a guarda dele, faz a queimadura doer mais e deixa as balas do revólver 18% mais fortes.'],
+    ativa: ['Colheita de Cinzas', 'ergue a mão em brasa e o Gato corre em arco à frente dele, varrendo tudo com chamas; um instante depois o chão explode. Gasta todo o Pavor: cada carga aumenta o dano, o atordoamento e o empurrão. Espera de 15 s.'],
+    efeitos: ['colheita'], icone: 'foice', carga: ['#ff7a1e', '#ffc53a', '#5a3a22'], brilho: ['#ff7a1e', '#ffc53a', '#fff0b8'], vida: 10400, mitiga: 0.12, esperaH: 15, escala: [1, 0.86, 0.73, 0.61, 0.5, 0.33], velocidade: 1.03, armadura: false, raio: 0.64, alcance: 0.1,
+    foice: 0.95, // alcance a mais dos golpes com a foice conjurada
+    pavor: { max: 5, dura: 10, guarda: 0.12, queima: 0.1, bala: 0.18, fogo: { dura: 3, ritmo: 0.5, queima: 0.0036 } }, // cargas; segundos até passarem; quanto cada uma atrasa a guarda, aumenta a queimadura e aumenta a bala; a queimadura dos golpes fortes e do gato
+    gato: { espera: 5.5, dano: 190, chance: 1 }, // segundos entre um avanço e outro; dano da patada
+    bala: { alcance: 13, veloc: 40 }, // até onde a bala vai (m) e a que velocidade (m/s)
+    colhe: { raio: 2.7, dura: 0.42, espera: 32, estouro: 3.1, passada: 0.34, porPavor: 0.09, tonto: 0.3, maisTonto: 0.17, empurra: 7, maisEmpurra: 2 }, // arco do gato (m, s); quadros até a explosão e o raio dela; parte do dano na passada; o que cada carga acrescenta
+    terror: { nome: 'Noite no Milharal', cena: 'milharal', lume: '#ff8a2a', brilho: '#ffc53a', cam: { r: 11, y: 0.7, mira: 3 }, crava: 0.9, cresce: 0.8, abre: 2, solta: 4.5, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    estilo: 'palha', guarda: { com: 'cordas', reduz: 0.72, sobe: 6, aparo: 6, folga: 14, cor: '#ff9a3a', sopra: 9 }, esquiva: { quadros: 22, dist: 3.3, livre: 12, encara: true, efeito: 'palha' }, agarra: 'marionete', braco: 1.25,
+    desdem: { espera: 2.6, longe: 2.6, caiu: ['desdem_ve', 'desdem_palmas', 'desdem_afago'], tedio: ['desdem_afago', 'desdem_sorri', 'desdem_palmas'], ofendido: ['desdem_sorri', 'desdem_ve'] }, // os gestos dele: cruel com o rival, carinhoso com o gato
+    acoes: criarAcoes(espantalho_, KITS.espantalho),
+    conjuntos: {
+      Cinzas: espantalho(),
+      Milharal: espantalho({ pele: '#6a5a3a', rosto: '#a86a2c', junta: '#e0bf72', energia: '#ffb52e' }),
+      'Noite das Bruxas': espantalho({ pele: '#3a2f4c', rosto: '#b8501a', junta: '#8a7a9a', energia: '#8dff3a' }),
+      'Fogo-Fátuo': espantalho({ pele: '#33443f', rosto: '#4c5a48', junta: '#a3ae8c', energia: '#3affc8' }),
+      Geada: espantalho({ pele: '#48525f', rosto: '#6a7484', junta: '#c4ccd4', energia: '#5ac8ff', acabamento: 'perolado' }),
+      Luto: espantalho({ pele: '#1d1c20', rosto: '#33242a', junta: '#6d6468', energia: '#ff3a4a', provoca: 'pescoco' }),
+      'Corvo Branco': espantalho({ pele: '#c9c4b8', rosto: '#8a8478', junta: '#ded2b4', energia: '#ff9a3a', aura: ['folhas', '#e9e2d2'] }),
+      'Celeiro Queimado': espantalho({ pele: '#352a26', rosto: '#5a2414', junta: '#7d5a38', energia: '#ff5a1e', pintura: ['desgaste', '#7a3a1c'], aura: ['brasas'] }),
+    },
+    rival: { ...espantalho({ pele: '#2c2630', rosto: '#6a2a3a', junta: '#8c7a6a', energia: '#ff4a2e', provoca: 'pescoco' }), contra: QUENTE },
+    abas: { pele: 'Estopa', rosto: 'Madeira', junta: 'Palha', energia: 'Brasa', cartola: 'Cartola', colar: 'Gola', cruz: 'Cruz', ombreira: 'Espigões', bracal: 'Tábuas', cinturao: 'Cinto', saiote: 'Barra', grevas: 'Caneleiras', capa: 'Capa' },
+    paletas: {
+      pele: ['#40413d', '#1d1c20', '#352a26', '#6a5a3a', '#3a2f4c', '#33443f', '#48525f', '#c9c4b8'], rosto: ['#7d3b12', '#a86a2c', '#5a2414', '#b8501a', '#33242a', '#4c5a48', '#6a7484', '#8a8478'], junta: ['#ac8e5f', '#e0bf72', '#7d5a38', '#ded2b4', '#8a7a9a', '#a3ae8c', '#c4ccd4', '#6d6468'],
+      energia: ['#ff7a1e', '#ffb52e', '#ff5a1e', '#ff3a4a', '#8dff3a', '#3affc8', '#5ac8ff', '#c07aff'], '': ['#ac8e5f', '#7d3b12', '#40413d', '#e0bf72', '#5a2414', '#3a2f4c', '#c9c4b8', '#6d6468'],
     },
   },
   trovao: {

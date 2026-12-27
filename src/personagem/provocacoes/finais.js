@@ -5,10 +5,11 @@ import { V, TAU, suave, passa, vai, mola, sorte, limita, peca, junta, rocha, ram
 import { petala, tintaDeLirio } from './higanbana.js';
 import { bomba } from './vulcao.js';
 import { pecasDaBalanca } from '../balanca.js';
+import { espantalhinho } from './milharal.js';
 
 /** Por dentro de cada corpo não há carne: há o que o move. E os cacos que voam são da matéria dele. */
-export const MIOLO = { original: '#f0b566', bruto: '#ff8a35', septico: '#b6d92e', vanguarda: '#6fd4ff', imperial: '#ffc247', automato: '#ffb04a', cronos: '#ffc44d', laminar: '#ff3b48', lord: '#ff5540', lobisomem: '#8fe6ff', anubis: '#2fe0d0', trovao: '#5f9bff', sombra: '#b48aff', chamas: '#ff9a2e' };
-export const CACOS = { original: ['#8a5a30', '#c98f4e', '#5a3a20'], bruto: ['#7d7c84', '#5d5c66', '#94929a'], septico: ['#4d5a22', '#93a834', '#39431c'], vanguarda: ['#7f93a8', '#a9bccd', '#4c5f76'], imperial: ['#c98a2c', '#ffdf8a', '#3d2524'], automato: ['#a5562d', '#f0b95a', '#474b54'], cronos: ['#4e4b4d', '#9a5a2d', '#232938'], laminar: ['#2a2d38', '#8a90a4', '#c9cedd'], lord: ['#2a1a22', '#8f1526', '#d8c8c0'], lobisomem: ['#2c2848', '#544c88', '#c9f6ff'], anubis: ['#26242b', '#c9994f', '#d9cfb8'], trovao: ['#1c2030', '#39405a', '#8fb0e6'], sombra: ['#17101f', '#3a2466', '#6d5a9c'], chamas: ['#4a4446', '#2e2a30', '#ff7a1e'] };
+export const MIOLO = { original: '#f0b566', espantalho: '#ff8a1c', bruto: '#ff8a35', septico: '#b6d92e', vanguarda: '#6fd4ff', imperial: '#ffc247', automato: '#ffb04a', cronos: '#ffc44d', laminar: '#ff3b48', lord: '#ff5540', lobisomem: '#8fe6ff', anubis: '#2fe0d0', trovao: '#5f9bff', sombra: '#b48aff', chamas: '#ff9a2e' };
+export const CACOS = { original: ['#8a5a30', '#c98f4e', '#5a3a20'], espantalho: ['#2b2422', '#c9a24e', '#4a3525'], bruto: ['#7d7c84', '#5d5c66', '#94929a'], septico: ['#4d5a22', '#93a834', '#39431c'], vanguarda: ['#7f93a8', '#a9bccd', '#4c5f76'], imperial: ['#c98a2c', '#ffdf8a', '#3d2524'], automato: ['#a5562d', '#f0b95a', '#474b54'], cronos: ['#4e4b4d', '#9a5a2d', '#232938'], laminar: ['#2a2d38', '#8a90a4', '#c9cedd'], lord: ['#2a1a22', '#8f1526', '#d8c8c0'], lobisomem: ['#2c2848', '#544c88', '#c9f6ff'], anubis: ['#26242b', '#c9994f', '#d9cfb8'], trovao: ['#1c2030', '#39405a', '#8fb0e6'], sombra: ['#17101f', '#3a2466', '#6d5a9c'], chamas: ['#4a4446', '#2e2a30', '#ff7a1e'] };
 
 const Y = V(0, 1, 0);
 export function fecha(P, D, r, X) {
@@ -147,6 +148,23 @@ export const FINAIS = {
         X.luz = Math.max(0, X.luz - dt * 0.8);
         // vira estátua de areia e o vento leva, de cima para baixo e de lado
         D.u.uTom.value.set('#d9b06a'); D.u.uTinge.value = virou ? 0.94 * vai(t, 4.74, 4.92) : 0; D.u.uGrao.value = 13; D.u.uLume.value.set('#ffe2a0'); D.u.uBanho.value = 0.25; if (!virou) return; D.u.uSome.value = 1.02 * vai(t, 4.95, 5.95); taxa += dt * 260 * vai(t, 4.9, 5.1) * (1 - vai(t, 5.8, 6)); while (taxa > 1) { taxa--; D.ponto(a); fx.graos(a, 2, { f: 4.6, g: -0.8, dir: d.copy(vento).addScaledVector(lado, 0.3 * Math.sin(taxa * 7)).normalize(), cima: 0.35, d: 1.3, t: 0.062, raio: 0.1, cores: ouro }); } if (dt && t > 4.9 && t < 5.8 && Math.random() < dt * 22) { D.ponto(a); fx.poDeAreia(a, vento, 1, { f: 2.6, r: 0.24, d: 0.8, sobe: 0.8 }); } void m; void some; void rx; void rz; void T;
+      } };
+  },
+
+  // ---------- ESPANTALHO: os corvos cobrem quem ele apontou, e o que sobra é mais um para o milharal ----------
+  milharal(P, D, r, X, F) {
+    const { T, fx, b, rx, rz, meta } = P, cor = P.lume, N = 26, C = fx.bandoDeCorvos(N), u = P.estado(cor, { topo: 2 }), a = V(), d = V(), boneco = P.malha(espantalhinho(), { u, larg: 0.013 }), PALHA = ['#d9b45c', '#f0d58c', '#8f6a2c', '#b98d3e']; P.raiz.add(C.g); C.u.uBanho.value = 0.07; boneco.position.set(rx, -2, rz); boneco.visible = false; u.uBanho.value = 0.18; X.some = 0; let taxa = 0, virou = 0, corre = 0;
+    return { nome: 'Mais Um no Milharal', cam: [[3.05, [-5.4, 0.8, 7.2], [0, 1.9, 1.4], [-4.8, 0.7, 6.6], [0, 1.6, 2.4], 1.15], [4.2, [-3.4, 0.9, 7.6], [0, 1.25, 3.6], [-2.9, 0.8, 7], [0, 1.15, 3.6], 1.35], [5.5, [1.75, 0.5, 3], [0.15, 0.85, 0.1], [1.4, 0.45, 2.6], [0.2, 0.75, 0.15], 1.5]],
+      marcos: [[3.5, () => { P.som('corvos'); P.som('pavor'); P.treme(0.14); fx.clarao(b.osso('LeftHand', a), cor, 0.8); r.b.fazer('gesto_susto'); }], [3.86, () => { P.som('corvos'); P.som('nevoa'); F.segura(); fx.penas(F.peito(a), 20, { f: 4, raio: 0.7, d: 1.4, t: 0.12 }); }], [4.24, () => { P.som('palha'); P.som('brasaSobe'); }],
+        [4.36, () => { virou = 1; D.congela(); }], [4.7, () => { P.som('palha'); P.som('corvos'); }], [5.08, () => { boneco.visible = true; P.som('madeira'); P.som('corda'); P.som('pancada'); P.treme(0.2); fx.anel(meta, cor, 0.4, 3.6, 0.5, { chao: true }); fx.poeira(meta, 12, 3.4); fx.palhinha(meta.clone().setY(0.3), 40, { f: 4, cima: 2.2, raio: 0.4, d: 1.2, t: 0.11, cores: PALHA }); fx.penas(meta.clone().setY(1.2), 24, { f: 5, cima: 2, raio: 0.6, d: 1.6, t: 0.12 }); }], [5.55, () => P.som('gatoMia')], [6, () => P.som('gatoRonrona')]],
+      anda({ t, dt, relogio, fim }) {
+        const some = suave(fim); corre += dt; D.passo(dt); if (t > 3.4) r.emp.set(0, 0, 0);
+        // descem da cruz em fila, fecham em redemoinho em volta dele e sobem de novo
+        const sai = vai(t, 5, 5.7); for (let i = 0; i < N; i++) { const t0 = 3.45 + i * 0.018, k = suave((t - t0) / 0.5), y0 = 5.6 + 0.7 * sorte(i), x0 = (sorte(i + 3) - 0.5) * 7, z0 = -4.2 + sorte(i + 9) * 1.4, g = i / N * TAU * 3 + corre * (5.4 + 1.6 * sorte(i + 1)), R = (0.62 + 0.62 * sorte(i + 5)) * (1 + 3.6 * sai), h = 0.3 + 1.75 * (i / N) + 0.16 * Math.sin(relogio * 5 + i) + 5.2 * sai * (0.7 + 0.6 * sorte(i + 11)); P.mundo(passa(x0, rx + Math.sin(g) * R, k), passa(y0, h, k) + 0.7 * Math.sin(k * Math.PI), passa(z0, rz + Math.cos(g) * R, k), a); C.poe(i, a, P.lut.dir + (k < 0.8 ? Math.atan2(rx - x0, rz - z0) : g + Math.PI / 2), t > t0 ? (0.95 + 0.4 * sorte(i)) * (1 - vai(t, 5.5, 6)) * (1 - some) : 0, corre * (3.4 + sorte(i)) + i * 0.3, -0.5 * k, k < 0.8 ? 0.4 : -0.35 * sai); } C.pronto();
+        // vira cinza, e a cinza vira palha
+        D.u.uTom.value.set('#2a211c'); D.u.uTinge.value = 0.92 * vai(t, 3.95, 4.45); D.u.uGrao.value = 9; D.u.uLume.value.set('#ff9a2e'); D.u.uBanho.value = 0.6 * vai(t, 4, 4.4); if (virou) { D.u.uSome.value = 1.02 * vai(t, 4.42, 5.2); taxa += dt * 230 * vai(t, 4.4, 4.6) * (1 - vai(t, 5.05, 5.25)); while (taxa > 1) { taxa--; D.ponto(a); if (Math.random() < 0.55) fx.palhinha(a, 1, { f: 2.2, cima: 1.6, g: 3, raio: 0.1, d: 1.2, t: 0.085, cores: PALHA }); else fx.estilhaca(a, 1, ['#ffb14a', cor, '#3a2f2a'], { f: 1.6, g: -2.2, cima: 1, t: 0.09, d: 0.9 }); } }
+        // o que sobra: um espantalhinho com dois olhos acesos
+        const s = mola(vai(t, 5.08, 5.4), 2); boneco.position.y = passa(-1.3, -0.02, vai(t, 5.02, 5.2)); boneco.scale.setScalar(1.36 * (0.7 + 0.3 * s)); boneco.rotation.set(0.06 * Math.exp(-(t - 5.1) * 3) * Math.sin(t * 30), -0.35, 0.05 * Math.sin(relogio * 1.6)); u.uSome.value = some; void d; void T;
       } };
   },
 
