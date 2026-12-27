@@ -22,6 +22,7 @@ import arauto_ from './animacoes/arauto.js';
 import espantalho_ from './animacoes/espantalho.js';
 import trovao_ from './animacoes/trovao.js';
 import chamas_ from './animacoes/chamas.js';
+import eclipse_ from './animacoes/eclipse.js';
 import sombra_ from './animacoes/sombra.js';
 import sombraEspada_ from './animacoes/sombra-espada.js';
 import sombraMachado_ from './animacoes/sombra-machado.js';
@@ -68,6 +69,7 @@ const trovao = vis({ crina: 'laminas', ombreira: 'caveira', cinturao: 'adaga', p
 const sombra = vis({ capuz: 'manto', ombreiras: 'aro', cinturao: 'vertice', placas: 'tassetas', tabardo: 'estandarte', saiote: 'rasgado', joelheiras: 'bloco', espada: 'sombra', escudo: 'sombra', machado: 'sombra' }, { pele: '#343d4b', rosto: '#8494a8', junta: '#282c37', energia: '#a850ff', pano: '#1e2631', carne: '#c6d8ec' });
 
 const chamas = vis({ crista: 'fogo', ombreiras: 'cranio', cinturao: 'bola', tanga: 'rasgada', placas: 'saiote', correntes: 'ferro' }, { pele: '#56504f', rosto: '#8f8a88', junta: '#704a36', energia: '#ff7a1e' });
+const eclipse = vis({ eclipse: 'sol', coroa: 'chamas', halo: 'ouro', ombreira: 'dragao', argola: 'runas', bracal: 'correntes', cinto: 'solar', faixa: 'carmesim', tassetas: 'basalto', joelheira: 'losango' }, { pele: '#3a3035', rosto: '#d9a441', junta: '#8e1c22', energia: '#ff7a1e' });
 
 /** Cores de energia de quem não tem uma lista própria. */
 export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', '#b48aff', '#ff8ad0', '#ffffff'];
@@ -522,7 +524,7 @@ export const NATUREZAS = {
     },
   },
   chamas: {
-    nome: 'Chamas', apelido: 'Guerreiro das Chamas', tipo: 'Fogo · Pugilista', resumo: 'Rocha viva com lava por dentro. Veloz nas explosões, bate curto, alcança longe e deixa tudo queimando.',
+    traje: 'Magma', nome: 'Chamas', apelido: 'Guerreiro das Chamas', tipo: 'Fogo · Pugilista', resumo: 'Rocha viva com lava por dentro. Veloz nas explosões, bate curto, alcança longe e deixa tudo queimando.',
     passiva: ['Ignição Acanista', 'cada ataque que entra acumula Calor, até 100%, e as rachaduras do corpo acendem com ele. Cheio, explode a Supernova por 6 s: 20% mais dano, os golpes estouram em volta e deixam o rival queimando (1,5% da vida por segundo, por 3 s).'],
     ativa: ['Catástrofe Solar: Canhão de Supernova', 'recua os braços, faz crescer uma bola de fogo gigante entre as mãos e a dispara num feixe que atravessa a arena: doze golpes e uma explosão no fim. Depois que arma o golpe, nada o interrompe. Custa 60 de energia.'],
     efeitos: ['canhao'], icone: 'chama', carga: [BRASA.fogo, BRASA.sol], brilho: [BRASA.magma, BRASA.fogo, BRASA.sol], vida: 9800, mitiga: 0.12, custoH: 60, escala: [1, 0.84, 0.7, 0.58, 0.48, 0.3], cancela: { SS: 'esquiva' }, velocidade: 1.12, armadura: false, raio: 0.7, alcance: 0.05,
@@ -548,6 +550,33 @@ export const NATUREZAS = {
       energia: ['#ff7a1e', '#ff4a1c', '#ffb02e', '#4ab4ff', '#6dff8a', '#c45cff', '#ff5ca0', '#ffffff'],
       ...Object.fromEntries(['tanga', 'placas'].map((s) => [s, ['#704a36', '#4a3328', '#5a1f1a', '#2f2a2c', '#6a5a40', '#2c3a4a', '#3a2a4a', '#8a7a64']])),
       '': ['#56504f', '#8f8a88', '#3a3739', '#b08a4c', '#704a36', '#8a5a48', '#2b2a30'],
+    },
+  },
+  eclipse: { // o fogo do Chamas sem a pressa dele: não persegue, cerca. Quem foge dele foge por cima da brasa
+    skinDe: 'chamas', traje: 'Eclipse', nome: 'Arauto do Eclipse', apelido: 'Eclipse Solar', tipo: 'Zona de Brasa · Cerco', resumo: 'Transforma a arena num forno lento. Semeia brasa sob a cinza, fecha os caminhos e detona o chão de quem recua.',
+    passiva: ['Brasa Latente', 'os golpes pesados e as esquivas deixam zonas de brasa no chão por 5 s, até 3 de uma vez. Quem recua, pula ou usa a esquiva em cima de uma delas a detona: um pilar solar interrompe a fuga, fere e atrasa. O halo brilha mais a cada zona.'],
+    ativa: ['Colapso Solar', 'acende o eclipse do peito e puxa todas as zonas para o meio dos dois, onde elas colidem num feixe curto e denso: 680 de dano, mais 25% por zona, até 1.190. Depois do sexto quadro nada o interrompe. Recarrega em 15 s.'],
+    efeitos: ['colapso'], icone: 'eclipse', carga: ['#ff7a1e', '#ffc53a', '#d9a441'], brilho: ['#e8380c', '#ff7a1e', '#ffe0a0'], vida: 10100, mitiga: 0.135, custoH: 33, esperaH: 15, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'habilidade' }, velocidade: 0.98, armadura: false, raio: 0.72, alcance: 0.1,
+    brasaLatente: { max: 3, dura: 5, arma: 0.25, espera: 0.4, passo: 1, dano: 260, lento: 0.6, lerdo: 1.1, esquiva: 0.85, apara: 1, castigo: 130 }, // zonas; segundos no chão, até armar e entre uma detonação e outra; velocidade (m/s) de quem recua que já a detona; dano; quanto e por quantos segundos atrasa; raio da que a esquiva e o aparo deixam; dano do aparo
+    colapso: { junta: 9.5, alcance: 4.3, maisLonge: 0.35, porZona: 0.25, puxa: 5, empurra: 7, mais: 4 }, // quadros até as zonas colidirem; metros do feixe, e a mais por zona; parte do dano a mais por zona; força com que o rival é puxado; empurrão, e a mais por zona
+    terror: { nome: 'Coroação do Sol Negro', cena: 'coroacao', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.5, cresce: 0.3, abre: 2.7, solta: 3.9, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    estilo: 'eclipse', guarda: { com: 'orbe', reduz: 0.74, sobe: 6, aparo: 6, folga: 11, cor: BRASA.sol }, esquiva: { quadros: 22, dist: 4.1, livre: 11, encara: true, efeito: 'cinza' }, agarra: 'eclipse', braco: 1.2,
+    acoes: criarAcoes(eclipse_, KITS.eclipse),
+    conjuntos: {
+      Eclipse: eclipse(),
+      'Lua de Sangue': eclipse({ pele: '#2a2226', rosto: '#b8742e', junta: '#5a0e16', energia: '#ff3a24', halo: ['lua', '#c8502e'], ombreira: ['lamina'], faixa: ['estola', '#7a1018'], tassetas: ['penas'], aura: ['brasas'] }),
+      'Rei Sol': eclipse({ pele: '#6a5640', rosto: '#f0c860', junta: '#8a5a24', energia: '#ffc24a', acabamento: 'polido', halo: ['lancas'], ombreira: ['sois'], cinto: ['mascara'], joelheira: ['sol'], faixa: ['estola', '#e8dcc0'], aura: ['brilho'] }),
+      'Coroa Fria': eclipse({ pele: '#2e3444', rosto: '#c4ccd8', junta: '#24406a', energia: '#4ab4ff', halo: ['lua'], bracal: ['garras'], joelheira: ['sol'], tassetas: ['penas'], aura: ['fatuo'] }),
+      Templo: eclipse({ pele: '#4a4a40', rosto: '#b88a3e', junta: '#7a4a1e', energia: '#ff9a2e', costas: ['incensarios'], argola: ['serpente'], faixa: ['estola', '#a8501e'], cinto: ['mascara'], bracal: ['grilhoes'], aura: ['cinza'] }),
+      'Sol Negro': eclipse({ pele: '#1d1a20', rosto: '#6a5a7a', junta: '#2a1a3a', energia: '#c45cff', acabamento: 'polido', halo: ['lancas'], ombreira: ['lamina'], bracal: ['garras'], argola: ['serpente'], tassetas: ['penas'], aura: ['estilhacos', '#3d3050'] }),
+      Marfim: eclipse({ pele: '#c8bca4', rosto: '#c08a3a', junta: '#7a1f24', energia: '#ff7a1e', ombreira: ['sois'], costas: ['incensarios'], joelheira: ['sol'], bracal: ['grilhoes'] }),
+    },
+    fixos: ['coroa', 'eclipse'], // o fogo da cabeça e o sol do peito são ele: mudam de cor, não saem
+    rival: { ...eclipse({ pele: '#2e3444', rosto: '#c4ccd8', junta: '#24406a', energia: '#4ab4ff' }), contra: QUENTE },
+    abas: { pele: 'Basalto', rosto: 'Ouro', junta: 'Pano', energia: 'Fogo', coroa: 'Coroa', eclipse: 'Eclipse', halo: 'Halo', ombreira: 'Ombros', argola: 'Argola', bracal: 'Braçais', cinto: 'Cinto', faixa: 'Faixa', tassetas: 'Quadril', joelheira: 'Joelhos', costas: 'Costas' },
+    paletas: {
+      pele: ['#3a3035', '#1d1a20', '#2e3444', '#6a5640', '#4a4a40', '#c8bca4', '#2a2226', '#54484a'], rosto: ['#d9a441', '#f0c860', '#c4ccd8', '#b8742e', '#b88a3e', '#c08a3a', '#6a5a7a', '#8a8078'], junta: ['#8e1c22', '#5a0e16', '#24406a', '#8a5a24', '#2a1a3a', '#1f4a3a', '#e8dcc0', '#2a2830'],
+      energia: ['#ff7a1e', '#ff3a24', '#ffc24a', '#4ab4ff', '#6dff8a', '#c45cff', '#ff5ca0', '#ffffff'], '': ['#d9a441', '#3a3035', '#8e1c22', '#c4ccd8', '#b8742e', '#24406a', '#e8dcc0', '#1d1a20'],
     },
   },
   arauto: { // o raio do Trovão nas mãos de um técnico: menos força, mais hora certa

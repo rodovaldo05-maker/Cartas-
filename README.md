@@ -137,7 +137,7 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, dez lutadores (oito deles com um segundo traje, que luta de outro jeito; um deles traz um gato que luta junto), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, dez lutadores (nove deles com um segundo traje, que luta de outro jeito; um deles traz um gato que luta junto), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
 
 ```bash
 npm run personagem:modelo   # refaz os modelos a partir do esqueleto base
@@ -181,6 +181,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | **Trovão**, o Punho Negro (pugilista de aço, raio) | **Condutor do Abismo:** cada soco pesado ou emendado, e cada aparo, guarda uma carga nas manoplas; com três, os dedos acendem, a caveira do ombro solta faíscas e o próximo soco ou a habilidade fere 18% mais e prende o rival por mais 6 quadros | **Punho do Trovão Negro:** corre com hiper-armadura, crava o punho, e um pilar de raio negro sobe com uma onda em volta. Com três cargas, o dano vai de 1.680 a 1.920 |
 | **Arauto**, da Tempestade (traje **Tempestade** do Trovão; contra-ataque) | **Capacitor:** escapar de um golpe na esquiva guarda 1 carga e o bloqueio perfeito guarda 2, até 3. Cada ataque só rende uma vez, e esquivar do nada não rende. As bobinas acendem do pulso ao cotovelo | **Curto-Circuito:** avança em linha reta, atravessa projéteis e gasta as cargas num soco: 620, 830, 1.040 ou 1.250 de dano. Interrompido antes de arrancar, não perde nada |
 | **Chamas**, o Guerreiro das Chamas (pugilista, fogo) | **Ignição Acanista:** cada ataque que entra acumula Calor; a cabeça de fogo cresce e as rachaduras do corpo acendem com ele. Em 100%, explode a Supernova por 6 s: 20% mais dano, golpes que estouram em volta e deixam o rival queimando (1,5% da vida por segundo, por 3 s) | **Catástrofe Solar: Canhão de Supernova:** uma bola de fogo cresce entre as mãos e vira um feixe que atravessa a arena: doze golpes e uma explosão no fim, 1.820 de dano ao todo. Custa 60 de energia e nada o interrompe depois que arma |
+| **Arauto do Eclipse** (traje **Eclipse** do Chamas; controle de espaço) | **Brasa Latente:** os golpes pesados e as esquivas deixam zonas de brasa no chão por 5 s, até 3 de uma vez. Se o rival recua, pula ou esquiva em cima de uma, ela explode num pilar de fogo: fere, corta a fuga e o deixa lento. O halo pulsa mais forte a cada zona acesa | **Colapso Solar** (espera de 15 s): puxa todas as zonas para o ponto entre os dois, onde elas colidem e saem num feixe curto e denso. 680 de dano, mais 25% por zona, até 1.190; quanto mais zonas, mais forte o empurrão contra a parede. Nada o interrompe depois do 6º quadro |
 | **Sombra**, o Guerreiro das Sombras (três armas, versátil) | **Arsenal das Sombras:** luta de punhos e magia, de espada e escudo ou de machado, e troca na hora (tecla **E** ou o botão com a próxima arma), até no fim de um golpe. A sequência continua com a arma nova, e trocar no meio de um combo deixa o próximo golpe 10% mais rápido | **Arsenal do Abismo:** dois socos e um estouro de magia, investida de escudo com corte que sobe, e um machado gigante que racha o chão. Custa 60 de energia e nada o interrompe depois que arma |
 
 | Lutador | Vida | Dano que o corpo segura | Defesa |
@@ -202,9 +203,10 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | Trovão | 10.600 | 13% | manoplas juntas que soltam faíscas; no aparo, a descarga empurra o atacante |
 | Arauto da Tempestade | 10.400 | 12,5% | intercepta com o punho da frente e segura 80% do golpe; no aparo, trava o atacante 16 quadros e ganha 2 cargas |
 | Chamas | 9.800 | 12% | um anel de fogo vivo diante dos punhos, que segura 70% do golpe; no aparo, explode e joga o atacante longe |
+| Arauto do Eclipse | 10.100 | 13,5% | o halo projeta uma cúpula de calor na frente dele, que segura 74% do golpe; no aparo, a cinza corre até os pés do atacante, explode e deixa ali uma zona acesa |
 | Sombra | 10.400 | 13% (17% com espada e escudo) | o manto vira uma barreira viva de névoa e cristal; no aparo, devolve 10 de energia e a troca de arma sai de graça, com vantagem |
 
-Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os oito trajes, o Trovão, o Chamas e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
+Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os nove trajes, o Trovão, o Chamas e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
 
 Soco, chute e golpe forte formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início): de 12 a 16 por lutador, feitas com 17 a 34 golpes diferentes; a Sombra tem 39, contando as três armas e as que trocam de arma no meio (**T** na lista). A sequência espera 14 quadros depois de cada golpe pelo próximo comando, e trocar de botão no meio muda o final. O golpe forte muda conforme a hora:
 
@@ -239,6 +241,7 @@ Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão pa
 | Trovão | Boxe peek-a-boo | punhos colados no rosto, cabeça passando por baixo de um fio | rolamento de Dempsey, gancho no fígado, uppercut, sobremão |
 | Arauto da Tempestade | Jeet Kune Do | mão forte à frente, passos curtos, pés que nunca se cruzam | soco direto que entra no meio do golpe do outro, chute de parada, palma no peito |
 | Chamas | Kickboxing | guarda alta, saltita e ameaça com a perna da frente | chute baixo, circular na costela, chute na troca de base, clinche com joelhos |
+| Arauto do Eclipse | Choy Li Fut | uma mão alta e a outra na cintura, base larga e tronco que gira como roda | braços compridos em arco, com a corrente na ponta; punho de martelo de cima para baixo, varredura rente ao chão |
 | Sombra (punhos) | Bagua | palmas abertas, cintura em espiral | palma da troca simples, dez mil palmas, arremesso de sombra |
 | Sombra (espada) | Espada e escudo | escudo à frente, espada em cima do ombro | batida de escudo e corte por cima, molinete, borda do escudo |
 | Sombra (machado) | Machado de haste | ponta do cabo à frente, a lâmina em cima do ombro | gancho com a barba, golpe de haste, ponta do cabo, volta inteira |
@@ -266,6 +269,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Trovão Negro | Punhos da Tempestade | a tempestade desce e dois punhos de nuvem e raio repetem os dele |
 | Arauto da Tempestade | Para-Raios Vivo | ergue um punho por vez, torres de bobina sobem do chão e o raio desce nele |
 | Chamas | O Vulcão Desperta | uma pisada racha o piso e ele puxa um vulcão para fora do chão, com o rosto do crânio do ombro dele; quando ele urra, o crânio urra junto, a lava desce até o rival e pedras acesas caem em volta |
+| Arauto do Eclipse | Coroação do Sol Negro | ele ergue a mão, um sol se acende no alto e a sombra o cobre; quando o punho se fecha no peito, pontas de basalto e ouro rompem o piso em volta dele, como uma coroa |
 | Sombra | A Outra Metade | puxa a própria sombra do chão; ela se levanta gigante, imita cada gesto e crava espinhos em volta do rival |
 
 **Finalizações.** Quem vence a partida provoca, e a provocação destrói quem perdeu. Dura uns 6 segundos, com o nome na tela e planos de câmera próprios; um toque pula, e em Opções dá para desligar. As peças que voam são réplicas do corpo e da roupa de quem perdeu.
@@ -289,6 +293,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Trovão Negro | Martelo do Céu | os dois punhos do céu descem; sobra uma estátua de carvão, que também se desfaz |
 | Arauto da Tempestade | Sobrecarga | as torres fecham uma gaiola de raios em volta do rival, até ele queimar como um fusível |
 | Chamas | Coração da Montanha | o piso vira lava embaixo do rival, e o vulcão atira um sol em cima dele; sobra uma coluna de fogo |
+| Arauto do Eclipse | Eclipse Total | o sol negro desce, engole o rival inteiro e, quando o punho se fecha, some com ele dentro; sobra um monte de cinza |
 | Sombra | Boca do Abismo | gavinhas erguem o rival, um buraco com dentes abre embaixo e o engole |
 
 
@@ -312,7 +317,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **As três cenas com o gato:** acontecem sozinhas quando o rival está longe ou no chão, no menu e na vitória. No **colo**, o Espantalho abre os braços, o gato pula, se aninha no braço esquerdo e encara o rival de olho meio fechado e sorriso torto, enquanto a mão direita coça a bochecha dele. No **ombro**, o gato sobe pelo antebraço, levanta a aba da cartola com a cabeça e esfrega o focinho na bochecha do dono. Na **perna**, dá voltas em torno dele, encosta em cada canela e deixa a cauda para trás. Qualquer comando corta a cena e o gato salta para o chão; se foi uma pancada, ele cai arrepiado.
 - **O revólver do Espantalho:** fica no coldre, na cintura. **Soco, soco, forte** saca e dá um tiro; cada **forte** a mais continua (até descarregar o tambor), e um **soco** no fim vira coronhada. Os tiros não gastam o Pavor: com 5 cargas a bala fere quase o dobro. O disparo e a explosão têm sempre a cor da brasa de quem atirou (laranja, no visual de fábrica), seja quem for o rival.
 - **Fogo do Chamas:** a cabeça, o antebraço direito e a mão esquerda pegam fogo de verdade, em movimento o tempo todo. A forma da cabeça de fogo é a da folha: a massa ondula da raiz para a ponta, cada mecha balança e estica por conta própria, das pontas soltam-se lascas finas, e tudo se inclina com a corrida e o golpe e cresce com o Calor. Trocar a cor da energia no guarda-roupa troca o fogo inteiro: labaredas, lava, canhão, barreira, entrada, provocação e finalização.
-- **Fotos de perfil:** as dezoito fecham no rosto, tiradas no próprio jogo com ângulo, altura, zoom e luz de cada lutador, e têm fundo e moldura na cor dele. A cabeça inteira, com crista, chifres e orelhas, é medida e cabe no hexágono: nada passa da moldura. Todas olham para a direita; na luta, a do lado direito espelha, e as duas olham para o centro. Aparecem no início, na tela do rival, na torre e no losango da barra de vida (com dois jogadores, nos dois lados).
+- **Fotos de perfil:** as dezenove fecham no rosto, tiradas no próprio jogo com ângulo, altura, zoom e luz de cada lutador, e têm fundo e moldura na cor dele. A cabeça inteira, com crista, chifres e orelhas, é medida e cabe no hexágono: nada passa da moldura. Todas olham para a direita; na luta, a do lado direito espelha, e as duas olham para o centro. Aparecem no início, na tela do rival, na torre e no losango da barra de vida (com dois jogadores, nos dois lados).
 - **Botões de cada lutador:** chute, habilidade, defesa, soco, agarrar e esquiva são recortes das folhas de kit de cada um (a Sombra tem um kit por arma). Pulo, forte e a troca de arma, que não vieram nas folhas, e o Cerne inteiro usam os botões desenhados do jogo. Don Cronos, Anúbis e o Espantalho, que ainda não têm folha, usam os do Autômato, do Lobisomem e do Cerne.
 - **Barra de energia:** tem a cor do poder do lutador (seiva, lava, ácido, aço, ouro, vapor, corte, pétalas, espírito, raio, fogo, sombra, turquesa, brasa), nos dois lados do placar e em cima do rival.
 - **Enquadramento por lutador:** cada um dos quinze tem câmera própria (altura, lente e distância) no início e na torre, na tela do rival, na luta de costas e na vitória. No início e na torre todos olham para a direita, como nas fotos; na tela do rival, os dois olham para o centro. O Bruto é visto do chão com lente aberta; o Imperial e o Lord, de baixo, com a arma inteira no quadro; o Laminar e a Sombra, com lente fechada; o Séptico e o Lobisomem, com a câmera inclinada. Na tela do rival, os dois aparecem em meio-corpo, cada um numa metade. Os valores ficam em `quadros.js`; a distância é calculada para caber no espaço livre da tela, deitada ou em pé. No guarda-roupa a câmera é neutra, para comparar as peças.
@@ -338,6 +343,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 | Trovão | um raio cai a cada passo; ele abre os braços, a tempestade desce nele e as pedras ficam no ar |
 | Arauto da Tempestade | atravessa arcos de cobre cujas bobinas só acendem depois que ele passa |
 | Chamas | a lava escorre da verga e fecha o portão; ele atravessa a cortina, deixa pegadas acesas e, quando para, um sol de magma nasce às costas dele |
+| Arauto do Eclipse | oito braseiros iluminam o caminho; ele passa, a chama de cada par corre para o peito dele e o braseiro apaga. Parado, abre os braços e devolve o fogo por raios abertos no piso |
 | Sombra | vem flutuando de braços cruzados com três armas em volta; elas se cravam no chão e um trono de lascas se abre atrás dele |
 
 Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chaves `arena-personagem-…`).
@@ -404,7 +410,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/estilos.js` | o nome do estilo e das técnicas de cada lutador, que a interface mostra |
 | `src/personagem/boneco.js` | monta o boneco, veste as peças e aplica a pose |
 | `src/personagem/materiais.js` | cel-shading, contorno a tinta, matérias, pinturas e acabamentos |
-| `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`, `trovao.js`, `chamas.js`, `sombra.js`, `espantalho.js`), os do gato (`gato.js`), as abóboras, corvos e palhas que os dois usam (`roca.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
+| `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`, `trovao.js`, `chamas.js`, `eclipse.js`, `sombra.js`, `espantalho.js`), os do gato (`gato.js`), as abóboras, corvos e palhas que os dois usam (`roca.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
 | `src/personagem/defesas.js` | a defesa de cada lutador: o que aparece ao erguer, segurar um golpe, aparar e quebrar |
 | `src/personagem/auras.js` | auras |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia; mistura os climas quando dois provocam juntos |
@@ -421,7 +427,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/quadros.js` | o enquadramento de cada lutador: palco, tela do rival, luta e vitória |
 | `src/personagem/sons.js` | receitas dos sons: que gravações tocam em cada golpe, matéria, arma, voz e passo, e em que volume |
 | `src/personagem/provocacoes/base.js` | o que as cenas de provocação têm em comum: escultura low-poly com contorno, réplica do corpo com esqueleto e roupa, partículas, céu, roteiro de sons e saída |
-| `src/personagem/provocacoes/*.js` | uma cena por lutador: `floresta`, `rochedo`, `pantano`, `falange`, `lancas`, `expresso`, `cortes`, `higanbana`, `alcateia`, `tempestade`, `vulcao`, `vulto`, `relogio`, `balanca` e `milharal` |
+| `src/personagem/provocacoes/*.js` | uma cena por lutador: `floresta`, `rochedo`, `pantano`, `falange`, `lancas`, `expresso`, `cortes`, `higanbana`, `alcateia`, `tempestade`, `vulcao`, `vulto`, `relogio`, `balanca`, `milharal` e `coroacao` |
 | `src/personagem/musica.js` | a música, toda sintetizada: instrumentos, dezesseis partituras (menu e uma por lutador), camadas que entram quando a luta aperta e o toque de vitória ou derrota |
 | `src/personagem/raios.js` | raios negros de borda azul: descargas, pilar, faíscas e o raio que cai do céu |
 | `src/personagem/labaredas.js` | o fogo que nasce da malha do Chamas: pontas presas que crescem e encolhem, lascas que se soltam das mechas do cabelo, línguas dos braços e das mãos e brasas |
@@ -430,6 +436,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/terno.js`, `tempo.js` | Don Cronos: o charuto que passa da boca para a mão, a aba do chapéu, a gravata e os braços de pistão; a fumaça em fitas, os fragmentos de âmbar, o mostrador e a fita que rebobina |
 | `src/personagem/areia.js`, `balanca.js` | Anúbis: grãos, tufos e cristas de areia, correntes, ataduras, a sentença que desce do céu e a areia do escudo; a Balança de Ma'at, a mesma peça sobre a cabeça dele, na arena, na provocação e na finalização |
 | `src/personagem/estopa.js`, `palha.js` | Espantalho: o revólver que sai do coldre, gira e atira, e as roupas vivas; a palha, as cordas, a foice de brasa, os corvos do Pavor, as balas e a Colheita |
+| `src/personagem/eclipse.js` | os efeitos do Arauto do Eclipse: zonas de brasa, pilar e selo do sol, sol negro, correntes vivas, cinza e Colapso Solar |
 | `src/personagem/gato.js`, `companheiro.js` | o Gato de Brasa: corpo, passos, pulo, cauda e chamas; e o que ele decide fazer na luta, no menu e nas cenas |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato; monta os programas de vídeo dos efeitos enquanto os lutadores entram e guarda um de cada, para nenhum golpe travar o jogo |
 | `src/personagem/main.js` | cena, comandos, rival, partida, torre, treino e câmera |
@@ -466,6 +473,8 @@ Vale para tudo o que for criado neste jogo:
 `personagem-trovao.glb` tem 71 ossos: os 52, doze da capa (três cordas de quatro), três da crina, dois do pano da frente e as tassetas. Os slots são `crina` (laminas), `ombreira` (caveira), `cinturao` (adaga), `placas` (tassetas), `tabardo` (chamas), `capa` (rasgada) e `joelheiras` (cunha). Aço, couro, pele e o azul dos dedos vêm do atributo `_MISTURA`, e os dedos acendem com a passiva.
 
 `personagem-chamas.glb` tem 74 ossos: os 52, oito do fogo da cabeça (`Fogo…`), um para o fogo do braço direito e um para o da mão esquerda, as duas ombreiras, o queixo do crânio (`Queixo`, que abre no rosnado), os panos da frente e de trás, as tassetas, a bola de ferro e as correntes do peito e do quadril. Os slots são `crista` (fogo), `labaredas` (fogo), `ombreiras` (cranio), `cinturao` (bola), `tanga` (rasgada), `placas` (saiote) e `correntes` (ferro). A pintura vem das folhas dele (`_FOLHA` e `_FOLHAK`). Ao carregar, o jogo mede em cada ponto do fogo a distância da raiz e o rumo em que ele sobe, e o material usa isso para as ondas.
+
+`personagem-eclipse.glb` usa os mesmos 52 e mais: a ombreira e o queixo do dragão, o halo, o eclipse do peito, a coroa de fogo (sete línguas), as tassetas, as correntes dos pulsos, a ponta da faixa, as duas fitas e a tanga. Os slots são `coroa` (chamas), `eclipse` (sol), `halo` (ouro), `ombreira` (dragao), `argola` (runas), `bracal` (correntes), `cinto` (solar), `faixa` (carmesim), `tassetas` (basalto) e `joelheira` (losango). Saem de `scripts/corpo-eclipse.mjs`, `montar-eclipse.mjs` e `folha-pintura.py eclipse`.
 
 `personagem-sombra.glb` tem 70 ossos: os 52, doze da capa em três cordas, dois do pano da frente, as tassetas e um para cada arma (`Lanca`, na mão direita, e `Escudo`, no antebraço esquerdo). Os slots são `capuz` (manto), `ombreiras` (aro), `cinturao` (vertice), `placas` (tassetas), `tabardo` (estandarte), `saiote` (rasgado), `joelheiras` (bloco), `espada`, `escudo` e `machado` (sombra). As armas só aparecem na postura delas.
 

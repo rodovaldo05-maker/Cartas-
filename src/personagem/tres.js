@@ -1,12 +1,14 @@
-// O que se mexe sozinho nas três variantes. Behemoth: ombreiras e espinhos do lombo. Doutor da Peste: cartola, gola de penas, a cruz, os frascos do cinto. Arauto: cachecol, faixa e o gerador das costas.
+// O que se mexe sozinho nas três variantes. Behemoth: ombreiras e espinhos do lombo. Doutor da Peste: cartola, gola de penas, a cruz, os frascos do cinto. Arauto: cachecol, faixa e o gerador das costas. Arauto do Eclipse: a coroa de fogo, o halo, o sol do peito, o queixo do dragão, a faixa, as tassetas e as correntes dos pulsos.
 // As molas são as mesmas do Espantalho (`Fio`, em estopa.js); a capa do Doutor é a de boneco.js.
 import * as T from 'three';
 import { Fio } from './estopa.js';
+import { Fogueira } from './labaredas.js';
 
-const RAD = Math.PI / 180, limita = T.MathUtils.clamp, q1 = new T.Quaternion(), q2 = new T.Quaternion(), a = new T.Vector3(), e1 = new T.Euler();
+const CIMA = new T.Vector3(0, 1, 0), suave = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const RAD = Math.PI / 180, limita = T.MathUtils.clamp, q1 = new T.Quaternion(), q2 = new T.Quaternion(), a = new T.Vector3(), e1 = new T.Euler(), m1 = new T.Matrix4(), v = new T.Vector3(), v2 = new T.Vector3();
 
 export class Vivos3 {
-  /** `b`: o boneco, ainda na pose T. `tipo`: 'fossil', 'peste' ou 'tempestade'. */
+  /** `b`: o boneco, ainda na pose T. `tipo`: 'fossil', 'peste', 'tempestade' ou 'eclipse'. */
   constructor(b, tipo) {
     const no = (n) => b.corpo.getObjectByName(n), tem = (...l) => l.map(no).filter(Boolean), solto = (n) => { const o = no(n); return o && { o, aberto: o.quaternion.clone(), eixo: new T.Vector3(1, 0, 0).applyQuaternion(o.getWorldQuaternion(new T.Quaternion()).invert()), escala: o.scale.clone() }; };
     Object.assign(this, { b, tipo, t: Math.random() * 9, frente: new T.Vector3(), fios: [], espinhos: [], ombros: ['Left', 'Right'].map((l) => ({ ...solto(l + 'Ombreira'), braco: b.ossos[l + 'Arm'] })).filter((o) => o.o) });
@@ -22,6 +24,31 @@ export class Vivos3 {
       for (const [l, f] of [['Left', 2.1], ['Right', 1.85]]) fio([1, 2, 3, 4].map((i) => l + 'Cachecol' + i), { f: [f + 0.7, f], z: 0.24, prumo: 0.42, lim: 74, ponta: 0.22, vento: 2.1, evita });
       for (const [l, f] of [['FaixaA', 2.5], ['FaixaB', 2.2]]) fio([1, 2, 3].map((i) => l + i), { f: [f + 0.5, f], z: 0.2, prumo: 0.72, lim: 80, ponta: 0.18, vento: 1.2, cintura: 1 });
     }
+    if (tipo === 'eclipse') this.criaEclipse(b, no, fio);
+  }
+  /** A coroa de fogo arde sempre, como o cabelo do Guerreiro das Chamas: a malha ondula no material (FOGO, em materiais.js), cada fileira tem o seu osso, e das pontas se soltam lascas. */
+  criaEclipse(b, no, fio) {
+    const solto = (n, x) => { const o = no(n), w = o.getWorldQuaternion(new T.Quaternion()).invert(); return { o, aberto: o.quaternion.clone(), x: new T.Vector3(1, 0, 0).applyQuaternion(w), z: new T.Vector3(0, 0, 1).applyQuaternion(w), escala: o.scale.clone(), a: 0, va: 0, b: 0, vb: 0, ...x }; };
+    for (const [n, f] of [['FaixaA', 2.3], ['LeftFita', 1.9], ['RightFita', 2.05]]) fio([1, 2, 3].map((i) => n + i), { f: [f + 0.6, f], z: 0.22, prumo: n === 'FaixaA' ? 0.7 : 0.34, lim: 78, ponta: 0.18, vento: 1.5, cintura: n === 'FaixaA' ? 1 : 0.25 });
+    fio(['Tanga1', 'Tanga2'], { f: [2.9, 2.4], z: 0.24, prumo: 0.5, lim: 46, ponta: 0.14, vento: 0.7 }); for (const l of ['Left', 'Right']) { fio([l + 'Tasset'], { f: [4.2, 4.2], z: 0.3, prumo: 0.12, lim: 54, ponta: 0.2, rumo: [l === 'Left' ? 0.2 : -0.35, -1, 0.35], cintura: 0.8, vento: 0.15 }); fio([l + 'Corrente'], { f: [5.2, 5.2], z: 0.16, prumo: 0.2, lim: 13, ponta: 0.09, rumo: [0, -1, 0], vento: 0.1 }); }
+    const B = b.esqueleto, i = B.bones.findIndex((o) => /Head$/.test(o.name)), inv = B.boneInverses[i], cor = b.cor, pontos = b.modelo.fogo.pontos, pontas = {}; for (const q of pontos) { const k = q.osso + Math.round(q.p.x * 12); if (!pontas[k] || q.p.y > pontas[k].p.y) pontas[k] = q; }
+    const L = Object.values(pontas), R = L.flatMap((q, j) => [0, 1].slice(0, j % 3 ? 1 : 2).map((k) => ({ p: q.p.clone().addScaledVector(CIMA, -0.05), rumo: new T.Vector3(q.p.x * 0.8, 1, -0.3).normalize().multiplyScalar(2.2), c: q.c, t: 0.036 + 0.018 * ((j * 0.618) % 1), d: 0.6 + 0.35 * ((j * 0.38) % 1), fase: j * 0.618 + k * 0.5 }))), Z = pontos.filter((q) => q.h > 0.15 && q.h < 0.6);
+    for (let j = 0; j < 7; j++) { const q = Z[Math.floor(j * 0.618 * Z.length) % Z.length]; R.push({ p: q.p.clone(), rumo: new T.Vector3(q.p.x, 1, -0.3).normalize(), c: q.c, t: 0.0065 + 0.003 * (j % 3) / 2, d: 1.2 + 0.2 * (j % 4), brasa: true }); }
+    this.sol = { halo: solto('Halo'), eclipse: solto('Eclipse'), queixo: solto('Queixo'), raiz: solto('Fogo'), linguas: ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((n, j) => solto('Fogo' + n, { w: 5.2 + (j * 1.7) % 3.1, fase: j * 1.9 })), cabeca: B.bones[i], inv, fogo: new Fogueira(B.bones[i], inv, cor, R, CIMA), antes: new T.Vector3(1e3, 0, 0), vel: new T.Vector3(), giro: 0 };
+  }
+  viveEclipse(b, h, dt, calor) {
+    const S = this.sol, C = b.cor.chama.value, tf = C.x += dt * (1 + 0.4 * calor + 0.35 * Math.min(1, b.ourica || 0)), menu = b.pesoFolha || 0, gira = (o, a, c) => o.o.quaternion.copy(o.aberto).multiply(q1.setFromAxisAngle(o.x, a * RAD)).multiply(q2.setFromAxisAngle(o.z, c * RAD)); C.y = Math.min(1.4, 0.8 * calor + 0.5 * (b.ourica || 0));
+    // o alto do mundo, visto da cabeça, puxado para trás pelo movimento
+    v.setFromMatrixPosition(S.cabeca.matrixWorld); v2.copy(v).sub(S.antes); S.antes.copy(v); if (h > 1e-4 && v2.length() < 0.7) S.vel.lerp(v2.divideScalar(h), Math.min(1, h * 16)); else if (h > 1e-4) S.vel.set(0, 0, 0);
+    v2.copy(S.vel).multiplyScalar(-0.12); if (v2.length() > 1.1) v2.setLength(1.1); v2.y = Math.max(-0.6, v2.y) + 1; v2.normalize().applyQuaternion(q1.setFromRotationMatrix(m1.extractRotation(m1.multiplyMatrices(S.cabeca.matrixWorld, S.inv))).invert()); S.fogo.cima.copy(v2); S.fogo.malha.visible = !!b.pecas.coroa?.chamas?.mostra;
+    const R = S.raiz, lx = limita(Math.atan2(v2.z, Math.max(0.05, v2.y)) / RAD, -42, 42), lz = limita(-Math.atan2(v2.x, Math.max(0.05, Math.hypot(v2.y, v2.z))) / RAD, -36, 36); R.va += ((lx - R.a) * 120 - R.va * 13) * h; R.a += R.va * h; R.vb += ((lz - R.b) * 120 - R.vb * 13) * h; R.b += R.vb * h;
+    for (const l of S.linguas) { const f = tf * l.w + l.fase, y = 1 + 0.26 * calor + 0.2 * Math.min(1, b.ourica || 0) + 0.15 * Math.sin(f * 1.27) + 0.08 * Math.sin(f * 2.3 + 1); gira(l, R.a * 0.62 + Math.sin(f) * 6 + Math.sin(f * 1.7) * 3, R.b * 0.62 + Math.cos(f * 0.8) * 6.5 + Math.sin(f * 2.1) * 2.6); l.o.scale.set(1 + 0.08 * calor, y, 1 + 0.08 * calor); }
+    // o halo respira devagar; cada zona de brasa no chão o faz pulsar mais forte e girar um pouco
+    S.giro += h * ((b.halo || 0) * 5.5); if (!b.halo) S.giro += (Math.round(S.giro / (Math.PI / 4)) * (Math.PI / 4) - S.giro) * Math.min(1, h * 5); const p = 1 + 0.008 * Math.sin(this.t * 1.7) + calor * 0.055 * (0.5 + 0.5 * Math.sin(this.t * (3 + 5 * calor))) + 0.1 * (b.halo || 0); S.halo.o.scale.copy(S.halo.escala).multiplyScalar(p); S.halo.o.quaternion.copy(S.halo.aberto).multiply(q1.setFromAxisAngle(S.halo.x, -R.a * 0.12 * RAD)).multiply(q2.setFromAxisAngle(S.halo.z, S.giro));
+    S.eclipse.o.scale.copy(S.eclipse.escala).multiplyScalar(1 + 0.02 * Math.sin(this.t * 2.2) + calor * 0.05 * Math.sin(this.t * 7) + 0.3 * Math.min(1, b.carga || 0));
+    // o dragão rosna: entreabre na respiração, escancara na preparação do golpe forte e fecha no impacto
+    const g = b.acao, bate = g?.cronometrado; if (bate && g.forte) { const [t0, t1] = g.acerto; b.abreBoca = Math.max(b.abreBoca, 22 * (b.tAcao < t0 ? suave(b.tAcao / t0 * 1.2) : 1 - suave((b.tAcao - t0) / Math.max(0.03, (t1 - t0) * 0.8)))); }
+    const boca = Math.max(b.abreBoca, (2 + 4 * calor) * (0.5 + 0.5 * Math.sin(this.t * 3.1)) * (1 - menu)), Q = S.queixo; Q.a += (boca - Q.a) * Math.min(1, h * 30); b.abreBoca *= Math.exp(-9 * h); Q.o.quaternion.copy(Q.aberto).multiply(q1.setFromAxisAngle(v.copy(Q.x).multiplyScalar(0.65).addScaledVector(Q.z, -0.76).normalize(), -Q.a * RAD));
   }
   zera() { for (const f of this.fios) for (const l of f.l) l.livre = true; }
   vive(dt) {
@@ -33,6 +60,7 @@ export class Vivos3 {
       const C = this.chapeu, c = a.set(0, 1, 0).applyQuaternion(b.sk.W.Head), ax = Math.atan2(c.z, c.y), az = Math.atan2(c.x, c.y), dx = limita((C.ax ?? ax) - ax, -0.2, 0.2), dz = limita((C.az ?? az) - az, -0.2, 0.2), k = Math.min(1, h * 15); C.ax = ax; C.az = az; C.x += (limita(dx * 1.1, -0.06, 0.06) - C.x) * k; C.z += (limita(-dz * 1.1, -0.06, 0.06) - C.z) * k; C.o.quaternion.copy(C.aberto).multiply(q1.setFromEuler(e1.set(C.x, 0, C.z)));
     }
     if (this.gerador) { const G = this.gerador, p = calor > 0.9 ? 0.05 * Math.max(0, Math.sin(this.t * 11)) ** 2 : 0; G.o.scale.copy(G.escala).multiplyScalar(1 + p + 0.012 * Math.sin(this.t * 2.6)); } // com a reserva cheia o núcleo pulsa
+    if (this.sol) this.viveEclipse(b, h, dt, calor);
     this.frente.set(0, 0, 1).applyQuaternion(b.raiz.quaternion); const ar = Math.min(1, (b.corre || 0) + (b.pesoAr || 0) * 0.6 + arrepia), ergue = Math.max(0, b.pano.f || 0); for (const f of this.fios) f.passo(h, this.t, ar, ergue, this.frente);
   }
 }

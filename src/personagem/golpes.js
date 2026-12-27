@@ -189,6 +189,20 @@ export const KITS = {
     // <<<
     H: [g('habilidade', [11, 3, 18], 1250, 7, 0, -8)], A: [6, 2, 22], danoA: 936,
   },
+  eclipse: { // Arauto do Eclipse Solar. `zona`: raio da poça de Brasa Latente que o golpe deixa no pé do rival ao conectar (os que batem no chão deixam mesmo no vazio)
+    S: g('chicote', [8, 4, 12], 350, 4, 5, -2, { empurra: 1.6 }), SS: g('palma', [10, 5, 14], 420, 4, 4, -3, { empurra: 2.2 }), SSS: g('selo', [13, 6, 17], 560, 7, 0, -6, { zona: 0.95, tonteia: 0.55, empurra: 1.4 }), // Golpes Rúnicos de Magma
+    C: g('varredura', [10, 4, 15], 410, 4, 5, -4, { zona: 0.7, varre: true, desequilibra: true, empurra: 1.4 }), CC: g('sola', [11, 5, 17], 430, 5, 3, -5, { empurra: 4.5 }), CCC: g('giro', [14, 6, 22], 600, 7, 0, -8, { derruba: true, empurra: 11 }), // Cerco Solar
+    CS: g('ceifa', [11, 5, 17], 440, 5, 4, -4, { empurra: 1.8 }), CSS: g('aurora', [12, 6, 20], 560, 6, 0, -8, { lanca: 7 }), // Aurora Negra
+    SC: g('joelho', [10, 5, 15], 420, 5, 5, -4, { empurra: 1.4 }), SSC: g('sola', [11, 5, 18], 500, 6, 0, -6, { derruba: true, empurra: 12 }), SCS: g('cotovelo', [11, 5, 18], 500, 6, 0, -6, { tonteia: 0.65 }), // Porta de Basalto, Penumbra
+    // >>> forte
+    F: g('coroa', [15, 6, 20], 760, 9, 0, -9, { carrega: true, zona: 1.45, derruba: true }), SF: g('cruz', [13, 6, 20], 500, 6, 0, -6, { tonteia: 0.7 }), // Coroa de Eclipse, Cruz de Correntes
+    SSF: g('moinho', [22, 6, 24], 700, 7, 0, -9, { zona: 0.95, derruba: true }), CF: g('grilhao', [14, 6, 22], 520, 6, 0, -8, { derruba: true, varre: true }), // Moinho do Eclipse, Grilhão Baixo
+    SCF: g('corrente', [18, 6, 22], 600, 6, 0, -8, { alc: 0.95, parede: true, empurra: 11 }), CSF: g('coroa', [15, 6, 23], 680, 8, 0, -9, { quebra: true, derruba: true, zona: 1.1 }), // Corrente Solar, Peso do Sol
+    DF: g('marcha', [16, 7, 24], 620, 7, 0, -9, { avanca: 9, derruba: true, empurra: 8 }), EF: g('palma', [9, 5, 19], 480, 6, 0, -6, { avanca: 8.6, tonteia: 0.6 }), // Marcha do Sol Negro, Resposta de Cinza
+    PC: g('voadora', [8, 9, 16], 420, 5, 6, -3), PF: g('poente', [15, 6, 28], 680, 8, 0, -11, { derruba: true, zona: 1.2 }), PCF: g('poente', [13, 6, 28], 580, 8, 0, -11, { derruba: true, zona: 1 }), // Poente
+    // <<<
+    H: [g('habilidade', [14, 16, 20], 680, 8, 0, -8, { armadura: 6, hiper: true })], A: [13, 8, 24], danoA: 870,
+  },
   chamas: { // Guerreiro das Chamas. `jorra`: labaredas que o golpe solta (fogo.js). `geiser`: a coluna de lava que sobe do chão na frente dele
     // socos e chutes leves empurram pouco e deixam o rival de pé: qualquer um emenda no outro. Só o fim da sequência derruba, ergue ou joga longe
     S: g('gancho', [6, 4, 11], 340, 4, 5, -2, { empurra: 2 }), SS: g('cruzado', [7, 5, 13], 400, 4, 5, -3, { empurra: 2.2 }), SSS: g('impacto', [11, 6, 16], 580, 7, 0, -6, { alc: 0.3, derruba: true, empurra: 13, jorra: 'estouro' }), // Punhos de Lava
@@ -291,6 +305,7 @@ export const SEQUENCIAS = {
   peste: [['SSS', 'Primeira Consulta'], ['CSS', 'Autópsia'], ['SSC', 'Boas Maneiras'], ['H', 'Destilação Rubra'], ['SF', 'Tampa do Caixão'], ['SSF', 'Três Bisturis'], ['CF', 'Sangria'], ['CSF', 'Incisão em Cruz'], ['F', 'Seca-Veias'], ['DF', 'Flecha'], ['EF', 'Resposta do Médico'], ['PF', 'Queda do Corvo']],
   arauto: [['SSS', 'Três na Linha'], ['CCC', 'Caminho mais Curto'], ['CSS', 'Fio Terra'], ['SSC', 'Coice de Bobina'], ['SCS', 'Curto na Nuca'], ['H', 'Curto-Circuito'], ['SF', 'Estalo Reverso'], ['SSF', 'Bobina Partida'], ['CF', 'Martelo da Bobina'], ['SCF', 'Arco Voltaico'], ['CSF', 'Corrente Alternada'], ['F', 'Uma Polegada'], ['DF', 'Passo de Relâmpago'], ['EF', 'Interceptação'], ['PF', 'Para-Raios']],
   trovao: [['SSS', 'Três Trovões'], ['SSC', 'Encontrão da Caveira'], ['CSS', 'Quebra-Postura'], ['H', 'Punho do Trovão Negro'], ['SF', 'Punho Reverso'], ['SSF', 'Tempestade de Punhos'], ['CF', 'Sobremão'], ['SCF', 'Martelada Dupla'], ['CSF', 'Chifrada'], ['F', 'Martelo da Tempestade'], ['DF', 'Punho Cadente'], ['EF', 'Troco Relâmpago'], ['PF', 'Queda do Raio']],
+  eclipse: [['SSS', 'Golpes Rúnicos de Magma'], ['CCC', 'Cerco Solar'], ['CSS', 'Aurora Negra'], ['SSC', 'Porta de Basalto'], ['SCS', 'Penumbra'], ['H', 'Colapso Solar'], ['SF', 'Cruz de Correntes'], ['SSF', 'Moinho do Eclipse'], ['CF', 'Grilhão Baixo'], ['SCF', 'Corrente Solar'], ['CSF', 'Peso do Sol'], ['F', 'Coroa de Eclipse'], ['DF', 'Marcha do Sol Negro'], ['EF', 'Resposta de Cinza'], ['PF', 'Poente']],
   chamas: [['SSS', 'Punhos de Lava'], ['C', 'Erupção de Pata'], ['CCC', 'Roda de Fogo'], ['SSCC', 'Anel de Brasa'], ['CSS', 'Boca do Vulcão'], ['CSCS', 'Clinche de Magma'], ['SSCSS', 'Dança do Vulcão'], ['H', 'Catástrofe Solar'], ['SF', 'Cotovelo em Brasa'], ['SSF', 'Metralha de Magma'], ['CF', 'Mordida do Crânio'], ['CSF', 'Rosnado de Lava'], ['F', 'Marreta do Vulcão'], ['DF', 'Meteoro Rasante'], ['EF', 'Volta da Fênix'], ['PF', 'Queda do Sol']],
   sombra: [['SSS', 'Três Véus'], ['SSC', 'Garra que Sobe'], ['CSS', 'Maré Escura'], ['CC', 'Meia-Lua do Véu'], ['H', 'Arsenal do Abismo'], ['SF', 'Estalo do Véu'], ['SSF', 'Enxame de Punhos'], ['CSF', 'Véu Partido'], ['F', 'Lança do Véu'], ['DF', 'Cometa Negro'], ['EF', 'Emboscada'], ['PF', 'Queda do Véu'], ['STSTS', 'Três Formas'], ['CTSTF', 'Véu, Aço e Ruína']],
   sombra_espada: [['SSS', 'Muralha Negra'], ['SSC', 'Corte Ascendente'], ['CSS', 'Marcha do Eclipse'], ['CC', 'Batida de Aro'], ['SCSS', 'Roda da Coroa'], ['SF', 'Aro do Véu'], ['SSF', 'Três Cortes do Eclipse'], ['CF', 'Lâmina do Eclipse'], ['CSF', 'Portão Fechado'], ['F', 'Giro da Coroa Negra'], ['DF', 'Investida do Véu'], ['EF', 'Troco Escuro'], ['PF', 'Lâmina Cravada']],

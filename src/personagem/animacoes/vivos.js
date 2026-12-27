@@ -122,3 +122,8 @@ export const luta = (c, t, k) => {
   const f = t * 0.58, b = vaivem(f, 1.4), a = cos(f), m = sen(t * 0.94), n = sen(t * 0.94 + 0.31), j = finta(t, 4.8, 0.62, 1.6, 0.34);
   soma(c, k, { qx: 0.075 * b, qz: 0.03 * a + 0.05 * j, qt: -3 * b, tt: -2 * b, tg: 5 * a, qy: 0.016 * Math.abs(a) - 0.075 * j, ti: 2 * m + 5 * j, hi: -2 * m - 4 * j, Ep: 9 * Math.max(0, -b), Dp: 9 * Math.max(0, b), Lel: 6 * m - 9 * j, Rel: 6 * n - 9 * j, Laz: 5 * n, Raz: 5 * m, Lr: 0.06 * n + 0.1 * j, Rr: 0.06 * m + 0.1 * j, Ls: 3 * m, Rs: 3 * n, Ld: 6 * n, Rd: 6 * m });
 };
+/** Choy Li Fut: base larga plantada, o peso rola devagar de um pé para o outro e as duas mãos giram uma em volta da outra, como uma roda pesada que não para. Finta: a mão da frente abre a porta e o quadril ameaça descer. */
+export const roda = (c, t, k) => {
+  const f = t * 0.34, b = vaivem(f, 1.6), a = cos(f), r = 0.5 + 0.5 * sen(t * 0.27), j = finta(t, 6.3, 0.9, 2.7, 0.36);
+  soma(c, k, { qx: 0.03 * b, qz: 0.02 * a + 0.03 * j, qy: 0.01 * Math.abs(a) - 0.008 - 0.03 * j, qg: 3 * b, tg: -2 * b - 6 * j, ti: -1.8 * r + 2 * j, hi: 0.9 * r, hg: -1 * b, Lel: 6 * sen(f * 2) + 5 * j, Laz: 5 * cos(f * 2) + 13 * j, Lr: 0.03 * sen(f * 2 + 0.2) + 0.06 * j, Rel: 4 * sen(f * 2 - 0.22), Raz: 4 * cos(f * 2 - 0.22), Rr: 0.025 * sen(f * 2), Ls: 2.4 * r + 2 * j, Rs: 2.4 * r, Ld: 5 * cos(f * 2 + 0.1) });
+};

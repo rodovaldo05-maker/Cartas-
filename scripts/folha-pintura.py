@@ -23,7 +23,10 @@ ACENDE = dado.get('acende') # partes em que a cor da energia, saturada e clara, 
 def materia(c, p):
     c = np.clip(c, 0, 1); l = lin(c); h = np.zeros(c.shape[:2], np.float32)
     if ACENDE and p.rstrip('ED') in ACENDE['partes']:
-        e = np.array(dado['energia'], np.float32) / 255; e /= np.linalg.norm(e); k = c @ e / np.maximum(np.linalg.norm(c, axis=-1), .02); h = suave(k, *ACENDE['cor']) * suave(c.max(-1), *ACENDE['luz']); a, b = ACENDE.get('calor', [.45, .5]); h = h * (a + b * suave(c.max(-1), .5, 1))
+        A = {**ACENDE, **ACENDE.get('de', {}).get(p.rstrip('ED'), {})}; e = np.array(dado['energia'], np.float32) / 255; e /= np.linalg.norm(e); k = c @ e / np.maximum(np.linalg.norm(c, axis=-1), .02); h = suave(k, *A['cor']) * suave(c.max(-1), *A['luz']); a, b = A.get('calor', [.45, .5])
+        if 'satura' in A: h = h * suave((c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), .02), *A['satura']) # o ouro tem o mesmo matiz da brasa, mas é menos saturado
+        h = h * (a + b * suave(c.max(-1) if 'satura' not in A else c[..., 1], *A.get('sobe', [.5, 1])))
+        if p.rstrip('ED') in A.get('claro', []): h = np.maximum(h, suave(c.min(-1), .55, .8)) # runas: o miolo é branco
     resto = np.maximum(l - brasa(h) * (h > .05)[..., None], 0); x = np.maximum(resto @ INV.T, 0) + 1e-6; 
     if QUENTE: q = suave(c[..., 0] / np.maximum(c[..., 2], .04), *QUENTE)[..., None]; x[..., 1:2] *= q; x[..., 0:1] += 1e-6 # só o que é mesmo alaranjado conta como cobre
     x /= x.sum(-1, keepdims=True); k = suave(resto @ PESO, .004, .03)[..., None]; neutro = np.array(dado.get('neutro', [1, 0, 0]), np.float32)

@@ -80,9 +80,9 @@ const ESTOPA = {
   luz: MAGMA.luz.replace('vec3(.52,.55,.62)', 'vec3(.8,.82,.88)'),
 };
 /** Os outros corpos de três matérias tiradas da folha: basalto, osso e fibra (Behemoth); pano, osso e couro (Doutor da Peste); aço, cobre e índigo (Arauto). A cor principal, `uRosto` e `uJunta`, nessa ordem. `fenda`: em que matéria as fendas acendem com a passiva. */
-const TRES = { estopa: ESTOPA, fossil: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '(1.-smoothstep(.1,.4,fo.b))*(1.-.8*smoothstep(.52,.66,fo.a))'), luz: ESTOPA.luz.replace('(.34+.16*topo)', '(.05+.04*topo)').replace('vec3(.8,.82,.88)', 'vec3(.92,.93,.98)') }, peste: { ...ESTOPA, luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.92,1.)') }, tempestade: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '0.'), base: ESTOPA.base.replace('max(vMix.x,fo.r*cobre)', 'vMix.x').replace('float tm=', 'float vio=clamp(4.*mad*eJunta,0.,1.);vio*=vio;if(vMix.w>.55)calor*=mix(.1,1.,smoothstep(vMix.w*10.-6.35,vMix.w*10.-6.05,uPressao*3.));float tm=').replace('uJunta*eJunta)*tm', 'uJunta*eJunta)*(1.-vio)*tm+vec3(uJunta.r*3.2+.1,uJunta.g*.5,uJunta.b*2.2)*vio*tm') /* `vMix.w` de 0,6 a 0,8: segmento da manopla, que acende com a 1ª, a 2ª ou a 3ª carga (uPressao = cargas ÷ 3) */, luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.93,1.02)') } };
+const TRES = { estopa: ESTOPA, fossil: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '(1.-smoothstep(.1,.4,fo.b))*(1.-.8*smoothstep(.52,.66,fo.a))'), luz: ESTOPA.luz.replace('(.34+.16*topo)', '(.05+.04*topo)').replace('vec3(.8,.82,.88)', 'vec3(.92,.93,.98)') }, peste: { ...ESTOPA, luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.92,1.)') }, tempestade: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '0.'), base: ESTOPA.base.replace('max(vMix.x,fo.r*cobre)', 'vMix.x').replace('float tm=', 'float vio=clamp(4.*mad*eJunta,0.,1.);vio*=vio;if(vMix.w>.55)calor*=mix(.1,1.,smoothstep(vMix.w*10.-6.35,vMix.w*10.-6.05,uPressao*3.));float tm=').replace('uJunta*eJunta)*tm', 'uJunta*eJunta)*(1.-vio)*tm+vec3(uJunta.r*3.2+.1,uJunta.g*.5,uJunta.b*2.2)*vio*tm') /* `vMix.w` de 0,6 a 0,8: segmento da manopla, que acende com a 1ª, a 2ª ou a 3ª carga (uPressao = cargas ÷ 3) */, luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.93,1.02)') }, eclipse: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '(1.-smoothstep(.1,.4,fo.b))'), luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.9,.96)') } };
 /** Corpos pintados da folha com luz própria por cima (a mistura do vértice é [calor, matéria, tom, brasa]). */
-export const PINTADA = /^(magma|estopa|fossil|peste|tempestade)$/;
+export const PINTADA = /^(magma|estopa|fossil|peste|tempestade|eclipse)$/;
 /** Mapa da pátina (Autômato de Vapor): manchas pintadas, com a borda esfarrapada. Vermelho = azinhavre, verde = cobre, azul = pinceladas claras e escuras. Repete sem emenda.
  *  Cada canal guarda a posição do ponto na fila: a mistura do vértice vira a área coberta. */
 let retalhos;
@@ -258,6 +258,7 @@ const LUZ = {
   fossil: { baixo: '.7,.69,.74', cima: '1.5,1.48,1.42', borda: '.16*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   peste: { baixo: '.74,.73,.8', cima: '1.44,1.42,1.38', borda: '.14*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   tempestade: { baixo: '.66,.68,.76', cima: '1.4,1.5,1.62', borda: '.2*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
+  eclipse: { baixo: '.68,.66,.72', cima: '1.5,1.46,1.42', borda: '.2*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   aco: { baixo: '.5,.495,.54', cima: '1.62,1.59,1.53', borda: '.26*topo*(1.-.7*vMix.y)' },
   latao: { baixo: '.31,.335,.4', cima: '1.5,1.45,1.36', borda: '.42*topo*(1.-.6*vMix.y)' },
   lamina: { baixo: '.31,.335,.4', cima: '1.46,1.46,1.44', borda: '.3*topo*(1.-.7*vMix.y)' },
@@ -266,7 +267,7 @@ const LUZ = {
   pelo: { baixo: '.5,.44,.55', cima: '1.46,1.42,1.5', borda: '.26*topo*(1.-.55*vMix.y)*(1.-smoothstep(.4,.6,vMix.x))' },
 };
 /** Mistura fixa das peças soltas feitas da matéria do corpo. */
-const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,0.,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.' };
+const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,0.,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.', eclipse: '0.,0.,.5,0.' };
 /** Material de um lutador. `c.corpo`: matéria do corpo dele. `materia`: numa peça solta, do que ela é feita ('corpo' = igual ao corpo). */
 export function tinta(m, zona, c, materia = null) {
   const a = m.material, solta = !!materia, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map || solta && !/folha|pano|membrana|papel/.test(materia) ? T.FrontSide : T.DoubleSide });

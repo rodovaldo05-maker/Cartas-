@@ -3,15 +3,15 @@ import { V, X, Y, Z, PI, dir, mais, arco, lados, eixos, sorte, torno, haste, con
 
 const TRONCO = /^(Spine|Hips|Neck)/, A = V(0, 0, -1), CABECA = /^Head$/, OURO = '#b08a4c', FERRO = '#4b484b', OBSIDIANA = '#26232c', COURO = '#4a3328', PERNA = /UpLeg|Hips/, QUADRIL = /^(Spine|Hips)|UpLeg/;
 const TONS = { segunda: '@rosto:.62', corpo: '@pele:.6', junta: '@junta:.7' }; // a pintura da folha deixa o corpo mais escuro que a cor pura: as peças acompanham
-const rebite = (g, p, n, r = 0.014, zona = 'segunda') => g[zona](torno(p, n, [[0, 0], [r, 0], [r * 0.7, r * 0.7], [0, r * 0.85]], 6));
+export const rebite = (g, p, n, r = 0.014, zona = 'segunda') => g[zona](torno(p, n, [[0, 0], [r, 0], [r * 0.7, r * 0.7], [0, r * 0.85]], 6));
 /** Língua de fogo em pé: `L` de altura, `l` de meia largura. */
-const LINGUA = (L, l) => [[-0.5 * l, 0], [0.5 * l, 0], [l, 0.26 * L], [0.62 * l, 0.56 * L], [0.16 * l, L], [-0.16 * l, 0.68 * L], [-0.5 * l, 0.78 * L], [-0.94 * l, 0.36 * L]];
-const labareda = (o, u, v, L, l, esp = 0.02) => chapa(o, u, v, LINGUA(L, l), esp, 0.004);
+export const LINGUA = (L, l) => [[-0.5 * l, 0], [0.5 * l, 0], [l, 0.26 * L], [0.62 * l, 0.56 * L], [0.16 * l, L], [-0.16 * l, 0.68 * L], [-0.5 * l, 0.78 * L], [-0.94 * l, 0.36 * L]];
+export const labareda = (o, u, v, L, l, esp = 0.02) => chapa(o, u, v, LINGUA(L, l), esp, 0.004);
 /** Fogo preso a um osso, que balança e cresce com o Calor. */
 const brasa = (k, osso, em, L, l, f = 0, n = 3, z = 0) => { const g = k.em(osso, { em, anima: (q, t, b) => { const p = b.pressao || 0; q.scale.set(1 + 0.08 * Math.sin(t * 9 + f), 1 + 0.16 * Math.sin(t * 11.3 + f * 2) + p * 0.35, 1 + 0.08 * Math.cos(t * 8.1 + f)); q.rotation.set(0, Math.sin(t * 2.3 + f) * 0.3, z); } }); for (let i = 0; i < n; i++) { const a = i / n * PI + f, u = V(Math.cos(a), 0, Math.sin(a)); g.energia(labareda(mais(V(), u, (i % 2 ? 1 : -1) * l * 0.16), u, Y, L * (1 - 0.16 * i), l)); } return g; };
 /** Ombro. `P(x, b, e)`: `x` metros pelo braço, `b` em volta dele (0 em cima, + à frente), `e` para fora. */
-const ombro = (k, l, s) => { const o = k.r[l + 'Arm'], S = new RegExp(`Spine2|${l}(Arm|Shoulder)`); return { o, S, P: (x, b, e = 0) => { const c = V(o.x + s * x, o.y, o.z), q = V(0, Math.cos(b), Math.sin(b)); return mais(c, q, Math.max(0.06, k.sobre(c, q, S, 0.45).p.sub(c).dot(q)) + e); }, N: (b, x = 0.35) => dir(s * x, Math.cos(b), Math.sin(b)) }; };
-const lamina = (O, s, x0, x1, abre, e0, e1, esp = 0.024, n = 6) => { const B = arco(n + 1, -abre, abre, (b) => b * s), F = (u, t) => { const i = Math.min(n, Math.round(u * n)); return O.P(x0 + (x1 - x0) * t, B[i], (e0 + (e1 - e0) * t) - (i === 0 || i === n ? 0.012 : 0)); }; return { g: casco(F, n, 2, esp), beira: B.map((b) => O.P(x1, b, e1 + 0.004)) }; };
+export const ombro = (k, l, s) => { const o = k.r[l + 'Arm'], S = new RegExp(`Spine2|${l}(Arm|Shoulder)`); return { o, S, P: (x, b, e = 0) => { const c = V(o.x + s * x, o.y, o.z), q = V(0, Math.cos(b), Math.sin(b)); return mais(c, q, Math.max(0.06, k.sobre(c, q, S, 0.45).p.sub(c).dot(q)) + e); }, N: (b, x = 0.35) => dir(s * x, Math.cos(b), Math.sin(b)) }; };
+export const lamina = (O, s, x0, x1, abre, e0, e1, esp = 0.024, n = 6) => { const B = arco(n + 1, -abre, abre, (b) => b * s), F = (u, t) => { const i = Math.min(n, Math.round(u * n)); return O.P(x0 + (x1 - x0) * t, B[i], (e0 + (e1 - e0) * t) - (i === 0 || i === n ? 0.012 : 0)); }; return { g: casco(F, n, 2, esp), beira: B.map((b) => O.P(x1, b, e1 + 0.004)) }; };
 /** Capa de rocha que cobre o topo do braço, onde ficava a ombreira. */
 const capa = (k, l, zona = 'corpo') => { const x = k.r[l + 'Arm'].x, L = new RegExp(`^${l}(Arm|Shoulder)$`); k.casca(zona, (p, n, o) => L.test(o) && Math.abs(p.x - k.cx) < Math.abs(x - k.cx) + 0.19 && p.y > 1.93, 0.013); };
 const GIRA = 1.05;
@@ -21,7 +21,7 @@ const tempora = (k, s, y = -0.1, z = 0.02) => { const c = k.m.cab; return k.sobr
 const racha = (g, o, u, v, n, pts, larg = 0.009) => { for (let i = 0; i + 1 < pts.length; i++) { const a = mais(mais(mais(o, u, pts[i][0]), v, pts[i][1]), n, 0.002), b = mais(mais(mais(o, u, pts[i + 1][0]), v, pts[i + 1][1]), n, 0.002); g.energia(haste(a, b, larg, larg * 0.7, 4)); } };
 
 /** Frente (ou costas) do quadril por fora de tudo que há entre o cinto e o meio da coxa, na altura `y`. */
-const beira = (k, x, y, f, folga) => V(k.cx + x, y, f * (folga + Math.max(...[1.47, 1.42, 1.37, 1.31, 1.25].map((h) => f * k.sobre(V(k.cx + x, h, 0), V(0, 0, f), PERNA).p.z))));
+export const beira = (k, x, y, f, folga) => V(k.cx + x, y, f * (folga + Math.max(...[1.47, 1.42, 1.37, 1.31, 1.25].map((h) => f * k.sobre(V(k.cx + x, h, 0), V(0, 0, f), PERNA).p.z))));
 
 export default {
   topo: [

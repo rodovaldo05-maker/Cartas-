@@ -112,7 +112,7 @@ export function criarPalha({ cena, camera, nasce, veu, luz, reserva, chapado, es
 
     // ---------- golpes, esquiva e agarrão ----------
     /** Detonação de Faísca: a brasa que ele escondia na palma estoura. */
-    estouraFaisca(p, dir, cima) { const f = cima ? CIMA : dir; fogo.explode(p, 0.72, f, { cinza: 2 }); palhinha(p, 14, { f: 5.4, dir: f, firme: 0.45 }); anel(p, tinta('#ffb52e'), 0.15, 1.15, 0.26); },
+    estouraFaisca(p, dir, cima, k = 1) { const f = cima ? CIMA : dir; fogo.explode(p, 0.72 * k, f, { cinza: 2 }); if (k === 1) { palhinha(p, 14, { f: 5.4, dir: f, firme: 0.45 }); anel(p, tinta('#ffb52e'), 0.15, 1.15, 0.26); } },
     ventania(p, dir) { const o = V(p.x, 0.12, p.z), tras = dir.clone().negate(); palhinha(o, 3, { f: 2.4, dir: tras, firme: 0.35, raio: 0.3 }); palhinha(V(p.x, 0.8, p.z), 1, { f: 1.4, raio: 0.35 }); fogo.cinzas(o, 2, { f: 1.2, raio: 0.3 }); if (Math.random() < 0.5) fogo.brasas(o, 1, { f: 1, raio: 0.3, d: 0.7 }); },
     /** Alguém corta os fios: o corpo inteiro vira palha no mesmo lugar e cai. */
     desfazPalha(b) { for (const n of OSSOS) { const o = osso(b, n); palhinha(o, n === 'Spine2' || n === 'Hips' ? 7 : 3, { f: 1.2, g: 7, raio: 0.12, d: 0.7 }); if (Math.random() < 0.6) fogo.cinzas(o, 2, { f: 0.9, raio: 0.12 }); } penas(osso(b, 'Spine2'), 5, { f: 1.6 }); fogo.brasas(osso(b, 'Spine2'), 8, { f: 1.4 }); },

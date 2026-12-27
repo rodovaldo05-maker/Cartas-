@@ -22,7 +22,7 @@ export function linguas(n) {
   m.pinta = (i, barriga, alto) => { m.setColorAt(i, barriga); alto.toArray(ponta.array, i * 3); m.instanceColor.needsUpdate = ponta.needsUpdate = true; }; return m;
 }
 /** Elo de corrente: aro oval de oito gomos, deitado ao longo de y. */
-const ELO = (() => { const g = new T.TorusGeometry(0.5, 0.16, 4, 8); g.scale(0.72, 1.15, 1); const q = g.toNonIndexed(), P = q.attributes.position, C = []; for (let i = 0; i < P.count; i += 3) { const t = 0.7 + 0.5 * Math.abs(Math.sin(i * 0.9)); for (let k = 0; k < 3; k++) C.push(t, t, t); } q.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return q; })();
+export const ELO = (() => { const g = new T.TorusGeometry(0.5, 0.16, 4, 8); g.scale(0.72, 1.15, 1); const q = g.toNonIndexed(), P = q.attributes.position, C = []; for (let i = 0; i < P.count; i += 3) { const t = 0.7 + 0.5 * Math.abs(Math.sin(i * 0.9)); for (let k = 0; k < 3; k++) C.push(t, t, t); } q.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return q; })();
 
 export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca, pedras, vapor, clarao, anel, racha, cratera, fantasma, escurece }) {
   const p = V(), q = V(), d = V(), u = V(), w = V(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), M = new T.Matrix4(), E = V(), cor = new T.Color(), osso = (b, n) => { const v = V(); b.osso(n, v); return v; };
@@ -98,7 +98,7 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
   const fogo = {
     /** Daqui em diante o fogo é deste lutador. `tinta`: uma cor da folha na paleta dele. */
     tinge(l) { const era = A; A = paleta(donoDoFogo(l)?.b.visual.energia); return era; }, retinge: (era) => { A = era; }, // quem tinge no meio da vez de outro devolve a cor que estava
-    tinta: (hex) => A.q(hex), nasceNaCor: nasce, // `nasceNaCor`: o que nasce por aqui fica até o fim com a cor de quem o soltou
+    tinta: (hex) => A.q(hex), tomDoFogo: () => A.tom, nasceNaCor: nasce, // `nasceNaCor`: o que nasce por aqui fica até o fim com a cor de quem o soltou
     chama, brasas, cinzas, fumaca, lava, geiser, explode, calor, correntes, colunaDeFogo, riscoDeFogo: risco, passoFogo: passo,
     /** Apaga todas as labaredas de uma vez (troca de tela). */
     /** Uma peça de cada tipo que só este arquivo usa, para `prepara` (efeitos.js). */

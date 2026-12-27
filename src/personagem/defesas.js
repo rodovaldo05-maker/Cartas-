@@ -7,6 +7,7 @@ import { linguas } from './fogo.js';
 import { paleta } from './brasa.js';
 import { cel, contorno, estado } from './balanca.js';
 import { peca, junta } from './provocacoes/base.js';
+import { solNegro } from './eclipse.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt), limita = (x) => Math.min(1, Math.max(0, x)), suave = (x) => { x = limita(x); return x * x * (3 - 2 * x); };
 const TINTA = '#0c0e18', BRANCO = new T.Color('#ffffff');
@@ -172,13 +173,33 @@ export function criarDefesas(fx, COR) {
     };
   }
 
+  /** Orbe do Eclipse: um sol negro pequeno na frente das palmas e, em volta dele, uma cúpula de calor que o halo projeta. A borda queima; o meio deixa ver o lutador. */
+  function orbe(b) {
+    const u = { uK: { value: 0 }, uT: { value: 0 }, uP: { value: 0 }, uTom: { value: null } }, g = new T.Group(), casca = new T.Mesh(new T.IcosahedronGeometry(1, 5), new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: T.FrontSide, vertexShader: 'varying vec3 vP,vN,vV;void main(){vP=position;vec4 m=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
+      fragmentShader: `uniform float uK,uT,uP;uniform mat3 uTom;varying vec3 vP,vN,vV;
+void main(){float corte=vP.z-(.92-1.02*uK);if(corte<0.)discard;float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.4),a=atan(vP.y,vP.x),r=length(vP.xy),raio=smoothstep(.62,.8,abs(sin(a*4.+uT*.35)))*smoothstep(.3,.95,r),onda=.5+.5*sin(r*17.-uT*5.),o=.05+.62*f+.2*raio+.07*onda+uP*(.3*onda+.1);
+if(corte<.035)o=.95;o=floor(o*7.+.5)/7.;vec3 c=mix(vec3(.72,.07,.006),vec3(1.,.33,.03),smoothstep(.05,.5,o));c=mix(c,vec3(1.,.82,.42),smoothstep(.55,.95,o));gl_FragColor=vec4(max(vec3(0.),uTom*c),clamp(o,0.,.92));
+#include <colorspace_fragment>
+}` })); casca.scale.set(0.86, 1.04, 0.62); casca.renderOrder = 5; casca.userData.proprio = true; const nucleo = new T.Group(); let S = null, cor = '', k = 0, pulso = 0, on = false, solta = 0; g.add(casca, nucleo); g.position.set(0, 1.28, 0.34); g.visible = false; b.raiz.add(g); const onde = () => g.localToWorld(p.set(0, 0.06, 0.66)).clone();
+    return {
+      passo(liga, dt) {
+        const e = fx.tinta('#ff7a1e'); if (e !== cor) { cor = e; if (S) nucleo.remove(S.g); S = solNegro(fx.tinta, { n: 14 }); nucleo.add(S.g); u.uTom.value = fx.tomDoFogo(); } if (liga && !on && dt) { fx.brasas(onde(), 8, { f: 2.6, raio: 0.4 }); b.carga = 0.9; } on = liga;
+        k = liga ? Math.min(1, k + dt / 0.12) : Math.max(0, k - dt / 0.12); pulso *= Math.exp(-6 * dt); g.visible = k > 0.02; if (!g.visible) return; u.uK.value = suave(k); u.uT.value += dt; u.uP.value = pulso; b.osso('LeftHand', p); b.osso('RightHand', q); p.lerp(q, 0.5).addScaledVector(frente(b), 0.2); g.worldToLocal(p); nucleo.position.lerp(p, 0.6); S.poe(0.13 * suave(k) * (1 + 0.5 * pulso), dt, { coroa: 0.9 + 0.8 * pulso, luz: 0.7 });
+        if (dt && on && (solta -= dt) <= 0) { solta = 0.12; const a = Math.random() * 6.283; fx.brasas(g.localToWorld(q.set(Math.cos(a) * 0.84, Math.sin(a) * 1, 0.05)).clone(), 1, { f: 0.5, d: 0.7, t: 0.045 }); }
+      },
+      bate(P, dir, d, forte) { pulso = forte ? 1 : 0.7; const c = onde(), f = fora(dir); fx.poDeCinza(c, forte ? 10 : 6, { f: 3.4, dir: f, d: 0.5 }); fx.brasas(c, forte ? 12 : 7, { f: 4.4, dir: f, d: 0.5 }); fx.chama(c, forte ? 6 : 4, { f: 3, dir: f, t: 0.15, d: 0.3 }); },
+      apara(P, dir) { pulso = 1.6; const c = onde(), f = fora(dir); fx.clarao(c, fx.tinta('#ffc53a'), 1.4); fx.chama(c, 12, { f: 5, dir: f, abre: 0.7, t: 0.22, d: 0.4 }); fx.poDeCinza(c, 12, { f: 5, dir: f }); },
+      quebra(P, dir) { k = 0; const c = onde(); fx.explode(c, 0.8, dir); fx.poDeCinza(c, 24, { f: 5, dir, raio: 0.6, d: 0.9 }); fx.anel(c, fx.tinta('#ff6a14'), 0.4, 1.8, 0.4); },
+    };
+  }
+
   const fora = (dir) => V(-dir.x, 0.25, -dir.z).normalize();
   /** Aviso de guarda armada: um brilho curto no lugar onde ele vai receber o golpe. Dura o tempo do aparo. */
   const arma = (faz) => { let on = false; return (liga, dt) => { if (liga && !on && dt) faz(); on = liga; }; };
   const frente = (b) => V(Math.sin(b.raiz.rotation.y), 0, Math.cos(b.raiz.rotation.y));
 
   const TIPOS = {
-    cordas,
+    cordas, orbe,
     raizes, membrana, veu, fogo,
     /** Bruto: os antebraços de pedra fechados na frente do rosto. */
     pedra: (b) => ({

@@ -26,6 +26,7 @@ const FOTOS = {
   anubis: { s: -0.15, e: 0.95, luz: '#7ff2e4', mais: 0.3, folga: 0.94 },
   espantalho: { s: -1.15, e: 1.1, luz: '#ff9a3a', mais: 0, folga: 0.95 },
   trovao: { s: -0.25, e: 0.95, luz: '#8ab8ff', folga: 0.9 },
+  eclipse: { s: -0.45, e: 0.95, luz: '#ffb050', chama: 0.1, folga: 0.87 },
   chamas: { s: -0.1, e: 0.95, luz: '#ff9a4a', chama: 0.1, lado: 0.055, folga: 0.87 },
   sombra: { s: 0.05, e: 0.95, luz: '#c89aff', folga: 0.8 },
 };

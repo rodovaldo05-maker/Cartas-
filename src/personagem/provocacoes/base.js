@@ -111,7 +111,7 @@ export function criarCena({ cena, vivos, fx, ceu }) {
   /** Roda `faz(P)` e segue o gesto do lutador até ele acabar ou ser cortado. */
   return function provoca(lut, A, faz) {
     const b = lut.b, raiz = new T.Group(), base = new T.Group(), dir = V(Math.sin(lut.dir), 0, Math.cos(lut.dir)), p0 = (A.casa || lut.p).clone().setY(0), lume = b.visual.energia, u = estado(lume); base.position.copy(p0); base.rotation.y = lut.dir; raiz.add(base); base.updateMatrixWorld(true);
-    const limpa = [], P = { T, fx, lut, b, A, raiz, base, /** Uma cor da folha na paleta do fogo dele. */ fogo: lut.nat.calor ? paleta(lume).q : (c) => c, cam: fx.camera, dir, lado: V(dir.z, 0, -dir.x), p0, lume, u, estado, cor: b.visual,
+    const limpa = [], P = { T, fx, lut, b, A, raiz, base, /** Uma cor da folha na paleta do fogo dele. */ fogo: lut.nat.calor || lut.nat.brasaLatente ? paleta(lume).q : (c) => c, cam: fx.camera, dir, lado: V(dir.z, 0, -dir.x), p0, lume, u, estado, cor: b.visual,
       /** Peça com contorno. `op`: { larg, cresce, dupla, u, onde, n (quantas cópias) } */
       malha(g, { larg = 0.025, cresce = false, dupla = false, u: q = u, onde = base, n = 0, sombra = true } = {}) { const m = n ? new T.InstancedMesh(g, cel(q, { cresce, dupla }), n) : new T.Mesh(g, cel(q, { cresce, dupla })); m.userData.proprio = true; m.castShadow = sombra; m.frustumCulled = false; if (larg) { const t = n ? new T.InstancedMesh(g, contorno(q, larg, { cresce }), n) : new T.Mesh(g, contorno(q, larg, { cresce })); if (n) t.instanceMatrix = m.instanceMatrix; t.frustumCulled = false; m.add(t); } onde.add(m); return m; },
       /** Chapa de luz ou de sombra, sem volume. */
