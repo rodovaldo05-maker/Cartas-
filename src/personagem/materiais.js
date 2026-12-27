@@ -266,7 +266,7 @@ const LUZ = {
   pelo: { baixo: '.5,.44,.55', cima: '1.46,1.42,1.5', borda: '.26*topo*(1.-.55*vMix.y)*(1.-smoothstep(.4,.6,vMix.x))' },
 };
 /** Mistura fixa das peças soltas feitas da matéria do corpo. */
-const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,.5,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.' };
+const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,0.,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.' };
 /** Material de um lutador. `c.corpo`: matéria do corpo dele. `materia`: numa peça solta, do que ela é feita ('corpo' = igual ao corpo). */
 export function tinta(m, zona, c, materia = null) {
   const a = m.material, solta = !!materia, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map || solta && !/folha|pano|membrana|papel/.test(materia) ? T.FrontSide : T.DoubleSide });

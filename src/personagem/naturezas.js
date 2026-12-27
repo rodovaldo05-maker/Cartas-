@@ -101,7 +101,7 @@ export const NATUREZAS = {
     },
   },
   bruto: {
-    nome: 'Bruto', apelido: 'Punho da Montanha', tipo: 'Impacto · Rocha', resumo: 'Pesado, com punhos de marreta.',
+    traje: 'Rocha', nome: 'Bruto', apelido: 'Punho da Montanha', tipo: 'Impacto · Rocha', resumo: 'Pesado, com punhos de marreta.',
     passiva: ['Massa Inercial', 'golpes leves não o interrompem enquanto ele ataca, e ferem só 60%. Anda 15% mais devagar.'],
     ativa: ['Impacto Terrestre', 'um soco em martelo ergue um cone de espinhos de pedra, que lança e derruba. De novo: arranca uma laje e a explode para a frente. Mais uma vez: os dois punhos descem e a pedra se levanta em toda a volta.'],
     efeitos: ['impacto', 'laje', 'desaba'], abre: [0, 1], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], vida: 12400, mitiga: 0.18, cancela: { SS: 'agarrar' }, velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
@@ -155,7 +155,7 @@ export const NATUREZAS = {
     },
   },
   septico: {
-    nome: 'Séptico', apelido: 'Garra do Pântano', tipo: 'Bio · Ácido', resumo: 'Curvado, com uma garra comprida.',
+    traje: 'Pântano', nome: 'Séptico', apelido: 'Garra do Pântano', tipo: 'Bio · Ácido', resumo: 'Curvado, com uma garra comprida.',
     passiva: ['Toque Corrosivo', 'golpes marcam o alvo com ácido por 3 segundos: ele perde 1,8% da vida por segundo, e a defesa cai 10%. Na terceira marca, o ácido estoura.'],
     ativa: ['Disparo de Lodo', 'a garra varre a frente e deixa uma poça que fere e atrasa. De novo: três agulhas dorsais. Se acertarem, mais uma vez: uma coluna de veneno sob o alvo.'],
     efeitos: ['lodo', 'agulhas', 'coluna'], abre: [0], icone: 'lodo', carga: [COR.acido, COR.bile, COR.lodo], vida: 8900, mitiga: 0.1, cancela: { SS: 'habilidade' }, velocidade: 1, armadura: false, raio: 0.7, alcance: 0.04,
@@ -494,7 +494,7 @@ export const NATUREZAS = {
     },
   },
   trovao: {
-    nome: 'Trovão', apelido: 'Punho Negro', tipo: 'Impacto · Raio', resumo: 'Punhos pesados, pressão sem descanso e um raio negro guardado em cada manopla.',
+    traje: 'Punho Negro', nome: 'Trovão', apelido: 'Punho Negro', tipo: 'Impacto · Raio', resumo: 'Punhos pesados, pressão sem descanso e um raio negro guardado em cada manopla.',
     passiva: ['Condutor do Abismo', 'soco pesado ou emendado guarda uma Carga do Trovão nas manoplas, até 3. Com as três, o próximo soco ou a habilidade solta o raio negro: 18% mais dano, e o rival trava por mais tempo.'],
     ativa: ['Punho do Trovão Negro', 'junta a energia nas duas manoplas, atravessa a arena e crava um soco colossal: um pilar de raio negro sobe e se espalha pelo chão. Depois que arma o golpe, nada o interrompe. Custa 60 de energia.'],
     efeitos: ['trovoada'], icone: 'trovao', carga: [COR.cobalto, COR.raio], brilho: [COR.cobalto, COR.raio, '#ffffff'], vida: 10600, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'esquiva' }, velocidade: 1.02, armadura: false, raio: 0.7, alcance: 0.05,

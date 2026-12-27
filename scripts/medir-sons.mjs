@@ -1,11 +1,11 @@
 // Acerta o volume das receitas de som (NIVEL, em src/personagem/sons.js): toca cada uma fora do jogo, mede o quanto dela o alto-falante de um celular
-// consegue tocar (acima de 300 Hz, no trecho mais forte) e corrige até chegar ao alvo do tipo. Uso: node scripts/medir-sons.mjs [--grava]   (precisa do playwright)
+// consegue tocar (acima de 300 Hz, no trecho mais forte) e corrige até chegar ao alvo do tipo. Uso: node scripts/medir-sons.mjs [--grava] [--so=regex]: `--so` mede e grava só esses,   (precisa do playwright)
 import * as esbuild from 'esbuild';
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), { chromium } = createRequire(import.meta.url)('playwright'), LOTES = 4, grava = process.argv.includes('--grava');
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), { chromium } = createRequire(import.meta.url)('playwright'), LOTES = 4, grava = process.argv.includes('--grava'), so = process.argv.find((a) => a.startsWith('--so='))?.slice(5), quais = new RegExp(so || '');
 /** Alvo em dB: quanto mais perto de zero, mais alto. O primeiro que casar vale. */
 const ALVO = [
   [/^tiro$/, -10.5], [/^(sacaArma|guardaArma|corda|foice|range|gatoBufa)$/, -19], [/^(pavor|corvos|gatoMia)$/, -20], [/^(palha|lareira|gatilho|brasaSobe)$/, -21.5], [/^(gatoRonrona|gatoSino)$/, -24],
@@ -26,6 +26,6 @@ const niveis = Object.fromEntries((await Promise.all(paginas.map((p, i) => p.eva
   const media = async (k, n) => { let s = 0, p = 0; for (let i = 0; i < 5; i++) { const [v, q] = await mede(k, n); s += v / 5; p = Math.max(p, q); } return [s, p]; };
   for (const [k, alvo] of lista) { const [antes, pico] = await media(k); let n = S0.NIVEL[k] ?? 1, v = antes; for (let i = 0; i < 3 && Math.abs(v - alvo) > 0.6; i++) { n = Math.min(3, Math.max(0.05, n * 10 ** ((alvo - v) / 20))); v = (await media(k, n))[0]; } sai.push([k, { alvo, antes, pico, n, v }]); }
   return sai;
-}, chaves.filter((_, q) => q % LOTES === i).map((k) => [k, alvoDe(k)]))))).flat()); await b.close();
+}, chaves.filter((k) => quais.test(k)).filter((_, q) => q % LOTES === i).map((k) => [k, alvoDe(k)]))))).flat()); await b.close();
 const longe = Object.entries(niveis).filter(([, q]) => Math.abs((grava ? q.v : q.antes) - q.alvo) > 2); for (const [k, q] of longe) console.log(k.padEnd(20), 'alvo', q.alvo, 'antes', q.antes.toFixed(1), 'agora', q.v.toFixed(1), 'nível', q.n.toFixed(2)); console.log(Object.keys(niveis).length, 'sons,', longe.length, 'longe do alvo; pico mais alto', Math.max(...Object.values(niveis).map((q) => q.pico)).toFixed(2));
-if (grava) { const arq = path.join(raiz, 'src/personagem/sons.js'), s = readFileSync(arq, 'utf8'), txt = 'const NIVEL = { ' + chaves.map((k) => `${/^\w+$/.test(k) ? k : `'${k}'`}: ${+niveis[k].n.toFixed(2)}`).join(', ') + ' };'; writeFileSync(arq, s.replace(/const NIVEL = \{.*\};/, () => txt)); }
+if (grava) { const arq = path.join(raiz, 'src/personagem/sons.js'), s = readFileSync(arq, 'utf8'), velho = Function('return ' + s.match(/const NIVEL = (\{.*\});/)[1])(), txt = 'const NIVEL = { ' + chaves.filter((k) => niveis[k] || k in velho).map((k) => `${/^\w+$/.test(k) ? k : `'${k}'`}: ${niveis[k] ? +niveis[k].n.toFixed(2) : velho[k]}`).join(', ') + ' };'; writeFileSync(arq, s.replace(/const NIVEL = \{.*\};/, () => txt)); }

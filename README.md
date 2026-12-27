@@ -137,10 +137,10 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, dez lutadores (cinco deles com um segundo traje, que luta de outro jeito; um deles traz um gato que luta junto), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
+`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, dez lutadores (oito deles com um segundo traje, que luta de outro jeito; um deles traz um gato que luta junto), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
 
 ```bash
-npm run personagem:modelo   # refaz os doze modelos a partir do esqueleto base
+npm run personagem:modelo   # refaz os modelos a partir do esqueleto base
 npm run personagem          # gera ArenaPersonagem.html
 NODE_PATH=$(npm root -g) node scripts/retratos.mjs   # refaz as fotos do menu (depois de gerar o jogo; precisa do Playwright)
 ```
@@ -166,7 +166,9 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 |---|---|---|
 | **Cerne**, o Coração de Carvalho (equilíbrio, madeira) | nenhuma | **Raízes Vivas:** soca o chão, e raízes rompem a pedra em linha até o alvo |
 | **Bruto**, o Punho da Montanha (impacto, rocha) | **Massa Inercial:** golpes leves não o interrompem enquanto ele ataca e ferem só 60%; anda 15% mais devagar | **Impacto Terrestre:** cone de espinhos de pedra que lança e derruba. 2ª vez: arranca uma laje e a explode para a frente |
+| **Behemoth**, o Ancestral (traje **Fóssil** do Bruto; pressão, corre em quatro apoios) | **Instinto Primordial:** correr, investir e esquivar em quatro apoios juntam Ímpeto, até 6 cargas; cada uma soma 4,5% de dano. Parado, o Ímpeto se perde | **Investida Jurássica** (espera de 14 s): dispara nos quatro membros com o chifre abaixado, rompe a guarda e arremessa; nada o interrompe, e o Ímpeto aumenta o dano |
 | **Séptico**, a Garra do Pântano (bio, ácido) | **Toque Corrosivo:** os golpes marcam com ácido, que tira vida aos poucos e baixa a defesa em 10%; na terceira marca, estoura | **Disparo de Lodo:** varredura que deixa uma poça que fere e atrasa. 2ª vez: três agulhas dorsais. 3ª vez, se acertarem: coluna de veneno |
+| **Doutor**, da Peste (traje **Médico** do Séptico; controle, alquimia) | **Triagem Carmim:** garra, agarrão e frascos infectam, até 4 cargas por 9 s. Cada carga baixa a defesa e queima a vida aos poucos; com 4, a próxima habilidade detona todas | **Destilação Rubra** (espera de 14 s): arremessa um frasco em arco, que deixa uma poça que retarda e prende; em quem já está infectado, explode e empurra |
 | **Vanguarda**, a Muralha de Aço (defesa, metal) | **Baluarte:** o escudo barra 92% do dano e cada golpe absorvido vira energia; a cada 3 bloqueios, o próximo golpe de escudo rompe a guarda | **Investida de Escudo:** corre em linha reta, atropela e atordoa. 2ª vez, na batida: pulso hexagonal que atordoa de novo |
 | **Autômato**, o Coração de Caldeira (vapor, agilidade e alcance) | **Pressão Constante:** esquiva bem-sucedida ou golpe de vapor sobe um nível: ataques 10% mais rápidos por 4 s, até 3 níveis | **Jato Propulsor:** salto a vapor com pisão que joga para o alto. 2ª vez, no ar: queda vertical mais forte. 3ª vez, se acertar: vapor escaldante |
 | **Laminar**, o Fio Carmesim (corte, velocidade) | **Fio de Navalha:** a cada 4 golpes sem perder o combo, ataca 15% mais rápido (até 2 vezes) e os cortes fazem sangrar | **Dança Carmesim:** atravessa o alvo com um corte em X. 2ª vez: gira e corta na volta. 3ª vez: salta, crava as lâminas, e o corte explode |
@@ -177,6 +179,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | **Laminar Lord**, o Demônio das Flores (traje **Katana** do Laminar; corte, precisão) | **Desabrochar Carmesim:** cada corte deixa uma Pétala Maldita; com cinco, ou ao usar a habilidade, elas explodem por 5% da vida do alvo e o prendem por um instante | **Jardim do Lord Demônio:** crava a katana, a tempestade de pétalas fecha o alvo, cinco cortes que ninguém vê, e a flor carmesim explode embaixo dele |
 | **Don Cronos**, o Agente do Tempo (traje **Terno** do Autômato; pesado, controla o ritmo) | **Presença Intimidadora:** quem fica a menos de 4 m dele, ou leva um golpe pesado ou um aparo, passa 4 s Intimidado: causa 12% menos dano e recupera energia 20% mais devagar | **Volta Temporal** (60% do medidor, espera de 22 s): puxa a aba do chapéu e refaz de trás para a frente os últimos 10 segundos, intocável; recupera 65% do dano que levou nesse tempo e se livra de ácido, fogo, sangramento e medo. No fim, nega com o dedo |
 | **Trovão**, o Punho Negro (pugilista de aço, raio) | **Condutor do Abismo:** cada soco pesado ou emendado, e cada aparo, guarda uma carga nas manoplas; com três, os dedos acendem, a caveira do ombro solta faíscas e o próximo soco ou a habilidade fere 18% mais e prende o rival por mais 6 quadros | **Punho do Trovão Negro:** corre com hiper-armadura, crava o punho, e um pilar de raio negro sobe com uma onda em volta. Com três cargas, o dano vai de 1.680 a 1.920 |
+| **Arauto**, da Tempestade (traje **Tempestade** do Trovão; contra-ataque) | **Capacitor:** escapar de um golpe na esquiva guarda 1 carga e o bloqueio perfeito guarda 2, até 3. Cada ataque só rende uma vez, e esquivar do nada não rende. As bobinas acendem do pulso ao cotovelo | **Curto-Circuito:** avança em linha reta, atravessa projéteis e gasta as cargas num soco: 620, 830, 1.040 ou 1.250 de dano. Interrompido antes de arrancar, não perde nada |
 | **Chamas**, o Guerreiro das Chamas (pugilista, fogo) | **Ignição Acanista:** cada ataque que entra acumula Calor; a cabeça de fogo cresce e as rachaduras do corpo acendem com ele. Em 100%, explode a Supernova por 6 s: 20% mais dano, golpes que estouram em volta e deixam o rival queimando (1,5% da vida por segundo, por 3 s) | **Catástrofe Solar: Canhão de Supernova:** uma bola de fogo cresce entre as mãos e vira um feixe que atravessa a arena: doze golpes e uma explosão no fim, 1.820 de dano ao todo. Custa 60 de energia e nada o interrompe depois que arma |
 | **Sombra**, o Guerreiro das Sombras (três armas, versátil) | **Arsenal das Sombras:** luta de punhos e magia, de espada e escudo ou de machado, e troca na hora (tecla **E** ou o botão com a próxima arma), até no fim de um golpe. A sequência continua com a arma nova, e trocar no meio de um combo deixa o próximo golpe 10% mais rápido | **Arsenal do Abismo:** dois socos e um estouro de magia, investida de escudo com corte que sobe, e um machado gigante que racha o chão. Custa 60 de energia e nada o interrompe depois que arma |
 
@@ -184,7 +187,9 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 |---|---|---|---|
 | Cerne | 9.600 | 12% | escudo de raízes trançadas |
 | Bruto | 12.400 | 18% | antebraços de pedra fechados |
+| Behemoth | 12.200 | 17% | a carapaça de osso dos braços fechada, que segura 78% do golpe; no aparo, ganha 2 de Ímpeto |
 | Séptico | 8.900 | 10% | membrana de toxina |
+| Doutor da Peste | 10.600 | 13% | o sobretudo e a garra cruzados numa névoa carmim, que seguram 73% do golpe; no aparo, infecta e recua |
 | Vanguarda | 11.800 | 22% | escudo de aço |
 | Vanguarda Imperial | 12.200 | 10% | haste da lança atravessada |
 | Autômato | 9.500 | 12% | braçadeiras de latão |
@@ -195,10 +200,11 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | Anúbis | 10.200 | 12% | bastão em pé com areia girando em volta, que segura 70% do golpe; no aparo, joga areia nos olhos do rival, que cambaleia meio segundo, e ganha 2 de Peso |
 | Espantalho | 10.400 | 12% | braços cruzados, envoltos em corda e brasa, que seguram 72% do golpe; no aparo, a corda estala, o rival recua e ganha 2 de Pavor |
 | Trovão | 10.600 | 13% | manoplas juntas que soltam faíscas; no aparo, a descarga empurra o atacante |
+| Arauto da Tempestade | 10.400 | 12,5% | intercepta com o punho da frente e segura 80% do golpe; no aparo, trava o atacante 16 quadros e ganha 2 cargas |
 | Chamas | 9.800 | 12% | um anel de fogo vivo diante dos punhos, que segura 70% do golpe; no aparo, explode e joga o atacante longe |
 | Sombra | 10.400 | 13% (17% com espada e escudo) | o manto vira uma barreira viva de névoa e cristal; no aparo, devolve 10 de energia e a troca de arma sai de graça, com vantagem |
 
-Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os cinco trajes, o Trovão, o Chamas e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
+Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os oito trajes, o Trovão, o Chamas e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
 
 Soco, chute e golpe forte formam sequências com nome e final próprios (lista em `golpes.js` e na aba **Golpes** do início): de 12 a 16 por lutador, feitas com 17 a 34 golpes diferentes; a Sombra tem 39, contando as três armas e as que trocam de arma no meio (**T** na lista). A sequência espera 14 quadros depois de cada golpe pelo próximo comando, e trocar de botão no meio muda o final. O golpe forte muda conforme a hora:
 
@@ -218,7 +224,9 @@ Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão pa
 |---|---|---|---|
 | Cerne | Karatê Shotokan | base funda e comprida, uma mão à frente e o outro punho recolhido | gyaku-zuki, shutō-uchi, mawashi-geri, ushiro-geri; o agarrão varre a perna (ashi-barai) e soca no chão |
 | Bruto | Sumô | joelhos abertos, bacia baixa, balança de um pé ao outro | tsuppari, teppō, ketaguri, shiko, a arrancada do tachiai |
+| Behemoth | Luta olímpica | agachado, mãos à frente caçando a pegada; com espaço, cai nas quatro patas | entrada nas pernas, marreta de amonita, suplê, galope |
 | Séptico | Louva-a-deus do norte | mãos em gancho à frente, que beliscam o ar, e o peso na perna de trás | gancho que puxa e garra, chute do escorpião, passo das sete estrelas |
+| Doutor da Peste | Bartitsu | de perfil, a garra à frente como um florete e a outra mão nas costas | estocada longa, rasgo transversal, chute baixo de savate |
 | Vanguarda | Hoplita e pancrácio | inteiro atrás do escudo, só os olhos de fora | othismós, ponta do escudo, chute de Esparta |
 | Vanguarda Imperial | Lança chinesa | a ponta desenha círculos e procura a garganta | lan, na, zha; varrida sentada, roda de lança |
 | Autômato | Krav Magá | mãos abertas à frente do rosto, passos curtos | palmas, martelo de mão, joelhada na nuca presa, retzev |
@@ -229,6 +237,7 @@ Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão pa
 | Anúbis | Tahtib, a luta de bastão do Egito antigo | de pé, sem pressa: a ponta dorme baixa e o cabo sobe por trás do ombro | estocada de ponta, giro por cima da cabeça, golpe que desce no crânio, rasteira apoiada no bastão |
 | Espantalho | Punho bêbado e Tongbei | corpo mole de marionete, cabeça tombada; a mão direita dorme perto do coldre | braço que estala como chicote, varrida baixa, ceifada larga com a foice de brasa, saque rápido e tiro de quadril |
 | Trovão | Boxe peek-a-boo | punhos colados no rosto, cabeça passando por baixo de um fio | rolamento de Dempsey, gancho no fígado, uppercut, sobremão |
+| Arauto da Tempestade | Jeet Kune Do | mão forte à frente, passos curtos, pés que nunca se cruzam | soco direto que entra no meio do golpe do outro, chute de parada, palma no peito |
 | Chamas | Kickboxing | guarda alta, saltita e ameaça com a perna da frente | chute baixo, circular na costela, chute na troca de base, clinche com joelhos |
 | Sombra (punhos) | Bagua | palmas abertas, cintura em espiral | palma da troca simples, dez mil palmas, arremesso de sombra |
 | Sombra (espada) | Espada e escudo | escudo à frente, espada em cima do ombro | batida de escudo e corte por cima, molinete, borda do escudo |
@@ -242,7 +251,9 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 |---|---|---|
 | Cerne | A Mata Acorda | encosta as palmas no chão e uma floresta retorcida cresce atrás dele, com olhos acesos entre os troncos; as raízes correm e prendem os pés do rival |
 | Bruto | Arranca-Montanha | arranca um rochedo do chão, ergue acima da cabeça e o parte na testa; colunas de pedra sobem às costas dele e em volta do rival |
+| Behemoth | A Era Acorda | bate os punhos, o chão se abre e o esqueleto de um titã de chifre se ergue atrás dele; quando ele urra, o fóssil urra junto |
 | Séptico | Garra do Pântano | mete a garra no chão, o chão vira lodo e uma garra do tamanho de uma torre sai dele e tomba sobre o rival |
+| Doutor da Peste | A Consulta | um consultório de vidro e osso monta-se em volta, os frascos fervem e os corvos assistem |
 | Vanguarda | Falange de Aço | bate no escudo e um batalhão responde: escudos juntos, lanças em pé e, no fim, apontadas |
 | Vanguarda Imperial | Mil Lanças do Império | ergue a lança e o céu se abre em dezenas delas; quando aponta, elas caem em volta do rival |
 | Autômato | Expresso das Caldeiras | puxa o apito e uma locomotiva sai do túnel, freia ao lado dele e prende o rival no farol |
@@ -253,6 +264,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Anúbis | Veredito de Ma'at | bate o bastão no chão e uma balança do tamanho de um templo se ergue contra o disco do sol; ele pesa um coração contra uma pena, e o prato do coração desce |
 | Espantalho | Noite no Milharal | um milharal de cinza cresce em volta, e nele se ergue uma cruz do tamanho de uma casa com ele mesmo pendurado; a cabeça estala, os olhos acendem e os corvos levantam voo |
 | Trovão Negro | Punhos da Tempestade | a tempestade desce e dois punhos de nuvem e raio repetem os dele |
+| Arauto da Tempestade | Para-Raios Vivo | ergue um punho por vez, torres de bobina sobem do chão e o raio desce nele |
 | Chamas | O Vulcão Desperta | uma pisada racha o piso e ele puxa um vulcão para fora do chão, com o rosto do crânio do ombro dele; quando ele urra, o crânio urra junto, a lava desce até o rival e pedras acesas caem em volta |
 | Sombra | A Outra Metade | puxa a própria sombra do chão; ela se levanta gigante, imita cada gesto e crava espinhos em volta do rival |
 
@@ -262,7 +274,9 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 |---|---|---|
 | Cerne | Adubo da Mata | as raízes puxam cada membro para um canto e uma árvore nasce do que sobrou |
 | Bruto | Mandíbula de Pedra | duas paredes de pedra se fecham no rival como uma boca |
+| Behemoth | Extinção em Massa | um meteoro de âmbar cai em cima do rival, que fica preso na pedra como um inseto |
 | Séptico | Digestão do Pântano | a garra gigante ergue o rival, sacode e o enterra na poça, onde ele derrete |
+| Doutor da Peste | Destilado | uma campânula de vidro cobre o rival; ele evapora, e o que sobra cabe num frasquinho |
 | Vanguarda | Marcha da Falange | o batalhão marcha por cima |
 | Vanguarda Imperial | Juízo de Ouro | as lanças o prendem, a luz desce e leva as cinzas |
 | Autômato | Última Parada | a locomotiva atropela o rival e ele termina em pé no teto da cabine |
@@ -273,6 +287,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Anúbis | Veredito de Ma'at | correntes prendem o rival, o coração dele voa do peito para o prato e pesa mais que a pena; o bastão bate, e o corpo vira areia dourada que o vento leva, enquanto ele só observa |
 | Espantalho | Mais Um no Milharal | os corvos cobrem o rival, que se desfaz em cinza e palha; sobra um espantalhinho com as cores dele. O gato vem ver, e ganha carinho |
 | Trovão Negro | Martelo do Céu | os dois punhos do céu descem; sobra uma estátua de carvão, que também se desfaz |
+| Arauto da Tempestade | Sobrecarga | as torres fecham uma gaiola de raios em volta do rival, até ele queimar como um fusível |
 | Chamas | Coração da Montanha | o piso vira lava embaixo do rival, e o vulcão atira um sol em cima dele; sobra uma coluna de fogo |
 | Sombra | Boca do Abismo | gavinhas erguem o rival, um buraco com dentes abre embaixo e o engole |
 
@@ -281,7 +296,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 
 ### Telas
 
-- **Início:** os dez lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira. Vanguarda, Autômato e Laminar têm um botão de traje ao lado do nome. No celular em pé, os retratos vão em duas fileiras.
+- **Início:** os dez lutadores, perfil e golpes de cada um. Tocar num golpe mostra a sequência inteira no palco; tocar no lutador faz ele reagir; arrastar gira. Quem tem um segundo traje mostra um botão de traje ao lado do nome. No celular em pé, os retratos vão em duas fileiras.
 - **Lutar:** escolha do rival e do nível (Aprendiz, Guerreiro ou Mestre), melhor de três rounds.
 - **Torre:** dez andares de um round, cada um mais difícil: os outros nove corpos e, no topo, a sombra do próprio lutador. Vencer o último libera o acabamento Ouro.
 - **Treino:** sequências para cumprir, botão **Ver**, rival parado, na defensiva ou lutando, e desafio de dano em 30 segundos.
@@ -297,7 +312,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **As três cenas com o gato:** acontecem sozinhas quando o rival está longe ou no chão, no menu e na vitória. No **colo**, o Espantalho abre os braços, o gato pula, se aninha no braço esquerdo e encara o rival de olho meio fechado e sorriso torto, enquanto a mão direita coça a bochecha dele. No **ombro**, o gato sobe pelo antebraço, levanta a aba da cartola com a cabeça e esfrega o focinho na bochecha do dono. Na **perna**, dá voltas em torno dele, encosta em cada canela e deixa a cauda para trás. Qualquer comando corta a cena e o gato salta para o chão; se foi uma pancada, ele cai arrepiado.
 - **O revólver do Espantalho:** fica no coldre, na cintura. **Soco, soco, forte** saca e dá um tiro; cada **forte** a mais continua (até descarregar o tambor), e um **soco** no fim vira coronhada. Os tiros não gastam o Pavor: com 5 cargas a bala fere quase o dobro. O disparo e a explosão têm sempre a cor da brasa de quem atirou (laranja, no visual de fábrica), seja quem for o rival.
 - **Fogo do Chamas:** a cabeça, o antebraço direito e a mão esquerda pegam fogo de verdade, em movimento o tempo todo. A forma da cabeça de fogo é a da folha: a massa ondula da raiz para a ponta, cada mecha balança e estica por conta própria, das pontas soltam-se lascas finas, e tudo se inclina com a corrida e o golpe e cresce com o Calor. Trocar a cor da energia no guarda-roupa troca o fogo inteiro: labaredas, lava, canhão, barreira, entrada, provocação e finalização.
-- **Fotos de perfil:** as quinze fecham no rosto, tiradas no próprio jogo com ângulo, altura, zoom e luz de cada lutador, e têm fundo e moldura na cor dele. A cabeça inteira, com crista, chifres e orelhas, é medida e cabe no hexágono: nada passa da moldura. Todas olham para a direita; na luta, a do lado direito espelha, e as duas olham para o centro. Aparecem no início, na tela do rival, na torre e no losango da barra de vida (com dois jogadores, nos dois lados).
+- **Fotos de perfil:** as dezoito fecham no rosto, tiradas no próprio jogo com ângulo, altura, zoom e luz de cada lutador, e têm fundo e moldura na cor dele. A cabeça inteira, com crista, chifres e orelhas, é medida e cabe no hexágono: nada passa da moldura. Todas olham para a direita; na luta, a do lado direito espelha, e as duas olham para o centro. Aparecem no início, na tela do rival, na torre e no losango da barra de vida (com dois jogadores, nos dois lados).
 - **Botões de cada lutador:** chute, habilidade, defesa, soco, agarrar e esquiva são recortes das folhas de kit de cada um (a Sombra tem um kit por arma). Pulo, forte e a troca de arma, que não vieram nas folhas, e o Cerne inteiro usam os botões desenhados do jogo. Don Cronos, Anúbis e o Espantalho, que ainda não têm folha, usam os do Autômato, do Lobisomem e do Cerne.
 - **Barra de energia:** tem a cor do poder do lutador (seiva, lava, ácido, aço, ouro, vapor, corte, pétalas, espírito, raio, fogo, sombra, turquesa, brasa), nos dois lados do placar e em cima do rival.
 - **Enquadramento por lutador:** cada um dos quinze tem câmera própria (altura, lente e distância) no início e na torre, na tela do rival, na luta de costas e na vitória. No início e na torre todos olham para a direita, como nas fotos; na tela do rival, os dois olham para o centro. O Bruto é visto do chão com lente aberta; o Imperial e o Lord, de baixo, com a arma inteira no quadro; o Laminar e a Sombra, com lente fechada; o Séptico e o Lobisomem, com a câmera inclinada. Na tela do rival, os dois aparecem em meio-corpo, cada um numa metade. Os valores ficam em `quadros.js`; a distância é calculada para caber no espaço livre da tela, deitada ou em pé. No guarda-roupa a câmera é neutra, para comparar as peças.
@@ -308,7 +323,9 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 |---|---|
 | Cerne | raízes saem do portão, árvores fecham uma alameda, flores nascem nas pegadas e, quando ele abre os braços, a maior cresce atrás dele |
 | Bruto | cada passo treme a arena; traz um rochedo no ombro, larga-o no chão, põe o pé em cima e uma muralha de colunas sobe |
+| Behemoth | sai em quatro apoios; a cada passo costelas gigantes nascem do chão e viram um túnel de fóssil. No fim ele se ergue nas duas pernas |
 | Séptico | névoa rente ao chão, a garra riscando a pedra e uma caveira que se ergue às costas dele |
+| Doutor da Peste | postes de ferro com lampiões vermelhos acendem por onde ele passa, sobre névoa carmim; ele toca a aba da cartola e abre os braços para os corvos |
 | Vanguarda | uma guarda de honra cruza as lanças e as abre quando ele passa; ele finca o escudo e a muralha de hexágonos se fecha |
 | Imperial | tapete e estandartes; bate a haste no chão uma vez e o sol nasce atrás dele |
 | Autômato | dois faróis acendem no escuro, canos soltam vapor a cada passo e as engrenagens começam a girar |
@@ -319,6 +336,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 | Anúbis | noite e vento de areia; ele anda devagar por uma avenida de chacais de pedra que acendem os olhos quando ele passa, e dois obeliscos se erguem atrás. No rosto, a brasa dos olhos vira turquesa; ele pousa o bastão, e o vento para |
 | Espantalho | os olhos e o sorriso em brasa no escuro, com o gato sentado ao lado; ele atravessa um milharal seco que nasce dos dois lados, uma cruz se ergue atrás e a cabeça estala para o lado. No fim, abaixa para fazer carinho no gato |
 | Trovão | um raio cai a cada passo; ele abre os braços, a tempestade desce nele e as pedras ficam no ar |
+| Arauto da Tempestade | atravessa arcos de cobre cujas bobinas só acendem depois que ele passa |
 | Chamas | a lava escorre da verga e fecha o portão; ele atravessa a cortina, deixa pegadas acesas e, quando para, um sol de magma nasce às costas dele |
 | Sombra | vem flutuando de braços cruzados com três armas em volta; elas se cravam no chão e um trono de lascas se abre atrás dele |
 

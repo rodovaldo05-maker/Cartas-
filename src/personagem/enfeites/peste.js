@@ -35,7 +35,7 @@ export default {
   ],
   ombreira: [
     { op: 'corvo', rotulo: 'Corvo de estimação', de: 'pano', cor: CORVO, cores: { ...TONS, metal: '#c79a45' }, faz(k) { // pousado no ombro esquerdo, longe da garra; o direito fica com uma chapa de couro
-      const o = k.r.LeftArm, h = k.sobre(V(o.x + 0.02, o.y, o.z), Y, /Left(Arm|Shoulder)|Spine2/); chapas(k); corvo(k, 'LeftOmbreira', mais(h.p, Y, 0.062), 0.5, 1.25, true); } },
+      const o = k.r.LeftArm, h = k.sobre(V(o.x + 0.1, o.y, o.z + 0.02), Y, /Left(Arm|Shoulder)|Spine2/); chapas(k); corvo(k, 'LeftOmbreira', mais(h.p, Y, 0.07), 0.5, 1.35, true); } },
     { op: 'couro', rotulo: 'Ombreiras de couro', de: 'couro', cor: '#3d2c28', cores: TONS, faz(k) { chapas(k); } },
   ],
   dorso: [
@@ -46,7 +46,7 @@ export default {
   ],
   cinturao: [
     { op: 'grimorio', rotulo: 'Cinto do tratado', de: 'couro', cor: '#4a3226', cores: { ...TONS, segunda: '#6e1a22' }, faz(k) { // o livro de receitas de um lado, chaves do outro
-      const g = k.em('Hips'), c = V(k.cx, 1.56, 0.02), v = k.volta(c, Y, 18, { serve: TRONCO, folga: 0.02 }), f = Math.max(...v.map((p) => p.z)); g.principal(cinta(v, c, Y, [[-0.03, -0.01], [-0.03, 0.012], [0.03, 0.012], [0.03, -0.01]])); g.metal(tubo([V(k.cx - 0.042, 1.522, f + 0.018), V(k.cx + 0.042, 1.522, f + 0.018), V(k.cx + 0.042, 1.598, f + 0.018), V(k.cx - 0.042, 1.598, f + 0.018)], 0.008, { n: 4, fecha: true })); const em = (a) => { const e = V(Math.sin(a), 0, Math.cos(a)); return [k.em('Hips', { em: mais(k.sobre(V(k.cx, 1.53, 0.02), e, TRONCO).p, e, 0.035), anima: pendura(e.z, a, e.x) }), e, e.clone().cross(Y).negate()]; };
+      const g = k.em('Hips'), c = V(k.cx, 1.56, 0.02), v = k.volta(c, Y, 18, { serve: TRONCO, folga: 0.065 }), f = Math.max(...v.map((p) => p.z)); g.principal(cinta(v, c, Y, [[-0.03, -0.01], [-0.03, 0.012], [0.03, 0.012], [0.03, -0.01]])); g.metal(tubo([V(k.cx - 0.042, 1.522, f + 0.018), V(k.cx + 0.042, 1.522, f + 0.018), V(k.cx + 0.042, 1.598, f + 0.018), V(k.cx - 0.042, 1.598, f + 0.018)], 0.008, { n: 4, fecha: true })); const em = (a) => { const e = V(Math.sin(a), 0, Math.cos(a)); return [k.em('Hips', { em: mais(k.sobre(V(k.cx, 1.53, 0.02), e, TRONCO).p, e, 0.075), anima: pendura(e.z, a, e.x) }), e, e.clone().cross(Y).negate()]; };
       { const [h, e, u] = em(1.15), o = mais(V(0, -0.15, 0), e, 0.035); h.segunda(caixa(mais(o, e, 0.03), u, Y, 0.15, 0.2, 0.012, 0.003), caixa(mais(o, e, -0.03), u, Y, 0.15, 0.2, 0.012, 0.003), caixa(mais(o, u, -0.074), e, Y, 0.07, 0.2, 0.012, 0.003)); h.papel(caixa(mais(o, u, 0.004), u, Y, 0.132, 0.18, 0.05, 0.002)); h.metal(...[-0.055, 0.055].map((y) => caixa(mais(mais(o, Y, y), u, 0.03), u, Y, 0.09, 0.016, 0.078, 0.003))); h.energia(chapa(mais(o, e, 0.038), u, Y, [[0, 0.036], [0.024, 0], [0, -0.036], [-0.024, 0]], 0.01, 0.002)); h.principal(...[-1, 1].map((s) => caixa(mais(V(0, -0.028, 0).add(mais(V(), e, 0.03)), u, s * 0.045), u, Y, 0.018, 0.08, 0.012, 0.003))); }
       { const [h, e, u] = em(-1.05); h.metal(argola(V(0, -0.05, 0).add(mais(V(), e, 0.012)), e, 0.042, 0.006, 12, 4), ...[-0.5, 0, 0.45].flatMap((a, i) => { const d = dir(u.x * a, -1, u.z * a), p = mais(mais(V(0, -0.05, 0), d, 0.042), e, 0.012 + i * 0.008), L = 0.12 + 0.02 * i, t = mais(p, d, L), w = d.clone().cross(e); return [argola(mais(p, d, 0.016), e, 0.018, 0.0055, 8, 4), haste(mais(p, d, 0.032), t, 0.0055, 0.0055, 4), caixa(mais(mais(t, d, -0.01), w, 0.013), w, d, 0.026, 0.01, 0.007, 0.001), caixa(mais(mais(t, d, -0.03), w, 0.01), w, d, 0.02, 0.009, 0.007, 0.001)]; })); } } },
   ],
