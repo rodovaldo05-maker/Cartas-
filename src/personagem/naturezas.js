@@ -403,7 +403,7 @@ export const NATUREZAS = {
     colhe: { raio: 2.7, dura: 0.42, espera: 32, estouro: 3.1, passada: 0.34, porPavor: 0.09, tonto: 0.3, maisTonto: 0.17, empurra: 7, maisEmpurra: 2 }, // arco do gato (m, s); quadros até a explosão e o raio dela; parte do dano na passada; o que cada carga acrescenta
     terror: { nome: 'Noite no Milharal', cena: 'milharal', lume: '#ff8a2a', brilho: '#ffc53a', cam: { r: 11, y: 0.7, mira: 3 }, crava: 0.9, cresce: 0.8, abre: 2, solta: 4.5, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'palha', guarda: { com: 'cordas', reduz: 0.72, sobe: 6, aparo: 6, folga: 14, cor: '#ff9a3a', sopra: 9 }, esquiva: { quadros: 22, dist: 3.3, livre: 12, encara: true, efeito: 'palha' }, agarra: 'marionete', braco: 1.25,
-    desdem: { espera: 2.6, longe: 2.6, caiu: ['desdem_ve', 'desdem_palmas', 'desdem_afago'], tedio: ['desdem_afago', 'desdem_sorri', 'desdem_palmas'], ofendido: ['desdem_sorri', 'desdem_ve'] }, // os gestos dele: cruel com o rival, carinhoso com o gato
+    desdem: { espera: 2.6, longe: 2.6, caiu: ['desdem_ve', 'desdem_palmas', 'desdem_colo'], tedio: ['desdem_colo', 'desdem_ombro', 'desdem_perna', 'desdem_afago', 'desdem_sorri', 'desdem_palmas'], ofendido: ['desdem_sorri', 'desdem_ve'] }, // os gestos dele: cruel com o rival, carinhoso com o gato
     acoes: criarAcoes(espantalho_, KITS.espantalho),
     conjuntos: {
       Cinzas: espantalho(),

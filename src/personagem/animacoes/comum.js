@@ -222,7 +222,7 @@ export function criarAcoes(e, kit) {
     const { quadros, ...resto } = q; return { ...resto, curva: curvas(ks.map(([t, p, s]) => [t, mao(p, n), s]), G), atraso: q.cronometrado ? cadeia(q) : null };
   };
   for (const [n, q] of Object.entries(lib)) if (!q.fases) a[n] = pronta(q, n);
-  a.gesto_vitoria = { ...a.vitoria, dur: Math.min(2.6, a.vitoria.laco?.[1] ?? 2.2), laco: null }; a.gesto_propria ??= { ...a.vitoria, dur: Math.min(2.2, a.vitoria.laco?.[1] ?? 1.7), laco: null };
+  a.gesto_vitoria = { ...a.vitoria, dur: a.vitoria.mostra ?? Math.min(2.6, a.vitoria.laco?.[1] ?? 2.2), laco: null }; a.gesto_propria ??= { ...a.vitoria, dur: Math.min(2.2, a.vitoria.laco?.[1] ?? 1.7), laco: null };
   const faz = (m, extra = {}) => { const base = lib[m.anim]; if (!base) throw new Error('sem animação: ' + m.anim); return pronta({ ...cronometra(base, m.saq), ...m, ...extra, forte: !!(m.derruba || m.lanca || m.parede || m.quebra || m.tonteia || base.forte) }); };
   for (const [via, m] of Object.entries(kit)) if (/^[DEP]?[SCF]+$/.test(via)) a[nomeDe(via)] = faz(m, { via });
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));

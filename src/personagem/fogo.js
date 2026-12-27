@@ -97,7 +97,8 @@ export function criarFogo({ cena, camera, nasce: poeNaCena, veu, luz, estilhaca,
   const caminhos = new WeakMap(); // por onde andou cada punho e cada pé, de um quadro para o outro
   const fogo = {
     /** Daqui em diante o fogo é deste lutador. `tinta`: uma cor da folha na paleta dele. */
-    tinge(l) { A = paleta(donoDoFogo(l)?.b.visual.energia); }, tinta: (hex) => A.q(hex),
+    tinge(l) { const era = A; A = paleta(donoDoFogo(l)?.b.visual.energia); return era; }, retinge: (era) => { A = era; }, // quem tinge no meio da vez de outro devolve a cor que estava
+    tinta: (hex) => A.q(hex), nasceNaCor: nasce, // `nasceNaCor`: o que nasce por aqui fica até o fim com a cor de quem o soltou
     chama, brasas, cinzas, fumaca, lava, geiser, explode, calor, correntes, colunaDeFogo, riscoDeFogo: risco, passoFogo: passo,
     /** Apaga todas as labaredas de uma vez (troca de tela). */
     /** Uma peça de cada tipo que só este arquivo usa, para `prepara` (efeitos.js). */

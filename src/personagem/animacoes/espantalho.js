@@ -1,6 +1,6 @@
 // ESPANTALHO DAS CINZAS — punho bêbado (Zui Quan) por cima de Pigua, os braços que chicoteiam: uma marionete com os fios frouxos. A cabeça tomba de lado, curiosa, os braços pendem mortos… e de repente estalam.
 // O golpe nasce no quadril e chega à mão por último, como a ponta de um chicote: o braço vai solto, estica no impacto e cai outra vez. A direita dorme sempre perto do coldre.
-// É cruel com quem luta: inclina a cabeça para ver doer, demora no que não precisa. Com o gato é outra pessoa: agacha, coça a orelha dele e conversa. Os gestos de carinho têm `afaga` ([começo, fim], em segundos): o gato vem até a mão (../companheiro.js).
+// É cruel com quem luta: inclina a cabeça para ver doer, demora no que não precisa. Com o gato é outra pessoa: agacha, coça a orelha dele e conversa. Os gestos de carinho têm `afaga` ([começo, fim], em segundos): o gato vem até a mão; e `gato` ([[começo, fim, 'ombro' | 'colo' | 'perna'], …]): ele sobe no ombro, pula no colo ou se esfrega na perna (../companheiro.js).
 // O revólver só sai do coldre quando a mão chega lá com a forma `revolver`, e volta quando ela a larga (../estopa.js).
 import { fases, cena, tombo, bracosDeCorrida, veste, VOADORA, MERGULHO } from './comum.js';
 import * as K from './tecnicas.js';
@@ -26,6 +26,31 @@ const PLANTADO = { pE: [0.13, 0.12, 14, 0, 9], pD: [0.14, -0.1, 24, 0, 9] };
 const AGACHA = { q: [0.03, 0.45, 0.02], qr: [18, 18, 6], t: [38, 20, 10], pE: [0.06, 0.24, 6, 0, 8], pD: [0.07, -0.26, 26, 60, 16], R: [30, -40, 0.7, 62, 40], dR: 'solta' };
 const AFAGO = (az, el, r, d = 8) => ({ L: [az, el, r, 40, 80, 0, d], dL: 'afago', sL: 2 });
 
+// ---------- as três cenas com o gato: cada uma começa em `t` e devolve os quadros-chave ----------
+const BASE = { pE: [0.1, 0.08, 16, 0, 7], pD: [0.11, -0.08, 26, 2, 9] };
+/** O braço esquerdo dobrado diante da barriga, com o gato em cima. */
+const BERCO = { L: [-18, -42, 0.83, 62, -112, 0, 35], dL: 'afago', sL: 0 };
+/** Colo: abre os braços, amortece o salto, aninha o gato no braço esquerdo e passa os dedos na bochecha dele; os dois encaram o rival. `n`: quantas passadas de mão; `mima(i)`: nessa ele olha para o gato, e não para o rival. */
+const COLO = (t, n, mima = (i) => i < n * 0.3) => {
+  const p = { ...DE_PE, ...BASE, q: [0.02, 0.94, -0.03], qr: [0, -6, 1], t: [-2, 4, -3], ...BERCO }, mao = (k) => ({ R: k ? [-19, -31, 0.5, 30, 17, -12, -1] : [-24, -31, 0.45, 23, 17, -3, 5], dR: k ? 'afago' : 'coca', sR: 4 });
+  return [[t + 0.42, { ...DE_PE, ...BASE, q: [0, 0.9, 0.02], qr: [4, 0, 0], t: [16, 0, 0], c: [20, 6, 4], olho: 0, L: [40, -24, 0.9, 40, -84, 3, -2], R: [40, -26, 0.88, 40, -84, 3, -2], dL: 'aberta', dR: 'aberta', sL: 6, sR: 6 }], [t + 0.95, { ...DE_PE, ...BASE, q: [0, 0.88, 0.03], qr: [4, 0, 0], t: [18, 0, 0], c: [18, 4, 8], olho: 0, L: [34, -22, 0.9, 40, -88, 3, -2], R: [34, -24, 0.88, 40, -88, 3, -2], dL: 'aberta', dR: 'aberta', sL: 8, sR: 8 }],
+    [t + 1.28, { ...p, q: [0, 0.9, -0.06], t: [-6, 2, 0], c: [18, -2, 6], olho: 0, L: [-16, -34, 0.76, 60, -100, 0, 20], dL: 'afago', R: [-16, -34, 0.76, 60, 20], dR: 'afago' }, 1], [t + 1.75, { ...p, t: [2, 2, -2], c: [22, -4, 10], olho: 0, ...mao(1) }], [t + 2.2, { ...p, t: [2, 2, -2], c: [22, -6, 12], olho: 0, ...mao(0) }],
+    ...Array.from({ length: n }, (_, i) => [t + 2.7 + i * 0.5, { ...p, c: mima(i) ? [18, -6, 13 + (i % 2) * 5] : [0, 0, 14 + (i % 2) * 3], olho: mima(i) ? 0 : 1, ...mao((i + 1) % 2) }])];
+};
+/** Põe o gato no chão: o braço se abre e ele salta. */
+const SOLTA = { ...DE_PE, ...BASE, q: [0, 0.92, 0.01], t: [12, 6, 0], c: [16, 12, 6], olho: 0, L: [16, -40, 0.88, 44, 0], dL: 'aberta', R: [24, -58, 0.88, 46, 26], dR: 'solta' };
+/** Ombro: estende o antebraço direito de degrau, o gato sobe até o ombro e esfrega o rosto na bochecha dele; ele deita a cabeça e empurra de volta, de olhos fechados. */
+const OMBRO = (t, n) => {
+  const degrau = { R: [16, -44, 0.66, 40, 20, 0, 0], dR: 'aberta', sR: -4 }, p = { ...DE_PE, ...BASE, q: [0.03, 0.945, -0.01], qr: [0, -4, 0], t: [2, 2, 0], L: [16, -72, 0.95, 36, 34], dL: 'solta', R: [-24, -52, 0.62, 58, 30], dR: 'solta', sR: 6 };
+  return [[t + 0.42, { ...DE_PE, ...BASE, q: [-0.03, 0.9, 0.02], qr: [2, -8, 0], t: [14, -10, 4], c: [20, -24, 0], olho: 0, L: [20, -70, 0.94, 36, 34], ...degrau }], [t + 1.02, { ...DE_PE, ...BASE, q: [-0.03, 0.9, 0.02], qr: [2, -8, 0], t: [14, -10, 4], c: [18, -26, 0], olho: 0, L: [20, -70, 0.94, 36, 34], ...degrau }], [t + 1.22, { ...DE_PE, ...BASE, q: [-0.03, 0.885, 0.02], qr: [2, -8, 0], t: [15, -10, 6], c: [16, -24, -4], olho: 0, L: [20, -70, 0.94, 36, 34], ...degrau, R: [16, -48, 0.66, 40, 20] }, 1],
+    [t + 1.62, { ...p, q: [-0.02, 0.92, 0], c: [4, -6, -6], olho: 0 }], [t + 1.95, { ...p, c: [2, -8, -14], olho: 0 }], ...Array.from({ length: n }, (_, i) => [t + 2.3 + i * 0.75, { ...p, q: [i % 2 ? 0.02 : 0.035, 0.945, -0.01], c: i % 2 ? [0, -9, -7] : [4, -4, -15], olho: 0 }])];
+};
+/** Perna: fica de pé, mole, e a cabeça segue o gato, que dá a volta nele; a mão esquerda desce para a cauda escorregar entre os dedos. */
+const PERNA = (t) => {
+  const p = { ...DE_PE, q: [0, 0.95, 0], qr: [0, 0, 0], t: [6, 0, 0], L: [20, -76, 0.95, 36, 34], R: [24, -72, 0.93, 46, 26], dL: 'solta', dR: 'solta', olho: 0, pE: [0.12, 0.05, 14, 0, 7], pD: [0.13, -0.03, 20, 0, 8] };
+  return [[t + 0.5, { ...p, t: [10, 6, 2], c: [26, 16, 4] }], [t + 1.1, { ...p, q: [0.02, 0.945, 0], t: [10, 8, 4], c: [26, 28, 8], L: [26, -72, 0.96, 36, 40], dL: 'afago' }], [t + 1.9, { ...p, q: [-0.02, 0.95, 0], t: [6, 14, 0], c: [20, 44, 4], L: [40, -70, 0.95, 36, 40], dL: 'afago' }], [t + 2.5, { ...p, t: [6, -10, 0], c: [20, -40, -4] }, 1], [t + 3.3, { ...p, q: [-0.03, 0.945, 0], t: [10, -8, -4], c: [26, -28, -8], R: [28, -70, 0.94, 46, 36], dR: 'afago' }], [t + 4.1, { ...p, t: [12, 0, 0], c: [28, 0, 6] }], [t + 4.9, { ...p, q: [0.02, 0.945, 0], t: [10, 8, 4], c: [26, 26, 10], L: [26, -72, 0.96, 36, 40], dL: 'afago' }], [t + 5.7, { ...p, t: [6, 12, 0], c: [18, 38, 10] }]];
+};
+
 export default {
   remate: REMATES.espantalho, chegada: CHEGA.espantalho,
   massa: 1.1, sobra: 1.6, mola: [4.2, 0.24], passoT: 0.17, passoAlto: 0.1,
@@ -34,6 +59,7 @@ export default {
     garra: { Index: [-6, 46, 36, 12], Middle: [-4, 50, 38, 3], Ring: [-2, 48, 38, -7], Pinky: [2, 44, 34, -17], Thumb: [-8, 26, 28, 6] }, // gravetos em gancho
     fio: { Index: [26, 16, 10, 10], Middle: [38, 20, 12, 3], Ring: [30, 18, 12, -5], Pinky: [20, 16, 10, -14], Thumb: [12, 14, 10, -14] }, // quem segura os fios de um boneco
     afago: { Index: [14, 18, 12, 4], Middle: [16, 20, 12, 1], Ring: [18, 22, 14, -3], Pinky: [20, 24, 16, -7], Thumb: [14, 18, 12, -26] },
+    coca: { Index: [8, 42, 30, 5], Middle: [14, 46, 32, 1], Ring: [20, 48, 34, -3], Pinky: [26, 50, 34, -8], Thumb: [16, 26, 20, -20] }, // coça com a ponta dos dedos
     dedo: { Index: [0, 4, 3, 2], Middle: [70, 76, 42, 0], Ring: [74, 78, 44, 0], Pinky: [76, 80, 46, 0], Thumb: [32, 38, 28, -48] },
   },
   guarda: { q: [0, 0.885, -0.03], qr: [3, -28, 0], t: [9, 7, 2], ...CURIOSO, ...MOLE, pE: [0.08, 0.27, 0, 0, 9], pD: [0.12, -0.26, 36, 8, 10] },
@@ -212,21 +238,26 @@ export default {
     // esqueceu da luta: agacha, chama o gato e coça a cabeça dele
     desdem_afago: cena(2.9, { leve: true, rapido: 14, afaga: [0.1, 2.35] },
       [0.45, { ...AGACHA, ...AFAGO(30, -70, 0.96), c: [-10, 14, 8], olho: 0 }], [0.8, { ...AGACHA, ...AFAGO(26, -72, 0.97, 14), c: [-10, 16, 12], olho: 0 }], [1.1, { ...AGACHA, ...AFAGO(34, -70, 0.95, 2), c: [-10, 18, 14], olho: 0 }], [1.4, { ...AGACHA, ...AFAGO(26, -72, 0.97, 14), c: [-10, 16, 12], olho: 0 }], [1.7, { ...AGACHA, ...AFAGO(34, -70, 0.95, 2), c: [-10, 18, 14], olho: 0 }], [2.05, { ...AGACHA, ...AFAGO(28, -71, 0.96, 10), c: [-10, 16, 12], olho: 0 }], [2.4, { ...AGACHA, L: [20, -28, 0.8, 44, 60], dL: 'solta', c: [-8, 0, 16], olho: 1 }], [2.9, {}]),
+    // o gato no colo: os dois encaram o rival, um com o sorriso costurado, o outro com as pálpebras a meio pau
+    desdem_colo: cena(6.9, { leve: true, rapido: 14, gato: [[0.05, 6.15, 'colo']] }, ...COLO(0, 7), [6.3, { ...SOLTA }], [6.9, {}]),
+    // o gato no ombro, esfregando o focinho na bochecha
+    desdem_ombro: cena(6.1, { leve: true, rapido: 14, gato: [[0.05, 5.4, 'ombro']] }, ...OMBRO(0, 5), [5.6, { ...DE_PE, ...BASE, c: [10, -20, 0], olho: 0 }], [6.1, {}]),
+    // o gato em volta das pernas
+    desdem_perna: cena(6.5, { leve: true, rapido: 14, gato: [[0.05, 6, 'perna']] }, ...PERNA(0), [6.5, {}]),
 
     tombo: tombo({ dur: 1.3, rapido: 24, peso: 0.2, punho: 0.12, muda: { senta: { c: [4, 0, 20] } } },
       [0, { q: [0, 0.8, -0.1], qr: [-26, 0, 0], t: [-18, 8, 6], c: [-14, 0, 20], olho: 0, L: [50, 34, 0.9, 50, 20], R: [58, 28, 0.9, 50, 20], dL: 'solta', dR: 'solta', pE: { ar: [8, -46, 0.86], ponta: 18, j: 10 }, pD: { ar: [8, -60, 0.84], ponta: 18, j: 10 } }],
       [0.12, { q: [0, 0.44, -0.26], qr: [-64, 0, 0], t: [-6, 4, 4], c: [0, 0, 16], olho: 0, L: [70, 20, 0.94, 40, 30], R: [76, 14, 0.94, 40, 30], dL: 'solta', dR: 'solta', fL: 1, fR: 1, pE: { ar: [8, 10, 0.88], ponta: 24, j: 12 }, pD: { ar: [10, -8, 0.84], ponta: 24, j: 12 } }],
       [0.22, { q: [0, 0.02, -0.23], qr: [-85, 0, 0], t: [6, 0, 0], c: [16, 0, 18], olho: 0, L: [84, -6, 0.96, 24, 60], R: [86, -14, 0.96, 24, 60], dL: 'solta', dR: 'solta', fL: 1, fR: 1, pE: { ar: [10, 32, 0.86], ponta: 26, j: 14 }, pD: { ar: [12, 22, 0.82], ponta: 26, j: 14 } }, 1]),
 
-    // no menu: fica pendurado, vira a cabeça de estalo para quem olha, e aí agacha para o gato
-    pose: cena(Infinity, { propria: true, laco: [0, 13], afaga: [5, 11.2] },
-      [0, { ...DE_PE }], [1.9, { ...DE_PE, q: [-0.01, 0.95, 0], t: [6, 5, -2], c: [8, 2, 6] }], [2.05, { ...DE_PE, q: [-0.01, 0.955, 0], t: [4, 5, -2], c: [-2, -4, 24], olho: 1 }, 1], [3.6, { ...DE_PE, q: [-0.01, 0.955, 0], t: [4, 5, -2], c: [-2, -4, 26], olho: 1 }], [4.6, { ...DE_PE, t: [8, 10, -2], c: [16, 22, 8], olho: 0 }],
-      [5.8, { ...AGACHA, ...AFAGO(30, -68, 0.95), c: [-10, 14, 8], olho: 0 }], ...[6.4, 7, 7.6, 8.2, 8.8, 9.4].map((t, i) => [t, { ...AGACHA, ...(i % 2 ? AFAGO(34, -70, 0.95, 2) : AFAGO(26, -72, 0.97, 14)), c: [-10, 16 + (i % 2) * 2, 12 + i], olho: 0 }]), [10.4, { ...AGACHA, ...AFAGO(30, -69, 0.95), c: [-4, 2, 18], olho: 0.8 }], [11.7, { ...DE_PE, c: [2, 6, 10] }], [13, { ...DE_PE }]),
-    // ganhou: nem olha para quem caiu. Abre os braços para o gato e fica com ele
-    vitoria: cena(Infinity, { laco: [3.4, 8.2], afaga: [1, 99] },
-      [0, { ...MOLE, q: [0, 0.92, 0], qr: [0, -12, 0], t: [4, 4, 0], c: [-4, 0, 20], olho: 1, ...PLANTADO }], [0.8, { ...DE_PE, t: [4, 8, 0], c: [10, 20, 10], olho: 0, ...PLANTADO }],
-      [1.7, { ...AGACHA, L: [16, -24, 0.86, 44, -40], R: [16, -30, 0.84, 44, -40], dL: 'aberta', dR: 'aberta', c: [2, 10, 6], olho: 0 }], [2.6, { ...AGACHA, ...AFAGO(30, -68, 0.95), c: [-10, 14, 10], olho: 0 }],
-      ...[3.4, 4, 4.6, 5.2, 5.8, 6.4, 7, 7.6, 8.2].map((t, i) => [t, { ...AGACHA, ...(i % 2 ? AFAGO(26, -72, 0.97, 14) : AFAGO(34, -70, 0.95, 2)), c: [-10, 16, 12 + (i % 2) * 4], olho: 0 }])),
+    // no menu: fica pendurado, vira a cabeça de estalo para quem olha, e aí só tem olhos para o gato: colo, voltas na perna, ombro e um carinho agachado
+    pose: cena(Infinity, { propria: true, laco: [0, 34], gato: [[3.95, 10.9, 'colo'], [12.45, 18.4, 'perna'], [18.95, 24.5, 'ombro']], afaga: [26, 32.2] },
+      [0, { ...DE_PE }], [1.9, { ...DE_PE, q: [-0.01, 0.95, 0], t: [6, 5, -2], c: [8, 2, 6] }], [2.05, { ...DE_PE, q: [-0.01, 0.955, 0], t: [4, 5, -2], c: [-2, -4, 24], olho: 1 }, 1], [3.6, { ...DE_PE, q: [-0.01, 0.955, 0], t: [4, 5, -2], c: [-2, -4, 26], olho: 1 }],
+      ...COLO(3.9, 9), [11.1, { ...SOLTA }], [11.9, { ...DE_PE, c: [16, 18, 6], olho: 0 }], ...PERNA(12.4), [18.8, { ...DE_PE, c: [18, 6, 8], olho: 0 }], ...OMBRO(18.9, 5), [25, { ...DE_PE, c: [14, -20, 4], olho: 0 }], [25.6, { ...DE_PE, t: [8, 10, -2], c: [16, 22, 8], olho: 0 }],
+      [26.8, { ...AGACHA, ...AFAGO(30, -68, 0.95), c: [-10, 14, 8], olho: 0 }], ...[27.4, 28, 28.6, 29.2, 29.8, 30.4].map((t, i) => [t, { ...AGACHA, ...(i % 2 ? AFAGO(34, -70, 0.95, 2) : AFAGO(26, -72, 0.97, 14)), c: [-10, 16 + (i % 2) * 2, 12 + i], olho: 0 }]), [31.4, { ...AGACHA, ...AFAGO(30, -69, 0.95), c: [-4, 2, 18], olho: 0.8 }], [32.7, { ...DE_PE, c: [2, 6, 10] }], [34, { ...DE_PE }]),
+    // ganhou: nem olha para quem caiu. Abre os braços, o gato pula no colo e os dois ficam ali, encarando
+    vitoria: cena(Infinity, { laco: [5.6, 11.6], mostra: 6.8, gato: [[0.95, 99, 'colo']] },
+      [0, { ...MOLE, q: [0, 0.92, 0], qr: [0, -12, 0], t: [4, 4, 0], c: [-4, 0, 20], olho: 1, ...PLANTADO }], [0.8, { ...DE_PE, t: [4, 8, 0], c: [10, 20, 10], olho: 0, ...PLANTADO }], ...COLO(0.9, 17, (i) => i < 3 || (i > 8 && i < 13))),
     // provocação dele: abre os braços como na cruz e a noite brota em volta; depois põe o dedo na boca e, no silêncio, se abaixa para o gato: ../provocacoes/milharal.js
     gesto_propria: cena(5.2, { aura: true, afaga: [3, 5] },
       [0.4, { ...DE_PE, q: [0, 0.92, 0.02], t: [18, 0, 0], c: [20, 0, 10], olho: 0, ...juntas(16, -70, 0.94, 40, 40), dL: 'solta', dR: 'solta', ...PLANTADO }], [0.9, { ...DE_PE, q: [0, 0.96, -0.02], qr: [-2, 0, 0], t: [-4, 0, 0], c: [12, 0, 16], olho: 0, L: [86, -2, 0.98, 60, 60, 0, 34], R: [86, -2, 0.98, 60, 60, 0, 34], dL: 'solta', dR: 'solta', sL: 8, sR: 8, ...PLANTADO }],

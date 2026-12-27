@@ -522,7 +522,7 @@ export function criarEfeitos(cena, camera, render) {
   Object.assign(fx, criarFogo({ cena, camera, nasce, veu, luz, estilhaca, pedras: pedras.solta, vapor, clarao, anel, racha, cratera: fx.cratera, fantasma: fx.fantasma, escurece: fx.escurece })); // o fogo do Guerreiro das Chamas
   Object.assign(fx, criarTempo({ cena, camera, nasce, veu, luz, reserva, chapado, estilhaca, pedras: pedras.solta, clarao, anel, racha, fantasma: fx.fantasma })); // a fumaça e os fragmentos do Don Cronos
   Object.assign(fx, criarAreia({ cena, camera, nasce, veu, luz, reserva, chapado, estilhaca, pedras: pedras.solta, vapor, clarao, anel, racha, fantasma: fx.fantasma, facho: fx.facho })); // a areia do Anúbis
-  Object.assign(fx, criarPalha({ cena, camera, nasce, veu, luz, reserva, chapado, estilhaca, pedras: pedras.solta, clarao, anel, racha, fogo: fx })); // a palha, a foice e as balas do Espantalho
+  Object.assign(fx, criarPalha({ cena, camera, nasce: fx.nasceNaCor, veu, luz, reserva, chapado, estilhaca, pedras: pedras.solta, clarao, anel, racha, fogo: fx })); // a palha, a foice e as balas do Espantalho
   /** Manda a placa de vídeo montar já, enquanto os lutadores entram, os programas que só apareceriam no primeiro golpe de cada tipo: no meio da luta isso trava o jogo por um instante. Vale para a sessão inteira. */
   let pronto = false; fx.prepara = () => {
     if (pronto) return; pronto = true; const g = new T.Group(), pinta = (o, n) => o.clone().setAttribute('color', new T.Float32BufferAttribute(new Float32Array(o.attributes.position.count * n), n));

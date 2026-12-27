@@ -144,9 +144,15 @@ export class Boneco {
     for (const { osso, f } of trilhas) osso.fechado = new T.Quaternion().fromArray(f.evaluate(0)); // da animação do arquivo só interessam os dedos: o punho fechado
     this.solas = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) || modelo.pose ? 0 : 0.02) }; });
     this.dedos = this.lista.filter(([n]) => /Hand(Index|Middle|Ring|Pinky|Thumb)[123]$/.test(n)).map(([n, o]) => [o, n.startsWith('Left') ? 'Left' : 'Right']); for (const [o] of this.dedos) o.fechado ??= o.aberto;
+    { // quem foi esculpido com a mão já fechada (a folha do Espantalho e a do Chamas) tem a ponta dos dedos virada para trás no descanso. As formas da mão se medem da mão espalmada: `reto` desdobra cada falange até lá, e `retoPai` é o quanto a falange de trás já desdobrou
+      const d = new T.Vector3(), q = new T.Quaternion(), reta = new T.Vector3();
+      for (const l of ['Left', 'Right']) { const s = l === 'Left' ? 1 : -1, dedo = (n) => [1, 2, 3].map((k) => this.ossos[l + 'Hand' + n + k]), rumo = (o) => { const f = o?.o.children.find((c) => /Hand\w+\d$/.test(c.name)); return f && d.copy(f.position).normalize().applyQuaternion(o.pos); };
+        if (!(rumo(dedo('Middle')[2])?.x * s < -0.5)) continue;
+        for (const n of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) { const S = new T.Quaternion(); for (const o of dedo(n)) { if (!rumo(o)) break; if (n === 'Thumb') reta.set(0.62 * s, -0.28, 0.73).normalize(); else reta.set(s, 0, 0); o.retoPai = S.clone().invert(); S.premultiply(q.setFromUnitVectors(d.applyQuaternion(S), reta)); o.reto = S.clone(); } } }
+    }
     { // mão armada em garra: dedos abertos em leque, a primeira junta para trás e só as pontas dobradas. `m` negativo leva a ela
       const r = new T.Quaternion(), e = new T.Euler();
-      for (const [n, o] of this.lista) { const q = /^(Left|Right)Hand(Index|Middle|Ring|Pinky|Thumb)([123])$/.exec(n); if (!q) continue; const A = this.estilo.armada, { leque = { Index: 13, Middle: 3, Ring: -8, Pinky: -19, Thumb: 24 }, dobra = [-8, 40, 36], polegar = [-14, 6, 14] } = A?.[q[1]] || A || {}, s = q[1] === 'Left' ? 1 : -1, k = q[3] - 1, d = q[2] === 'Thumb' ? polegar[k] : dobra[k]; o.armado = o.pre.clone().multiply(r.setFromEuler(e.set(0, k ? 0 : -s * leque[q[2]] * RAD, -s * d * RAD, 'YXZ'))).multiply(o.pos); }
+      for (const [n, o] of this.lista) { const q = /^(Left|Right)Hand(Index|Middle|Ring|Pinky|Thumb)([123])$/.exec(n); if (!q) continue; const A = this.estilo.armada, { leque = { Index: 13, Middle: 3, Ring: -8, Pinky: -19, Thumb: 24 }, dobra = [-8, 40, 36], polegar = [-14, 6, 14] } = A?.[q[1]] || A || {}, s = q[1] === 'Left' ? 1 : -1, k = q[3] - 1, d = q[2] === 'Thumb' ? polegar[k] : dobra[k]; o.armado = this.dobraDedo(o, r.setFromEuler(e.set(0, k ? 0 : -s * leque[q[2]] * RAD, -s * d * RAD, 'YXZ'))); }
     }
     for (const [n, o] of this.lista) { const q = /^(Left|Right)Hand(Index|Middle|Ring|Pinky|Thumb)([123])$/.exec(n); if (q) Object.assign(o, { junta: q[3] - 1, qual: q[2], lado: q[1] === 'Left' ? 1 : -1, formas: {}, agora: o.aberto.clone(), dobra: new T.Vector3(0, 0, 1).applyQuaternion(o.pre) }); } this.formaVez = [null, null];
     this.pano = { x: 6, vx: 0, z: 0, vz: 0 }; this.giroAntes = 0;
@@ -372,7 +378,9 @@ export class Boneco {
   }
 
   /** Giro de um osso de dedo numa das formas de ./maos.js, calculado uma vez por corpo. O estilo do lutador pode ter as formas dele. */
-  dedo(o, nome) { return o.formas[nome] ??= (() => { const [a, b, c, leque] = (this.estilo.formas?.[nome] || FORMAS[nome])[o.qual]; return o.pre.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(0, o.junta ? 0 : -o.lado * leque * RAD, -o.lado * [a, b, c][o.junta] * RAD, 'YXZ'))).multiply(o.pos); })(); }
+  dedo(o, nome) { return o.formas[nome] ??= (() => { const [a, b, c, leque] = (this.estilo.formas?.[nome] || FORMAS[nome])[o.qual]; return this.dobraDedo(o, new T.Quaternion().setFromEuler(new T.Euler(0, o.junta ? 0 : -o.lado * leque * RAD, -o.lado * [a, b, c][o.junta] * RAD, 'YXZ'))); })(); }
+  /** A falange girada `g` a partir da mão espalmada, nos eixos do personagem em T. */
+  dobraDedo(o, g) { const q = o.pre.clone(); if (o.retoPai) q.multiply(o.retoPai); q.multiply(g); if (o.reto) q.multiply(o.reto); return q.multiply(o.pos); }
   /** Soma uma rotação, nos eixos do personagem, ao que o osso já ia fazer. */
   soma(n, q) { const o = this.ossos[n]; if (o) o.alvo.premultiply(q2.copy(o.pre).multiply(q).multiply(tmp.copy(o.pre).invert())); }
   /** Panos e tassetas: molas que ficam para trás no movimento, abrem no giro e sobem na queda. */

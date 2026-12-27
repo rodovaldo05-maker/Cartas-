@@ -1,4 +1,4 @@
-// Monta o Gato de Brasa, companheiro do Espantalho das Cinzas (corpo-gato.mjs), com esqueleto próprio de 28 ossos, sentado como na folha.
+// Monta o Gato de Brasa, companheiro do Espantalho das Cinzas (corpo-gato.mjs), com esqueleto próprio de 36 ossos, sentado como na folha.
 // Uso: npm run personagem:modelo  →  assets/personagem/personagem-gato.glb. A pintura vem da folha de referência (scripts/folha-espantalho.py gato); com FOLHA=arquivo, só grava as faces para ela ser refeita.
 import { Document, NodeIO } from '@gltf-transform/core';
 import { existsSync, readFileSync } from 'node:fs';

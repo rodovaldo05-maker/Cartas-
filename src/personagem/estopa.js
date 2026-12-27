@@ -65,5 +65,7 @@ export class Estopa {
     const C = this.cha, c = a.set(0, 1, 0).applyQuaternion(b.sk.W.Head), ax = Math.atan2(c.z, c.y), az = Math.atan2(c.x, c.y), dx = limita((C.ax ?? ax) - ax, -0.2, 0.2), dz = limita((C.az ?? az) - az, -0.2, 0.2); C.ax = ax; C.az = az; const k = Math.min(1, h * 16);
     C.x += (limita(dx * 1.3, -0.08, 0.08) - C.x) * k; C.z += (limita(-dz * 1.3, -0.08, 0.08) - C.z) * k; C.o.quaternion.copy(C.aberto).multiply(q1.setFromEuler(new T.Euler(C.x + C.baixa * 0.2, 0, C.z)));
     this.frente.set(0, 0, 1).applyQuaternion(b.raiz.quaternion); const ar = Math.min(1, (b.corre || 0) + (b.pesoAr || 0) * 0.6 + (b.ourica || 0)), ergue = Math.max(0, b.pano.f || 0); b.ourica = Math.max(0, (b.ourica || 0) - h * 2.4); for (const f of this.fios) f.passo(h, this.t, ar, ergue, this.frente);
+    // o gato no ombro levanta a aba com a cabeça (`querAba`, em radianos: ../companheiro.js)
+    this.abaD = (this.abaD || 0) + ((this.querAba || 0) - (this.abaD || 0)) * Math.min(1, h * 10); if (this.abaD > 0.01) { a.set(0, 0, 1).applyQuaternion(b.sk.W.Head).applyQuaternion(b.raiz.quaternion); for (const [i, k] of [[1, 1], [2, 0.3]]) { const o = this.fios[i].l[0].o; o.parent.getWorldQuaternion(q1); o.quaternion.premultiply(q2.copy(q1).invert().multiply(q3.setFromAxisAngle(a, -this.abaD * k)).multiply(q1)); o.updateMatrixWorld(true); } }
   }
 }

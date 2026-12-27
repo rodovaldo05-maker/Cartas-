@@ -14,11 +14,11 @@ export const FORMAS = {
   dragao: f([[-14, 8, 6], [0, 18, 12], [12, 26, 16], [16, 28, 18]], [18, 5, -5, -13], [-8, 20, 12], 8), // boca de tigre redonda e indicador em pé: palma do bagua
   aponta: f([[0, 2, 2], FECHADO, FECHADO, FECHADO], [0, 0, 0, 0], [26, 40, 36], -34),
   charuto: f([[26, 26, 10], [24, 30, 12], [58, 62, 34], [68, 70, 38]], [5, -4, 0, -4], [10, 24, 18], -30), // indicador e médio seguram o charuto; os outros dois recolhem
-  revolver: f([[30, 34, 16], [74, 82, 44], [78, 86, 48], [80, 86, 50]], [2, 0, 0, 0], [22, 26, 14], -26), // coronha fechada na palma, indicador na guarda do gatilho
+  revolver: f([[24, 46, 30], [70, 80, 44], [76, 84, 48], [80, 86, 50]], [3, 0, 0, 0], [34, 34, 26], -52), // coronha fechada na palma, indicador na guarda do gatilho
   ameaca: f([[-10, 40, 30], [-10, 42, 32], [-8, 42, 32], [-6, 40, 30]], [13, 3, -8, -19], [-14, 10, 16], 20), // dedos abertos em garra
 };
 /** Quanto cada forma se mexe sozinha: a mão aberta nunca fica imóvel. */
-export const VIDA = { aberta: 3, frouxa: 3.4, palma: 1.2, faca: 0.6, tigre: 5, gancho: 2.4, dragao: 2.6, charuto: 2.2, revolver: 0.4, ameaca: 5 };
+export const VIDA = { aberta: 3, frouxa: 3.4, palma: 1.2, faca: 0.6, tigre: 5, gancho: 2.4, dragao: 2.6, charuto: 2.2, revolver: 0.4, ameaca: 5, solta: 4, garra: 4.5, fio: 6, afago: 5, coca: 7 };
 /** Os dedos não fecham juntos: o mínimo chega primeiro e o indicador por último. */
 export const PRESSA = { Pinky: 30, Ring: 28, Middle: 26, Index: 24, Thumb: 21 };
 export const FASE = { Index: 0, Middle: 0.13, Ring: 0.27, Pinky: 0.42, Thumb: 0.6 };

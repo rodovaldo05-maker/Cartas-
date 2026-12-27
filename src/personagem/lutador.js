@@ -229,12 +229,12 @@ export function criarLutador({ cena, fx, som, jogo, modelos, gato }) {
     ganha(n) { this.en = Math.min(100, this.en + n); }
     /** Aparo: guarda erguida no instante do golpe. Não perde nada e o atacante fica aberto o bastante para o primeiro soco entrar. */
     apara(dir, p, hs) {
-      const q = this.rival, G = this.nat.guarda; this.ganha(G.rende ?? 18); this.tAparo = this.nat.troca?.janela || 0; this.firmeza = Math.min(100, this.firmeza + 25); this.tBloq = 0; this.aoAparar?.(); som('apara', this); fx.tinge(this); fx.apara(p, dir.clone().negate(), this.nat.calor ? fx.tinta(G.cor) : G.cor || COR.energia); this.protege.apara(p, dir); this.aura.solta(this, p, dir.clone().negate(), 10, 5.5); this.b.carga = 1; para(Math.max(hs, 7)); treme(0.1); jogo.abalado = q; if (this.nat.presenca) this.intimida(true); if (this.b.acoes.tapa) { this.tTapa = 0.42; this.b.fazer('tapa'); } if (this.nat.frenesi) this.atica(); if (this.nat.condutor) this.eletriza(); if (this.nat.peso) this.pesa(2); if (this.nat.pavor) this.assombra(2);
+      const q = this.rival, G = this.nat.guarda; this.ganha(G.rende ?? 18); this.tAparo = this.nat.troca?.janela || 0; this.firmeza = Math.min(100, this.firmeza + 25); this.tBloq = 0; this.aoAparar?.(); som('apara', this); const era = fx.tinge(this); fx.apara(p, dir.clone().negate(), this.nat.calor ? fx.tinta(G.cor) : G.cor || COR.energia); this.protege.apara(p, dir); this.aura.solta(this, p, dir.clone().negate(), 10, 5.5); this.b.carga = 1; para(Math.max(hs, 7)); treme(0.1); jogo.abalado = q; if (this.nat.presenca) this.intimida(true); if (this.b.acoes.tapa) { this.tTapa = 0.42; this.b.fazer('tapa'); } if (this.nat.frenesi) this.atica(); if (this.nat.condutor) this.eletriza(); if (this.nat.peso) this.pesa(2); if (this.nat.pavor) this.assombra(2);
       q.pedido = q.jato = q.vulto = q.salto = q.bote = q.investe = q.trovoada = q.arsenal = q.canhao = null; q.tDano = (G.folga + (G.some ?? this.kit.S.saq[0])) * Q; q.tCadeia = 0; q.emp.addScaledVector(dir, -(G.choca || G.sopra || 4)); q.b.fazer('dano', limita(0.36 / q.tDano, 0.5, 1.6)); if (G.choca) { som('estala'); fx.estatica(p, dir.clone().negate(), q.b, this.nat.brilho); }
       if (G.cega) { q.tDano = 0; q.tonto = G.cega; q.b.fazer('atordoado'); som('areia', this); fx.cega(q.b, dir, G.cega); } // areia nos olhos: cambaleia, sem ver nada
       if (G.explode) { const o = dir.clone().negate(); som('explosao'); fx.explode(p.clone().addScaledVector(o, 0.3), 1.25, o); treme(0.24); q.perde(G.explode * (1 - q.nat.mitiga)); q.b.brilho = 1; q.b.corBrilho = brasaDe(this); this.aquece(this.nat.calor.golpe); if (q.hp <= 0 && !q.morto) q.cai(o); } // a barreira engole o golpe e estoura
       if (G.some) this.dissolve(q); if (G.contra) this.depois(5, () => { if (!this.travado && !q.morto) { this.defende = false; this.pedido = null; this.golpear('S'); } }); // a estocada sai na hora
-      return 'aparou';
+      fx.retinge(era); return 'aparou';
     }
     /** Desvio de Pétalas: desmancha-se no lugar do aparo e se junta de novo às costas de quem atacou. */
     dissolve(q) {
@@ -278,7 +278,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos, gato }) {
         if (!r || r.fora || r.morto) return false; const perto = colado; if (colado) { a = colado; colado = null; } const u = r.p.clone().sub(a).setY(0), v = q.clone().sub(a).setY(0), L = v.length() || 1e-3; v.divideScalar(L); const ao = u.dot(v), lado = Math.abs(u.x * v.z - u.z * v.x); if (ao < -0.2 || ao > L + r.nat.raio * 0.5 || lado > r.nat.raio * 0.62 || (!perto && (q.y < r.p.y || q.y > r.p.y + 2.2))) return false; // o trecho que ela andou neste quadro
         if (r.invuln > 0) { if (r.tEsquiva > 0) r.escapou(); return false; } const ponto = r.p.clone().addScaledVector(v, -r.nat.raio * 0.6).setY(limita(q.y, r.p.y + 0.5, r.p.y + 1.9));
         const z = r.ferir(g.dano * g.tiros[i][1] * (1 + this.nat.pavor.bala * n), V(d.x, 0, d.z).normalize(), forte, ponto, false, { hs: fim ? g.hs : 2, resto: Math.max(8, resta), mais: g.mais, menos: g.menos, junto: this.tirou, alvo: fim ? 'peito' : 'barriga', estilo: 'palha', derruba: fim && !!g.derruba, tonteia: fim ? g.tonteia : 0, empurra: fim ? g.empurra : 0.7, recuo: fim ? 5 : 1.4, parede: fim && g.parede });
-        if (z === 'acertou') { this.tirou = true; this.conectou({ tiro: fim, membro: '' }); } fx.balaBate(ponto, d, cheia); return ponto;
+        if (z === 'acertou') { this.tirou = true; this.conectou({ tiro: fim, membro: '' }); } fx.tinge(this); fx.balaBate(ponto, d, cheia); return ponto; // a defesa do rival pode ter trocado a cor do fogo: a explosão é de quem atirou
       });
     }
     /** Peso do Coração: mais `n` no prato da balança. */
@@ -300,9 +300,10 @@ export function criarLutador({ cena, fx, som, jogo, modelos, gato }) {
     }
     /** Arrogância: derrubou o rival, levou um golpe ou está sem o que fazer, e já está espanando a lapela, vendo as horas ou chamando com dois dedos. São só gestos do tronco: não custam nada e qualquer comando os corta. */
     desdenha(dt) {
-      const D = this.nat.desdem, b = this.b, r = this.rival, g = b.acao; if (this.travado || this.morto) { this.tTedio = 0; if (this.tDano > 0) this.ofendido = true; return; }
+      const D = this.nat.desdem, b = this.b, r = this.rival, g = b.acao; if (g?.gato && g.leve && !b.saindo && (this.mov.lengthSq() > 0.02 || !this.noChao || this.defende || this.pedido)) b.soltar(); // com o gato no corpo, andar, pular ou defender já o põe no chão
+      if (this.travado || this.morto) { this.tTedio = 0; if (this.tDano > 0) this.ofendido = true; return; }
       if (this.acao || this.defende || !this.noChao || !this.foco || jogo.abertura || !r || r.fora || this.pedido) { this.tTedio = 0; return; }
-      if (g) { if (g.leve && !b.saindo && b.corre > 0.6) b.soltar(); return; } this.tTedio += dt; const L = this.distancia(), caiu = r.morto || /^(tombo|voo)$/.test(r.acao || ''), sorteia = (l) => { let n; do n = l[Math.floor(Math.random() * l.length)]; while (n === this.gestoAntes && l.length > 1); return n; };
+      if (g) { if (g.leve && !b.saindo && b.corre > 0.6) b.soltar(); return; } this.tTedio += dt; const L = this.distancia(), caiu = r.morto || /^(tombo|voo)$/.test(r.acao || ''), sorteia = (l) => { if (this.mov.lengthSq() > 0.02) l = l.filter((q) => !b.acoes[q].gato); /* andando, só os gestos de mão */ let n; do n = l[Math.floor(Math.random() * l.length)]; while (n === this.gestoAntes && l.length > 1); return n; };
       if (!caiu) this.viuCair = false; let n = null;
       if (caiu && !this.viuCair) { if (this.tTedio > 0.1) { this.viuCair = true; this.ofendido = false; n = sorteia(D.caiu); } } else if (this.ofendido) { if (this.tTedio > 0.3 && L > D.longe) { this.ofendido = false; n = sorteia(D.ofendido || ['desdem_ombro']); } else if (this.tTedio > 2) this.ofendido = false; } else if (this.tTedio > D.espera && L > D.longe && !r.acao?.match(ATAQUE)) n = sorteia(D.tedio);
       if (n) { this.tTedio = 0; this.gestoAntes = n; b.fazer(n); }
@@ -356,7 +357,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos, gato }) {
     /** Dano ao longo do tempo: não empurra, não interrompe e não olha guarda nem armadura. O ácido sozinho não mata. */
     corroer(d, cor = VERDE) { this.perde(d, cor !== VERDE); this.b.corBrilho = cor === LARANJA ? brasaDe(this.rival) : cor; this.b.brilho = Math.max(this.b.brilho, 0.3); som(cor === LARANJA ? 'queima' : 'acido'); if (cor === LARANJA) this.pegaFogo(5); else if (cor === VERDE) fx.corrosao(this.p, this.marcas); else fx.sangra(this.p); if (this.hp <= 0) this.cai(this.p.clone().sub(this.rival.p).setY(0).normalize()); }
     /** As labaredas da queima são de quem a acendeu. */
-    pegaFogo(n) { fx.tinge(this.rival); fx.queima(this.b, n); fx.tinge(this); }
+    pegaFogo(n) { const era = fx.tinge(this.rival); fx.queima(this.b, n); fx.retinge(era); }
     /** Marcas de ácido no corpo, poça sob os pés e sangramento. */
     passoFeridas(dt) {
       if (this.fendas) { this.tFenda -= dt; if (this.tFenda <= 0 || this.morto) this.fendas = 0; }

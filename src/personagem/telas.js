@@ -63,7 +63,7 @@ export function criarTelas(J) {
   function inicio(txt) {
     if (txt) $('#sub').textContent = txt; const id = lembra(eu()), n = nat(), veste = (x) => { if (x !== eu()) { J.troca('eu', x); inicio(); } J.cutuca(); };
     pinta(document.body, id); if (id !== visto) { visto = id; const f = $('#ficha'); f.classList.remove('troca'); void f.offsetWidth; f.classList.add('troca'); }
-    $('#nome').textContent = n.nome; $('#nome').classList.toggle('longo', n.nome.length > 11); $('#emblema').setAttribute('href', '#i-' + n.icone); $('#q-torre').textContent = `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`; $('#q-treino').textContent = `${estrelas(id)}/${sequenciasDe(id).length}`; $('#apelido').textContent = n.apelido || ''; $('#tipo').textContent = n.tipo;
+    $('#nome').textContent = n.nome; $('#nome').classList.toggle('longo', n.nome.length > (trajesDe(id).length > 1 ? 8 : 11)); $('#emblema').setAttribute('href', '#i-' + n.icone); $('#q-torre').textContent = `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`; $('#q-treino').textContent = `${estrelas(id)}/${sequenciasDe(id).length}`; $('#apelido').textContent = n.apelido || ''; $('#tipo').textContent = n.tipo;
     $('#elenco').replaceChildren(...CORPOS.map((x) => cartao(traje(x), x === corpoDe(id), toca(() => veste(traje(x)))))); trajes($('#trajes'), id, veste);
     $('#guias').replaceChildren(...[['perfil', 'Perfil', 'perfil'], ['golpes', 'Golpes', 'soco']].map(([g, t, i]) => abaDe(i, t, g === guia, toca(() => { guia = g; inicio(); })))); $('#menu').classList.toggle('lista', guia === 'golpes');
     const f = $('#folha'); f.scrollTop = 0;
