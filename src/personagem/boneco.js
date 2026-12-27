@@ -188,7 +188,7 @@ export class Boneco {
         if (slot === 'fendas') this.miolo = { mat: z.mat, base: z.mat.color.clone() };
       }
     }
-    if (this.armas) this.mostraArmas();
+    if (this.armas) this.mostraArmas(); this.gato?.vestir(visual);
   }
 
   /** Monta um enfeite na primeira vez em que ele é usado; daí em diante é uma peça como as outras. A forma é calculada uma vez por corpo e dividida entre os dois lutadores. */

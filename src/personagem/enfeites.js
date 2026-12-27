@@ -11,5 +11,6 @@ import lobisomem from './enfeites/lobisomem.js';
 import trovao from './enfeites/trovao.js';
 import sombra from './enfeites/sombra.js';
 import chamas from './enfeites/chamas.js';
+import espantalho from './enfeites/espantalho.js';
 
-export const ENFEITES = { original, espantalho: {}, bruto, septico, vanguarda, imperial: {}, automato, cronos: {}, laminar, lord: {}, lobisomem, anubis: {}, trovao, sombra, chamas };
+export const ENFEITES = { original, espantalho, bruto, septico, vanguarda, imperial: {}, automato, cronos: {}, laminar, lord: {}, lobisomem, anubis: {}, trovao, sombra, chamas };

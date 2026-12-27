@@ -163,9 +163,17 @@ function mapaMarmore() {
 /** Pinturas do corpo: desenhos calculados na pose T, por cima da cor das placas. A última acende com a cor da energia. A ordem é a do shader. */
 export const PINTURAS = [['faixas', 'Faixas de corrida'], ['tigre', 'Tigrado'], ['metade', 'Meio a meio'], ['desgaste', 'Pontas gastas'], ['colmeia', 'Colmeia'], ['camuflagem', 'Camuflagem'], ['luvas', 'Luvas e botas'], ['veios', 'Veios de energia']];
 export const ACABAMENTOS = [['fosco', 'Fosco'], ['polido', 'Polido'], ['perolado', 'Perolado'], ['neon', 'Neon'], ['ouro', 'Ouro da Torre']];
+/** Pelagens do gato do Espantalho. */
+export const PELAGENS = [['frajola', 'Frajola'], ['tigrado', 'Tigrado'], ['siames', 'Siamês'], ['malhado', 'Malhado'], ['pintado', 'Pintado']];
 export const COR_PINTURA = '#e8ecf2';
 const PADRAO = `varying vec3 vP0;uniform float uPadrao,uAcabado;uniform vec3 uTinta2,uEnergia;uniform sampler2D uPintura;
   float padrao(vec3 p){float x=p.x-.01,a=abs(x);vec2 q=vec2(p.x+p.z*.6,p.y+p.z*.3);float n=texture2D(uPintura,q*.62).r;
+    if(uPadrao>8.5){float m=n-.5,g=abs(p.x); // pelagens do gato, medidas nele sentado
+      if(uPadrao<9.5)return max(max(step(p.y,.105+m*.06)*step(-.3,p.z),step(.25+.35*abs(p.x)+m*.05,p.z)*step(p.y,.6)),max(step(.3,p.z)*step(p.y,.79-g*.7+m*.03)*step(.6,p.y),step(p.z,-.3)*step(.24,p.y)));
+      if(uPadrao<10.5){float l=sin((p.z<-.27?p.y*1.4-p.x:p.y>.62?p.y*.55-g*1.1+p.z*.4:p.z*.75-p.y*.75-g*.3)*70.+m*5.);return step(.25,l)*step(p.y>.62?.72:.09,p.y)*step(p.z,p.y>.62?.4:.24);}
+      if(uPadrao<11.5)return 1.-max(max(step(p.y,.15+m*.05),step(p.z,-.3)),step(.68,p.y)*max(step(.335-m*.05,p.z),step(.945+m*.03,p.y)));
+      if(uPadrao<12.5)return step(.12,texture2D(uPintura,q*1.05+.31).r-.42);
+      vec2 u=q*9.,f=floor(u);float d=9.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 c=f+vec2(float(i),float(j)),h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.5)*.7+.15;d=min(d,length(c+h-u));}return step(d,.3)*step(.14,d+step(.6,fract(f.x*.37+f.y*.61)));}
     if(uPadrao<1.5)return a<.46?step(.02,a)*step(a,.075):step(abs(p.z+.075),.03);
     if(uPadrao<2.5)return step(.34,sin((p.y-a*.42+(n-.5)*.16)*34.));
     if(uPadrao<3.5)return step(0.,x);
@@ -273,7 +281,7 @@ export function tinta(m, zona, c, materia = null) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PADRAO}varying float vTom,vRosto,vAlt;varying vec3 vRep;varying vec4 vMix;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda,uBreu;uniform sampler2D uMadeira;${rochosa ? 'varying vec2 vPin;' : ''}${veio ? 'varying vec4 vVeio;' : ''}${solta ? 'varying vec3 vAre;' : ''}${pintada ? 'varying vec4 vFolha;varying vec2 vFolhaK;uniform sampler2D uFolha;' : ''}${patina ? PATINA.frag : imperio ? DE.frag : magma ? (vivo ? 'varying vec2 vChama;' : '') + MAGMA.frag : ''}`)
       .replace('#include <map_fragment>', `${solta ? 'float mq=min(vAre.x,min(vAre.y,vAre.z)),li=mix(.918,1.,1.-smoothstep(.0025,.006,mq));' : pintada ? 'float li=mix(texture2D(map,vMapUv).r,.93,vFolhaK.y);' : 'float li=texture2D(map,vMapUv).r;'}${base}${cor}
 diffuseColor.rgb*=${lenhosa ? '.93+.14*vTom' : pintada ? '.94+.12*vTom' : rochosa ? '.86+.28*vTom' : '.9+.18*vTom'};
-float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5)diffuseColor.rgb=mix(diffuseColor.rgb,uTinta2*(.72+.3*vTom)*mix(.82,1.12,texture2D(uPintura,vP0.xy*1.15+vP0.z*vec2(.83,.41)).r)${lenhosa ? '*(1.-.3*anel)' : BR === ESTOPA && pintada ? '*clamp(tm,.3,1.7)' : ''},pinta);}`)
+float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5||uPadrao>8.5)diffuseColor.rgb=mix(diffuseColor.rgb,uTinta2*(.72+.3*vTom)*mix(.82,1.12,texture2D(uPintura,vP0.xy*1.15+vP0.z*vec2(.83,.41)).r)${lenhosa ? '*(1.-.3*anel)' : BR === ESTOPA && pintada ? '*clamp(tm,.3,1.7)' : ''},pinta);}`)
       .replace('#include <opaque_fragment>', `vec3 V0=normalize(vViewPosition);float borda=1.-abs(dot(V0,normal)),topo=clamp(normal.y*.75+.4,0.,1.);
         float lado=0.;
         #if NUM_DIR_LIGHTS > 0
@@ -285,7 +293,7 @@ float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5)diffu
         ${solta ? '' : `if(uAcendeK>.001){float faixaA=uOnda<0.?1.:exp(-pow((vAlt-uOnda)/.22,2.));outgoingLight=mix(outgoingLight,uAcende*(.75+.45*topo),uAcendeK*faixaA*${lenhosa ? 'anel*(1.-cob)' : c.aco ? 'clamp(smoothstep(.25,.7,vMix.x)+.45*smoothstep(.66,1.,borda),0.,1.)*.85' : imperio ? 'mOu*.75' : magma ? 'smoothstep(.2,.6,calor)*.8' : 'smoothstep(.25,.7,vMix.x)'});}`}
         ${c.corpo === 'quitina' ? 'outgoingLight*=vec3(.84,1.07,1.12);' : '' /* o sol da arena é alaranjado: sem isto o verde da folha vira mostarda */}
         outgoingLight+=mix(uFrio,uQuente,lado)*smoothstep(.42,.86,borda)*${L.borda};${magma ? BR.luz : M?.luz || ''}
-        if(uPadrao>7.5)outgoingLight=mix(outgoingLight,uEnergia*1.25+.12,pinta);
+        if(uPadrao>7.5&&uPadrao<8.5)outgoingLight=mix(outgoingLight,uEnergia*1.25+.12,pinta);
         if(uAcabado>.5){${M && materia !== 'metal' ? '' : ACABADO}}
         if(uBreu>.001)outgoingLight=mix(outgoingLight,outgoingLight*.007+uEnergia*.22*smoothstep(.66,.98,borda)${magma ? '*.4+lume' : ''},uBreu);
         #include <opaque_fragment>`);

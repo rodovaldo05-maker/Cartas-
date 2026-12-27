@@ -3,12 +3,14 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as clonar } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { TRACO_FINO, TRACO_FORTE, tinta } from './materiais.js';
-import { prepara } from './boneco.js';
+import { PELAGENS, TRACO_FINO, TRACO_FORTE, tinta } from './materiais.js';
+import { Boneco, prepara } from './boneco.js';
+import ENFEITES_GATO from './enfeites/gato.js';
 import { Fio } from './estopa.js';
 import { Fogueira } from './labaredas.js';
+import { corDe } from './enfeites/montagem.js';
 
-export const TAMANHO = 0.66;
+export const TAMANHO = 0.66; const CLARO = new T.Color(1, 1, 1);
 const RAD = Math.PI / 180, limita = T.MathUtils.clamp, mix = T.MathUtils.lerp, suave = (x, a = 0, b = 1) => { x = limita((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, frac = (x) => x - Math.floor(x), sen = (x) => Math.sin(x * 2 * Math.PI), pico = (x, a, b, c, d) => suave(x, a, b) * (1 - suave(x, c, d));
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), EU = new T.Euler(), giro = (l, q = Q()) => q.setFromEuler(EU.set(l[0] * RAD, l[1] * RAD, (l[2] || 0) * RAD, 'YXZ')), LADO = V(1, 0, 0), UM = Q();
 const CAUDA = [1, 2, 3, 4, 5, 6].map((i) => 'Cauda' + i);
@@ -17,7 +19,18 @@ const CAUDA = [1, 2, 3, 4, 5, 6].map((i) => 'Cauda' + i);
 export async function carregarGato(buffer) {
   const g = await new GLTFLoader().parseAsync(buffer, ''); g.scene.updateMatrixWorld(true);
   g.scene.traverse((o) => { if (!o.isSkinnedMesh) return; const G = o.geometry; prepara(G, undefined, 'estopa'); const v = G.attributes._veio; if (!v) return; const n = v.count, C = new Float32Array(n * 2), S = new Float32Array(n * 3), d = V(); for (let i = 0; i < n; i++) { d.set(v.getY(i), v.getZ(i), v.getW(i)); C[i * 2] = v.getX(i); C[i * 2 + 1] = v.getX(i) * d.length(); d.normalize().toArray(S, i * 3); } G.setAttribute('chama', new T.BufferAttribute(C, 2)); G.setAttribute('sobe', new T.BufferAttribute(S, 3)); });
-  return { cena: g.scene };
+  return { cena: g.scene, enfeites: ENFEITES_GATO };
+}
+/** As peças do guarda-roupa dele, na ordem em que aparecem, e as que já vêm no modelo. */
+export const PECAS_GATO = { gCabeca: 'Cabeça', gRosto: 'Rosto', gPescoco: 'Pescoço', gPeito: 'Peito', gCostas: 'Costas', gCauda: 'Cauda', gPatas: 'Patas' };
+const DE_FABRICA = { gPescoco: ['sino', 'Coleira com sino'], gPeito: ['estopa', 'Peitoral de estopa'] };
+const MANCHA = { tigrado: '#a8642a', siames: '#cdbb98', pintado: '#a8743a' };
+export const catalogoDoGato = () => Object.fromEntries([...Object.keys(PECAS_GATO).map((s) => [s, [...(DE_FABRICA[s] ? [DE_FABRICA[s]] : []), ...ENFEITES_GATO[s].map((d) => [d.op, d.rotulo])]]), ['gPelo', PELAGENS]].map(([s, l]) => [s, l.map(([opcao, rotulo]) => ({ slot: s, opcao, rotulo }))]));
+/** O corpo dele, para os enfeites se apoiarem (./enfeites/montagem.js): cada triângulo, de que osso é, e onde nasce cada osso. */
+function medidas(malha, E, r) {
+  const G = malha.geometry, P = G.attributes.position, I = G.index, S = G.attributes.skinIndex, W = G.attributes.skinWeight, dono = G.userData.dono = new Uint8Array(P.count); for (let i = 0; i < P.count; i++) { let m = 0; for (let j = 1; j < 4; j++) if (W.getComponent(i, j) > W.getComponent(i, m)) m = j; dono[i] = S.getComponent(i, m); }
+  const faces = new Float32Array(I.count * 3), D = new Uint8Array(I.count / 3); for (let i = 0; i < I.count; i++) { const k = I.getX(i); faces[i * 3] = P.getX(k); faces[i * 3 + 1] = P.getY(k); faces[i * 3 + 2] = P.getZ(k); if (i % 3 === 0) D[i / 3] = dono[k]; }
+  return { cx: 0, r, nomes: E.bones.map((b) => b.name), malha, faces, dono: D };
 }
 
 // ---------- poses ----------
@@ -82,9 +95,9 @@ export class Gato {
   /** `dono`: o boneco do Espantalho, com quem ele divide as cores e a energia. */
   constructor(modelo, dono) {
     this.dono = dono; this.recolhe = V(); this.raiz = new T.Group(); this.corpo = clonar(modelo.cena); this.corpo.scale.setScalar(TAMANHO); this.raiz.add(this.corpo); const c0 = dono.cor;
-    this.cor = { ...c0, corpo: 'estopa', chama: { value: new T.Vector4() }, pressao: { value: 0 }, aceso: { value: 0 }, acendeK: { value: 0 }, onda: { value: -1 }, breu: { value: 0 }, padrao: { value: 0 }, acabado: { value: 0 } };
+    this.cor = { ...c0, corpo: 'estopa', chama: { value: new T.Vector4() }, pressao: { value: 0 }, aceso: { value: 0 }, energia: { value: c0.energia.value.clone() }, tinta2: { value: new T.Color('#e8ecf2') }, acendeK: { value: 0 }, onda: { value: -1 }, breu: { value: 0 }, padrao: { value: 0 }, acabado: { value: 0 } };
     const malhas = []; this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); }); const E = this.esqueleto = malhas[0].skeleton; this.mats = [];
-    for (const m of malhas) { m.bind(E, m.bindMatrix); m.frustumCulled = false; const fogo = !!m.geometry.attributes.chama; m.material = tinta(m, 'principal', this.cor); this.mats.push(m.material); if (fogo) continue; m.castShadow = m.receiveShadow = true; for (const t of [TRACO_FINO, TRACO_FORTE]) { const c = new T.SkinnedMesh(m.geometry, t); c.frustumCulled = false; c.bind(E, m.bindMatrix); m.add(c); } }
+    this.fixas = {}; this.pecas = {}; this.vivos = []; this.modelo = modelo; this.ninho = this.ninho2 = 0; for (const m of malhas) { (this.fixas[m.userData.slot] ??= []).push(m); m.bind(E, m.bindMatrix); m.frustumCulled = false; const fogo = !!m.geometry.attributes.chama; m.material = tinta(m, 'principal', fogo ? { ...this.cor, padrao: { value: 0 } } : this.cor); this.mats.push(m.material); if (fogo) continue; m.castShadow = m.receiveShadow = true; for (const t of [TRACO_FINO, TRACO_FORTE]) { const c = new T.SkinnedMesh(m.geometry, t); c.frustumCulled = false; c.bind(E, m.bindMatrix); m.add(c); } }
     this.o = {}; this.P0 = {}; this.d0 = {}; this.pai = {}; this.corpo.updateMatrixWorld(true); const inv = this.corpo.matrixWorld.clone().invert();
     for (const o of E.bones) { this.o[o.name] = o; this.P0[o.name] = o.getWorldPosition(V()).applyMatrix4(inv); this.pai[o.name] = o.parent.isBone ? o.parent.name : null; this.d0[o.name] = o.position.clone(); }
     this.ordem = E.bones.map((o) => o.name); this.Rw = Object.fromEntries(this.ordem.map((n) => [n, Q()])); this.Pw = Object.fromEntries(this.ordem.map((n) => [n, V()]));
@@ -93,10 +106,19 @@ export class Gato {
     const M = (n) => E.boneInverses[E.bones.indexOf(this.o[n])], R = (p, t, d, k, brasa, up = [0, 1, 0]) => ({ p: V(...p), rumo: V(...up).multiplyScalar(k), t, d, brasa }), sobe = V(0, 1, 0);
     this.fogos = [['Peito', [R([0, 0.6, -0.02], 0.15, 0.9, 1.1, false, [0, 0.8, -0.6]), R([0.04, 0.55, -0.06], 0.02, 1.7, 1, true), R([-0.05, 0.6, -0.04], 0.018, 2.1, 1, true)]], ['Lombo', [R([0, 0.5, -0.11], 0.15, 0.8, 1.1, false, [0, 0.8, -0.6]), R([0.03, 0.44, -0.13], 0.02, 1.9, 1, true)]], ['Cabeca', [R([0, 0.9, 0.06], 0.14, 0.75, 1.1, false, [0, 0.7, -0.8]), R([0, 0.98, 0.2], 0.1, 0.7, 1), R([0.02, 0.9, 0.05], 0.02, 1.6, 1, true)]], ['Cauda6', [R([-0.3, 0.55, -0.4], 0.17, 0.85, 1.1), R([-0.34, 0.5, -0.4], 0.13, 0.7, 1.05), R([-0.28, 0.6, -0.39], 0.022, 1.5, 1.2, true), R([-0.33, 0.55, -0.4], 0.018, 1.9, 1.2, true)]]].map(([n, l]) => new Fogueira(this.o[n], M(n), this.cor, l, sobe));
     // estado
+    this.corpoInteiro = this.fixas.corpo[0]; modelo.medidas ??= medidas(this.corpoInteiro, E, this.P0); dono.gato = this;
     this.t = Math.random() * 9; this.pos = this.raiz.position; this.dir = 0; this.vel = 0; this.fase = 0; this.pe = 0; this.p = SENTADO; this.gesto = null; this.salto = null; this.olho = null; this.olha = [0, 0]; this.vira = 0; this.lateral = 0; this.vLat = 0; this.alvo = null; this.calor = 0; this.erica = 0; this.chamaDe = 1; this.tique = 0; this.orelha = [0, 0]; this.respira = 0; this.ocio = 3 + Math.random() * 4; this.mostra = 1; this.posa = null; this.nPosa = 'colo'; this.kPosa = this.tPosa = 0; this.inclina = [0, 0]; this.pisca = 2;
     this.vestir(dono.visual); this.vive(0);
   }
-  vestir(v) { if (v?.pele) for (const m of this.mats) { const c = m.color.set(v.pele), k = 1 - limita(Math.max(c.r, c.g, c.b) * 2.5, 0, 1); c.r *= 1 - 0.42 * k; c.g *= 1 - 0.2 * k; } } // o sol da arena é alaranjado: sem esfriar a cor, o carvão da folha vira marrom
+  /** O visual do dono traz o dele nas chaves que começam com `g`; sem cor própria, ele usa as do dono. */
+  vestir(v) {
+    const c = this.cor, P = (s) => v[s] || {}, tapa = new Set(); c.energia.value.set(P('gBrasa').cor || v.energia); c.padrao.value = P('gPelo').op ? 9 + PELAGENS.findIndex(([k]) => k === P('gPelo').op) : 0; c.tinta2.value.set(P('gMancha').cor || MANCHA[P('gPelo').op] || '#d8cdb8'); this.pinta(P('gPelo').cor || v.pele);
+    for (const s in ENFEITES_GATO) { if (P(s).op) Boneco.prototype.enfeita.call(this, s, P(s).op); for (const t of this.pecas[s]?.[P(s).op]?.info.tapa || []) tapa.add(t); }
+    for (const [s, l] of Object.entries(this.fixas)) for (const m of l) m.visible = s in DE_FABRICA ? !v[s] || v[s].op === DE_FABRICA[s][0] : !tapa.has(s);
+    this.fogos.forEach((f, i) => { f.malha.visible = !tapa.has(['dorso', 'dorso', 'topete'][i]); });
+    for (const [s, ops] of Object.entries(this.pecas)) for (const [op, p] of Object.entries(ops)) { p.mostra = P(s).op === op; for (const n of p.nos) n.visible = p.mostra; if (p.mostra) for (const [z, { mat }] of Object.entries(p.zonas)) { mat.color.set(corDe(p.def, z, { ...v, energia: P('gBrasa').cor || v.energia }, P(s).cor)); if (z === 'energia') mat.color.lerp(CLARO, 0.16); } }
+  }
+  pinta(pele) { if (pele) for (const m of this.mats) { const c = m.color.set(pele), k = 1 - limita(Math.max(c.r, c.g, c.b) * 2.5, 0, 1); c.r *= 1 - 0.42 * k; c.g *= 1 - 0.2 * k; } } // o sol da arena é alaranjado: sem esfriar a cor, o carvão da folha vira marrom
   poe(x, z, dir = this.dir) { this.posa = null; this.kPosa = 0; this.inclina = [0, 0]; this.pos.set(x, 0, z); this.dir = dir; this.alvo = this.salto = null; this.vel = 0; for (const f of this.fios) for (const l of f.l) l.livre = true; }
   /** Vai até (x, z) à velocidade `v` (m/s); `ao` é chamado na chegada; `dir`: para onde fica virado depois. */
   ir(x, z, v = 1.3, { dir = null, ao = null, perto = 0.06, furtivo = 0 } = {}) { this.alvo = { x, z, v, dir, ao, perto, furtivo }; if (this.gesto && !this.gesto.fixo) this.gesto = null; }
@@ -151,7 +173,7 @@ export class Gato {
     // pálpebra: desce presa à sobrancelha; aberta, dobra-se para dentro da testa. Canto da boca: sobe e recua
     [['Left', 1], ['Right', -1]].forEach(([l, s], i) => { const z = 1 - limita(p.z[i], 0, 1), b = limita(p.b[i], 0, 1), a = l + 'Palpebra', c = l + 'Canto'; this.o[a].position.copy(d0[a]).add(V(0, 0.064 * z, -0.07 * suave(z, 0.7, 1))); this.o[c].position.copy(d0[c]).add(V(s * 0.004 * b, 0.026 * b, -0.008 * b)); });
     this.o.Assento.position.copy(d0.Assento).addScaledVector(this.recolhe.set(0, 0.07, 0.008), p.s);
-    this.raiz.updateMatrixWorld(true);
+    this.raiz.updateMatrixWorld(true); const n = this.posa === 'ombro' || this.vaiPara === 'ombro' ? 1 : 0, m = this.posa && this.posa !== 'perna' || this.vaiPara ? 1 : 0; this.ninho += (n - this.ninho) * Math.min(1, h * 7); this.ninho2 += (m - this.ninho2) * Math.min(1, h * 7); for (const e of this.vivos) if (e.peca.mostra) e.f(e.o, this.t, this, h, e);
   }
   /** Joelho e ponta de uma perna de dois ossos que sai de `a` e quer chegar a `c`; `polo`: para onde o joelho aponta. */
   dois(a, c, l1, l2, polo) { const d = c.clone().sub(a), n = limita(d.length(), Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-4); d.normalize(); const x = (l1 * l1 - l2 * l2 + n * n) / (2 * n), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)), u = polo.clone().addScaledVector(d, -polo.dot(d)).normalize(); return [a.clone().addScaledVector(d, x).addScaledVector(u, y), a.clone().addScaledVector(d, n)]; }

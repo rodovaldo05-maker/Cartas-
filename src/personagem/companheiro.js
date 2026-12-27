@@ -25,13 +25,20 @@ export class Companheiro extends Gato {
 
   /** `l`: o lutador; `jogo.vitrine`: no menu, sozinho com ele. */
   passo(dt, l) {
-    const b = l.b, r = l.rival, h = Math.min(dt, 0.05); this.raiz.visible = b.raiz.visible || (!l.morto && (l.tDash > 0 || l.sumiu > 0)); if (!this.raiz.visible) { if (this.modo !== 'segue') this.modo = 'segue'; return; }
+    const b = l.b, r = l.rival, h = Math.min(dt, 0.05); this.raiz.visible = !!this.sozinho || b.raiz.visible || (!l.morto && (l.tDash > 0 || l.sumiu > 0)); if (!this.raiz.visible) { if (this.modo !== 'segue') this.modo = 'segue'; return; }
+    if (this.sozinho) return this.vitrine(l, dt, h);
     const luta = r && !r.fora && r.b.raiz.visible && l.foco, f = dirDe(l.dir); this.espera = Math.max(0, this.espera - h);
     const quer = luta ? limita((r.pavor || 0) / 5, 0, 1) : 0; this.forca = (this.forca || 0) + ((this.cena?.forca ?? quer) - (this.forca || 0)) * Math.min(1, h * 4);
     if (l.b.estopa) l.b.estopa.querAba = this.em === 'ombro' ? 0.62 : 0;
     if (!this.em && (this.inclina[0] || this.inclina[1])) this.inclina = this.inclina.map((x) => (Math.abs(x) < 0.004 ? 0 : x * Math.exp(-12 * h)));
     if (this.cena) { if (this.em) this.solta(); this.cena.passo?.(this, h); this.vive(dt); this.brasas(h); return; }
     if (this.modo === 'avanca') this.passoAvanca(h, l, f); else if (this.modo === 'colhe') this.passoColhe(h, l); else if (l.morto) { if (this.em) this.desce(l, f); else { if (this.posa && !this.salto) this.solta(); this.vela(l); } } else this.segue(h, l, f, luta);
+    this.vive(dt); this.brasas(h);
+  }
+  /** No guarda-roupa, sem o dono: no lugar dele, sentado ou de pé (`sozinho` = 'senta' | 'empe'). */
+  vitrine(l, dt, h) {
+    if (this.em || this.posa || this.alvo || this.salto || this.modo !== 'segue' || Math.hypot(this.pos.x - l.p.x, this.pos.z - l.p.z) > 0.01) { this.solta(); this.modo = 'segue'; this.gesto = null; this.poe(l.p.x, l.p.z, l.dir); }
+    this.dir = l.dir; this.virar = null; this.olho = null; this.forca = 0; this.empe = this.sozinho === 'empe'; this.tIdeia -= h; if (this.tIdeia <= 0 && !this.gesto && !this.empe) { this.tIdeia = 5 + Math.random() * 4; this.faz(['lambe', 'boceja', 'mia'][Math.floor(Math.random() * 3)]); }
     this.vive(dt); this.brasas(h);
   }
   segue(h, l, f, luta) {

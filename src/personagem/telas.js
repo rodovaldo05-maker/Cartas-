@@ -4,6 +4,7 @@ import { NATUREZAS, ENERGIAS, CORPOS, corpoDe, trajesDe } from './naturezas.js';
 import { KITS, SEQUENCIAS, danoDe, passosDe } from './golpes.js';
 import { ESTILOS, estiloDe } from './estilos.js';
 import { PINTURAS, ACABAMENTOS, COR_PINTURA } from './materiais.js';
+import { PECAS_GATO } from './gato.js';
 import { AURAS } from './auras.js';
 import { GESTOS } from './animacoes/comum.js';
 import { HORAS } from './arena.js';
@@ -32,9 +33,10 @@ const sequenciasDe = (id) => listasDe(id).flatMap(({ kit }, i) => SEQUENCIAS[kit
 const tecnicasDe = (kit, v) => passosDe(kit, v).map(([k, anim]) => ESTILOS[k].golpes[anim]).filter(Boolean).join(' · ');
 
 /** Onde a câmera olha para mostrar cada parte do corpo: `y` altura, `z` aproximação, `a` lado. */
-const FOCO = { cartola: [2.5, 0.75, 0.45], cruz: [1.7, 0.62, 0.35], ombreira: [2, 0.62, 0.75], capa: [1.5, 1, 2.6], nemes: [2.52, 0.62, 0.45], colar: [1.95, 0.55, 0.35], bracal: [1.3, 0.7, -0.7], faixas: [1.45, 0.75, 0.7], grevas: [0.55, 0.65, 0.45], topo: [2.38, 0.66, 0.45], crista: [2.42, 0.66, 0.45], correntes: [1.8, 0.7, 0.4], mascara: [2.25, 0.42, 0.4], rosto: [2.2, 0.5, 0.35], capuz: [2.3, 0.48, 0.4], tabardo: [0.95, 0.75, 0.3], saiote: [0.95, 0.85, 1.1], espada: [0.95, 0.95, -0.7], machado: [1.5, 1.15, -0.4], orelhas: [2.4, 0.5, 0.55], coleira: [2.05, 0.6, 0.35], algemas: [1.3, 0.7, -0.7], cinto: [1.4, 0.65, 0.35], tornozeleiras: [0.4, 0.6, 0.5], cauda: [1, 0.9, 2.5], dorso: [1.75, 0.78, 2.75], canos: [1.75, 0.7, 2.6], flanco: [1.95, 0.68, 0.6], ombros: [1.95, 0.6, 0.55], ombreiras: [1.95, 0.6, 0.55], frisos: [1.95, 0.6, 0.55], alcas: [1.8, 0.6, 0.3], peito: [1.75, 0.6, 0.35], bracos: [1.35, 0.7, -0.7], engrenagens: [1.45, 0.75, 0.7], cravos: [1.1, 0.75, -0.6], laminas: [1.2, 0.85, 0.75], escudo: [1.25, 0.85, 0.85], emblema: [1.25, 0.7, 0.95], cintura: [1.15, 0.6, 0.35], cinturao: [1.2, 0.6, 0.35], tanga: [1, 0.65, 0.3], placas: [1, 0.65, 0.6], pernas: [0.75, 0.7, 0.4], joelheiras: [0.7, 0.55, 0.45], aletas: [0.6, 0.6, 0.6], pes: [0.35, 0.5, 0.5] };
+const FOCO = { gCabeca: [0.6, 0.23, 0.45], gRosto: [0.54, 0.19, 0.4], gPescoco: [0.46, 0.21, 0.4], gPeito: [0.36, 0.24, 0.45], gCostas: [0.42, 0.33, 2.3], gCauda: [0.4, 0.34, 2.2], gPatas: [0.3, 0.3, 0.7], gPelo: [0.38, 0.33, 0.75], cartola: [2.5, 0.75, 0.45], cruz: [1.7, 0.62, 0.35], ombreira: [2, 0.62, 0.75], capa: [1.5, 1, 2.6], nemes: [2.52, 0.62, 0.45], colar: [1.95, 0.55, 0.35], bracal: [1.3, 0.7, -0.7], faixas: [1.45, 0.75, 0.7], grevas: [0.55, 0.65, 0.45], topo: [2.38, 0.66, 0.45], crista: [2.42, 0.66, 0.45], correntes: [1.8, 0.7, 0.4], mascara: [2.25, 0.42, 0.4], rosto: [2.2, 0.5, 0.35], capuz: [2.3, 0.48, 0.4], tabardo: [0.95, 0.75, 0.3], saiote: [0.95, 0.85, 1.1], espada: [0.95, 0.95, -0.7], machado: [1.5, 1.15, -0.4], orelhas: [2.4, 0.5, 0.55], coleira: [2.05, 0.6, 0.35], algemas: [1.3, 0.7, -0.7], cinto: [1.4, 0.65, 0.35], tornozeleiras: [0.4, 0.6, 0.5], cauda: [1, 0.9, 2.5], dorso: [1.75, 0.78, 2.75], canos: [1.75, 0.7, 2.6], flanco: [1.95, 0.68, 0.6], ombros: [1.95, 0.6, 0.55], ombreiras: [1.95, 0.6, 0.55], frisos: [1.95, 0.6, 0.55], alcas: [1.8, 0.6, 0.3], peito: [1.75, 0.6, 0.35], bracos: [1.35, 0.7, -0.7], engrenagens: [1.45, 0.75, 0.7], cravos: [1.1, 0.75, -0.6], laminas: [1.2, 0.85, 0.75], escudo: [1.25, 0.85, 0.85], emblema: [1.25, 0.7, 0.95], cintura: [1.15, 0.6, 0.35], cinturao: [1.2, 0.6, 0.35], tanga: [1, 0.65, 0.3], placas: [1, 0.65, 0.6], pernas: [0.75, 0.7, 0.4], joelheiras: [0.7, 0.55, 0.45], aletas: [0.6, 0.6, 0.6], pes: [0.35, 0.5, 0.5] };
 /** O osso em que fica o ponto de toque de cada peça. Peças do mesmo osso dividem um ponto. */
 const OSSO = { nemes: 'Head', colar: 'Spine2', bracal: 'RightForeArm', faixas: 'LeftArm', grevas: 'RightLeg', topo: 'Head', crista: 'Head', correntes: 'Spine2', mascara: 'Head', orelhas: 'Head', capuz: 'Head', tabardo: 'Hips', saiote: 'Hips', espada: 'RightHand', machado: 'RightHand', coleira: 'Spine2', algemas: 'RightForeArm', cinto: 'Hips', tornozeleiras: 'RightFoot', cauda: 'Cauda3', dorso: 'RightArm', canos: 'RightArm', flanco: 'LeftArm', ombros: 'LeftArm', ombreiras: 'LeftArm', frisos: 'LeftArm', peito: 'Spine2', alcas: 'Spine2', bracos: 'RightForeArm', laminas: 'RightForeArm', engrenagens: 'RightForeArm', cravos: 'RightHand', escudo: 'LeftHand', emblema: 'LeftHand', cintura: 'Hips', cinturao: 'Hips', tanga: 'Hips', placas: 'LeftUpLeg', pernas: 'LeftUpLeg', joelheiras: 'RightLeg', aletas: 'RightLeg', pes: 'RightFoot' };
+const EM_PE = /^g(Costas|Cauda|Patas|Pelo)$/; // peças do gato do Espantalho que se veem melhor com ele de pé
 const NOVOS = { topo: 'Cabeça', dorso: 'Costas', flanco: 'Ombros', emblema: 'Brasão' };
 
 /** Força, velocidade, defesa e alcance de cada corpo, tirados dos números do jogo e postos numa escala de 3 a 10. */
@@ -163,14 +165,14 @@ export function criarTelas(J) {
   $('#mudo').onclick = () => { opcoes.mudo = !opcoes.mudo; J.salvaOpcoes(); som('toque'); };
 
   // ---------- guarda-roupa ----------
-  let grupo = 'conjuntos', aba = 'topo', volta = 'menu', historia = [], fila = [], pontos = []; const fotos = new Map();
+  let grupo = 'conjuntos', aba = 'topo', abaG = 'gPelo', volta = 'menu', historia = [], fila = [], pontos = []; const fotos = new Map();
   const CABIDES = 3, chaveCabide = () => 'arena-personagem-cabides-' + eu(), cabides = () => { const l = J.le(chaveCabide()); return Array.from({ length: CABIDES }, (_, i) => (l[i] ? J.atualiza(eu(), l[i]) : null)); };
   const PECAS = () => { const n = nat(), v = visual(), s = Object.keys(n.abas).filter((k) => typeof v[k] !== 'string'), c = J.modelos[eu()].catalogo; return [...Object.keys(NOVOS).filter((k) => c[k]).map((k) => [k, NOVOS[k]]), ...s.map((k) => [k, n.abas[k]])]; };
   function abreRoupas(de) { volta = de; historia = []; J.palco.roda = J.palco.vroda = 0; J.palco.gira = false; J.modo('visual'); grupo = 'conjuntos'; desenha(true); }
   /** Muda o visual, guardando o anterior para desfazer. */
   function muda(f, foco) { const antes = copia(visual()); f(visual()); if (igual(antes, visual())) return; historia.push(antes); if (historia.length > 40) historia.shift(); veste(); if (foco) olha(foco); desenha(); }
   const veste = () => { J.heroi.b.vestir(visual()); J.guarda(); };
-  let posando = 0; const olha = (s) => { const [y, z, a] = FOCO[s] || [1.35, 1, 0.35]; Object.assign(J.palco, { y, z, alvo: a }); if (J.arma({ espada: 1, escudo: 1, machado: 2 }[s] || 0)) posando = 0.7; }; // as fotos esperam a arma se formar
+  let posando = 0; const olha = (s) => { const [y, z, a] = FOCO[s] || [1.35, 1, 0.35]; Object.assign(J.palco, { y, z: s?.[0] === 'g' && s in PECAS_GATO || s === 'gPelo' ? Math.max(z, 0.29) : z, alvo: a }); if (J.arma({ espada: 1, escudo: 1, machado: 2 }[s] || 0)) posando = 0.7; }; // as fotos esperam a arma se formar
   /** Cor da peça ou da zona: amostras prontas, a de fábrica e uma livre. */
   function cores(nome, lista, atual, poe, fabrica) {
     const livre = el('input', { type: 'color', value: atual || '#888888', 'aria-label': 'Outra cor para ' + nome.toLowerCase(), oninput: (e) => { poe(visual(), e.target.value); J.heroi.b.vestir(visual()); }, onchange: () => { J.guarda(); desenha(); } }); livre.onpointerdown = () => historia.push(copia(visual()));
@@ -178,15 +180,15 @@ export function criarTelas(J) {
   }
   /** Cartão com a foto do lutador usando aquilo. */
   function carta(rotulo, on, f, v, foco, extra) {
-    const c = el('canvas', { width: 132, height: 132 }), [y, z, a] = foco, chave = eu() + z + '|' + a + JSON.stringify(v); const b = el('button', { class: 'carta', 'aria-pressed': on, onclick: toca(f) }, v ? c : el('i', { class: 'vazio' }, icone(extra || 'nada')), el('span', {}, rotulo));
-    if (v) { if (fotos.has(chave)) { c.getContext('2d').drawImage(fotos.get(chave), 0, 0); c.classList.add('ok'); } else fila.push({ c, v, chave, foco: { y, d: 6.7 * z, a, fundo: CORES[eu()][1] } }); } return b;
+    const c = el('canvas', { width: 132, height: 132 }), [y, z, a, gato] = foco, chave = eu() + z + '|' + a + JSON.stringify(v); const b = el('button', { class: 'carta', 'aria-pressed': on, onclick: toca(f) }, v ? c : el('i', { class: 'vazio' }, icone(extra || 'nada')), el('span', {}, rotulo));
+    if (v) { if (fotos.has(chave)) { c.getContext('2d').drawImage(fotos.get(chave), 0, 0); c.classList.add('ok'); } else fila.push({ c, v, chave, foco: { y, d: 6.7 * z, a, gato, fundo: CORES[eu()][1] } }); } return b;
   }
   const com = (f) => { const v = copia(visual()); f(v); return v; }, limpa = (v) => { for (const s of ['aura']) v[s] = { op: null, cor: null }; return v; };
   function desenha(novo) {
-    const id = eu(), n = nat(), v = visual(), cat = J.modelos[id].catalogo, a = $('#armario'), y = novo ? 0 : a.scrollTop, rola = $('#abas')?.scrollLeft || 0; fila = []; if (!PECAS().some(([k]) => k === aba)) aba = PECAS()[0][0]; // cada corpo e cada traje têm as suas peças
-    $('#grupos').replaceChildren(...[['conjuntos', 'Conjuntos', 'roupa'], ['pecas', 'Peças', 'peca'], ['cores', 'Cores', 'cor'], ['pintura', 'Pintura', 'pincel'], ['extras', 'Extras', 'aura']].map(([g, t, i]) => abaDe(i, t, g === grupo, toca(() => { grupo = g; olha(g === 'pecas' ? aba : null); desenha(true); }))));
-    pinta(document.body, id); $('#desfazer').disabled = !historia.length; const corpo = [1.35, 1, 0.45], paleta = (k) => n.paletas[k] || (k === 'energia' ? ENERGIAS : n.paletas['']);
-    if (novo && grupo !== 'pecas') olha(null);
+    const id = eu(), n = nat(), v = visual(), cat = J.modelos[id].catalogo, a = $('#armario'), y = novo ? 0 : a.scrollTop, rola = $('#abas')?.scrollLeft || 0; fila = []; if (!PECAS().some(([k]) => k === aba)) aba = PECAS()[0][0]; if (grupo === 'gato' && !n.gato) grupo = 'conjuntos'; // cada corpo e cada traje têm as suas peças
+    $('#grupos').replaceChildren(...[['conjuntos', 'Conjuntos', 'roupa'], ['pecas', 'Peças', 'peca'], ['cores', 'Cores', 'cor'], ['pintura', 'Pintura', 'pincel'], ['extras', 'Extras', 'aura'], ...(n.gato ? [['gato', 'Gato', 'gato']] : [])].map(([g, t, i]) => abaDe(i, t, g === grupo, toca(() => { grupo = g; olha(g === 'pecas' ? aba : g === 'gato' ? abaG : null); desenha(true); })))); $('#grupos').classList.toggle('seis', !!n.gato); J.soGato(grupo === 'gato' ? (EM_PE.test(abaG) ? 'empe' : 'senta') : null);
+    pinta(document.body, id); $('#desfazer').disabled = !historia.length; const corpo = [1.35, 1, 0.45, n.gato && 'junto'], paleta = (k) => n.paletas[k] || (k === 'energia' ? ENERGIAS : n.paletas['']);
+    if (novo && !/^(pecas|gato)$/.test(grupo)) olha(null);
     if (grupo === 'conjuntos') {
       const c = cabides(); const tr = el('div', { class: 'seg', role: 'group', 'aria-label': 'Traje' }); trajes(tr, id, (x) => { historia = []; J.troca('eu', lembra(x)); som('abre'); desenha(true); }); enche(a, !tr.hidden && [el('h3', {}, 'Traje'), tr, el('h3', {}, 'Conjuntos')], el('div', { class: 'cartas' }, Object.entries(n.conjuntos).map(([nome, k]) => carta(nome, igual(k, v), () => muda(() => { J.visuais[id] = copia(k); }), limpa(copia(k)), corpo))),
         el('h3', {}, 'Meus visuais'), el('div', { class: 'cartas' }, c.map((k, i) => { const t = 'Visual ' + (i + 1), guardar = () => { c[i] = copia(visual()); J.grava(chaveCabide(), Object.fromEntries(c.map((x, j) => [j, x]))); som('estrela'); desenha(); };
@@ -195,6 +197,11 @@ export function criarTelas(J) {
       const s = PECAS(), p = v[aba], ops = [...(n.fixos?.includes(aba) ? [] : [{ opcao: null, rotulo: 'Nada' }]), ...cat[aba], ...(n.sem?.[aba] ? [{ opcao: null, rotulo: n.sem[aba] }] : [])], f = FOCO[aba] || corpo, info = cat[aba].find((o) => o.opcao === p.op);
       enche(a, el('div', { class: 'linha', id: 'abas' }, s.map(([k, t]) => el('button', { textContent: t, 'aria-pressed': k === aba, onclick: toca(() => { aba = k; olha(k); desenha(); }) }))),
         el('div', { class: 'cartas', id: 'opcoes' }, ops.map((o) => carta(o.rotulo, p.op === o.opcao, () => muda((x) => { x[aba].op = o.opcao; }, aba), o.opcao && limpa(com((x) => { x[aba].op = o.opcao; })), f))), p.op && cores('Cor da peça', paleta(aba), p.cor, (x, c) => { x[aba].cor = c; }, true));
+    } else if (grupo === 'gato') {
+      const s = abaG, p = v[s], pelo = s === 'gPelo', f = [FOCO[s][0], FOCO[s][1] * 0.74, FOCO[s][2], 'so'], pal = (k) => n.paletas[k] || n.paletas.gPeca, soPelo = (x) => { for (const [k, q] of Object.entries(x)) if (k[0] !== 'g' && q && typeof q === 'object') x[k] = { op: null, cor: null }; return x; }; // na foto o dono não aparece: sem as peças dele, o visual é um só para todas
+      enche(a, el('div', { class: 'linha', id: 'abas' }, Object.entries({ gPelo: 'Pelo', ...PECAS_GATO }).map(([k, t]) => el('button', { textContent: t, 'aria-pressed': k === s, onclick: toca(() => { abaG = k; olha(k); desenha(); }) }))),
+        el('div', { class: 'cartas', id: 'opcoes' }, [{ opcao: null, rotulo: pelo ? 'Liso' : 'Nada' }, ...cat[s]].map((o) => carta(o.rotulo, p.op === o.opcao, () => muda((x) => { x[s].op = o.opcao; }, s), (pelo || o.opcao) && soPelo(com((x) => { x[s].op = o.opcao; })), f))),
+        ...(pelo ? [cores('Cor do pelo', pal('gPelo'), p.cor, (x, c) => { x.gPelo.cor = c; }, true), p.op && cores('Cor das manchas', pal('gMancha'), v.gMancha.cor, (x, c) => { x.gMancha.cor = c; }, true), cores('Cor do fogo', ENERGIAS, v.gBrasa.cor, (x, c) => { x.gBrasa.cor = c; }, true)] : [p.op && !/^(sino|estopa)$/.test(p.op) && cores('Cor da peça', pal('gPeca'), p.cor, (x, c) => { x[s].cor = c; }, true)]));
     } else if (grupo === 'cores') enche(a, ...Object.entries({ ...n.abas, metal: v.metal ? n.abas.metal || 'Metais' : undefined }).filter(([k, t]) => t && typeof v[k] === 'string').map(([k, t]) => cores(t, paleta(k), v[k], (x, c) => { x[k] = c; })));
     else if (grupo === 'pintura') {
       const p = v.pintura, ouro = venceuTorre(id); enche(a, el('div', { class: 'cartas' }, [[null, 'Liso'], ...PINTURAS].map(([k, t]) => carta(t, p.op === k, () => muda((x) => { x.pintura.op = k; }), limpa(com((x) => { x.pintura.op = k; })), corpo))), p.op && p.op !== 'veios' && cores('Cor da pintura', [COR_PINTURA, '#e0a03a', '#c0392b', '#2f6d88', '#3f7a4a', '#6b4a8a', '#23242c', '#e58ab0'], p.cor || COR_PINTURA, (x, c) => { x.pintura.cor = c; }),
@@ -213,6 +220,7 @@ export function criarTelas(J) {
   function sortear() {
     const n = nat(), cat = J.modelos[eu()].catalogo, sim = (p) => Math.random() < p;
     muda((v) => {
+      if (n.gato) { const P = n.paletas; for (const s of ['gPelo', ...Object.keys(PECAS_GATO)]) v[s] = { op: sim(s === 'gPelo' ? 0.7 : 0.5) ? sorteia(cat[s]).opcao : null, cor: sim(s === 'gPelo' ? 0.7 : 0.3) ? sorteia(P[s] || P.gPeca) : null }; v.gMancha = { op: null, cor: sim(0.7) ? sorteia(P.gMancha) : null }; v.gBrasa = { op: null, cor: sim(0.4) ? sorteia(ENERGIAS) : null }; if (grupo === 'gato') return; }
       for (const k of Object.keys(n.abas)) if (typeof v[k] === 'string') v[k] = sorteia(n.paletas[k] || (k === 'energia' ? ENERGIAS : n.paletas['']));
       for (const [k] of PECAS()) { const fixo = n.fixos?.includes(k), novo = k in NOVOS; v[k] = { op: fixo || sim(novo ? 0.45 : 0.6) ? sorteia(cat[k]).opcao : null, cor: sim(0.3) ? sorteia(n.paletas[k] || n.paletas['']) : null }; }
       v.pintura = { op: sim(0.55) ? sorteia(PINTURAS)[0] : null, cor: sorteia([...n.paletas.pele, ...ENERGIAS]) }; v.acabamento = sorteia(ACABAMENTOS.filter(([k]) => k !== 'ouro' || venceuTorre(eu())))[0]; v.aura = { op: sim(0.4) ? sorteia(AURAS)[0] : null, cor: null }; v.provoca = sorteia(GESTOS)[0]; v.vitoria = sorteia(GESTOS)[0];

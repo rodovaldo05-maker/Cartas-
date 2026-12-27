@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { carregarModelo } from './boneco.js';
-import { carregarGato } from './gato.js';
+import { carregarGato, catalogoDoGato } from './gato.js';
 import { criarLutador, limita, V, dirDe, difAng, amort, CUSTO, GOLPE } from './lutador.js';
 import { estiloDe } from './estilos.js';
 import { NATUREZAS, CORPOS, corpoDe } from './naturezas.js';
@@ -245,7 +245,9 @@ let nocaute = null, vence = null;
 const TCOMBO = 2, ANDARES = CORPOS.length, treinoOp = { get on() { return treino; }, rival: 'parado' };
 const depois = (s, f) => fila.push({ s, f });
 const avisa = (t, s = 1.1) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('longo', t.length > 13); a.classList.add('on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('on'), s * 1000); };
-function modo(e) { jogo.vitrine = e === 'vs'; estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.mudo ? 'calado' : '', corpo.classList.contains('no-controle') && !(dupla && jogs.deToque() >= 0) ? 'no-controle' : '', dupla || visao() !== 'padrao' ? 'placar' : '', dupla ? 'dupla' : '', dupla && jogs.deToque() < 0 ? 'sem-toque' : '', e].join(' '); corpo.classList.toggle('dividida', dividida()); jogo.raio = visao() === 'padrao' || !/luta|intro|contagem|fim|pausa/.test(e) ? 0 : CAMPO; if (/luta|intro|contagem/.test(e)) quem(); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); if (!/luta|fim|pausa/.test(e)) nocaute = vence = null; if (!/entrada|finaliza/.test(e)) $('#entrada').className = ''; if (e !== 'finaliza') final.para(); if (e !== 'contagem') $('#conta').className = ''; if (!/entrada|contagem/.test(e)) abertura.fecha(); jogo.abertura = e === 'entrada'; }
+/** No guarda-roupa, na aba do gato, ele fica sozinho no palco: 'senta', 'empe' ou nada, para voltar ao lado do dono. */
+function soGato(como) { const g = heroi?.gato; if (!g || (g.sozinho || null) === (como || null)) return; const era = g.sozinho; g.sozinho = como || null; heroi.b.raiz.visible = !como; if (!como) g.junto(heroi); else if (!era) { g.tIdeia = 2.5; g.passo(0, heroi); } }
+function modo(e) { if (e !== 'visual') soGato(null); jogo.vitrine = e === 'vs'; estado = e; corpo.className = [corpo.classList.contains('toque') ? 'toque' : '', treino ? 'treino' : '', 'bt-' + opcoes.botoes, opcoes.canhoto ? 'canhoto' : '', opcoes.mudo ? 'calado' : '', corpo.classList.contains('no-controle') && !(dupla && jogs.deToque() >= 0) ? 'no-controle' : '', dupla || visao() !== 'padrao' ? 'placar' : '', dupla ? 'dupla' : '', dupla && jogs.deToque() < 0 ? 'sem-toque' : '', e].join(' '); corpo.classList.toggle('dividida', dividida()); jogo.raio = visao() === 'padrao' || !/luta|intro|contagem|fim|pausa/.test(e) ? 0 : CAMPO; if (/luta|intro|contagem/.test(e)) quem(); if (e !== 'luta') soltaTeclas(); if (!/luta|intro|fim/.test(e)) $('#aviso').classList.remove('on'); if (!/luta|fim|pausa/.test(e)) nocaute = vence = null; if (!/entrada|finaliza/.test(e)) $('#entrada').className = ''; if (e !== 'finaliza') final.para(); if (e !== 'contagem') $('#conta').className = ''; if (!/entrada|contagem/.test(e)) abertura.fecha(); jogo.abertura = e === 'entrada'; }
 /** Põe as preferências em prática. */
 function aplicaOpcoes() { volumes(); luzes.hora(opcoes.hora); luzes.leve(opcoes.leve); medir(); modo(estado); }
 /** Os nomes embaixo das barras, nas visões de lado e com dois jogadores. */
@@ -387,6 +389,7 @@ function tocaPalco(x, y) {
 }
 /** O lutador reage ao toque: um gesto, um golpe ou, com insistência, fica tonto. */
 function cutuca(lado = 1, alto = 0.7) {
+  const g = heroi.gato; if (g?.sozinho && estado === 'visual') { g.empe = false; g.faz(['mia', 'ronrona', 'coca'][Math.floor(Math.random() * 3)]); som('gatoMia', { p: g.pos }); return; }
   if (ensaio || estado === 'vs') return; const a = ator(), b = a.b; toques = relogio - tToque < 0.9 ? toques + 1 : 1; tToque = relogio;
   const p = a.p.clone().setY(0.2 + alto * 2); fx.anel(p, b.cor.energia.value, 0.2, 0.85, 0.35); fx.estilhaca(p, 7, ['#' + b.cor.energia.value.getHexString(), '#ffffff'], { f: 3.4, t: 0.09, d: 0.45, g: 4 });
   if (a.tonto > 0) return; if (toques >= 6) { toques = 0; a.tonto = 1.7; b.fazer('atordoado'); fx.atordoa(a); som('quebra'); return; }
@@ -477,13 +480,13 @@ function desenha() {
 // ---------- fotos ----------
 const camFoto = new T.PerspectiveCamera(26, 1, 0.1, 60), fundoFoto = new T.Color();
 /** Fotografa o herói com outro visual num canto da tela e copia para `quadro`, antes de o jogo desenhar por cima. */
-function fotografa(quadro, visual, { y = 1.35, d = 6.6, a = 0.45, fov = 26, fundo = '#23244a' } = {}) {
-  const b = heroi.b, W = quadro.width, H = quadro.height, pr = render.getPixelRatio(), atual = b.visual, some = cena.children.filter((o) => o.visible && o !== b.raiz && !o.isLight), [fu, sombra] = [cena.background, render.shadowMap.autoUpdate], g = b.raiz.rotation.y + a, p = b.raiz.position, c = camFoto;
-  if (visual !== atual) b.vestir(visual); some.forEach((o) => { o.visible = false; }); cena.background = fundoFoto.set(fundo); render.shadowMap.autoUpdate = false;
+function fotografa(quadro, visual, { y = 1.35, d = 6.6, a = 0.45, fov = 26, fundo = '#23244a', gato = null } = {}) { // `gato`: 'so' = só ele, sem o dono; 'junto' = os dois
+  const G = gato === 'so' && heroi.gato, junto = gato && heroi.gato, b = heroi.b, W = quadro.width, H = quadro.height, pr = render.getPixelRatio(), atual = b.visual, some = cena.children.filter((o) => o.visible && o !== b.raiz && !(junto && o === junto.raiz) && !o.isLight), [fu, sombra] = [cena.background, render.shadowMap.autoUpdate], de = G ? G.raiz : b.raiz, g = de.rotation.y + a, p = de.position, c = camFoto, via = b.raiz.visible;
+  if (visual !== atual) b.vestir(visual); some.forEach((o) => { o.visible = false; }); b.raiz.visible = !G; if (junto) for (const e of junto.vivos) if (e.peca.mostra) e.f(e.o, junto.t, junto, 0, e); cena.background = fundoFoto.set(fundo); render.shadowMap.autoUpdate = false;
   c.fov = fov; c.aspect = W / H; c.position.set(p.x + Math.sin(g) * d, p.y + y + 0.12, p.z + Math.cos(g) * d); c.lookAt(p.x, p.y + y, p.z); c.updateProjectionMatrix();
   render.setViewport(0, 0, W / pr, H / pr); render.setScissor(0, 0, W / pr, H / pr); render.setScissorTest(true); render.render(cena, c);
   quadro.getContext('2d').drawImage(render.domElement, 0, render.domElement.height - H, W, H, 0, 0, W, H);
-  render.setScissorTest(false); render.setViewport(0, 0, innerWidth, innerHeight); render.shadowMap.autoUpdate = sombra; cena.background = fu; some.forEach((o) => { o.visible = true; }); if (visual !== atual) b.vestir(atual);
+  render.setScissorTest(false); render.setViewport(0, 0, innerWidth, innerHeight); render.shadowMap.autoUpdate = sombra; cena.background = fu; b.raiz.visible = via; some.forEach((o) => { o.visible = true; }); if (visual !== atual) b.vestir(atual);
 }
 
 // ---------- laço ----------
@@ -545,7 +548,7 @@ addEventListener('visibilitychange', () => { if (document.hidden && estado === '
 /** Os modelos vêm compactados (gzip). Navegador sem DecompressionStream abre pela biblioteca. */
 const abre = async (z, le = carregarModelo) => le(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
 const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, espantalho: glbEspantalho, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, cronos: glbCronos, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, anubis: glbAnubis, trovao: glbTrovao, sombra: glbSombra, chamas: glbChamas }).map(async ([id, g]) => [id, await abre(g)])));
-for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
+for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; if (NATUREZAS[id].gato) Object.assign(c, catalogoDoGato()); for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
 /** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
 function atualiza(id, v) {
   const base = Object.values(NATUREZAS[id].conjuntos)[0], c = modelos[id].catalogo, antigo = id === 'original' && ('elmo' in v || 'metal' in v);
@@ -569,7 +572,7 @@ heroi.aoTrocar = (i) => { icone(); telas.trocou(i); };
 heroi.aoAparar = () => { conta.aparos = (conta.aparos || 0) + 1; };
 heroi.semEnergia = () => { const e = $('.vida'); e.classList.remove('falta'); void e.offsetWidth; e.classList.add('falta'); };
 telas = criarTelas({
-  get heroi() { return heroi; }, get rival() { return rival; }, get vencedor() { return vencedor; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, atualiza, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, fotografa, naTela, vetor: () => V(),
+  get heroi() { return heroi; }, get rival() { return rival; }, get vencedor() { return vencedor; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, atualiza, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, soGato, fotografa, naTela, vetor: () => V(),
   milhar, treino: treinoOp, ensaiando: () => !!ensaio, relogio: relogioDeDano, toque: () => corpo.classList.contains('toque'), salvaOpcoes: () => { grava('arena-personagem-opcoes', opcoes); aplicaOpcoes(); }, salvaRecordes: () => grava('arena-personagem-recordes', recordes),
   jogs, VISOES, get dupla() { return dupla; }, visao, poeVisao(v) { opcoes[dupla ? 'visao2' : 'visao'] = v; grava('arena-personagem-opcoes', opcoes); lado.corta(); modo(estado); if (/luta|pausa/.test(estado)) prendeEm(); },
   duelo: (dois = false) => { dupla = dois; if (dois) jogs.arruma(); modo('vs'); noDuelo(); }, arma: (i) => { if (!heroi.nat.posturas || heroi.postura === i) return false; heroi.assume(i); fx.troca(heroi.b, i); if (estado !== 'luta') heroi.b.fazer('pose'); icone(); return true; }, gesto: (k) => { heroi.b.fazer('gesto_' + k); som('provoca'); }, mostraAndar: (a) => { rival.vira(a.id, a.visual); noPalco(rival); rival.b.fazer(rival.b.acoes.gesto_vitoria ? 'gesto_vitoria' : 'gesto_propria'); },
