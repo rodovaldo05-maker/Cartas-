@@ -20,6 +20,8 @@ body:not(.luta,.intro,.fim,.contagem) #hud{opacity:0;visibility:hidden}
 .pts{display:flex;gap:7px}.pts i{width:9px;height:9px;rotate:45deg;border:1.5px solid #d5dbe6}.pts i.v{background:var(--ouro);border-color:var(--ouro)}
 #pts0{position:absolute;left:calc(var(--h)*21.5 + var(--esq));top:calc(var(--h)*5.7)}
 .pressao{display:none;--on:#ffb648;--luz:#fff1c8}.pressao.aco{--on:#5b9be0;--luz:#dcecff}.pressao:is(.lamina,.flor){--on:#e0303c;--luz:#ffd9db}.pressao.trovao{--on:#2f6bff;--luz:#cfe6ff}.pressao.sombra{--on:#a850ff;--luz:#eddcff}.pressao.chamas{--on:#ff7a1e;--luz:#ffe9a8}.pressao.tempo{--on:#ffc44d;--luz:#fff1c4}.pressao.eter{--on:#b45aff;--luz:#d8fbff}.pressao.cheio .h{filter:drop-shadow(0 0 3px var(--on))}.pressao:is(.n1,.n2,.n3){display:block}.pressao .h{fill:#1c1d3866;stroke:var(--on);stroke-width:2}.pressao:is(.n1,.n2,.n3) .h:first-child,.pressao:is(.n2,.n3) .h:nth-child(2),.pressao.n3 .h:nth-child(3){fill:var(--on);stroke:var(--luz)}.pressao .f{fill:#1c1d3899}.pressao .t{fill:var(--luz);transform-box:fill-box;transform-origin:0 50%}
+/* o símbolo da passiva, ao lado das cargas dela */
+.passiva{position:absolute;left:calc(var(--h)*12.3 + var(--esq));top:calc(var(--h)*6.75);width:calc(var(--h)*3.4);min-width:24px;aspect-ratio:1;filter:drop-shadow(0 0 1px #0b0a1c) drop-shadow(0 1px 2px #0b0a1c)}.passiva[hidden]{display:none}#pas1{left:auto;right:calc(var(--h)*12.6 + var(--dir));display:none}.placar #pas1:not([hidden]){display:block}
 #pr0{position:absolute;left:calc(var(--h)*16.4 + var(--esq));top:calc(var(--h)*7.1);width:calc(var(--h)*4.2);min-width:44px;filter:drop-shadow(0 1px 2px #0b0a1c99)}#alvo .pressao{position:absolute;left:calc(100% + 6px);top:-5px;width:38px}
 .acido{display:none}.acido:is(.n1,.n2,.n3){display:block}.acido path{fill:#1c1d3866;stroke:#b9cc34;stroke-width:2}.acido:is(.n1,.n2,.n3) path:first-child,.acido:is(.n2,.n3) path:nth-child(2),.acido.n3 path:nth-child(3){fill:#cfe04a;stroke:#f3f9b0}
 #ac0{position:absolute;left:calc(var(--h)*11.5 + var(--esq));top:calc(var(--h)*7.1);width:calc(var(--h)*4.2);min-width:44px;filter:drop-shadow(0 1px 2px #0b0a1c99)}#alvo .acido{position:absolute;right:calc(100% + 6px);top:-4px;width:38px}
@@ -49,24 +51,24 @@ body:not(.luta,.intro,.fim,.contagem) #hud{opacity:0;visibility:hidden}
 #stick i{position:absolute;inset:27%}#stick i circle{fill:#dff8ff40;stroke:#a8efff;stroke-width:4}#stick i path{fill:#eef2f780}#stick i svg{filter:drop-shadow(0 0 5px #6fe6ff99)}
 
 /* ações em arco: --x e --y são o centro, medidos a partir do canto inferior direito */
-#botoes button{--l:calc(var(--b)*6.5);--c:#dfe6ee;--g:#ffffff26;position:absolute;width:var(--l);height:calc(var(--l)*1.15);right:calc(var(--b)*var(--x) - var(--l)/2 + var(--dir));bottom:calc(var(--b)*var(--y) - var(--l)*.575 + var(--baixo));pointer-events:auto;touch-action:none;color:var(--c);display:grid;place-items:center;transition:transform .06s,filter .1s}
-#botoes svg{grid-area:1/1;pointer-events:none}#botoes .hx{width:100%;filter:drop-shadow(0 0 5px var(--g))}
-.hx .f{fill:#1b1a3380;stroke:var(--c);stroke-width:3}.hx .i{fill:var(--g);stroke:var(--c);stroke-width:1.5;stroke-opacity:.55}
-#botoes .ic{width:58%;filter:drop-shadow(0 1px 2px #0b0a1c80)}
-/* botão recortado da folha de kit: a moldura ocupa 1/1,28 da imagem, e o resto é o brilho dela */
-#botoes img{display:none;position:absolute;left:50%;top:50%;height:128%;aspect-ratio:1;max-width:none;transform:translate(-50%,-50%);pointer-events:none;user-select:none}#botoes .kit img{display:block}#botoes .kit>svg{display:none}
+#botoes button{--l:calc(var(--b)*6.5);--c:#dfe6ee;position:absolute;width:var(--l);height:calc(var(--l)*1.15);right:calc(var(--b)*var(--x) - var(--l)/2 + var(--dir));bottom:calc(var(--b)*var(--y) - var(--l)*.575 + var(--baixo));pointer-events:auto;touch-action:none;color:var(--c);display:grid;place-items:center;transition:transform .06s,filter .1s}
+#botoes svg{grid-area:1/1;pointer-events:none}#botoes .hx{width:100%;filter:drop-shadow(0 2px 4px #0b0a1c99)}
+.hx .f{fill:#13151f;stroke:var(--c);stroke-width:5.5}.hx .i{display:none} /* a troca de arma, que não veio nas folhas, segue o estilo delas */
+#botoes [data-a=troca]:not(.escrita) :is(.hx,b),#botoes .escrita img{display:none}#botoes b{grid-area:1/1;font:italic 900 calc(var(--b)*1.5)/1 var(--tit);text-transform:uppercase;z-index:1}
+/* botão recortado das folhas: o hexágono enche a imagem */
+#botoes img{grid-area:1/1;width:100%;height:100%;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 4px #0b0a1c99)}
 #botoes span{position:absolute;top:calc(100% + .1em);left:50%;transform:translateX(-50%);font-size:max(11.5px,calc(var(--b)*1.25));line-height:1.15;letter-spacing:.03em;text-transform:uppercase;color:#f3f6fa;white-space:nowrap;text-shadow:0 1px 3px #0b0a1c,0 0 6px #0b0a1ccc}
 #botoes kbd{position:absolute;top:-2px;right:-4px;min-width:20px;padding:2px 5px;font:600 12px/1.2 Saira,sans-serif;text-align:center;color:var(--c);background:#17172eeb;border:1px solid;border-radius:3px}.toque kbd{display:none}
 #botoes button.on{transform:scale(.92);filter:brightness(1.35)}#botoes button.vazio{opacity:.5}#botoes button[data-espera]::after{content:attr(data-espera);position:absolute;inset:0;display:grid;place-items:center;font:italic 900 calc(var(--h)*5.2)/1 var(--tit);color:#fff3cf;text-shadow:0 0 3px #0b0a1c,0 2px 0 #0b0a1c,0 0 8px #0b0a1c}#botoes button.elo{animation:elo .32s ease-in-out infinite alternate}@keyframes elo{from{filter:brightness(1.1)}to{filter:brightness(1.6) drop-shadow(0 0 10px #ffc53d);transform:scale(1.07)}}
 #botoes [data-a=chute]{--x:17.25;--y:24.9}
-#botoes [data-a=habilidade]{--x:7.4;--y:25.4;--c:#ffd675;--g:#ffb53a4d}
-#botoes [data-a=defesa]{--x:25.2;--y:17.9;--c:#8fe9ff;--g:#37c8ec40}
-#botoes [data-a=soco]{--x:15.25;--y:14;--l:calc(var(--b)*9.8);--c:#ffcf66;--g:#ffa62e57;height:var(--l);bottom:calc(var(--b)*var(--y) - var(--l)/2 + var(--baixo))}[data-a=soco] .hx .f{stroke-width:5}
+#botoes [data-a=habilidade]{--x:7.4;--y:26;--c:#ffd675}
+#botoes [data-a=defesa]{--x:25.2;--y:17.9;--c:#8fe9ff}
+#botoes [data-a=soco]{--x:15.25;--y:14;--l:calc(var(--b)*8.9);--c:#ffcf66}
 #botoes [data-a=agarrar]{--x:25.2;--y:7.6}
-#botoes [data-a=forte]{--x:5.3;--y:16.5;--c:#ffb35c;--g:#ff7a2e4d}
+#botoes [data-a=forte]{--x:5.3;--y:16.95;--c:#ffb35c}
 #botoes [data-a=pulo]{--x:26.4;--y:28.2}
-#botoes [data-a=troca]{--x:12.3;--y:33.9;--c:#d9b8ff;--g:#a850ff57}#botoes [hidden]{display:none}
-#botoes [data-a=esquiva]{--x:7.35;--y:7.6;--c:#8fe9ff;--g:#37c8ec40}
+#botoes [data-a=troca]{--x:12.8;--y:35;--c:#b45cff}#botoes [hidden]{display:none}
+#botoes [data-a=esquiva]{--x:7.35;--y:7.4;--c:#8fe9ff}
 
 #aviso{position:fixed;inset:27% 0 auto;text-align:center;font:italic 900 calc(clamp(40px,8.5vw,104px)*1.16)/1 var(--tit);text-transform:uppercase;color:#fff6de;text-shadow:0 3px 0 #1a1530,0 0 26px #ff9a2e99;pointer-events:none;opacity:0;transform:scale(1.15);transition:opacity .18s,transform .18s}
 #aviso.on{opacity:1;transform:none}#aviso.longo{font-size:clamp(26px,4.6vw,58px)}#aviso{z-index:9}
@@ -82,7 +84,7 @@ body:not(.luta,.intro,.fim,.contagem) #hud{opacity:0;visibility:hidden}
 .fita>button{position:relative;min-height:38px;padding:3px 17px;font:italic 900 17px/1 var(--tit);letter-spacing:.02em;text-transform:uppercase;color:var(--osso);white-space:nowrap;background:linear-gradient(#3a346ce6 0 47%,#2a2650e6 47%);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}.fita+.fita{gap:0}.fita>button:active,.fita>button:hover{filter:brightness(1.25)}
 #pv-ant,#pv-prox{width:40px;min-height:52px;padding:10px;background:none;clip-path:none}#pv-ant svg,#pv-prox svg{width:20px}
 .alvo-prova{min-width:190px;padding:5px 14px 7px;display:grid;justify-items:center;gap:4px;background:#0f0d20d9;border-bottom:3px solid var(--pod)}.alvo-prova b{font:italic 900 20px/1.1 var(--tit);letter-spacing:.02em;text-transform:uppercase;color:var(--osso);display:flex;gap:6px;align-items:center}#pv-fichas,.gf{display:flex;gap:4px}
-.ficha{width:24px;height:27px;display:grid;place-items:center;color:#cfd6e2;background:#50587a;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}.ficha svg{width:15px}.ficha.S{background:#7a4a17;color:#ffcf66}.ficha.C{background:#4a5068}.ficha.F{background:#8f3d1a;color:#ffd19a}.ficha.D,.ficha.P,.ficha.E{background:#24506b;color:#a9efff}.ficha.H{background:#6d3f7a;color:#ffd675}.ficha.T{background:#3f2470;color:#d9b8ff}#pv-arma{font-size:12.5px;color:#c9b4ea}#pv-arma[hidden]{display:none}.seg.armas{margin-bottom:8px}.seg.armas button{flex:1;padding-inline:8px}.ficha.feita{background:var(--ouro);color:#2a1a08}
+.ficha{width:24px;height:27px;display:grid;place-items:center;color:#cfd6e2;background:#50587a;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}.ficha{width:27px;height:31px}.ficha img{width:100%;height:100%}.ficha:is(.D,.T){width:auto;padding:0 9px;font:600 13px/1 Saira,sans-serif;color:#fff3dc;background:#13151f;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}#pv-arma{font-size:12.5px;color:#c9b4ea}#pv-arma[hidden]{display:none}.seg.armas{margin-bottom:8px}.seg.armas button{flex:1;padding-inline:8px}.ficha.feita{background:var(--ouro);color:#2a1a08}.ficha.feita img{opacity:.35}
 .est{width:15px;height:15px;color:var(--ouro);flex:none}
 
 /* entrada dos lutadores: faixas de tinta em cima e embaixo, e o nome do lado livre da tela */

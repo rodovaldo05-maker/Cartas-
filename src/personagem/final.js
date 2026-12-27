@@ -11,7 +11,7 @@ const COMUNS = [[0, [-2.7, 0.75, 3.4], [0, 1.35, 0.1], [-2, 0.7, 2.9], [0, 1.55,
 /** `meia()`: metade do que a lente abre para os lados, em radianos. */
 export function criarFinal({ fx, luzes, som, retrato, meia, festeja, avisos }) {
   let g = null, p = null, t = 0, fase = '', plano = -1, corte = false, dito = 0, saiu = false; const P0 = V(), v1 = V(), v2 = V();
-  const planos = () => (g.final ? [...COMUNS, ...g.final.cam] : COMUNS), por = ([x, y, z], o = V()) => o.set(P0.x + x, y, P0.z + z);
+  const planos = () => (g.final ? g.final.so ? g.final.cam : [...COMUNS, ...g.final.cam] : COMUNS), por = ([x, y, z], o = V()) => o.set(P0.x + x, y, P0.z + z);
   /** Celular em pé: se o plano mostra os dois deitado, mira no meio deles e se afasta até caberem os dois. */
   function cabem(r, o) {
     const ang = (x, z) => Math.atan2(x - r.x, z - r.z), volta = (a) => Math.atan2(Math.sin(a), Math.cos(a)), mira = ang(o.x, o.z), A = volta(ang(P0.x, P0.z) - mira), B = volta(ang(P0.x, P0.z + FRENTE - ATRAS) - mira); if (Math.max(Math.abs(A), Math.abs(B)) > 0.62) return;

@@ -1,7 +1,7 @@
 // ARAUTO DAS SOMBRAS — três almas no mesmo corpo, e cada uma luta do jeito dela.
 // FLUXO: tai chi e baguazhang. Base larga, tudo é círculo; a mão nunca vai reta e nunca para. IMPACTO: muay thai. Guarda alta, impaciente, osso contra osso. SOMBRA: ninjutsu. Agachado, uma perna longe, o selo na frente do rosto; ataca de onde não estava.
 // Os números estão em ../golpes.js (kits `almas`, `almas_impacto` e `almas_umbra`); as almas invocadas, em ../almas.js.
-import { fases, cena, tombo, bracosDeCorrida, veste, VOADORA, MERGULHO } from './comum.js';
+import { fases, cena, tombo, bracosDeCorrida, braco, veste, VOADORA, MERGULHO } from './comum.js';
 import { I } from '../motor.js';
 import * as K from './tecnicas.js';
 import { vive, muaythai } from './vivos.js';
@@ -15,6 +15,8 @@ const LARGO = { pE: [0.16, 0.08, 16, 0, 10], pD: [0.17, -0.08, 26, 0, 10] };
 const soma = (c, k, o) => { for (const n in o) c[I[n]] += o[n] * k; };
 /** Tique: vale 1 por `dur` segundos, uma vez a cada `cada`. */
 const tique = (t, cada, dur, atraso = 0) => { const u = ((t + atraso) % cada) / dur; return u >= 1 ? 0 : liso(u / 0.2) * (1 - liso((u - 0.6) / 0.4)); };
+/** O balanço dos braços e, por cima dele, o jeito de cada alma: `extra(canais, passada, { t, vontade, w, ronda })`, com quanto vale andar à vontade, correr e rondar em guarda. */
+const jeito = (balanco, extra) => (c, gd, op) => { balanco(c, gd, op); const w = op.solta * op.corre; extra(c, gd, { ...op, w, ronda: (1 - op.vontade) * (1 - w) * (gd.luta ?? 1) * (1 - op.corre) }); };
 const comum = { chegada: CHEGA.almas || CHEGA.sombra, remate: REMATES.almas || REMATES.sombra }, queda = tombo({ dur: 1.3, rapido: 22, peso: 0.5 });
 
 // O agarrão começa igual nos três: a mão da frente procura o rival. O que vem depois é de cada um
@@ -37,8 +39,13 @@ export const fluxo = {
   // as duas mãos trocam de lugar em volta de uma bola que ninguém vê; o peso vai e volta entre as pernas
   respira: vive((c, t, k) => { const f = t * 0.26 * TAU, s = Math.sin(f), o = Math.cos(f); soma(c, k, { qy: 0.012 * s, Lel: 6 * s, Rel: 6 * s, Lr: 0.03 * o, Rr: 0.03 * o, ti: -1.5 * s, Ls: 1.5 * s, Rs: 1.5 * s }); },
     (c, t, k) => { const f = t * 0.3 * TAU, s = Math.sin(f), o = Math.cos(f); soma(c, k, { qz: 0.05 * s, qy: -0.026 * Math.abs(o), tg: 13 * o, qg: 5 * s, hg: -8 * o, Laz: 13 * o, Lel: 11 * s, Lr: 0.06 * s, Lg: 22 * o, Ld: 14 * s, Raz: -15 * o, Rel: -12 * s, Rr: 0.08 * o, Rg: -20 * o, Rd: -14 * s, Ls: 2 * s, Rs: -2 * s }); }),
-  passada: { curta: 1.35, longa: 2.8, apoio: 0.34, alto: 0.26, quica: 0.012, voo: 0.02, rebola: 0.01, tronco: 12, agacha: 0.9, base: 0.03, joelho: 2,
-    bracos: bracosDeCorrida({ anda: [{ a: -14, f: 16, o: 18, i: 6, m: 0.2 }, { a: 14, f: 22, o: 16, i: 10, m: 0.2 }], corre: [{ a: -44, f: 26, o: 26, i: 4, g: 6, m: 0.2 }, { a: 14, f: 44, o: 24, i: 14, g: 8, m: 0.2 }], guarda: 1.4 }) },
+  // andando, o "passo na lama" do baguazhang: o pé sai rente ao chão, a cabeça não sobe nem desce e as mãos levam uma bola que ninguém vê de um lado para o outro. Correndo, passos longos de quem não pesa: uma palma abre o vento, a outra fica para trás, e as duas trocam de lugar
+  passada: { curta: 1.62, longa: 3.5, apoio: 0.27, alto: 0.3, quica: 0.014, voo: 0.1, rebola: 0.02, gira: 9, quadril: 2, tronco: 17, agacha: 0.9, base: 0.02, joelho: 3, calcanhar: 9, anda: { agacha: 0.91, sobe: 0.004, alto: 0.035, base: 0.01, rebola: 0.022, gira: 12, inclina: 0 }, ronda: { sobe: 0.003, alto: 0.045 },
+    bracos: jeito(bracosDeCorrida({ anda: [{ a: 18, f: 62, o: 22, i: 20, g: 30, m: 0.14 }, { a: 34, f: 66, o: 20, i: 34, g: 44, m: 0.14 }], corre: [{ a: -6, f: 40, o: 34, i: 6, g: 10, m: 0.1 }, { a: 4, f: 44, o: 32, i: 10, g: 14, m: 0.1 }], guarda: 1.4 }),
+      (c, gd, { t, vontade, w }) => { const a = Math.sin(t * 1.9), b = Math.cos(t * 1.9), T = t * 1.25, v = Math.tanh(2.6 * Math.sin(T)), e = Math.sin(t * 5.2) * 0.5;
+        soma(c, vontade, { Laz: 26 * a, Raz: -26 * a, Lel: 16 * b, Rel: -16 * b, Lr: 0.05 * b, Rr: -0.05 * b, Lg: 26 * b, Rg: -26 * b, tg: 9 * a, tt: 2 * b, hg: -6 * a, ht: -3 * b });
+        braco(c, 'L', { a: 62 * Math.max(0, v) - 44 * Math.max(0, -v) + 4 * e, o: 30, f: 34 - 16 * Math.abs(v), i: 10 + 14 * v, g: 20 + 30 * v, p: -34 * v, m: 0.08 }, w); braco(c, 'R', { a: 62 * Math.max(0, -v) - 44 * Math.max(0, v) - 4 * e, o: 30, f: 34 - 16 * Math.abs(v), i: 10 - 14 * v, g: 20 - 30 * v, p: 34 * v, m: 0.08 }, w);
+        soma(c, w, { tg: -14 * v, tt: -4 * v, hg: 10 * v, qg: -5 * v }); }) },
   sobe: { ...juntas(44, 6, 0.8, 70, 20), dL: 'aberta', dR: 'aberta' }, desce: { ...juntas(74, 26, 0.86, 80, 10), dL: 'aberta', dR: 'aberta' },
   acoes: {
     // Palma: sai do cotovelo num arco curto e chega com o calcanhar da mão
@@ -123,8 +130,13 @@ export const impacto = {
   // pisa no lugar, impaciente; o peito sobe e desce pesado, e de vez em quando o pescoço estala para um lado
   respira: vive((c, t, k) => { const f = t * 0.62 * TAU, s = Math.sin(f), n = tique(t, 5.2, 0.7, 1); soma(c, k, { ti: -3 * s, hi: 2 * s, Ls: 3.5 * s, Rs: 3.5 * s, ht: 20 * n, hg: 6 * n, qy: 0.006 * s }); },
     (c, t, k) => { muaythai(c, t, k); const s = Math.sin(t * 0.95 * TAU), n = tique(t, 6.4, 0.55, 2.2); soma(c, k, { ti: -1.8 * s, Ls: 2.4 * s, Rs: 2.4 * s, ht: 16 * n }); }),
-  passada: { curta: 1.18, longa: 2.9, apoio: 0.3, alto: 0.4, quica: 0.06, voo: 0.05, rebola: 0.024, gira: 8, tronco: 20, agacha: 0.93, base: 0.05,
-    bracos: bracosDeCorrida({ anda: [{ a: -16, f: 34, o: 16, i: 8, g: 10 }, { a: 20, f: 44, o: 14, i: 14, g: 14 }], corre: [{ a: -52, f: 74, o: 20, i: 4, g: 8 }, { a: 28, f: 92, o: 16, i: 20, g: 14, s: 6 }], guarda: 2 }) },
+  // andando, o peso cai inteiro em cada pé: os ombros rolam, o tronco tomba para a perna que pisa e os cotovelos vão abertos. Correndo é uma carga: testa baixa, joelho alto, os punhos fechados socando o ar e o chão recebendo cada passada
+  passada: { curta: 1.24, longa: 2.75, apoio: 0.31, alto: 0.46, quica: 0.1, voo: 0.055, rebola: 0.034, gira: 12, quadril: 5, tronco: 30, agacha: 0.9, base: 0.07, joelho: 9, calcanhar: 18, anda: { agacha: 0.94, sobe: 0.03, alto: 0.075, base: 0.065, rebola: 0.048, gira: 9, quadril: 6, inclina: 5, joelho: 9 }, ronda: { sobe: 0.014, alto: 0.08, rebola: 0.03 },
+    bracos: jeito(bracosDeCorrida({ anda: [{ a: -26, f: 30, o: 26, i: 6, g: 20, m: 1 }, { a: 26, f: 52, o: 22, i: 22, g: 34, m: 1 }], corre: [{ a: -58, f: 84, o: 26, i: 2, g: 14, m: 1, s: 6 }, { a: 46, f: 104, o: 22, i: 24, g: 26, m: 1, s: 12 }], guarda: 3.4 }),
+      (c, gd, { vontade, w, ronda }) => { const p = gd.sw, o = gd.onda;
+        soma(c, vontade, { tt: 5 * p, tg: 0.9 * gd.g, ti: 3 - 2.4 * o, hi: 6 + 2 * o, ht: -4 * p, Ls: 5 + 6 * p, Rs: 5 - 6 * p });
+        soma(c, w, { tt: 6 * p, ti: -5 * o, hi: -8 + 5 * o, ht: -5 * p, tg: 0.7 * gd.g, Ls: 6 * p, Rs: -6 * p });
+        soma(c, ronda, { tt: 3 * p, ti: -2 * o, ht: -2.5 * p, Ls: 3 * p, Rs: -3 * p }); }) },
   desce: { ...juntas(60, 34, 0.8, 60, 20) },
   acoes: {
     jab: K.jab(MT, { op: { seco: true }, 2: { c: [6, 5, 0] } }),
@@ -190,8 +202,12 @@ export const umbra = {
   // quase não respira; de repente a cabeça tomba num ângulo seco, a mão troca de selo, os olhos vão ao lado
   respira: vive((c, t, k) => { const a = tique(t, 3.1, 0.5), b = tique(t, 4.7, 0.3, 2); soma(c, k, { ht: 26 * a - 18 * b, hg: 14 * a - 26 * b, qx: 0.008 * Math.sin(t * 1.3), Rel: 3 * b }); },
     (c, t, k) => { const u = t * 1.6, p = Math.sin(u * TAU * 0.5), a = tique(t, 2.7, 0.26), b = tique(t, 3.9, 0.2, 1.4), g = tique(t, 5.3, 0.34, 3); soma(c, k, { qx: 0.03 * p, qy: 0.018 * Math.abs(p) - 0.02 * g, qz: 0.05 * g, tg: 3 * p - 8 * g, ht: 20 * a - 22 * b, hg: 8 * a + 10 * b, Laz: 8 * p, Lel: 6 * Math.sin(u * TAU * 0.5 + 1), Rg: 16 * b, Rel: 4 * a, Ls: 3 * a }); }),
-  passada: { curta: 1.5, longa: 3.5, apoio: 0.24, alto: 0.34, quica: 0.02, voo: 0.06, rebola: 0.012, tronco: 40, agacha: 0.82, base: 0.05, joelho: 6,
-    bracos: bracosDeCorrida({ anda: [{ a: -26, f: 26, o: 18, i: 4, m: 0.3 }, { a: 10, f: 44, o: 14, i: 12, m: 0.3 }], corre: [{ a: -78, f: 6, o: 20, i: 0, g: 4, m: 0.1 }, { a: -72, f: 6, o: 20, i: 0, g: 4, m: 0.1 }], guarda: 0.8 }) }, // corre com os dois braços para trás
+  // andando, espreita: joelhos dobrados, a ponta do pé primeiro, o corpo serpenteia por baixo e a cabeça fica presa no mesmo ponto, até que tomba num estalo. Correndo, é um risco no chão: o tronco quase deitado, os braços escorrendo para trás como duas lâminas, a cabeça erguida e sem subir nem descer
+  passada: { curta: 1.72, longa: 4, apoio: 0.21, alto: 0.3, quica: 0.008, voo: 0.045, rebola: 0.01, gira: 7, quadril: 2, tronco: 58, agacha: 0.76, base: 0.03, joelho: 8, calcanhar: 2, anda: { agacha: 0.79, sobe: 0.003, alto: 0.12, base: 0.015, rebola: 0.036, gira: 15, quadril: 7, inclina: 10, joelho: 11, calcanhar: -6 }, ronda: { sobe: 0.003, alto: 0.09, rebola: 0.03, calcanhar: -6 },
+    bracos: jeito(bracosDeCorrida({ anda: [{ a: -20, f: 58, o: 22, i: 2, g: 30, m: 0.36 }, { a: 34, f: 74, o: 16, i: 26, g: 50, m: 0.36 }], corre: [{ a: -17, f: 7, o: 19, i: 0, g: 40, m: 0.06, t: 1 }, { a: -9, f: 10, o: 21, i: 0, g: 40, m: 0.06, t: 1 }], guarda: 0.8 }),
+      (c, gd, { t, vontade, w }) => { const p = gd.sw, k = tique(t, 1.9, 0.24), n = tique(t, 3.1, 0.2, 0.7), f = Math.sin(t * 31) * 0.8;
+        soma(c, vontade, { ti: 13, tt: -6 * p, tg: 0.6 * gd.g, hi: -19, hg: -0.9 * gd.g + 22 * n, ht: 7 * p + 26 * k - 14 * n, Ls: 5 + 4 * p, Rs: 5 - 4 * p, Lp: 20, Rp: 20 });
+        soma(c, w, { hi: -26, ht: 14 * k, tt: 2.4 * p, tg: 0.5 * gd.g, Lel: f + 3 * p, Rel: -f + 3 * p, Laz: 2.5 * p, Raz: 2.5 * p }); }) },
   sobe: { ...juntas(60, -46, 0.84, 60, 10), dL: 'faca', dR: 'faca' }, desce: { ...juntas(80, 26, 0.88, 70, 10), dL: 'faca', dR: 'faca' },
   acoes: {
     // dois dedos que furam: sai de baixo, na altura da garganta

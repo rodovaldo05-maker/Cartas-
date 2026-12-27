@@ -21,16 +21,16 @@ export function almasEmCena(P) {
 export function vozes(P) {
   const { fx, lut, b, p0, rx, rz } = P, cor = P.lume, r = lut.rival, A = almasEmCena(P), u = P.estado(cor, { topo: 9 }), h = V(), q = V(); u.uBanho.value = 0;
   const lua = P.malha(luaMinguante(), { u, larg: 0.02, sombra: false }), LUGAR = [[2.75, -1.7, 2.5, 0.16], [0, -3.3, 3.1, 0], [-2.75, -1.7, 2.5, -0.16]], dir = lut.dir; let solta = 0;
-  return { clima: { ceu: '#4a3578', nevoa: '#33254f', luz: '#c3a4ff', sol: P.mata ? 0.95 : 0.55, hemi: P.mata ? '#9a86d0' : '#7a62b8', claro: P.mata ? 1.1 : 0.8 }, quando: [0.2, 1.4], resto: 0.9,
+  return { clima: { ceu: '#4a3578', nevoa: '#33254f', luz: '#c3a4ff', sol: 0.55, hemi: '#7a62b8', claro: 0.8 }, quando: [0.2, 1.4], resto: 0.9,
     marcos: [[0.3, () => { P.som('alma0'); P.som('aura'); }], [0.6, () => P.som('alma1')], [0.86, () => P.som('alma2')], [1.36, () => { P.som('convoca'); P.som('subgrave'); }], [1.5, () => { P.som('almaSai'); P.som('terror'); P.osso('Spine2', h); fx.clarao(h, cor, 2.4); fx.clarao(h, '#ffffff', 1.1); fx.fissuras(p0, 2.4, ['#1a1028', cor, '#ffffff'], 2.6); for (let i = 0; i < 3; i++) fx.nevoa(P.mundo(LUGAR[i][0], 0.3, LUGAR[i][1]), 10, { f: 2.4, r: 0.4, d: 0.9, raio: 0.7, cor }); }], [3.4, () => { P.som('almaEco'); P.som('estouro'); fx.treme?.(0.12); }]],
     anda({ t, dt, relogio, vivo, fim }) {
-      const some = suave(fim), X = P.mata, meu = X && t > 3.42; X && (X.almas = A);
-      const sobe = vai(t, 1.3, 2.6); lua.position.set(-2.4, passa(1, 7.2, sobe) + 0.05 * Math.sin(relogio), -6.4); lua.scale.setScalar(2.9 * mola((t - 1.3) / 1.1, 0.6) || 1e-3); lua.rotation.z = -0.8 + 0.3 * (1 - sobe); u.uSome.value = X ? Math.max(some, vai(t, 5.6, 6)) : some;
-      if (!meu) A.forEach((s, i) => {
+      const some = suave(fim);
+      const sobe = vai(t, 1.3, 2.6); lua.position.set(-2.4, passa(1, 7.2, sobe) + 0.05 * Math.sin(relogio), -6.4); lua.scale.setScalar(2.9 * mola((t - 1.3) / 1.1, 0.6) || 1e-3); lua.rotation.z = -0.8 + 0.3 * (1 - sobe); u.uSome.value = some;
+      A.forEach((s, i) => {
         if (t < 1.5) { // ainda dentro dele: três contornos que não concordam com o corpo
           const k = vai(t, 0.25, 0.6), n = Math.floor(relogio * 13 + i * 5), j = 0.16 * k; s.a.copia(b); P.mundo(j * (sorte(n + i * 9) - 0.5) * 2 + (i - 1) * -0.1 * k, 0, j * (sorte(n * 3 + i) - 0.5) * 2, s.p); s.a.b.raiz.visible = k > 0.05 && sorte(n * 7 + i * 3) > 0.25; s.a.u.uSome.value = 0; s.a.u.uAlfa.value = 0.62 * k; s.a.u.uClaro.value = sorte(n + 4) > 0.8 ? 0.5 : 0; s.a.b.raiz.updateMatrixWorld(true); s.a.brilhoOlhos.opacity = k; return; }
         const [x, z, S, g] = LUGAR[i], k = mola((t - 1.5 - i * 0.05) / 0.55, 0.9), avanca = 0.7 * vai(t, 3.36, 3.5); if (t - dt < 1.5) { s.b.zera(); s.b.luta = s.b.pesoLuta = 1; }
         s.poe(x * k, passa(0, -0.02, k), z * k + avanca, dir - g * k, passa(1, S, k), Math.max(some, 0), 0.86, Math.max(0, 0.8 * (1 - (t - 1.5) * 2.5)) + 0.35 * vai(t, 3.36, 3.44) * (1 - vai(t, 3.6, 4))); s.vive(dt, { alvo: r?.b?.raiz.visible ? r.b : null }); });
-      if (!dt || !vivo) return; solta -= dt; if (solta > 0) return; solta = 0.035; if (t < 1.5) { P.osso('Head', h); fx.nevoa(h, 1, { f: 0.7, r: 0.12, d: 0.6, sobe: 0.8, cor }); } else if (!meu) { const i = Math.floor(Math.random() * 3), [x, z, S] = LUGAR[i]; fx.nevoa(P.mundo(x + (Math.random() - 0.5) * S * 0.7, 0.15, z + (Math.random() - 0.5)), 1, { f: 0.5, r: 0.24, d: 1, sobe: 1.1, cor }); fx.estilhaca(P.mundo(x + (Math.random() - 0.5) * S, Math.random() * S * 1.7, z), 1, [cor, '#ffffff', '#3a2466'], { f: 0.4, g: -1.6, cima: 1, d: 1.1, t: 0.08, alonga: 1.4 }); }
+      if (!dt || !vivo) return; solta -= dt; if (solta > 0) return; solta = 0.035; if (t < 1.5) { P.osso('Head', h); fx.nevoa(h, 1, { f: 0.7, r: 0.12, d: 0.6, sobe: 0.8, cor }); } else { const i = Math.floor(Math.random() * 3), [x, z, S] = LUGAR[i]; fx.nevoa(P.mundo(x + (Math.random() - 0.5) * S * 0.7, 0.15, z + (Math.random() - 0.5)), 1, { f: 0.5, r: 0.24, d: 1, sobe: 1.1, cor }); fx.estilhaca(P.mundo(x + (Math.random() - 0.5) * S, Math.random() * S * 1.7, z), 1, [cor, '#ffffff', '#3a2466'], { f: 0.4, g: -1.6, cima: 1, d: 1.1, t: 0.08, alonga: 1.4 }); }
     } };
 }

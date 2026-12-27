@@ -9,19 +9,23 @@ import { AURAS } from './auras.js';
 import { GESTOS } from './animacoes/comum.js';
 import { HORAS } from './arena.js';
 import { perfil, CORES, PODER } from './perfil.js';
+import { botaoDe, habilidadeDe, passivaDe } from './botoes.js';
 
 const IDS = Object.keys(NATUREZAS);
 const $ = (s) => document.querySelector(s), copia = (o) => JSON.parse(JSON.stringify(o)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 /** Cria um elemento. Chaves com hífen e `role` viram atributos; o resto, propriedades. */
 const el = (nome, p = {}, ...filhos) => { const e = document.createElement(nome); for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) { if (k === 'class') e.className = v; else if (/-|role/.test(k)) e.setAttribute(k, v); else e[k] = v; } e.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false)); return e; };
-const NS = 'http://www.w3.org/2000/svg', icone = (id, classe = '') => { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('aria-hidden', 'true'); if (classe) s.setAttribute('class', classe); u.setAttribute('href', '#i-' + id); s.append(u); return s; };
+const NS = 'http://www.w3.org/2000/svg', icone = (id, classe = '') => { if (id === 'soco') return desenho(id, classe); const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('aria-hidden', 'true'); if (classe) s.setAttribute('class', classe); u.setAttribute('href', '#i-' + id); s.append(u); return s; };
 /** As cores do lutador num elemento: a do poder (--pod) e as três da foto de perfil. No corpo da página, valem para a tela inteira. */
 const pinta = (e, id) => { const [a, b, m] = CORES[id]; for (const [k, v] of [['--pod', PODER[id]], ['--f1', a], ['--f2', b], ['--m', m]]) e.style.setProperty(k, v); };
 /** Uma aba: desenho e nome. */
 const abaDe = (id, nome, aberta, f) => el('button', { 'aria-pressed': aberta, onclick: f }, icone(id), el('span', {}, nome));
 const enche = (e, ...filhos) => e.replaceChildren(...filhos.flat().filter(Boolean));
 /** As fichas de uma sequência: um hexágono por golpe. */
-const fichas = (via, feitos = 0, hab = 'habilidade') => [...via].map((c, i) => el('i', { class: 'ficha ' + c + (i < feitos ? ' feita' : ''), title: TOQUES[c] }, icone({ S: 'soco', C: 'chute', F: 'forte', D: 'corre', P: 'pulo', E: 'esquiva', T: 'troca', H: hab }[c])));
+const fichas = (via, feitos = 0) => [...via].map((c, i) => el('i', { class: 'ficha ' + c + (i < feitos ? ' feita' : ''), title: TOQUES[c] }, ESCRITO[c] || desenho({ S: 'soco', C: 'chute', F: 'forte', P: 'pulo', E: 'esquiva', H: 'habilidade' }[c])));
+const ESCRITO = { D: 'Corre', T: 'Troca' }; // o que não tem botão nas folhas vai por escrito
+/** A imagem de um botão. */
+const desenho = (acao, classe = '', src = botaoDe(acao)) => el('img', { src, alt: '', draggable: false, class: classe });
 /** Cada letra de um caminho, por extenso. D, P e E dizem de onde o golpe sai. */
 const TOQUES = { S: 'Soco', C: 'Chute', F: 'Golpe forte', H: 'Habilidade', D: 'Correndo', P: 'No pulo', E: 'Depois da esquiva', T: 'Troca de arma' };
 /** As listas de golpes de um lutador: uma por arma, em quem troca de arma. */
@@ -65,23 +69,23 @@ export function criarTelas(J) {
   function inicio(txt) {
     if (txt) $('#sub').textContent = txt; const id = lembra(eu()), n = nat(), veste = (x) => J.comCarga(x, () => { if (x !== eu()) { J.troca('eu', x); inicio(); } J.cutuca(); });
     pinta(document.body, id); if (id !== visto) { visto = id; const f = $('#ficha'); f.classList.remove('troca'); void f.offsetWidth; f.classList.add('troca'); }
-    $('#nome').textContent = n.nome; $('#nome').classList.toggle('longo', n.nome.length > (trajesDe(id).length > 1 ? 8 : 11)); $('#emblema').setAttribute('href', '#i-' + n.icone); $('#q-torre').textContent = `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`; $('#q-treino').textContent = `${estrelas(id)}/${sequenciasDe(id).length}`; $('#apelido').textContent = n.apelido || ''; $('#tipo').textContent = n.tipo;
+    $('#nome').textContent = n.nome; $('#nome').classList.toggle('longo', n.nome.length > (trajesDe(id).length > 1 ? 8 : 11)); $('#emblema').src = habilidadeDe(id); $('#q-torre').textContent = `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`; $('#q-treino').textContent = `${estrelas(id)}/${sequenciasDe(id).length}`; $('#apelido').textContent = n.apelido || ''; $('#tipo').textContent = n.tipo;
     $('#elenco').replaceChildren(...CORPOS.map((x) => cartao(traje(x), x === corpoDe(id), toca(() => veste(traje(x)))))); trajes($('#trajes'), id, veste);
     $('#guias').replaceChildren(...[['perfil', 'Perfil', 'perfil'], ['golpes', 'Golpes', 'soco']].map(([g, t, i]) => abaDe(i, t, g === guia, toca(() => { guia = g; inicio(); })))); $('#menu').classList.toggle('lista', guia === 'golpes');
     const f = $('#folha'); f.scrollTop = 0;
     if (guia === 'golpes') return f.replaceChildren(listaDeGolpes(id, (v, i) => J.ensaia(v, i)), el('p', { class: 'nota' }, 'Toque num golpe para ver.'));
-    const dom = (t, d, i) => d && el('div', { class: 'dom' }, icone(i), el('em', {}, t), el('h3', {}, d[0]), el('p', {}, d[1][0].toUpperCase() + d[1].slice(1)));
-    f.replaceChildren(el('p', { class: 'resumo' }, n.resumo), el('dl', { class: 'barras' }, ATRIBUTOS[id].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', { role: 'img', 'aria-label': v + ' de 10' }, Array.from({ length: 10 }, (_, i) => { const x = el('i', { class: i < v ? 'v' : '' }); x.style.setProperty('--v', i); return x; })), el('b', { 'aria-hidden': 'true' }, String(v)))),
-    ), ...[dom('Estilo de luta', [estiloDe(id).nome, estiloDe(id).texto], 'soco'), dom('Passiva', n.passiva, 'aura'), dom('Habilidade', n.ativa, n.icone)].filter(Boolean),
+    const dom = (t, d, i, arte) => d && el('div', { class: 'dom' + (arte ? ' ativa' : '') }, i ? icone(i) : desenho('', t === 'Passiva' ? 'solta' : '', t === 'Passiva' ? passivaDe(id) : botaoDe('habilidade')), arte && desenho('', 'arte', arte), el('em', {}, t), el('h3', {}, d[0]), el('p', {}, d[1][0].toUpperCase() + d[1].slice(1)));
+    f.replaceChildren(el('dl', { class: 'barras' }, ATRIBUTOS[id].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', { role: 'img', 'aria-label': v + ' de 10' }, Array.from({ length: 10 }, (_, i) => { const x = el('i', { class: i < v ? 'v' : '' }); x.style.setProperty('--v', i); return x; })), el('b', { 'aria-hidden': 'true' }, String(v)))),
+    ), ...[dom('Estilo de luta', [estiloDe(id).nome, estiloDe(id).texto], 'soco'), dom('Passiva', n.passiva, passivaDe(id) ? '' : 'aura'), dom('Habilidade', n.ativa, '', habilidadeDe(id))].filter(Boolean),
       el('dl', { class: 'feitos' }, [['Torre', `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`], ['Combos', `${estrelas(id)}/${sequenciasDe(id).length}`], ['30 s', J.milhar(recordes.relogio[id] || 0)]].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', {}, String(v))))));
   }
   /** A lista de golpes com nome. Quem troca de arma tem uma lista por arma, atrás de três botões. */
   function listaDeGolpes(id, f) {
-    const hab = NATUREZAS[id].icone, listas = listasDe(id), caixa = el('div', { class: 'golpeario' }); if (arma >= listas.length) arma = 0;
-    const lista = () => el('ul', { class: 'golpes' }, sequenciasDe(id).filter((x) => x.i === arma).map(({ v, nome, kit, i }) => { const feito = recordes.provas[kit]?.includes(v), dano = J.milhar(danoDe(kit, v)), tec = tecnicasDe(kit, v), dentro = [el('span', { class: 'gn' }, nome, feito && icone('estrela', 'est')), tec && el('span', { class: 'gt' }, tec), el('span', { class: 'gf' }, fichas(v, 0, hab)), el('span', { class: 'gd' }, dano)]; return el('li', {}, f ? el('button', { 'aria-label': `${nome}: ${[...v].map((c) => TOQUES[c].toLowerCase()).join(', ')}.${tec ? ` Técnicas: ${tec.replaceAll(' · ', ', ')}.` : ''} Dano ${dano}`, onclick: toca(() => f(v, i)) }, dentro) : el('div', {}, dentro)); }));
+    const listas = listasDe(id), caixa = el('div', { class: 'golpeario' }); if (arma >= listas.length) arma = 0;
+    const lista = () => el('ul', { class: 'golpes' }, sequenciasDe(id).filter((x) => x.i === arma).map(({ v, nome, kit, i }) => { const feito = recordes.provas[kit]?.includes(v), dano = J.milhar(danoDe(kit, v)), tec = tecnicasDe(kit, v), dentro = [el('span', { class: 'gn' }, nome, feito && icone('estrela', 'est')), tec && el('span', { class: 'gt' }, tec), el('span', { class: 'gf' }, fichas(v)), el('span', { class: 'gd' }, dano)]; return el('li', {}, f ? el('button', { 'aria-label': `${nome}: ${[...v].map((c) => TOQUES[c].toLowerCase()).join(', ')}.${tec ? ` Técnicas: ${tec.replaceAll(' · ', ', ')}.` : ''} Dano ${dano}`, onclick: toca(() => f(v, i)) }, dentro) : el('div', {}, dentro)); }));
     const poe = () => enche(caixa, listas.length > 1 && el('div', { class: 'seg armas', role: 'group', 'aria-label': 'Arma' }, listas.map((l, i) => el('button', { textContent: l.nome, 'aria-pressed': i === arma, onclick: toca(() => { arma = i; poe(); if (f) J.arma(i); }) }))), el('p', { class: 'escola' }, el('b', {}, ESTILOS[listas[arma].kit].nome), el('span', {}, ESTILOS[listas[arma].kit].texto)), lista()); poe(); return caixa;
   }
-  $('#lutar').onclick = toca(() => { J.duelo(); vez = 1; rivais(); }, 'abre'); $('#dupla-b').onclick = toca(() => { J.duelo(true); prontos.fill(false); vez = /^pad/.test(J.jogs.fontes[0] || '') ? 1 : 0; rivais(); }, 'abre');
+  $('#lutar img').src = botaoDe('soco'); $('#lutar').onclick = toca(() => { J.duelo(); vez = 1; rivais(); }, 'abre'); $('#dupla-b').onclick = toca(() => { J.duelo(true); prontos.fill(false); vez = /^pad/.test(J.jogs.fontes[0] || '') ? 1 : 0; rivais(); }, 'abre');
   $('#torre-b').onclick = toca(() => { J.modo('torre'); torre(); }, 'abre');
   $('#treino').onclick = () => J.iniciar('treino');
   $('#visual').onclick = toca(() => abreRoupas('menu'), 'abre');
@@ -234,7 +238,7 @@ export function criarTelas(J) {
   const prova = { n: 0, feitos: 0, tempo: null }, atual = () => { const l = sequenciasDe(eu()); return l[prova.n % l.length]; };
   function provas() {
     const { v, nome, kit, i } = atual(), feito = recordes.provas[kit]?.includes(v), armas = nat().posturas; $('#pv-nome').replaceChildren(nome, ...(feito ? [icone('estrela', 'est')] : [])); $('#pv-arma').textContent = armas ? 'Começa com: ' + armas[i].postura : ''; $('#pv-arma').hidden = !armas;
-    $('#pv-fichas').replaceChildren(...fichas(v, prova.feitos, nat().icone)); $('#pv-rival').textContent = 'Rival: ' + { parado: 'parado', defende: 'defende', luta: 'luta' }[J.treino.rival];
+    $('#pv-fichas').replaceChildren(...fichas(v, prova.feitos)); $('#pv-rival').textContent = 'Rival: ' + { parado: 'parado', defende: 'defende', luta: 'luta' }[J.treino.rival];
   }
   const passa = (d) => { const n = sequenciasDe(eu()).length; prova.n = (prova.n + d + n) % n; prova.feitos = 0; J.arma(atual().i); provas(); };
   $('#pv-ant').onclick = toca(() => passa(-1)); $('#pv-prox').onclick = toca(() => passa(1)); $('#pv-ver').onclick = toca(() => { const { v, i } = atual(); J.ensaia(v, i); });

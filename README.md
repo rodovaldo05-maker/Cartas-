@@ -298,7 +298,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Arauto da Tempestade | Sobrecarga | as torres fecham uma gaiola de raios em volta do rival, até ele queimar como um fusível |
 | Chamas | Coração da Montanha | o piso vira lava embaixo do rival, e o vulcão atira um sol em cima dele; sobra uma coluna de fogo |
 | Arauto do Eclipse | Eclipse Total | o sol negro desce, engole o rival inteiro e, quando o punho se fecha, some com ele dentro; sobra um monte de cinza |
-| Arauto das Sombras | Casca Vazia | ele pousa a mão no ombro do rival e as três almas entram no corpo dele, uma por uma. O corpo antigo cai de joelhos, vazio; o do rival se desfaz e, por baixo, já é a Sombra, que vai embora andando pela porta por onde entrou |
+| Arauto das Sombras | Casca Vazia | ele acorda aos solavancos, vai até o rival dançando sozinho, para no meio para ouvir uma das vozes e dá dois tapinhas no ombro dele. As três almas saltam para fora, uma por uma, e mergulham no outro corpo; o antigo cai de joelhos, vazio. O rival endoidece, disputado por dentro, se desfaz e, por baixo, já é a Sombra: ela ri, troca de dono três vezes, faz um cafuné na casca e desfila até a porta por onde entrou |
 | Sombra | Boca do Abismo | gavinhas erguem o rival, um buraco com dentes abre embaixo e o engole |
 
 
@@ -324,7 +324,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **O revólver do Espantalho:** fica no coldre, na cintura. **Soco, soco, forte** saca e dá um tiro; cada **forte** a mais continua (até descarregar o tambor), e um **soco** no fim vira coronhada. Os tiros não gastam o Pavor: com 5 cargas a bala fere quase o dobro. O disparo e a explosão têm sempre a cor da brasa de quem atirou (laranja, no visual de fábrica), seja quem for o rival.
 - **Fogo do Chamas:** a cabeça, o antebraço direito e a mão esquerda pegam fogo de verdade, em movimento o tempo todo. A forma da cabeça de fogo é a da folha: a massa ondula da raiz para a ponta, cada mecha balança e estica por conta própria, das pontas soltam-se lascas finas, e tudo se inclina com a corrida e o golpe e cresce com o Calor. Trocar a cor da energia no guarda-roupa troca o fogo inteiro: labaredas, lava, canhão, barreira, entrada, provocação e finalização.
 - **Fotos de perfil:** as dezenove fecham no rosto, tiradas no próprio jogo com ângulo, altura, zoom e luz de cada lutador, e têm fundo e moldura na cor dele. A cabeça inteira, com crista, chifres e orelhas, é medida e cabe no hexágono: nada passa da moldura. Todas olham para a direita; na luta, a do lado direito espelha, e as duas olham para o centro. Aparecem no início, na tela do rival, na torre e no losango da barra de vida (com dois jogadores, nos dois lados).
-- **Botões de cada lutador:** chute, habilidade, defesa, soco, agarrar e esquiva são recortes das folhas de kit de cada um (a Sombra tem um kit por arma). Pulo, forte e a troca de arma, que não vieram nas folhas, e o Cerne inteiro usam os botões desenhados do jogo. Don Cronos, Anúbis e o Espantalho, que ainda não têm folha, usam os do Autômato, do Lobisomem e do Cerne; os outros trajes usam os do corpo base.
+- **Botões:** soco, chute, forte, defesa, agarrar, esquiva e pulo são os mesmos para todos, recortados da folha `acoes`. O da habilidade é próprio de cada lutador, recortado das outras duas; o Arauto das Sombras, que ainda não tem o dele, usa o da Sombra. O raio amarelo representa a habilidade nos menus e nas listas de combos. A troca de arma da Sombra mostra a próxima arma (folha `armas`); a troca de alma do Arauto das Sombras tem o nome escrito. Nove passivas têm símbolo próprio (folha `passivas`), na ficha e ao lado das cargas, na luta.
 - **Barra de energia:** tem a cor do poder do lutador (seiva, lava, ácido, aço, ouro, vapor, corte, pétalas, espírito, raio, fogo, sombra, turquesa, brasa), nos dois lados do placar e em cima do rival.
 - **Enquadramento por lutador:** cada um dos quinze tem câmera própria (altura, lente e distância) no início e na torre, na tela do rival, na luta de costas e na vitória. No início e na torre todos olham para a direita, como nas fotos; na tela do rival, os dois olham para o centro. O Bruto é visto do chão com lente aberta; o Imperial e o Lord, de baixo, com a arma inteira no quadro; o Laminar e a Sombra, com lente fechada; o Séptico e o Lobisomem, com a câmera inclinada. Na tela do rival, os dois aparecem em meio-corpo, cada um numa metade. Os valores ficam em `quadros.js`; a distância é calculada para caber no espaço livre da tela, deitada ou em pé. No guarda-roupa a câmera é neutra, para comparar as peças.
 - **Telas:** tudo segue a cor do poder de quem está escolhido. Atrás do lutador, a arena escurece e acende na cor dele; na escolha do rival, cada um tem a sua, e a torre, a pausa e o resultado mudam junto.
@@ -403,7 +403,7 @@ Vale para tudo o que for criado neste jogo:
 | `scripts/montar-sons.mjs` | escolhe, corta, limpa e junta as gravações em `src/personagem/sons/banco.bin` e `banco.json` |
 | `scripts/medir-sons.mjs` | mede o volume de cada som no jogo e, com `--grava`, acerta os níveis em `sons.js` |
 | `scripts/retratos.mjs` | fotos de perfil dos lutadores, em `assets/personagem/retratos`; o enquadramento de cada uma está em `FOTOS` |
-| `scripts/botoes.py` | recorta os botões das folhas de kit (`assets/personagem/folhas/botoes`) para `assets/personagem/botoes` |
+| `scripts/botoes.py` | recorta os botões, as armas e as passivas das cinco folhas (`assets/personagem/folhas/botoes`) para `assets/personagem/botoes` |
 | `scripts/cabeca-septico.mjs`, `scripts/folha-septico.py` | cabeça do Séptico pelo estudo de cinco direções; pintura da folha dele projetada no corpo |
 | `scripts/folha-chamas.py` | pintura das folhas do Chamas (corpo em três vistas e cabeça em cinco direções) projetada no corpo dele, com o calor separado do tom para as rachaduras acenderem |
 | `src/personagem/naturezas.js` | os lutadores: passiva, ativa, números, conjuntos, cores e encaixes do guarda-roupa |
@@ -430,7 +430,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/controle.js`, `jogadores.js` | leitura dos controles, troca de botões, e quem joga com o quê |
 | `src/personagem/visoes.js` | as câmeras Panorâmica e Lateral |
 | `src/personagem/perfil.js` | a foto de perfil na moldura de cada lutador, com as cores dela e a cor da barra de energia |
-| `src/personagem/botoes.js` | põe nos botões da tela o kit do lutador (e, na Sombra, o da arma da vez) |
+| `src/personagem/botoes.js` | os botões da tela: sete iguais para todos e o da habilidade de cada lutador; o raio amarelo representa a habilidade nos menus |
 | `src/personagem/quadros.js` | o enquadramento de cada lutador: palco, tela do rival, luta e vitória |
 | `src/personagem/sons.js` | receitas dos sons: que gravações tocam em cada golpe, matéria, arma, voz e passo, e em que volume |
 | `src/personagem/provocacoes/base.js` | o que as cenas de provocação têm em comum: escultura low-poly com contorno, réplica do corpo com esqueleto e roupa, partículas, céu, roteiro de sons e saída |

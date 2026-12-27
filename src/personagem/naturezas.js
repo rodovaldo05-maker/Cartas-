@@ -78,10 +78,10 @@ export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', 
 
 export const NATUREZAS = {
   original: {
-    traje: 'Carvalho', nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio', resumo: 'Talhado num tronco só. Ágil, sem ponto fraco.',
+    traje: 'Carvalho', nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio',
     passiva: ['Anéis de Carvalho', 'cada golpe que entra e cada golpe defendido engrossa a casca: até três Anéis, que fazem brotar galhos no corpo dele e tiram até 15% do dano que ele leva. Com os três, o próximo golpe pesado ou a habilidade solta a Florada: raízes estouram no rival (240 de dano a mais e passo lento) e a seiva devolve 400 de vida ao Cerne. Oito segundos sem trocar golpes e os Anéis se fecham.'],
     ativa: ['Raízes Vivas', 'espalma o chão e as raízes correm até 9 metros atrás do rival. Se o pegam, enrolam-se nas pernas dele e o prendem; então o Cerne se levanta com o punho erguido, e um punho gigante de carvalho rompe o piso e joga o rival para o alto. São 1.040 de dano. Pular ou esquivar na hora escapa.'],
-    efeitos: ['raizes'], icone: 'raiz', carga: ['#a6e04a', '#8a6a4c', '#e9ffc0'], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
+    efeitos: ['raizes'], carga: ['#a6e04a', '#8a6a4c', '#e9ffc0'], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
     aneis: { max: 6, dura: 8, casca: 0.025, florada: 240, cura: 400 }, // meio Anel por golpe; segundos sem trocar golpes até sumirem; parte do dano que cada meio Anel tira; dano e cura da Florada
     raizes: { alcance: 9, prende: 0.62, primeiro: 0.27, lanca: 10.5, erra: 1.35 }, // metros; segundos entre a palma no chão e o punho; parte do dano da pegada; impulso para cima; quanto o rival pode ter andado e ainda ser pego
     terror: { nome: 'A Mata Acorda', cena: 'floresta', lume: '#a6e04a', cam: { r: 10.2, y: 0.8, mira: 2.6 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
@@ -108,10 +108,10 @@ export const NATUREZAS = {
     },
   },
   bruto: {
-    traje: 'Rocha', nome: 'Bruto', apelido: 'Punho da Montanha', tipo: 'Impacto · Rocha', resumo: 'Pesado, com punhos de marreta.',
+    traje: 'Rocha', nome: 'Bruto', apelido: 'Punho da Montanha', tipo: 'Impacto · Rocha',
     passiva: ['Massa Inercial', 'golpes leves não o interrompem enquanto ele ataca, e ferem só 60%. Anda 15% mais devagar.'],
     ativa: ['Impacto Terrestre', 'um soco em martelo ergue um cone de espinhos de pedra, que lança e derruba. De novo: arranca uma laje e a explode para a frente. Mais uma vez: os dois punhos descem e a pedra se levanta em toda a volta.'],
-    efeitos: ['impacto', 'laje', 'desaba'], abre: [0, 1], icone: 'impacto', carga: [COR.argila, COR.golpe, COR.rocha], vida: 12400, mitiga: 0.18, cancela: { SS: 'agarrar' }, velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
+    efeitos: ['impacto', 'laje', 'desaba'], abre: [0, 1], carga: [COR.argila, COR.golpe, COR.rocha], vida: 12400, mitiga: 0.18, cancela: { SS: 'agarrar' }, velocidade: 0.85, armadura: true, raio: 0.78, alcance: 0.14,
     cone: { alcance: 6.4, abertura: 0.62, empurra: 6, lanca: 9 }, desaba: { alcance: 3.6 },
     terror: { nome: 'Arranca-Montanha', cena: 'rochedo', cam: { r: 9.6, y: 0.7, mira: 2.4 }, crava: 0.4, cresce: 0.5, abre: 1.5, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'pedra', guarda: { com: 'pedra', reduz: 0.94, sobe: 8, aparo: 6, folga: 12, cor: COR.argila }, esquiva: { quadros: 22, dist: 2.7, livre: 6, encara: true, efeito: 'arrasta' }, agarra: 'giro',
@@ -135,10 +135,10 @@ export const NATUREZAS = {
     },
   },
   behemoth: { // o mesmo colosso do Bruto, só que de uma era em que a pedra ainda era bicho: basalto, osso fossilizado e o chifre à frente
-    skinDe: 'bruto', traje: 'Fóssil', nome: 'Behemoth', apelido: 'Ancestral', tipo: 'Impacto · Pressão', resumo: 'Colosso que acelera. Em guarda é um lutador; com espaço, cai nos quatro apoios e vira avalanche.',
+    skinDe: 'bruto', traje: 'Fóssil', nome: 'Behemoth', apelido: 'Ancestral', tipo: 'Impacto · Pressão',
     passiva: ['Instinto Primordial', 'correr, investir e esquivar em quatro apoios juntam Ímpeto, até 6 cargas. Cada carga soma 4,5% de dano, e os golpes pesados estilhaçam o chão. Parado, o Ímpeto se perde aos poucos.'],
     ativa: ['Investida Jurássica', 'desaba nos quatro membros e dispara em linha reta com o chifre abaixado. Rompe a guarda, arremessa quem encontrar, e nada o interrompe no caminho. Cada carga de Ímpeto aumenta o dano. Espera de 14 s.'],
-    efeitos: ['jurassica'], icone: 'chifre', carga: ['#ffb428', '#ffe08a', '#6b3a24'], brilho: ['#ffb428', '#ffe08a', '#fff3cf'], vida: 12200, mitiga: 0.17, esperaH: 14, escala: [1, 0.85, 0.71, 0.59, 0.47, 0.34], cancela: { SS: 'agarrar' }, velocidade: 0.9, armadura: true, raio: 0.78, alcance: 0.14,
+    efeitos: ['jurassica'], carga: ['#ffb428', '#ffe08a', '#6b3a24'], brilho: ['#ffb428', '#ffe08a', '#fff3cf'], vida: 12200, mitiga: 0.17, esperaH: 14, escala: [1, 0.85, 0.71, 0.59, 0.47, 0.34], cancela: { SS: 'agarrar' }, velocidade: 0.9, armadura: true, raio: 0.78, alcance: 0.14,
     quatro: { veloc: 1.38, longe: 3.4, embala: 0.42 }, // corrida em quatro apoios: velocidade, distância mínima até o rival e segundos correndo reto até ele cair nas mãos
     impeto: { max: 6, dano: 0.045, metros: 2.3, dura: 2.6, perde: 1.1, apara: 2, esquiva: 1 }, // cargas; dano a mais por carga; metros de corrida por carga; segundos parado até começar a perder; segundos entre uma perda e outra; quanto o bloqueio perfeito e a esquiva rendem
     jurassica: { veloc: 13.5, dura: 0.92, contato: 1.5, largura: 1.15, cheio: 1.5, empurra: 17 }, // m/s; segundos no máximo; onde o chifre pega; largura do caminho; dano com o Ímpeto cheio (vezes); empurrão
@@ -162,10 +162,10 @@ export const NATUREZAS = {
     },
   },
   septico: {
-    traje: 'Pântano', nome: 'Séptico', apelido: 'Garra do Pântano', tipo: 'Bio · Ácido', resumo: 'Curvado, com uma garra comprida.',
+    traje: 'Pântano', nome: 'Séptico', apelido: 'Garra do Pântano', tipo: 'Bio · Ácido',
     passiva: ['Toque Corrosivo', 'golpes marcam o alvo com ácido por 3 segundos: ele perde 1,8% da vida por segundo, e a defesa cai 10%. Na terceira marca, o ácido estoura.'],
     ativa: ['Disparo de Lodo', 'a garra varre a frente e deixa uma poça que fere e atrasa. De novo: três agulhas dorsais. Se acertarem, mais uma vez: uma coluna de veneno sob o alvo.'],
-    efeitos: ['lodo', 'agulhas', 'coluna'], abre: [0], icone: 'lodo', carga: [COR.acido, COR.bile, COR.lodo], vida: 8900, mitiga: 0.1, cancela: { SS: 'habilidade' }, velocidade: 1, armadura: false, raio: 0.7, alcance: 0.04,
+    efeitos: ['lodo', 'agulhas', 'coluna'], abre: [0], carga: [COR.acido, COR.bile, COR.lodo], vida: 8900, mitiga: 0.1, cancela: { SS: 'habilidade' }, velocidade: 1, armadura: false, raio: 0.7, alcance: 0.04,
     garra: 0.4, // alcance a mais dos golpes do braço direito
     acido: { max: 3, dura: 3, ritmo: 0.5, dano: 0.018, defesa: 0.1, ruptura: 90 }, // cada golpe soma uma marca (até `max`) e renova a duração; com marca, o alvo perde `dano` da vida máxima por segundo, de `ritmo` em `ritmo`; a última estoura
     varredura: { alcance: 3, abertura: 1.25 },
@@ -192,10 +192,10 @@ export const NATUREZAS = {
     },
   },
   peste: { // a toxina do Séptico nas mãos de quem a estudou: o médico que trata todo mundo como doente
-    skinDe: 'septico', traje: 'Médico', nome: 'Doutor', apelido: 'Da Peste', tipo: 'Controle · Alquimia', resumo: 'Cavalheiro de garra comprida. Infecta corte por corte, prende o terreno com frascos e só então dá o diagnóstico.',
+    skinDe: 'septico', traje: 'Médico', nome: 'Doutor', apelido: 'Da Peste', tipo: 'Controle · Alquimia',
     passiva: ['Triagem Carmim', 'a garra, o agarrão e os frascos aplicam Infecção, até 4 cargas por 9 s. Cada carga baixa a defesa do rival e queima a vida dele aos poucos. Com as 4, a próxima Destilação Rubra detona todas de uma vez.'],
     ativa: ['Destilação Rubra', 'arremessa um frasco em arco. Onde ele quebra fica uma poça que retarda e prolonga o atordoamento de quem pisa nela. Se o rival já estiver infectado, o frasco explode e o empurra. Espera de 14 s.'],
-    efeitos: ['destila'], icone: 'frasco', carga: ['#ff2438', '#ff8a7a', '#5a0c14'], brilho: ['#ff2438', '#ff6a5a', '#ffe0d2'], vida: 10600, mitiga: 0.13, esperaH: 14, escala: [1, 0.85, 0.72, 0.6, 0.49, 0.32], cancela: { SS: 'habilidade' }, velocidade: 1.01, armadura: false, raio: 0.64, alcance: 0.1,
+    efeitos: ['destila'], carga: ['#ff2438', '#ff8a7a', '#5a0c14'], brilho: ['#ff2438', '#ff6a5a', '#ffe0d2'], vida: 10600, mitiga: 0.13, esperaH: 14, escala: [1, 0.85, 0.72, 0.6, 0.49, 0.32], cancela: { SS: 'habilidade' }, velocidade: 1.01, armadura: false, raio: 0.64, alcance: 0.1,
     garra: 0.22, // alcance a mais da garra
     infecta: { max: 4, dura: 9, ritmo: 0.5, dano: 0.0024, defesa: 0.035 }, // cargas; segundos; de quanto em quanto queima; quanto da vida cada carga tira por segundo; quanto cada carga baixa a defesa
     destila: { alcance: 6, minimo: 1.6, raio: 1.75, voo: 0.42, estouro: 2.3, porCarga: 95, detona: 520, poca: { raio: 1.75, dura: 4.6, dano: 34, ritmo: 0.5, lento: 0.68, trava: 6, cor: ['#ff2438', '#7a0f1c', '#ff9a8a'] } }, // até onde o frasco vai (m); segundos no ar; raio da explosão; dano a mais por carga e com as 4; a poça (`trava`: quadros a mais que ele fica travado em cima dela)
@@ -220,10 +220,10 @@ export const NATUREZAS = {
   },
   vanguarda: {
     traje: 'Escudo',
-    nome: 'Vanguarda', apelido: 'Muralha de Aço', tipo: 'Defesa · Metal', resumo: 'Blindado, com um escudo no braço.',
+    nome: 'Vanguarda', apelido: 'Muralha de Aço', tipo: 'Defesa · Metal',
     passiva: ['Baluarte', 'o escudo barra 95% do dano, e cada golpe absorvido vira energia. A cada 3 bloqueios ele carrega, e o próximo golpe de escudo rompe a guarda.'],
     ativa: ['Investida de Escudo', 'corre em linha reta com o escudo à frente, atropela e atordoa o primeiro inimigo que atingir. Na batida, de novo: um pulso hexagonal que atordoa outra vez. Para fechar: uma muralha de luz que varre a frente e joga o rival contra a borda.'],
-    efeitos: ['investida', 'pulso', 'veredito'], abre: [1], icone: 'investida', carga: [COR.energia, COR.gelo], vida: 11800, mitiga: 0.22, cancela: { SS: 'defesa' }, velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
+    efeitos: ['investida', 'pulso', 'veredito'], abre: [1], carga: [COR.energia, COR.gelo], vida: 11800, mitiga: 0.22, cancela: { SS: 'defesa' }, velocidade: 1, armadura: false, raio: 0.74, alcance: 0.06,
     veredito: { alcance: 4.2 }, baluarte: { energia: 0.03 }, // cada ponto de dano do golpe bloqueado vira `energia`
     investida: { veloc: 21, dura: 0.3, contato: 1.55, largura: 0.35, empurra: 9, atropela: 0.1, atordoa: 1.5 },
     pulso: { alcance: 3.4, atordoa: 30 }, // `atordoa`: quadros livres depois que ele mesmo se recupera
@@ -250,10 +250,10 @@ export const NATUREZAS = {
     },
   },
   imperial: { // o mesmo Vanguarda com outra armadura: troca o escudo por uma lança
-    skinDe: 'vanguarda', traje: 'Lança', nome: 'Vanguarda Imperial', apelido: 'Deus da Guerra', tipo: 'Alcance · Lança', resumo: 'Trocou o escudo por uma lança: bate de longe e empala quem chega perto.',
+    skinDe: 'vanguarda', traje: 'Lança', nome: 'Vanguarda Imperial', apelido: 'Deus da Guerra', tipo: 'Alcance · Lança',
     passiva: ['Imposição Imperial', 'acertar com a ponta da lança, a 2,6 m ou mais, crava uma Fenda Rúnica e devolve 15 de energia. Com três fendas, a próxima estocada explode as runas: 4% da vida do alvo e um empurrão.'],
     ativa: ['Lança Caçadora de Demônios', 'três empalamentos em avanço, um salto e a lança cravada no chão, com uma onda carmesim e dourada em volta. Golpes leves não o interrompem. Custa 60 de energia.'],
-    efeitos: ['cacada'], icone: 'lanca', carga: [COR.golpe, COR.forte, COR.carmesim], brilho: [COR.golpe, COR.forte, COR.claro], vida: 12200, mitiga: 0.1, custoH: 60, escala: [1, 0.85, 0.72, 0.6, 0.5, 0.35], velocidade: 0.92, armadura: false, raio: 0.74, alcance: 0.06,
+    efeitos: ['cacada'], carga: [COR.golpe, COR.forte, COR.carmesim], brilho: [COR.golpe, COR.forte, COR.claro], vida: 12200, mitiga: 0.1, custoH: 60, escala: [1, 0.85, 0.72, 0.6, 0.5, 0.35], velocidade: 0.92, armadura: false, raio: 0.74, alcance: 0.06,
     haste: 1.3, // alcance a mais dos golpes com a lâmina
     fenda: { perto: 2.6, longe: 3.7, max: 3, dura: 9, energia: 15, dano: 0.04 }, // distância que conta como ponta; marcas; segundos até sumirem; energia por acerto; parte da vida do alvo na explosão
     cacada: { alcance: 3.4, passo: 1.1, salto: 2.3, raio: 3.3 },
@@ -279,10 +279,10 @@ export const NATUREZAS = {
     },
   },
   automato: {
-    traje: 'Vapor', nome: 'Autômato', apelido: 'Coração de Caldeira', tipo: 'Vapor · Agilidade e Alcance', resumo: 'Latão ligeiro, com dedos em garra.',
+    traje: 'Vapor', nome: 'Autômato', apelido: 'Coração de Caldeira', tipo: 'Vapor · Agilidade e Alcance',
     passiva: ['Pressão Constante', 'cada esquiva bem-sucedida ou golpe de vapor sobe um nível no manômetro: ataques 10% mais rápidos por 4 segundos, até 3 níveis.'],
     ativa: ['Jato Propulsor', 'uma explosão de vapor nas costas o lança pelo ar, e o pisão na queda joga os inimigos para o alto. No ar, de novo: queda vertical, bem mais forte. Se acertar, mais uma vez: vapor escaldante em volta.'],
-    efeitos: ['jato', 'mergulho', 'alivio'], icone: 'jato', carga: [COR.ambar, COR.brasa, COR.vapor], vida: 9500, mitiga: 0.12, cancela: { SSS: 'chute' }, velocidade: 1.08, armadura: false, raio: 0.7, alcance: 0.2, // garras compridas: todo golpe chega um pouco mais longe
+    efeitos: ['jato', 'mergulho', 'alivio'], carga: [COR.ambar, COR.brasa, COR.vapor], vida: 9500, mitiga: 0.12, cancela: { SSS: 'chute' }, velocidade: 1.08, armadura: false, raio: 0.7, alcance: 0.2, // garras compridas: todo golpe chega um pouco mais longe
     vapor: { ritmo: 0.1, dura: 4, max: 3 }, // cada esquiva que escapa de um golpe, e cada golpe de vapor que acerta, soma `ritmo` à velocidade dos socos e chutes (até `max`) e renova a duração
     jato: { alcance: 6.5, minimo: 1.6, dura: 0.42, altura: 2.6, raio: 2.2, dano: 615, lanca: 9.4 }, // `dano`: queda simples; `lanca`: impulso para cima de quem é atingido
     alivio: { raio: 3.1 },
@@ -309,10 +309,10 @@ export const NATUREZAS = {
     },
   },
   cronos: { // o traje do Autômato: corpo de Cerne, ombros e braços de Bruto, tudo dentro de um terno
-    skinDe: 'automato', traje: 'Terno', nome: 'Don Cronos', apelido: 'O Agente do Tempo', tipo: 'Tempo · Pesado, controla o ritmo', resumo: 'Bate com uma mão só e nem tira o charuto da boca. Se der errado, para o tempo, cobra a conta e nega que aconteceu.',
+    skinDe: 'automato', traje: 'Terno', nome: 'Don Cronos', apelido: 'O Agente do Tempo', tipo: 'Tempo · Pesado, controla o ritmo',
     passiva: ['Presença Intimidadora', 'quem chega a menos de 4 metros, ou leva um golpe pesado ou um aparo dele, fica Intimidado por 4 segundos: causa 12% menos dano e recupera energia 20% mais devagar.'],
     ativa: ['Volta Temporal', 'estala os dedos e o tempo para num raio de 9 metros: o rival fica congelado, sem poder fazer nada, enquanto ele chega andando, bate três vezes de lados diferentes, vira as costas e ajeita o chapéu. Quando estala os dedos de novo, os três golpes caem de uma vez: 960 de dano, e o rival voa. Os ponteiros também correm para trás no corpo dele: recupera 40% do dano dos últimos 10 segundos e se livra de ácido, fogo, sangramento e medo. Só escapa quem esquivar no estalo. Espera de 22 segundos.'],
-    efeitos: ['volta'], icone: 'tempo', carga: AMBAR, vida: 11400, mitiga: 0.135, escala: [1, 0.86, 0.72, 0.6, 0.48, 0.34], custoH: 60, esperaH: 22, velocidade: 0.92, armadura: false, raio: 0.7, alcance: 0.2,
+    efeitos: ['volta'], carga: AMBAR, vida: 11400, mitiga: 0.135, escala: [1, 0.86, 0.72, 0.6, 0.48, 0.34], custoH: 60, esperaH: 22, velocidade: 0.92, armadura: false, raio: 0.7, alcance: 0.2,
     presenca: { raio: 4, dura: 4, fraco: 0.12, cansa: 0.2 }, // `fraco`: dano a menos do Intimidado; `cansa`: energia a menos
     desdem: { espera: 2.4, longe: 2.5, caiu: ['desdem_ombro', 'desdem_cinza', 'desdem_vem'], tedio: ['desdem_cinza', 'desdem_horas', 'desdem_vem'] }, // os gestos de desprezo: quando o rival cai e quando ele se cansa de esperar (s), só com o rival a mais de `longe` metros
     volta: { segundos: 10, cura: 0.4, alcance: 9, dano: 960, guardado: 0.6, fim: 1.98 }, // quanto do passado ele guarda e que parte do dano volta; metros da parada; dano dos três golpes juntos; parte dele em quem estava de guarda; segundos até o tempo andar de novo
@@ -340,10 +340,10 @@ export const NATUREZAS = {
   },
   laminar: {
     traje: 'Lâminas',
-    nome: 'Laminar', apelido: 'Fio Carmesim', tipo: 'Corte · Velocidade', resumo: 'Esguio, com uma lâmina em cada antebraço.',
+    nome: 'Laminar', apelido: 'Fio Carmesim', tipo: 'Corte · Velocidade',
     passiva: ['Fio de Navalha', 'a cada 4 golpes sem perder o combo, ataca 15% mais rápido (até 2 vezes) e os cortes fazem sangrar.'],
     ativa: ['Dança Carmesim', 'atravessa o alvo com um corte em X e para às costas dele. De novo: gira e corta na volta. Mais uma vez: salta, crava as lâminas no chão, e o corte explode.'],
-    efeitos: ['sombra', 'retorno', 'execucao'], abre: [0, 1], icone: 'laminas', carga: [COR.carmesim, COR.prata], vida: 7600, mitiga: 0.08, cancela: { SSS: 'esquiva' }, velocidade: 1.12, armadura: false, raio: 0.62, alcance: 0,
+    efeitos: ['sombra', 'retorno', 'execucao'], abre: [0, 1], carga: [COR.carmesim, COR.prata], vida: 7600, mitiga: 0.08, cancela: { SSS: 'esquiva' }, velocidade: 1.12, armadura: false, raio: 0.62, alcance: 0,
     lamina: 0.35, // alcance a mais dos golpes com lâmina
     navalha: { cada: 4, max: 2, ritmo: 0.15, sangra: 3, ritmoSangra: 0.5, danoSangra: 35 }, // a cada `cada` golpes seguidos soma `ritmo` à velocidade; `sangra`: segundos de sangramento
     vulto: { alcance: 4.6 }, execucao: { raio: 2.3, espera: 8 }, // `espera`: quadros entre a queda e a explosão
@@ -371,10 +371,10 @@ export const NATUREZAS = {
     },
   },
   lord: { // o mesmo Laminar com armadura de demônio: troca as duas lâminas por uma katana
-    skinDe: 'laminar', traje: 'Katana', nome: 'Laminar Lord', apelido: 'Demônio das Flores', tipo: 'Corte · Precisão', resumo: 'Uma katana só, passos longos e uma flor que se abre a cada corte.',
+    skinDe: 'laminar', traje: 'Katana', nome: 'Laminar Lord', apelido: 'Demônio das Flores', tipo: 'Corte · Precisão',
     passiva: ['Desabrochar Carmesim', 'cada corte da katana deixa uma Pétala Maldita, até 5. Com cinco, ou ao usar a habilidade, elas explodem juntas: 5% da vida do alvo em sangramento.'],
     ativa: ['Jardim do Lord Demônio', 'crava a katana, e uma tempestade de pétalas fecha o alvo. Cinco cortes que ninguém vê, e a flor carmesim desabrocha e explode embaixo dele. Custa 60 de energia.'],
-    efeitos: ['jardim'], icone: 'katana', carga: [COR.carmesim, '#ffd9d2'], brilho: [COR.carmesim, '#ff5a52', '#ffe9e4'], vida: 8100, mitiga: 0.08, custoH: 60, escala: [1, 0.88, 0.76, 0.65, 0.52, 0.42, 0.3], velocidade: 1.28, armadura: false, raio: 0.62, alcance: 0,
+    efeitos: ['jardim'], carga: [COR.carmesim, '#ffd9d2'], brilho: [COR.carmesim, '#ff5a52', '#ffe9e4'], vida: 8100, mitiga: 0.08, custoH: 60, escala: [1, 0.88, 0.76, 0.65, 0.52, 0.42, 0.3], velocidade: 1.28, armadura: false, raio: 0.62, alcance: 0,
     haste: 0.24, // alcance a mais dos golpes com a katana
     terror: { nome: 'Florada do Terror', cena: 'higanbana', lume: '#ff4a3a', cam: { r: 9.8, y: 0.7, mira: 2.55 }, crava: 0.46, cresce: 0.5, abre: 1.36, solta: 3.62, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação: quando a katana crava, o botão nasce, a flor abre e solta as pétalas (s); energia que rende até o fim; até onde assusta; por quanto tempo, quanto o rival anda e quanto do golpe dele sobra
     petala: { max: 5, avisa: 4, dura: 9, dano: 0.05, trava: 16 }, // quantas explodem; a partir de quantas a flor do peito pulsa; segundos até caírem; parte da vida do alvo; quadros em que ele fica preso
@@ -400,10 +400,10 @@ export const NATUREZAS = {
     },
   },
   lobisomem: {
-    traje: 'Fera', nome: 'Lobisomem', apelido: 'Uivo do Abismo', tipo: 'Fera · Éter', resumo: 'Lobo de pé, garras longas e sede de vida.',
+    traje: 'Fera', nome: 'Lobisomem', apelido: 'Uivo do Abismo', tipo: 'Fera · Éter',
     passiva: ['Fúria Acorrentada', 'cada garra que acerta enche o Frenesi, até 3 cargas. Cheio, o próximo golpe fere 25% mais e devolve 6% da vida.'],
     ativa: ['Corrente do Abismo', 'salta em arco baixo e rasga o rival. Se tocar nele, de novo: gira no ar e chuta com os dois pés. Mais uma vez: crava as garras no chão, e um pulso suga vida e o joga longe.'],
-    efeitos: ['bote', 'fenda', 'dreno'], abre: [1], icone: 'garras', carga: [COR.eter, COR.nucleo], vida: 9100, mitiga: 0.1, velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
+    efeitos: ['bote', 'fenda', 'dreno'], abre: [1], carga: [COR.eter, COR.nucleo], vida: 9100, mitiga: 0.1, velocidade: 1.12, armadura: false, raio: 0.64, alcance: 0.05,
     frenesi: { max: 3, forca: 0.25, cura: 0.06 }, // cargas; dano a mais do golpe faminto; vida que ele devolve
     bote: { alcance: 4.4, alto: 0.7, gira: 0.95 }, dreno: { raio: 2.7, cura: 0.05 }, presa: { cura: 0.04 }, // `alto` e `gira`: altura do salto e do chute duplo, em metros
     terror: { nome: 'Lua do Abismo', cena: 'alcateia', cam: { r: 9.6, y: 0.7, mira: 2.4 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.72, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
@@ -432,10 +432,10 @@ export const NATUREZAS = {
     },
   },
   anubis: { // o oposto do Lobisomem no mesmo corpo de fera: frio, medido, luta com o bastão e guarda cada golpe que leva para cobrar depois
-    skinDe: 'lobisomem', traje: 'Juiz', nome: 'Anúbis', apelido: 'O Julgador das Almas', tipo: 'Areia · Controle', resumo: 'Bastão longo, passo calmo. Cada golpe que leva pesa contra quem bateu.',
+    skinDe: 'lobisomem', traje: 'Juiz', nome: 'Anúbis', apelido: 'O Julgador das Almas', tipo: 'Areia · Controle',
     passiva: ['Peso do Coração', 'uma balança flutua sobre ele. Cada golpe que o rival acerta põe 1 de Peso nela, até 10, e cada Peso faz os golpes dele ferirem 4% mais. Com 10, atravessam 30% da defesa e prendem areia nos pés do rival, que anda mais devagar.'],
     ativa: ['Julgamento', 'crava o bastão no chão: a Balança de Ma’at se ergue e correntes de areia prendem o rival por 1,8 s. Se houver Peso, um raio turquesa desce do céu e gasta todo ele: 12% mais dano por Peso. Espera de 14 s.'],
-    efeitos: ['julgamento'], icone: 'balanca', carga: ['#2fe0d0', '#f4d58a', '#c9994f'], brilho: ['#2fe0d0', '#f4d58a', '#eafffb'], vida: 10200, mitiga: 0.12, esperaH: 14, escala: [1, 0.88, 0.76, 0.64, 0.52, 0.35], velocidade: 1.05, armadura: false, raio: 0.64, alcance: 0.05,
+    efeitos: ['julgamento'], carga: ['#2fe0d0', '#f4d58a', '#c9994f'], brilho: ['#2fe0d0', '#f4d58a', '#eafffb'], vida: 10200, mitiga: 0.12, esperaH: 14, escala: [1, 0.88, 0.76, 0.64, 0.52, 0.35], velocidade: 1.05, armadura: false, raio: 0.64, alcance: 0.05,
     haste: 1.15, // alcance a mais dos golpes com o bastão
     peso: { max: 10, dano: 0.04, fura: 0.3, lento: 0.6, areia: 2.4 }, // cargas; dano a mais por carga; parte da defesa que some com todas; passo do rival com areia nos pés, e por quantos segundos
     julga: { alcance: 9.5, veloz: 26, preso: 1.8, espera: 36, porPeso: 0.12, raio: 1.5 }, // até onde a areia corre (m) e a que velocidade (m/s); segundos preso; quadros entre as correntes e a sentença; dano a mais por Peso; raio da coluna
@@ -462,10 +462,10 @@ export const NATUREZAS = {
     },
   },
   espantalho: { // o mesmo tronco do Cerne depois do incêndio: vestido de estopa, cruel com quem luta e só carinho com o gato dele
-    skinDe: 'original', traje: 'Espantalho', nome: 'Espantalho', apelido: 'Das Cinzas', tipo: 'Medo · Invocação', resumo: 'Corpo mole, golpes que estalam. Junta Pavor no rival e o cobra a bala. Quem o ajuda é o gato.',
+    skinDe: 'original', traje: 'Espantalho', nome: 'Espantalho', apelido: 'Das Cinzas', tipo: 'Medo · Invocação',
     passiva: ['Corvo e Brasa', 'golpes fortes, bloqueios perfeitos e os avanços do Gato de Brasa põem Pavor no rival, até 5 cargas por 10 s. Cada carga atrasa a guarda dele, faz a queimadura doer mais e deixa as balas do revólver 18% mais fortes.'],
     ativa: ['Colheita de Cinzas', 'ergue a mão em brasa e o Gato corre em arco à frente dele, varrendo tudo com chamas; um instante depois o chão explode. Gasta todo o Pavor: cada carga aumenta o dano, o atordoamento e o empurrão. Espera de 15 s.'],
-    efeitos: ['colheita'], icone: 'foice', carga: ['#ff7a1e', '#ffc53a', '#5a3a22'], brilho: ['#ff7a1e', '#ffc53a', '#fff0b8'], vida: 10400, mitiga: 0.12, esperaH: 15, escala: [1, 0.86, 0.73, 0.61, 0.5, 0.33], velocidade: 1.03, armadura: false, raio: 0.64, alcance: 0.1,
+    efeitos: ['colheita'], carga: ['#ff7a1e', '#ffc53a', '#5a3a22'], brilho: ['#ff7a1e', '#ffc53a', '#fff0b8'], vida: 10400, mitiga: 0.12, esperaH: 15, escala: [1, 0.86, 0.73, 0.61, 0.5, 0.33], velocidade: 1.03, armadura: false, raio: 0.64, alcance: 0.1,
     foice: 0.95, // alcance a mais dos golpes com a foice conjurada
     pavor: { max: 5, dura: 10, guarda: 0.12, queima: 0.1, bala: 0.18, fogo: { dura: 3, ritmo: 0.5, queima: 0.0036 } }, // cargas; segundos até passarem; quanto cada uma atrasa a guarda, aumenta a queimadura e aumenta a bala; a queimadura dos golpes fortes e do gato
     gato: { espera: 5.5, dano: 190, chance: 1 }, // segundos entre um avanço e outro; dano da patada
@@ -501,10 +501,10 @@ export const NATUREZAS = {
     },
   },
   trovao: {
-    traje: 'Punho Negro', nome: 'Trovão', apelido: 'Punho Negro', tipo: 'Impacto · Raio', resumo: 'Punhos pesados, pressão sem descanso e um raio negro guardado em cada manopla.',
+    traje: 'Punho Negro', nome: 'Trovão', apelido: 'Punho Negro', tipo: 'Impacto · Raio',
     passiva: ['Condutor do Abismo', 'soco pesado ou emendado guarda uma Carga do Trovão nas manoplas, até 3. Com as três, o próximo soco ou a habilidade solta o raio negro: 18% mais dano, e o rival trava por mais tempo.'],
     ativa: ['Punho do Trovão Negro', 'junta a energia nas duas manoplas, atravessa a arena e crava um soco colossal: um pilar de raio negro sobe e se espalha pelo chão. Depois que arma o golpe, nada o interrompe. Custa 60 de energia.'],
-    efeitos: ['trovoada'], icone: 'trovao', carga: [COR.cobalto, COR.raio], brilho: [COR.cobalto, COR.raio, '#ffffff'], vida: 10600, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'esquiva' }, velocidade: 1.02, armadura: false, raio: 0.7, alcance: 0.05,
+    efeitos: ['trovoada'], carga: [COR.cobalto, COR.raio], brilho: [COR.cobalto, COR.raio, '#ffffff'], vida: 10600, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'esquiva' }, velocidade: 1.02, armadura: false, raio: 0.7, alcance: 0.05,
     condutor: { max: 3, dura: 12, dano: 0.18, trava: 6 }, // cargas; segundos até se perderem; dano a mais da descarga; quadros a mais que o rival fica travado
     trovoada: { alcance: 5, corre: 10, soco: 11, pilar: 17, raio: 3.4, parte: 0.45, cheio: 1920 }, // até onde o avanço chega (m); quadros da corrida, do punho e do pilar; raio da onda; parte do dano no punho (o resto é do pilar); dano com as três cargas
     terror: { nome: 'Punhos da Tempestade', cena: 'tempestade', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.38, cresce: 0.25, abre: 1.56, solta: 3.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
@@ -529,10 +529,10 @@ export const NATUREZAS = {
     },
   },
   chamas: {
-    traje: 'Magma', nome: 'Chamas', apelido: 'Guerreiro das Chamas', tipo: 'Fogo · Pugilista', resumo: 'Rocha viva com lava por dentro. Veloz nas explosões, bate curto, alcança longe e deixa tudo queimando.',
+    traje: 'Magma', nome: 'Chamas', apelido: 'Guerreiro das Chamas', tipo: 'Fogo · Pugilista',
     passiva: ['Ignição Acanista', 'cada ataque que entra acumula Calor, até 100%, e as rachaduras do corpo acendem com ele. Cheio, explode a Supernova por 6 s: 20% mais dano, os golpes estouram em volta e deixam o rival queimando (1,5% da vida por segundo, por 3 s).'],
     ativa: ['Catástrofe Solar: Canhão de Supernova', 'recua os braços, faz crescer uma bola de fogo gigante entre as mãos e a dispara num feixe que atravessa a arena: doze golpes e uma explosão no fim. Depois que arma o golpe, nada o interrompe. Custa 60 de energia.'],
-    efeitos: ['canhao'], icone: 'chama', carga: [BRASA.fogo, BRASA.sol], brilho: [BRASA.magma, BRASA.fogo, BRASA.sol], vida: 9800, mitiga: 0.12, custoH: 60, escala: [1, 0.84, 0.7, 0.58, 0.48, 0.3], cancela: { SS: 'esquiva' }, velocidade: 1.12, armadura: false, raio: 0.7, alcance: 0.05,
+    efeitos: ['canhao'], carga: [BRASA.fogo, BRASA.sol], brilho: [BRASA.magma, BRASA.fogo, BRASA.sol], vida: 9800, mitiga: 0.12, custoH: 60, escala: [1, 0.84, 0.7, 0.58, 0.48, 0.3], cancela: { SS: 'esquiva' }, velocidade: 1.12, armadura: false, raio: 0.7, alcance: 0.05,
     calor: { golpe: 9, forte: 14, magia: 2.5, nova: 6, dano: 0.2, area: 0.6, queima: 0.015, dura: 3, ritmo: 0.5 }, // Calor por golpe leve, pesado e por golpe da habilidade; segundos da Supernova; dano a mais nela; quanto os golpes alcançam a mais (m); parte da vida que queima por segundo, por quantos segundos e de quanto em quanto
     canhao: { sai: 4, fim: 66, golpes: 12, cada: 4.9, parte: 0.6, larg: 0.85, mira: 2.2, raio: 3.1 }, // quadros em que o feixe sai e acaba; golpes e de quantos em quantos quadros; parte do dano no feixe (o resto é da explosão); meia largura; quanto ele acompanha o rival; raio da explosão
     terror: { nome: 'O Vulcão Desperta', cena: 'vulcao', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.42, cresce: 0.3, abre: 2.2, solta: 3.6, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
@@ -558,10 +558,10 @@ export const NATUREZAS = {
     },
   },
   eclipse: { // o fogo do Chamas sem a pressa dele: não persegue, cerca. Quem foge dele foge por cima da brasa
-    skinDe: 'chamas', traje: 'Eclipse', nome: 'Arauto do Eclipse', apelido: 'Eclipse Solar', tipo: 'Zona de Brasa · Cerco', resumo: 'Transforma a arena num forno lento. Semeia brasa sob a cinza, fecha os caminhos e detona o chão de quem recua.',
+    skinDe: 'chamas', traje: 'Eclipse', nome: 'Arauto do Eclipse', apelido: 'Eclipse Solar', tipo: 'Zona de Brasa · Cerco',
     passiva: ['Brasa Latente', 'os golpes pesados e as esquivas deixam zonas de brasa no chão por 5 s, até 3 de uma vez. Quem recua, pula ou usa a esquiva em cima de uma delas a detona: um pilar solar interrompe a fuga, fere e atrasa. O halo brilha mais a cada zona.'],
     ativa: ['Colapso Solar', 'ergue o eclipse do peito acima da cabeça, e o sol negro puxa tudo o que estiver a até 10 metros: o rival é arrastado para debaixo dele, junto com as zonas. Então o sol cai e estoura em volta, num pilar de fogo de 3,4 metros de raio: 760 de dano, mais 22% por zona, até 1.260. Defender segura metade do puxão; só a esquiva escapa dele. Depois do sexto quadro nada o interrompe. Recarrega em 15 s.'],
-    efeitos: ['colapso'], icone: 'eclipse', carga: ['#ff7a1e', '#ffc53a', '#d9a441'], brilho: ['#e8380c', '#ff7a1e', '#ffe0a0'], vida: 10100, mitiga: 0.135, custoH: 33, esperaH: 15, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'habilidade' }, velocidade: 0.98, armadura: false, raio: 0.72, alcance: 0.1,
+    efeitos: ['colapso'], carga: ['#ff7a1e', '#ffc53a', '#d9a441'], brilho: ['#e8380c', '#ff7a1e', '#ffe0a0'], vida: 10100, mitiga: 0.135, custoH: 33, esperaH: 15, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'habilidade' }, velocidade: 0.98, armadura: false, raio: 0.72, alcance: 0.1,
     brasaLatente: { max: 3, dura: 5, arma: 0.25, espera: 0.4, passo: 1, dano: 260, lento: 0.6, lerdo: 1.1, esquiva: 0.85, apara: 1, castigo: 130 }, // zonas; segundos no chão, até armar e entre uma detonação e outra; velocidade (m/s) de quem recua que já a detona; dano; quanto e por quantos segundos atrasa; raio da que a esquiva e o aparo deixam; dano do aparo
     colapso: { junta: 34, cai: 7, puxao: 10, raio: 3.4, maisRaio: 0.3, porZona: 0.22, puxa: 11, alto: 3.1, frente: 1.9, lanca: 7.5, empurra: 6, mais: 2 }, // quadros em que o sol puxa e em que ele cai; metros de onde ele puxa, do estouro e a mais por zona; parte do dano a mais por zona; velocidade do puxão (m/s); altura do sol e distância à frente; impulso para cima; empurrão, e a mais por zona
     terror: { nome: 'Coroação do Sol Negro', cena: 'coroacao', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.5, cresce: 0.3, abre: 2.7, solta: 3.9, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
@@ -585,10 +585,10 @@ export const NATUREZAS = {
     },
   },
   arauto: { // o raio do Trovão nas mãos de um técnico: menos força, mais hora certa
-    skinDe: 'trovao', traje: 'Tempestade', nome: 'Arauto', apelido: 'Da Tempestade', tipo: 'Pressão · Contra-ataque', resumo: 'Lê o golpe e entra no meio dele. Quem erra contra ele carrega as bobinas que vão devolver o erro.',
+    skinDe: 'trovao', traje: 'Tempestade', nome: 'Arauto', apelido: 'Da Tempestade', tipo: 'Pressão · Contra-ataque',
     passiva: ['Capacitor', 'escapar de um golpe na esquiva guarda 1 carga; bloqueio perfeito guarda 2, até 3. Cada ataque só rende uma vez, e esquivar do nada não rende. As bobinas dos dois braços acendem do pulso ao cotovelo.'],
     ativa: ['Curto-Circuito', 'avança em linha reta, atravessa projéteis e descarrega tudo num soco: 620, 830, 1040 ou 1250 de dano, conforme as cargas. Interrompido antes de arrancar, ele não perde nada.'],
-    efeitos: ['curto'], icone: 'bobina', carga: ['#3d90ff', '#7a6cff', '#e8f4ff'], brilho: ['#3d90ff', '#9a7cff', '#ffffff'], vida: 10400, mitiga: 0.125, custoH: 30, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'habilidade' }, velocidade: 1.08, armadura: false, raio: 0.66, alcance: 0.06,
+    efeitos: ['curto'], carga: ['#3d90ff', '#7a6cff', '#e8f4ff'], brilho: ['#3d90ff', '#9a7cff', '#ffffff'], vida: 10400, mitiga: 0.125, custoH: 30, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'habilidade' }, velocidade: 1.08, armadura: false, raio: 0.66, alcance: 0.06,
     capacitor: { max: 3, esquiva: 1, apara: 2, trava: 16 }, // cargas; quanto a esquiva e o aparo rendem; quadros que o atacante fica travado no aparo
     curto: { gasta: 5, ate: 11, alcance: 5.2, danos: [620, 830, 1040, 1250] }, // quadro em que as cargas são gastas e o avanço começa; quadro em que ele acaba; metros; dano por carga
     terror: { nome: 'Para-Raios Vivo', cena: 'pararaios', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.86, cresce: 0.25, abre: 1.5, solta: 2.8, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
@@ -611,10 +611,10 @@ export const NATUREZAS = {
     },
   },
   almas: { // três donos para o mesmo corpo. Cada alma tem o seu corpo, os seus golpes e a sua passiva, e só vale a de quem está no controle
-    skinDe: 'sombra', traje: 'Três Almas', nome: 'Arauto das Sombras', apelido: 'Múltiplas Almas', tipo: 'Três Almas · Sombra', resumo: 'Três almas brigam pelo mesmo corpo: a que espera, a que quebra e a que some. Trocar de alma muda tudo, até quem está olhando para você.',
+    skinDe: 'sombra', traje: 'Três Almas', nome: 'Arauto das Sombras', apelido: 'Múltiplas Almas', tipo: 'Três Almas · Sombra',
     passiva: ['Três Almas', 'a tecla E (ou o botão Troca) muda a alma no controle, até no fim de um golpe ou de uma esquiva, e só vale a passiva dela. Fluxo, Cadência Lunar: golpes em círculo juntam até 3 de Harmonia, que apressa a esquiva e a guarda e engole projéteis fracos. Impacto, Peso da Sombra: chutes e golpes fortes esmagam 25% mais a guarda, doem 12% mais em quem está armando um golpe, e ele mal é empurrado. Sombra, Rastro Espectral: cada esquiva certeira adianta a Convocação em 0,8 s e nenhum projétil o pega no meio do passo.'],
     ativa: ['Convocação de Almas', 'duas almas saem do corpo e lutam como quem está no controle. As do Fluxo rodeiam o rival e repetem o terceiro golpe da sequência; as do Impacto avançam com joelhada e cruzado; as da Sombra vão para as costas dele, e apertar de novo troca de lugar com a mais próxima, de graça. Golpes do rival as desfazem, e elas só obedecem à alma que as chamou.'],
-    efeitos: ['convoca'], icone: 'almas', convoca: { fluxo: { dura: 6, vidas: 2, espera: 99, eco: 0.3 }, impacto: { dura: 5.5, vidas: 3, espera: 1.7, dano: 185, resiste: 0.2 }, sombra: { dura: 6.5, vidas: 1, espera: 1.9, dano: 125, troca: 2 } }, carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10250, mitiga: 0.13, custoH: 33, esperaH: 12, escala: [1, 0.86, 0.73, 0.61, 0.49, 0.33], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
+    efeitos: ['convoca'], convoca: { fluxo: { dura: 6, vidas: 2, espera: 99, eco: 0.3 }, impacto: { dura: 5.5, vidas: 3, espera: 1.7, dano: 185, resiste: 0.2 }, sombra: { dura: 6.5, vidas: 1, espera: 1.9, dano: 125, troca: 2 } }, carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10250, mitiga: 0.13, custoH: 33, esperaH: 12, escala: [1, 0.86, 0.73, 0.61, 0.49, 0.33], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
     posturas: [
       { postura: 'Fluxo', kit: 'almas', velocidade: 1.04, alcance: 0, mitiga: 0.13, agarra: 'seda', harmonia: { max: 3, dura: 6 } }, // DEF 78
       { postura: 'Impacto', kit: 'almas_impacto', velocidade: 0.98, alcance: 0, mitiga: 0.16, agarra: 'demolicao', esmaga: { chip: 1.25, contra: 1.12, empurra: 0.7 } }, // DEF 84
@@ -641,10 +641,10 @@ export const NATUREZAS = {
     },
   },
   sombra: {
-    traje: 'Manto', nome: 'Sombra', apelido: 'Guerreiro das Sombras', tipo: 'Versátil · Sombra', resumo: 'Um manto vivo que vira arma. Punhos e magia, espada e escudo ou machado: troca no meio do combo.',
+    traje: 'Manto', nome: 'Sombra', apelido: 'Guerreiro das Sombras', tipo: 'Versátil · Sombra',
     passiva: ['Arsenal das Sombras', 'a tecla E (ou o botão Troca) muda de arma na hora, até no fim de um golpe, e a sequência continua com a arma nova. Trocar no meio de um combo deixa o próximo golpe 10% mais rápido.'],
     ativa: ['Arsenal do Abismo', 'dois socos e um estouro de magia, investida de escudo com corte que sobe, e o machado gigante que racha o chão: as três armas em um golpe só. Depois que arma, nada o interrompe. Custa 60 de energia.'],
-    efeitos: ['arsenal'], icone: 'arsenal', carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10400, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.32], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
+    efeitos: ['arsenal'], carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10400, mitiga: 0.13, custoH: 60, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.32], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
     // As três posturas do manto. O que está aqui passa por cima do que vale para ele inteiro. `haste`: o quanto a arma chega além do punho; `voz`: o som dos golpes com a arma e com o corpo
     posturas: [
       { postura: 'Punhos', kit: 'sombra', velocidade: 1.18, alcance: 0, voz: { corpo: 'punhoVeu' } },

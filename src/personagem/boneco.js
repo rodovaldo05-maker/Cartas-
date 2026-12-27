@@ -291,7 +291,7 @@ export class Boneco {
     // 2. passos
     const quer = inteira && !ativa.corre ? 0 : suave((s.vel - 0.25) / 0.7) * (1 - s.pesoAr); s.andaP += (quer - s.andaP) * Math.min(1, dt * 15); const anda = s.andaP < 0.01 ? 0 : s.andaP, corre = limita((s.vel - 1.9) / ((e.vmax || 6) * 0.94 - 1.9), 0, 1); s.corre = corre * anda;
     E.respira?.(c, s.t, (1 - anda * 0.85) * (inteira ? 0.25 : 1), s);
-    const P = E.passada, curta = mistura(P.curta, P.desliza ?? P.curta * 0.72, s.pesoLuta), passo = sk.L * mistura(curta, P.longa, corre) * (1 - 0.3 * Math.abs(Math.sin(s.angulo)) - (Math.cos(s.angulo) < -0.2 ? 0.14 : 0)); if (anda) { s.fase = (s.fase + dt * Math.max(s.vel, 0.5) / passo * Math.PI * 2) % (Math.PI * 2); } else s.fase = s.lider || 0;
+    const P = ativa?.passada?.(s.tAcao) || E.passada, curta = mistura(P.curta, P.desliza ?? P.curta * 0.72, s.pesoLuta), passo = sk.L * mistura(curta, P.longa, corre) * (1 - 0.3 * Math.abs(Math.sin(s.angulo)) - (Math.cos(s.angulo) < -0.2 ? 0.14 : 0)); if (anda) { s.fase = (s.fase + dt * Math.max(s.vel, 0.5) / passo * Math.PI * 2) % (Math.PI * 2); } else s.fase = s.lider || 0;
     s.quatro = (s.quatro || 0) + ((s.quer4 || 0) - (s.quatro || 0)) * Math.min(1, dt * 9); if (s.quatro < 0.004) s.quatro = 0; // corrida em quatro apoios (Behemoth)
     let gd = null; if (anda) {
       const g = s.gait; g.set(c); gd = passada(g, sk, P, { quatro: s.quatro, passo: passo / sk.L, ang: s.angulo, fase: s.fase, corre, guarda: c, luta: s.pesoLuta, curta }); const fr = Math.max(0, Math.cos(s.angulo)), solta = corre * fr * (ativa?.anda ? 0 : 1);
@@ -307,6 +307,7 @@ export class Boneco {
         for (let i = 0; i < N; i++) c[i] = ehBaixo(i) ? mistura(c[i], g[i], a.corre ? 1 - anda : livre) : a.quatro ? mistura(g[i], c[i], s.quatro * anda) : g[i];
         if (a.apoio) s.apoia(c, a);
         if (a.ginga && gd) { c[I.tg] += gd.g * 1.6 * a.ginga; c[I.tt] -= gd.sw * 3.4 * a.ginga; c[I.ti] += gd.onda * 1.3 * a.ginga; c[I.hg] -= gd.g * 0.8 * a.ginga; } // andando com os braços ocupados, o tronco continua no compasso dos passos
+        a.jeito?.(c, s.tAcao, gd, anda); // o que a ação soma por cima dos quadros, no compasso dos passos
         if (a.anda && anda) c[I.qy] -= Math.max(0, A.guarda[I.qy] - g[I.qy]) * anda;
         // golpe pesado: a sobra do movimento balança o corpo quando ele freia
         if (a.cronometrado && !s.freou && s.tAcao >= a.acerto[0]) { s.freou = true; const f = (a.forte ? 1 : 0.45) * (E.sobra ?? 1); s.molas.chuta('qy', -0.5 * f); s.molas.chuta('ti', 34 * f); s.molas.chuta('hi', -40 * f); }

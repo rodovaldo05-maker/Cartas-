@@ -1,35 +1,35 @@
-"""Botões de ação: recorta das folhas de kit (assets/personagem/folhas/botoes) cada botão com o brilho dele, sem o fundo nem o texto.
-Só recorta: nada é redesenhado. Cada folha traz chute, habilidade, defesa, soco, agarrar e esquiva; as outras ações ficam com o botão de sempre do jogo.
-Uso: python3 scripts/botoes.py [kit ...]   (precisa de Pillow e numpy)   Saída: assets/personagem/botoes/<kit>-<ação>.webp"""
-import json, os, sys
+"""Botões e passivas: recorta das cinco folhas (assets/personagem/folhas/botoes) cada figura, com o contorno que ela já tem.
+Só recorta: nada é redesenhado. `acoes` traz os sete botões que todos usam e o raio, que representa "habilidade" nos menus; `habilidades-*`, a habilidade de cada lutador; `armas`, a troca de arma da Sombra; `passivas`, os símbolos sem moldura.
+Uso: python3 scripts/botoes.py   (precisa de Pillow e numpy)   Saída: assets/personagem/botoes/<ação>, hab-<lutador>, arma-<n> e passiva-<lutador>.webp"""
+import os
 import numpy as np
 from PIL import Image
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/personagem/'); D, S = A + 'folhas/botoes/', A + 'botoes/'
-CENTROS = json.load(open(D + 'centros.json')) # centro e apótema (raio, no soco) da moldura, em px da folha
-CORTE = {'chamas': {'': (.985, 1.025, 1.17, 1.27), 'soco': (1.04, 1.12, 1.17, 1.27)}, 'trovao': {'habilidade': (.985, 1.025, 1.0, 1.03)}} # onde o brilho some embaixo (vem o texto) e em cima (vem o título), em alturas da moldura; o padrão é (.985, 1.025, 1.03, 1.1)
-LADO, FOLGA = 256, 1.28 # px do arquivo; meia largura do arquivo em alturas da moldura: o que passa é brilho
+FOLHAS = {
+    'acoes': [['pulo', 'chute', 'habilidade', 'defesa'], ['soco', 'forte', 'agarrar', 'esquiva']],
+    'habilidades-1': [['hab-original', 'hab-bruto', 'hab-septico', 'hab-vanguarda', 'hab-automato'], ['hab-laminar', 'hab-lobisomem', 'hab-trovao', 'hab-chamas', 'hab-sombra']],
+    'habilidades-2': [['hab-espantalho', 'hab-behemoth', 'hab-peste'], ['hab-imperial', 'hab-cronos', 'hab-lord'], ['hab-anubis', 'hab-arauto', 'hab-eclipse']],
+    'armas': [['arma-0', 'arma-1', 'arma-2']],
+    'passivas': [['passiva-bruto', 'passiva-septico', 'passiva-vanguarda'], ['passiva-automato', 'passiva-laminar', 'passiva-lobisomem'], ['passiva-trovao', 'passiva-chamas', 'passiva-sombra']],
+}
+LARGURA, ALTURA, LADO = 240, 277, 160 # px do arquivo; o hexágono de pé enche a imagem; a passiva cabe num quadrado
 
-def hexa(dx, dy): return np.maximum(np.abs(dx), np.abs(dx) * .5 + np.abs(dy) * .8660254) # distância até o centro medida em apótemas (ponta para cima)
-def rampa(x, a, b): k = np.clip((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
+def faixas(cheio, n):
+    """Corta uma direção da folha em `n` faixas, no ponto mais vazio perto de cada divisa (na segunda folha as pontas se encostam)."""
+    t = len(cheio); cortes = [0] + [int(t * i / n - t * .03) + int(np.argmin(cheio[int(t * i / n - t * .03):int(t * i / n + t * .03)])) for i in range(1, n)] + [t]
+    return list(zip(cortes, cortes[1:]))
 
-def recorta(kit, acao):
-    """Devolve o botão em RGBA (float 0–1): dentro da moldura, inteiro; fora, só o que difere do fundo, com o fundo desfeito da cor."""
-    im = np.asarray(Image.open(D + kit + '.webp').convert('RGB')).astype(np.float32) / 255; cx, cy, r = CENTROS[kit][acao]; redondo = acao == 'soco'
-    ref = r if redondo else CENTROS[kit]['chute'][2] / .8660254; m = int(ref * FOLGA) + 1; ys, xs = np.mgrid[-m:m + 1, -m:m + 1].astype(np.float32); fx, fy = cx - int(cx), cy - int(cy)
-    P = np.pad(im, ((m, m), (m, m), (0, 0)), 'edge'); c = P[int(cy):int(cy) + 2 * m + 1, int(cx):int(cx) + 2 * m + 1]; dx, dy = xs - fx, ys - fy
-    d = np.hypot(dx, dy) / r if redondo else hexa(dx, dy) / r
-    longe = (d > 1.16) & (dy < r * .9); fundo = np.median(c[longe], 0) # o fundo quase não varia em volta de cada botão
-    dif = np.abs(c - fundo).max(-1); a = np.clip((dif - .02) / .34, 0, 1) ** .8 # quanto há de brilho (ou de fumaça preta) por cima do fundo
-    dentro = 1 - rampa(d, 1.0, 1.0 + 2.4 / r); a = np.maximum(a, dentro)
-    raio = np.hypot(dx, dy) / ref; a = np.where(d > 1.12, rampa(a, .12, .3) * a, a) * (1 - rampa(raio, 1.1, FOLGA - .01)); base = r if redondo else ref; K = CORTE.get(kit, {}); b0, b1, t0, t1 = K.get(acao) or K.get('') or (.985, 1.025, 1.03, 1.1); a = np.where(dy > 0, a * np.maximum(dentro, 1 - rampa(dy, base * b0, base * b1)), a * np.maximum(dentro, 1 - rampa(-dy, base * t0, base * t1))) # embaixo vem o texto; em cima, o título da folha
-    cor = np.where(a[..., None] > .02, np.clip(fundo + (c - fundo) / np.maximum(a[..., None], .02), 0, 1), c); return np.dstack([cor, a])
-
-def grava(q, nome, lado=LADO):
-    pre = np.dstack([q[..., :3] * q[..., 3:], q[..., 3]]); pre = np.dstack([np.asarray(Image.fromarray(pre[..., i]).resize((lado, lado), Image.LANCZOS)) for i in range(4)]); a = np.clip(pre[..., 3:], 0, 1); q = np.dstack([np.clip(pre[..., :3] / np.maximum(a, 1e-3), 0, 1), a])
-    im = Image.fromarray((q * 255).round().astype(np.uint8), 'RGBA'); im.save(S + nome + '.webp', quality=84, alpha_quality=90, method=6); return im
+def recorta(folha, linhas):
+    im = Image.open(D + folha + '.webp').convert('RGBA'); a = np.asarray(im)[..., 3] > 128
+    for (y0, y1), nomes in zip(faixas(a.sum(1), len(linhas)), linhas):
+        for (x0, x1), nome in zip(faixas(a.sum(0), len(nomes)), nomes):
+            c = a[y0:y1, x0:x1]; solto = folha == 'passivas'; xs, ys = np.flatnonzero(c.sum(0) > (2 if solto else c.shape[0] * .1)), np.flatnonzero(c.sum(1) > 2)
+            q = im.crop((x0 + xs[0], y0 + ys[0], x0 + xs[-1] + 1, y0 + ys[-1] + 1)); print(nome, q.size)
+            if solto: # sem moldura: guarda a proporção, no meio de um quadrado
+                m = max(q.size); f = Image.new('RGBA', (m, m)); f.paste(q, ((m - q.width) // 2, (m - q.height) // 2)); f.resize((LADO, LADO), Image.LANCZOS).save(S + nome + '.webp', quality=88, alpha_quality=95, method=6); continue
+            q.resize((LARGURA, ALTURA), Image.LANCZOS).save(S + nome + '.webp', quality=88, alpha_quality=95, method=6)
 
 if __name__ == '__main__':
-    os.makedirs(S, exist_ok=True); kits = sys.argv[1:] or list(CENTROS); peso = 0
-    for kit in kits:
-        for acao in CENTROS[kit]: grava(recorta(kit, acao), f'{kit}-{acao}'); peso += os.path.getsize(f'{S}{kit}-{acao}.webp')
-    print(len(kits), 'kits', peso // 1024, 'KB')
+    os.makedirs(S, exist_ok=True)
+    for f, l in FOLHAS.items(): recorta(f, l)
+    print(sum(os.path.getsize(S + n) for n in os.listdir(S)) // 1024, 'KB')
