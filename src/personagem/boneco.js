@@ -153,10 +153,10 @@ export class Boneco {
     for (const { osso, f } of trilhas) osso.fechado = new T.Quaternion().fromArray(f.evaluate(0)); // da animação do arquivo só interessam os dedos: o punho fechado
     this.solas = ['LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightFoot', 'RightToeBase', 'RightToe_End'].map((n) => { const o = this.ossos[n].o; return { o, y: Math.max(0, o.getWorldPosition(new T.Vector3()).y) + (/Foot/.test(n) || modelo.pose ? 0 : 0.02) }; });
     this.dedos = this.lista.filter(([n]) => /Hand(Index|Middle|Ring|Pinky|Thumb)[123]$/.test(n)).map(([n, o]) => [o, n.startsWith('Left') ? 'Left' : 'Right']); for (const [o] of this.dedos) o.fechado ??= o.aberto;
-    { // quem foi esculpido com a mão já fechada (a folha do Espantalho e a do Chamas) tem a ponta dos dedos virada para trás no descanso. As formas da mão se medem da mão espalmada: `reto` desdobra cada falange até lá, e `retoPai` é o quanto a falange de trás já desdobrou
+    { // quem foi esculpido com a mão já fechada (a folha do Espantalho e a do Chamas) tem a ponta dos dedos virada para trás no descanso. `desdobra`: o mesmo para a mão esculpida meio fechada (Vael), em que toda forma aberta saía punho. As formas da mão se medem da mão espalmada: `reto` desdobra cada falange até lá, e `retoPai` é o quanto a falange de trás já desdobrou
       const d = new T.Vector3(), q = new T.Quaternion(), reta = new T.Vector3();
       for (const l of ['Left', 'Right']) { const s = l === 'Left' ? 1 : -1, dedo = (n) => [1, 2, 3].map((k) => this.ossos[l + 'Hand' + n + k]), rumo = (o) => { const f = o?.o.children.find((c) => /Hand\w+\d$/.test(c.name)); return f && d.copy(f.position).normalize().applyQuaternion(o.pos); };
-        if (!(rumo(dedo('Middle')[2])?.x * s < -0.5)) continue;
+        if (!(rumo(dedo('Middle')[2])?.x * s < (this.estilo.desdobra ? 0.9 : -0.5))) continue;
         for (const n of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) { const S = new T.Quaternion(); for (const o of dedo(n)) { if (!rumo(o)) break; if (n === 'Thumb') reta.set(0.62 * s, -0.28, 0.73).normalize(); else reta.set(s, 0, 0); o.retoPai = S.clone().invert(); S.premultiply(q.setFromUnitVectors(d.applyQuaternion(S), reta)); o.reto = S.clone(); } } }
     }
     { // mão armada em garra: dedos abertos em leque, a primeira junta para trás e só as pontas dobradas. `m` negativo leva a ela
@@ -361,7 +361,7 @@ export class Boneco {
     const espalma = s.modelo.garra ? suave(s.pesoFolha || 0) : 0; // na pose da folha o Séptico mostra as duas mãos abertas
     const vez = ativa ? (ativa.curva ? formaEm(ativa.curva, s.tAcao) : s.formaVez) : (s.pesoLuta > 0.5 && !s.guardada && s.corre < 0.45 ? A.maos : A.maosSoltas) || s.formaVez; s.formaVez = vez;
     for (const [o, l] of s.dedos) {
-      const nome = vez[l === 'Left' ? 0 : 1], pressa = 1 - Math.exp(-dt * PRESSA[o.qual]); if (nome && !espalma) { const w = VIDA[nome] * Math.sin(s.t * 2.1 - FASE[o.qual] * 5 + (o.lado > 0 ? 0 : 1.7)) * (o.junta ? 0.8 : 0.5); o.alvo.copy(s.dedo(o, nome)); if (w) o.alvo.premultiply(tmp.setFromAxisAngle(o.dobra, -o.lado * w * RAD)); o.alvo.copy(o.agora.slerp(o.alvo, pressa)); o.emForma = 1; continue; }
+      const nome = vez[l === 'Left' ? 0 : 1], pressa = 1 - Math.exp(-dt * PRESSA[o.qual]); if (nome && !espalma) { const M = s.estilo.vida?.[nome], w = M ? M(s.t, FASE[o.qual], o) : (VIDA[nome] || 0) * Math.sin(s.t * 2.1 - FASE[o.qual] * 5 + (o.lado > 0 ? 0 : 1.7)) * (o.junta ? 0.8 : 0.5); o.alvo.copy(s.dedo(o, nome)); if (w) o.alvo.premultiply(tmp.setFromAxisAngle(o.dobra, -o.lado * w * RAD)); o.alvo.copy(o.agora.slerp(o.alvo, pressa)); o.emForma = 1; continue; }
       let m = c[I[(l === 'Left' ? 'L' : 'R') + 'm']] - (l === 'Right' ? s.garra || 0 : 0) * 0.5; if (l === 'Right' && s.estilo.garrao) m = m * 1.3 - 0.45; /* a garra grande vive aberta: só fecha quando a pose pede de verdade */ else if (s.estilo.garrao && m > 0.3) m = 0.3 + (m - 0.3) * 0.55; /* e a mão menor também não vira punho: fica em garra */ m -= m * espalma; if (m < 0) o.alvo.copy(o.aberto).slerp(o.armado, Math.min(1, -m)); else o.alvo.copy(o.fechado).slerp(o.aberto, limita(1 - m, 0, 1));
       if (o.emForma > 0) { o.emForma -= dt * 5; o.alvo.copy(o.agora.slerp(o.alvo, pressa)); } else o.agora.copy(o.alvo); // sai da forma dedo por dedo
     } s.garra = 0;

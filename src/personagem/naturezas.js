@@ -196,12 +196,12 @@ export const NATUREZAS = {
   },
   peste: { // a toxina do Séptico nas mãos de quem a estudou: o médico que trata todo mundo como doente
     skinDe: 'septico', traje: 'Médico', nome: 'Doutor', apelido: 'Da Peste', tipo: 'Controle · Alquimia',
-    passiva: ['Triagem Carmim', 'a garra, o agarrão e os frascos aplicam Infecção, até 4 cargas por 9 s. Cada carga baixa a defesa do rival e queima a vida dele aos poucos. Com as 4, a próxima Destilação Rubra detona todas de uma vez.'],
-    ativa: ['Destilação Rubra', 'arremessa um frasco em arco. Onde ele quebra fica uma poça que retarda e prolonga o atordoamento de quem pisa nela. Se o rival já estiver infectado, o frasco explode e o empurra. Espera de 14 s.'],
+    passiva: ['Triagem Carmim', 'a garra, o agarrão e os frascos aplicam Infecção, até 4 cargas por 9 s. Cada carga baixa a defesa do rival e queima a vida dele aos poucos. Na Destilação Rubra, cada carga vira uma seringa a mais, e com as 4 o final é muito mais forte.'],
+    ativa: ['Destilação Rubra', 'esmaga um frasco na garra e solta um bando de corvos da praga. Quem eles pegam é erguido e deitado no ar, como numa mesa de operação: seringas gigantes descem uma a uma, puxam a vida dele e estouram juntas quando o Doutor fecha o punho. São 2 seringas, mais 1 por carga de Infecção, e cada uma devolve um pouco de vida a ele. Dá para esquivar do bando ou defendê-lo. Espera de 14 s.'],
     efeitos: ['destila'], carga: ['#ff2438', '#ff8a7a', '#5a0c14'], brilho: ['#ff2438', '#ff6a5a', '#ffe0d2'], vida: 10600, mitiga: 0.13, esperaH: 14, escala: [1, 0.85, 0.72, 0.6, 0.49, 0.32], cancela: { SS: 'habilidade' }, velocidade: 1.01, armadura: false, raio: 0.64, alcance: 0.1,
     garra: 0.22, // alcance a mais da garra
     infecta: { max: 4, dura: 9, ritmo: 0.5, dano: 0.0024, defesa: 0.035 }, // cargas; segundos; de quanto em quanto queima; quanto da vida cada carga tira por segundo; quanto cada carga baixa a defesa
-    destila: { alcance: 6, minimo: 1.6, raio: 1.75, voo: 0.42, estouro: 2.3, porCarga: 95, detona: 520, poca: { raio: 1.75, dura: 4.6, dano: 34, ritmo: 0.5, lento: 0.68, trava: 6, cor: ['#ff2438', '#7a0f1c', '#ff9a8a'] } }, // até onde o frasco vai (m); segundos no ar; raio da explosão; dano a mais por carga e com as 4; a poça (`trava`: quadros a mais que ele fica travado em cima dela)
+    destila: { alcance: 8.5, parte: 0.15, final: 0.4, seringas: 2, porCarga: 95, detona: 520, cura: 45, voo: 5, porMetro: 1.9, ergue: 1.1, monta: 24, ritmo: 7, fecha: 15 }, // até onde o bando vai (m); quanto do dano é dos corvos e quanto é do estouro (o resto se divide entre as seringas); seringas sem Infecção; dano a mais por carga e com as 4; vida que cada seringa devolve; quadros do voo, fixos e por metro; altura em que o rival fica; quadros até a primeira seringa, entre uma e outra, e da última ao estouro
     terror: { nome: 'A Consulta', cena: 'laboratorio', lume: '#ff3a3a', brilho: '#ffd2c2', cam: { r: 10.4, y: 0.7, mira: 2.8 }, crava: 0.6, cresce: 0.5, abre: 1.3, solta: 3.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'peste', guarda: { com: 'quarentena', reduz: 0.73, sobe: 6, aparo: 6, folga: 12, cor: '#ff5a5a', recua: 5 }, esquiva: { quadros: 22, dist: 3.5, livre: 12, encara: true, efeito: 'bico' }, agarra: 'inocula', braco: 0.9,
     acoes: () => criarAcoes(peste_, KITS.peste),
@@ -683,10 +683,10 @@ export const NATUREZAS = {
 NATUREZAS.vael = { // corpo próprio, sem variante: o duelista que nega
   nome: 'Vael', apelido: 'Senhor do Vazio', tipo: 'Vazio · Nega vida, bônus e habilidades',
   passiva: ['Negação Parcial', 'aperte a defesa no instante em que há algo para negar: ele se livra de um efeito ruim, tira um bônus do rival ou cancela a habilidade que o rival está começando. A janela é de 0,16 segundo; acertou, espera 5 segundos. Errou, espera 1,4, mas a defesa vale igual. Às vezes, a cada segundo, ele nega sozinho.'],
-  ativa: ['Ruptura de Teto', 'puxa uma corrente do céu e tranca um pedaço da vida máxima do rival até o fim do round: 900 por uso, somando sempre. Não tira a vida que ele tem agora, mas o que ficou trancado não volta com cura nenhuma. O cadeado na barra marca o novo teto.'],
+  ativa: ['Ruptura de Teto', 'puxa uma corrente do céu, fere e fecha um cadeado em cima da vida que o rival tem naquele instante. Até o fim do round, cura nenhuma passa dali. Usar de novo tranca mais embaixo. O dano é 10% menor que o de uma habilidade comum.'],
   efeitos: ['ruptura'], carga: ['#c6cfdb', '#ff2a1e'], vida: 9800, mitiga: 0.105, escala: [1, 0.9, 0.78, 0.66, 0.54, 0.4], custoH: 45, esperaH: 9, velocidade: 0.98, armadura: false, raio: 0.6, alcance: 0.12,
   nega: { janela: 0.16, espera: 5, erra: 1.4, chance: 0.08, cada: 1, interna: 15 }, // segundos: a janela da defesa, a espera ao acertar e ao errar; o acaso: chance a cada `cada` s, e quanto ele descansa depois
-  ruptura: { base: 1000, k: 0.9, alcance: 13, minimo: 0.3 }, // o que tranca por uso é `base` × `k`; até onde alcança (m); parte da vida que nunca é trancada
+  ruptura: { alcance: 13 }, // até onde a corrente alcança (m); o dano (900) está em ./golpes.js
   desdem: { espera: 2.8, longe: 2.4, caiu: ['desdem_gravata', 'desdem_levanta', 'desdem_unhas'], tedio: ['desdem_unhas', 'desdem_gravata'], ofendido: ['desdem_gravata'] },
   terror: { nome: 'Teto Baixo', cena: 'teto', cam: { r: 9.6, y: 0.8, mira: 2.6 }, crava: 0.02, cresce: 0.02, abre: 2.02, solta: 3.9, energia: 34, raio: 9, dura: 4.5, lento: 0.74, fraco: 0.85 },
   estilo: 'vazio', guarda: { com: 'palma', reduz: 0.7, sobe: 5, aparo: 7, folga: 12, rende: 16, cor: '#ff3a2a' }, esquiva: { quadros: 21, dist: 3.7, livre: 13, encara: true, efeito: 'vazio' }, agarra: 'colapsa',

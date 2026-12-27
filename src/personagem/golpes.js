@@ -175,7 +175,7 @@ export const KITS = {
     CSF: g('incisao', [18, 6, 22], 680, 6, 0, -8, { quebra: true, derruba: true, espirra: true }), DF: g('flecha', [15, 7, 22], 640, 7, 0, -8, { avanca: 10.4, derruba: true, empurra: 9 }), // Incisão em Cruz, Flecha
     EF: g('estocada', [10, 6, 20], 560, 6, 0, -6, { avanca: 8.6, tonteia: 0.6, alc: 0.35 }), PC: g('voadora', [8, 9, 15], 390, 4, 6, -2), PF: g('corvo', [14, 6, 28], 640, 7, 0, -10, { derruba: true }), PCF: g('corvo', [12, 6, 28], 540, 7, 0, -10, { derruba: true }), // Resposta do Médico, Queda do Corvo
     // <<<
-    H: [g('habilidade', [18, 6, 24], 620, 6, 0, -8)], A: [13, 6, 26], danoA: 900,
+    H: [g('habilidade', [20, 100, 24], 800, 7, 0, -8)], A: [13, 6, 26], danoA: 900, // o meio dura o que a operação durar: `passoConsulta` corta o resto
   },
   arauto: { // Arauto da Tempestade. A Habilidade usa os quadros da ficha: 5 de preparação, 6 de avanço, 3 de impacto e 18 de volta
     S: g('jabe', [5, 4, 9], 330, 3, 6, 0), SS: g('cruzado', [8, 4, 13], 430, 4, 5, -2), SSS: g('corrente', [18, 6, 18], 700, 6, 0, -7, { empurra: 9, derruba: true }), // Três na Linha
@@ -325,7 +325,7 @@ export const KITS = {
     SSF: g('duas', [15, 6, 24], 640, 7, 0, -8, { quebra: true, derruba: true, empurra: 9 }), CF: g('lateral', [14, 6, 24], 600, 7, 0, -8, { derruba: true, parede: true, empurra: 12, alc: 0.2 }), CSF: g('gira', [14, 6, 24], 620, 7, 0, -8, { derruba: true }), // Ponto Final
     DF: g('passo', [14, 7, 24], 660, 7, 0, -8, { avanca: 8.8, parede: true, empurra: 12, alc: 0.2 }), EF: g('varre', [11, 5, 21], 460, 5, 0, -7, { avanca: 8, derruba: true }), PC: g('voadora', [7, 9, 14], 400, 4, 6, -2), PF: g('calcanhar', [14, 6, 27], 640, 8, 0, -10, { derruba: true }), PCF: g('calcanhar', [12, 6, 27], 560, 8, 0, -10, { derruba: true }),
     // <<<
-    H: [g('habilidade', [26, 6, 26], 0, 0, 0, 0)], A: [14, 6, 28], danoA: 760, // a Ruptura de Teto não fere: rebaixa a vida máxima
+    H: [g('habilidade', [26, 6, 26], 900, 6, 0, -4)], A: [14, 6, 28], danoA: 760, // a Ruptura de Teto: 1000 menos 10%, e a vida do rival fica trancada onde parou
   },
   cronos: { // `pistao`: quanto o antebraço avança sobre as hastes no impacto (m) · `ambar`: estoura em fragmentos do tempo · `intimida`: deixa o rival Intimidado na hora
     S: g('jab', [9, 5, 14], 480, 5, 4, -3, { pistao: 0.16 }), SS: g('cruzado', [11, 6, 16], 560, 5, 3, -4, { pistao: 0.34, alc: 0.3 }), SSS: g('esmaga', [13, 6, 19], 690, 7, 0, -8, { derruba: true, ambar: true }), // Alta Costura

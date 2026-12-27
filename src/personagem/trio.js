@@ -24,6 +24,13 @@ export function frasco(tom) {
   frascos.set(tom.e, g); return g;
 }
 
+/** A seringa em quatro partes: corpo e agulha, êmbolo, reagente e vidro. A agulha aponta para +y. */
+function pecasDaSeringa(A) {
+  const cil = (r, h, y, n = 8, r2 = r) => { const q = new T.CylinderGeometry(r2, r, h, n); q.translate(0, y, 0); return q; };
+  const corpo = junta([peca(cil(0.03, 0.022, 0.1), OSSO[0]), peca(cil(0.03, 0.022, -0.1), OSSO[0]), peca(cil(0.044, 0.012, -0.113), OSSO[1]), peca(cil(0.012, 0.03, 0.125), COBRE[1]), peca(cil(0.0052, 0.16, 0.21, 5, 0.0012), '#dfe6ea')]), embolo = junta([peca(cil(0.007, 0.2, -0.1), '#c9ccd2'), peca(cil(0.027, 0.014, -0.2), OSSO[1]), peca(cil(0.022, 0.016, 0), '#1b1a22')]), soro = junta([peca(cil(0.0215, 1, 0.5), A.e, { luz: 1, tinta: 0 })]), vidro = junta([peca(cil(0.0262, 0.18, 0, 8), VIDRO[1])]);
+  return { corpo, embolo, soro, vidro };
+}
+
 export function criarTrio({ camera, nasce, veu, luz, reserva, chapado, estilhaca, pedras, vapor, clarao, anel, racha, talho, lua, fx }) {
   const solido = () => chapado({ opacity: 1, depthWrite: true }), rOsso = reserva(new T.OctahedronGeometry(1, 0).scale(0.42, 1.5, 0.42), 90, solido()), rVidro = reserva(new T.TetrahedronGeometry(1, 0).scale(0.5, 1.4, 0.24), 70, solido());
   const PADRAO = { fossil: '#ffb428', peste: '#ff2438', tempestade: '#3d90ff' }; let A = tonsDe(PADRAO.fossil, 'fossil');
@@ -98,24 +105,47 @@ export function criarTrio({ camera, nasce, veu, luz, reserva, chapado, estilhaca
     espasmo(b, n) { const p = osso(b, 'Spine2'); estilhaca(p, 3 + n, [A.e, A.fundo], { f: 1.8, g: 9, t: 0.09, d: 0.5, raio: 0.25, cima: 0.3 }); },
     /** O reagente espirra da garra no golpe forte. */
     reagente(p, dir) { estilhaca(p, 20, [A.e, A.claro, A.fundo], { f: 7.5, g: 10, t: 0.14, d: 0.6, dir, alonga: 1.4, cima: 0.6 }); fumo(p, dir, 5, { f: 2.6, r: 0.16, d: 0.55, abre: 0.6 }); anel(p, A.e, 0.15, 1.1, 0.3); },
-    /** O frasco no ar: `de` a mão, `ate` o chão, num arco curto, girando. */
-    arremessa(de, ate, dur, alto, aoQuebrar) {
-      const u = estado(A.e, { topo: 9 }), g = frasco(A), o = new T.Group(), m = new T.Mesh(g, cel(u, { dupla: false })), t = new T.Mesh(g, contorno(u, 0.012)), i = de.clone(), f = ate.clone(), gira = V(f.z - i.z, 0, i.x - f.x).normalize(), tons = A; u.uBanho.value = 0.35; o.add(m, t); o.scale.setScalar(1.35); m.castShadow = true; let feito = false;
-      nasce(o, dur, (k, dt) => { o.position.lerpVectors(i, f, k); o.position.y += 4 * k * (1 - k) * alto; o.quaternion.setFromAxisAngle(gira, k * 11); if (dt) { const era = A; A = tons; estilhaca(o.position, 1, [A.e, A.claro], { f: 0.6, g: 2, t: 0.06, d: 0.35, raio: 0.05 }); if (Math.random() < 0.5) fumo(o.position, CIMA, 1, { f: 0.2, r: 0.07, d: 0.4 }); A = era; } }, () => { if (feito) return; feito = true; const era = A; A = tons; aoQuebrar(f); A = era; });
+    /** O frasco esmagado na garra: vidro, reagente e a névoa de onde os corvos saem. */
+    esmagaFrasco(p, dir) { cacos(p, 16, { f: 4.6, cima: 1.6 }); estilhaca(p, 22, [A.e, A.claro, A.fundo], { f: 5.5, g: 9, t: 0.13, d: 0.6, cima: 1, dir, raio: 0.1 }); fumo(p, dir, 9, { f: 3, r: 0.13, d: 0.55, abre: 0.7, raio: 0.25 }); clarao(p, A.e, 1.3); clarao(p, '#ffffff', 0.5); },
+    /** O que as seringas puxaram corre para a garra dele: fios de reagente em arco. `ate()`: a garra. */
+    destilado(de, ate, n) {
+      const i0 = de.clone(), z = V(), p = V(), tons = A, fios = Array.from({ length: n }, () => ({ v: V().randomDirection().multiplyScalar(acaso(0.5, 1.2)), t: Math.random() * 0.3 }));
+      nasce(new T.Group(), 0.6, (k, dt) => { if (!dt) return; const era = A; A = tons; ate(z); for (const e of fios) { const s = suave((k - e.t) / 0.65); if (s <= 0 || s >= 1) continue; p.lerpVectors(i0, z, s).addScaledVector(e.v, Math.sin(s * Math.PI)); estilhaca(p, 1, [A.e, A.claro], { f: 0.2, g: 0.6, t: 0.11, d: 0.22, raio: 0.02 }); } A = era; }, () => { ate(z); clarao(z, tons.e, 0.8); });
     },
-    /** O vidro estoura no chão. */
-    estilhacaFrasco(p) { const o = V(p.x, 0.12, p.z); cacos(o, 18, { f: 5.5, cima: 2.2 }); estilhaca(o, 18, [A.e, A.claro, A.fundo], { f: 5, g: 10, t: 0.15, d: 0.6, cima: 1.8 }); fumo(o, CIMA, 7, { f: 1.6, raio: 0.6, r: 0.22, d: 1 }); clarao(o.clone().setY(0.4), A.e, 1); anel(p, A.e, 0.3, 2.1, 0.45, { chao: true }); },
-    /** As cores da poça dele, para `fx.poca`. */
-    corDaPoca: () => ({ fora: ['#22090e', '#2e0c13', '#3a1018'], meio: [A.fundo, mistura(A.fundo, A.e, 0.2), mistura(A.fundo, '#000000', 0.2)], dentro: [mistura(A.e, '#2a060c', 0.35), mistura(A.e, '#2a060c', 0.2), A.e], borda: '#0d0508', brilho: A.e, aro: A.claro, bolha: mistura(A.e, '#2a060c', 0.25), acesa: A.fundo, gotas: [A.e, A.claro, A.fundo] }),
+    /** Destilação Rubra, do bando ao estouro. `o`: o estado em `passoConsulta` (tempo em quadros); `de`: a garra; `em()`: o peito do rival; `vivo()`: a operação ainda corre. Os corvos vão em espiral, rodam em volta de quem pegaram, e as seringas entram em leque por cima, uma a uma, e se enchem. */
+    consulta(o, de, em, dir, vivo) {
+      const N = 18, tons = A, u = estado(A.e, { topo: 9 }), us = estado(A.e, { topo: 9 }), uv = estado(A.e, { topo: 9 }), g = new T.Group(), C = fx.bandoDeCorvos(N, u), l = V(dir.z, 0, -dir.x), P = pecasDaSeringa(A), M = cel(us, { dupla: false }), Mt = contorno(us, 0.012), Mv = new T.MeshBasicMaterial({ color: VIDRO[0], transparent: true, opacity: 0.28, depthWrite: false }), Ms = cel(uv, { dupla: false }), i0 = de.clone(), alvo = em(), p = V(), eixo = V(), T0 = o.chega;
+      u.uBanho.value = 0.3; us.uBanho.value = 0.3; uv.uBanho.value = 0.9; g.add(C.g);
+      const S = Array.from({ length: o.n }, (_, i) => { const s = new T.Group(), e = new T.Mesh(P.embolo, M), r = new T.Mesh(P.soro, Ms), ang = (o.n > 1 ? (i % 2 ? 1 : -1) * (o.n % 2 && i === o.n - 1 ? 0 : 0.42 + 0.36 * Math.floor(i / 2)) : 0); s.add(new T.Mesh(P.corpo, M), new T.Mesh(P.corpo, Mt), e, r, new T.Mesh(P.vidro, Mv)); s.visible = false; s.traverse((m) => { if (m.isMesh) m.userData.proprio = true; }); g.add(s); return { s, e, r, ang, ao: (i % 3 - 1) * 0.16, cheia: 0, p: V() }; });
+      let some = 0, foi = 0, relogio = 0, falta = 0;
+      nasce(g, 4, (_, dt) => {
+        const era = A; A = tons; relogio += dt; const q = o.t, corre = vivo(), solta = o.largou || !corre; if (!solta || !foi) alvo.lerp(em(), dt ? 1 - Math.exp(-18 * dt) : 1); if (solta) { foi = Math.min(1, foi + dt / 0.6); some = suave((foi - 0.35) / 0.65); }
+        const v = limita(q / T0), gira = o.pego ? limita((q - T0) / 14) : 0;
+        for (let i = 0; i < N; i++) {
+          const h = i / N, s = limita(v * 1.25 - 0.25 * h), a = h * Math.PI * 2 * 3 + relogio * (o.pego ? 6.5 : 9), R = o.pego ? 0.5 + 0.75 * gira + 0.22 * Math.sin(i * 2.4) : 0.16 + 0.62 * Math.sin(s * Math.PI);
+          if (o.pego) p.set(alvo.x + Math.sin(a) * R, Math.max(0.15, alvo.y - 0.85 + 0.7 * (i % 4) / 3 * gira + 0.12 * Math.sin(relogio * 5 + i)), alvo.z + Math.cos(a) * R); else p.lerpVectors(i0, alvo, s).addScaledVector(l, Math.cos(a) * R).add(b2.set(0, Math.sin(a) * R * 0.7, 0));
+          if (foi) p.addScaledVector(b2.set(Math.sin(a), 0.7 + 0.5 * h, Math.cos(a)), 5 * foi * (0.7 + 0.6 * h));
+          C.poe(i, p, o.pego || foi ? a + Math.PI / 2 : Math.atan2(dir.x, dir.z), (0.5 + 0.22 * Math.abs(Math.sin(i * 3.7))) * limita(q / 5 - h * 0.8) * (1 - some), relogio * 5 + i * 0.37, o.pego ? -0.5 : 0.4 * Math.cos(a), foi ? -0.4 : 0.05);
+          if (dt && !foi && Math.random() < 0.12) estilhaca(p, 1, [A.e, A.fundo], { f: 0.5, g: 2, t: 0.055, d: 0.35, raio: 0.05 });
+        } C.pronto(); u.uSome.value = some;
+        S.forEach((z, i) => {
+          const entra = T0 + o.monta + i * o.ritmo, k = o.pego ? suave((q - entra + 15) / 9) : 0; if (k <= 0 || foi > 0) { if (z.s.visible && o.estourou) { cacos(z.p, 9, { f: 5 }); estilhaca(z.p, 8, [A.e, A.claro], { f: 5.5, g: 8, t: 0.12, d: 0.5 }); } z.s.visible = false; return; }
+          const crava = limita((q - entra + 3) / 3), recua = suave((q - entra + 8) / 5) * (1 - crava), depois = q - entra, D = 1.9 + 0.35 * recua - 1.02 * crava * crava + 0.9 * (1 - k) + (depois > 0 ? 0.05 * Math.exp(-depois * 0.2) * Math.sin(depois * 1.6) : 0);
+          eixo.set(0, Math.cos(z.ang), 0).addScaledVector(l, Math.sin(z.ang)).addScaledVector(dir, z.ao); eixo.normalize(); z.p.copy(alvo).addScaledVector(eixo, D); z.s.visible = true; z.s.position.copy(z.p); z.s.quaternion.setFromUnitVectors(CIMA, b2.copy(eixo).negate()); z.s.scale.setScalar(2.9 * k);
+          z.cheia = suave(depois / 11); const n = Math.max(0.004, 0.176 * z.cheia); z.r.position.y = 0.088 - n; z.r.scale.y = n; z.e.position.y = 0.088 - n - 0.004; if (dt && depois > 0 && depois < 9) estilhaca(perto(alvo, 0.12), 1, [A.e, A.fundo], { f: 2, g: 6, t: 0.08, d: 0.4, raio: 0.08, dir: eixo.clone() });
+        }); uv.uBanho.value = 0.75 + 0.25 * Math.sin(relogio * 14);
+        falta -= dt; if (dt && falta <= 0 && !foi) { falta = 0.05; if (o.pego) { const a = Math.random() * 6.28; fumo(V(alvo.x + Math.sin(a) * 0.8, 0.15, alvo.z + Math.cos(a) * 0.8), CIMA, 1, { f: 1.6, r: 0.12, d: 0.6, abre: 0.4, sobe: 1.6 }); } else fumo(p, dir, 1, { f: 1, r: 0.14, d: 0.4 }); }
+        g.visible = foi < 1; A = era;
+      });
+    },
     /** A Infecção estoura: a pressão sai de dentro para fora. `k`: de 0 a 1, conforme as cargas. */
     estouraFebre(p, k) {
-      const o = V(p.x, p.y + 1.05, p.z), n = 1 + k; clarao(o, A.e, 1.5 * n); clarao(o, '#ffffff', 0.6 * n); anel(o, A.e, 0.3, 1.6 * n, 0.42); anel(o, A.alvo, 0.2, 1.1 * n, 0.3, { fino: true, lados: 8 }); anel(p, A.e, 0.4, 2.4 * n, 0.5, { chao: true }); estilhaca(o, 26 * n, [A.e, A.claro, A.fundo], { f: 9, g: 8, t: 0.18, d: 0.6, alonga: 1.6, raio: 0.25 });
-      for (let i = 0; i < 8; i++) { d.set(Math.sin(i * 0.785), acaso(0, 0.6), Math.cos(i * 0.785)); fumo(o, d, 2, { f: 3.2, r: 0.24, d: 0.8, abre: 0.4, raio: 0.2 }); } racha(V(p.x, 0, p.z), 1.3 * n, A.e);
+      const o = V(p.x, p.y + 1.05, p.z), n = 1 + k; clarao(o, A.e, 1.5 * n); clarao(o, '#ffffff', 0.6 * n); anel(o, A.alvo, 0.2, 0.7 * n, 0.26, { fino: true, lados: 40 }); anel(V(p.x, 0, p.z), A.e, 0.4, 1.3 * n, 0.42, { chao: true, lados: 40, fino: true }); estilhaca(o, 26 * n, [A.e, A.claro, A.fundo], { f: 9, g: 8, t: 0.18, d: 0.6, alonga: 1.6, raio: 0.25 });
+      for (let i = 0; i < 8; i++) { d.set(Math.sin(i * 0.785), acaso(0, 0.6), Math.cos(i * 0.785)); fumo(o, d, 2, { f: 3.6, r: 0.14, d: 0.6, abre: 0.4, raio: 0.2 }); } racha(V(p.x, 0, p.z), 1.3 * n, A.e); estilhaca(o, 10 * n, [A.e, A.fundo], { f: 5, g: 12, t: 0.24, d: 0.8, cima: 2.4, raio: 0.3 });
     },
     /** A seringa: vidro com o reagente, aros de osso, êmbolo e agulha. Vai na mão do cinto, a esquerda; `rumo()` dá para onde a agulha aponta (ou null: segue o antebraço), `cheia()` quanto ainda tem dentro. */
     seringa(b, dur, rumo, cheia) {
-      const cil = (r, h, y, n = 8, r2 = r) => { const q = new T.CylinderGeometry(r2, r, h, n); q.translate(0, y, 0); return q; }, u = estado(A.e, { topo: 9 }), uv = estado(A.e, { topo: 9 }), o = new T.Group();
-      const corpo = junta([peca(cil(0.03, 0.022, 0.1), OSSO[0]), peca(cil(0.03, 0.022, -0.1), OSSO[0]), peca(cil(0.044, 0.012, -0.113), OSSO[1]), peca(cil(0.012, 0.03, 0.125), COBRE[1]), peca(cil(0.0052, 0.16, 0.21, 5, 0.0012), '#dfe6ea')]), embolo = junta([peca(cil(0.007, 0.2, -0.1), '#c9ccd2'), peca(cil(0.027, 0.014, -0.2), OSSO[1]), peca(cil(0.022, 0.016, 0), '#1b1a22')]), soro = junta([peca(cil(0.0215, 1, 0.5), A.e, { luz: 1, tinta: 0 })]), vidro = junta([peca(cil(0.0262, 0.18, 0, 8), VIDRO[1])]);
+      const u = estado(A.e, { topo: 9 }), uv = estado(A.e, { topo: 9 }), o = new T.Group(), { corpo, embolo, soro, vidro } = pecasDaSeringa(A);
       const M = cel(u, { dupla: false }), tr = new T.Mesh(corpo, contorno(u, 0.008)), v = new T.Mesh(vidro, new T.MeshBasicMaterial({ color: VIDRO[0], transparent: true, opacity: 0.26, depthWrite: false })), e = new T.Mesh(embolo, M), s = new T.Mesh(soro, cel(uv, { dupla: false })); uv.uBanho.value = 0.8; o.add(new T.Mesh(corpo, M), tr, s, e, v); o.scale.setScalar(1.45); const q = new T.Quaternion(), r = V();
       nasce(o, dur, () => { const m = osso(b, 'LeftHand'), c = osso(b, 'LeftForeArm'), a = rumo(); r.copy(a || m).sub(a ? m : c).normalize(); q.setFromUnitVectors(CIMA, r); o.quaternion.slerp(q, 0.55); o.position.copy(m).addScaledVector(r, 0.08); const k = cheia(); s.position.y = 0.088 - 0.176 * k; s.scale.y = Math.max(0.001, 0.176 * k); e.position.y = 0.088 - 0.176 * k - 0.004; });
     },

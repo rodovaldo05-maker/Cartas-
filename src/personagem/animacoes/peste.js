@@ -10,7 +10,7 @@ import { CHEGA } from './chegadas.js';
 
 const E = K.outro, TAU = Math.PI * 2, sen = (x) => Math.sin(x * TAU);
 /** A mão livre pousada nas costas, na altura do cinto; aberta para trás, no equilíbrio de quem estoca; e com um frasco entre os dedos. */
-const COSTAS = { R: [158, -56, 0.6, 74, 40], dR: 'frouxa' }, ABERTA = { R: [138, 6, 0.9, 50, 20], dR: 'aberta' }, FRASCO = { dR: 'coca' };
+const COSTAS = { R: [158, -56, 0.6, 74, 40], dR: 'frouxa' }, ABERTA = { R: [138, 6, 0.9, 50, 20], dR: 'aberta' }, FRASCO = { dR: 'coca' }, REGE = { pE: [0.05, 0.36, 2, 0, 8], pD: [0.08, -0.26, 54, 6, 10] };
 const PERFIL = { pE: [0.03, 0.36, 0, 0, 10], pD: [0.07, -0.27, 78, 0, 10] };
 const GUARDA = { q: [0, 0.86, -0.03], qr: [3, -54, 0], t: [5, 2, 0], c: [2, 0, 0], L: [2, -2, 0.76, 34, 58, 0, 12], dL: 'garra', ...COSTAS, sL: 4, sR: 0, ...PERFIL };
 /** A veste das técnicas: base estreita, tronco em pé, a mão de trás guardada. */
@@ -108,14 +108,18 @@ export default {
       // Queda do Corvo: abre o sobretudo como asas e desce com a garra cravada
       corvo: E(veste(MERGULHO, { chao: 1.5 }, { L: [70, 10, 0.86, 60, 20], R: [70, 10, 0.86, 60, 20], dL: 'aberta', dR: 'garra' }, { L: [100, 20, 0.96, 70, 10], R: [44, 70, 0.9, 60, 0], dL: 'aberta', dR: 'garra' }, { L: [104, 24, 0.96, 70, 10], R: [20, 56, 0.92, 50, 20], dL: 'aberta', dR: 'garra' }, { L: [120, 0, 0.92, 60, 20], dL: 'aberta', dR: 'garra' }, { L: [124, 4, 0.92, 60, 20], dL: 'aberta', dR: 'garra' }, { dL: 'aberta', dR: 'garra' })),
 
-      // Destilação Rubra: tira o frasco do cinto com a mão que estava nas costas, olha a cor contra a luz e o atira por baixo
-      habilidade: fases({ membro: 'Right', forte: true, mira: false },
+      // Destilação Rubra: tira o frasco do cinto, olha a cor contra a luz e o esmaga na garra; a garra manda o bando, e daí em diante ele rege a operação com as duas mãos, até fechar o punho
+      habilidade: fases({ membro: 'Left', forte: true, mira: false },
         [0, { q: [0, 0.88, -0.02], qr: [2, -30, 0], t: [4, 4, 0], c: [12, 10, 0], olho: 0.4, L: [6, 0, 0.7, 34, 58], dL: 'garra', R: [44, -66, 0.62, 60, 30], dR: 'frouxa' }],
-        [0.42, { q: [0, 0.94, -0.02], qr: [-2, -16, 0], t: [-2, -4, 2], c: [-8, -14, 10], olho: 0.2, L: [16, -20, 0.6, 34, 58], dL: 'garra', R: [4, 24, 0.56, 34, 10], ...FRASCO, sR: 8, pE: [0.04, 0.26, 4, 0, 6], pD: [0.08, -0.2, 50, 0, 8] }],
-        [0.72, { q: [-0.02, 0.84, -0.1], qr: [2, -56, 0], t: [2, -20, 4], c: [0, 14, 0], L: [2, 8, 0.8, 34, 60], dL: 'garra', R: [130, -50, 0.92, 50, 20], ...FRASCO, sR: 4, pE: [0.04, 0.3, 0, 6, 10], pD: [0.09, -0.3, 70, 4, 16] }],
-        [1, { q: [0.04, 0.74, 0.18], qr: [12, 0, 0], t: [18, 14, -2], c: [-6, -6, 0], L: [60, -30, 0.7, 40, 50], dL: 'garra', R: [4, -26, 0.98, 44, -40], dR: 'solta', sR: 8, pE: [0.05, 0.52, 0, 0, 18], pD: [0.07, -0.32, 40, 44, 6] }],
-        [2, { q: [0.04, 0.78, 0.18], qr: [8, 8, 0], t: [12, 20, -2], c: [-4, -8, 0], L: [70, -30, 0.7, 40, 50], dL: 'garra', R: [-6, 10, 0.96, 44, -50], dR: 'solta', sR: 12, pE: [0.05, 0.52, 0, 0, 14], pD: [0.07, -0.32, 36, 48, 4] }],
-        [2.5, { q: [0.01, 0.86, 0.04], qr: [3, -36, 0], t: [5, 4, 0], c: [0, 0, 6], L: [6, 0, 0.72, 34, 58], dL: 'garra', R: [120, -46, 0.68, 70, 40], pE: [0.03, 0.4, 0, 0, 10], pD: [0.07, -0.28, 70, 6, 8] }], [3, {}]),
+        [0.4, { q: [0, 0.94, -0.02], qr: [-2, -16, 0], t: [-2, -4, 2], c: [-10, -10, 10], olho: 0.2, L: [16, -20, 0.6, 34, 58], dL: 'garra', R: [-2, 26, 0.56, 34, 10], ...FRASCO, sR: 8, pE: [0.04, 0.26, 4, 0, 6], pD: [0.08, -0.2, 50, 0, 8] }],
+        [0.74, { q: [0, 0.96, -0.03], qr: [-3, -10, 0], t: [-6, -2, 0], c: [-12, 0, 4], olho: 0.8, L: [-10, 30, 0.62, 44, 40], dL: 'garra', sL: 10, R: [-20, 26, 0.54, 34, 10], ...FRASCO, sR: 8, pE: [0.04, 0.26, 4, 0, 6], pD: [0.08, -0.2, 50, 0, 8] }],
+        [0.92, { q: [0, 0.95, -0.05], qr: [-3, -20, 0], t: [-6, -10, 0], c: [-8, 8, 0], olho: 1, L: [-4, 40, 0.68, 50, 30], mL: 1, sL: 16, R: [40, 10, 0.8, 50, 20], dR: 'aberta', sR: 6, pE: [0.04, 0.3, 4, 0, 8], pD: [0.08, -0.26, 56, 0, 10] }, 1],
+        [1.04, { q: [0.01, 0.84, 0.18], qr: [8, -40, 0], t: [10, -12, 0], c: [-8, 8, 0], olho: 1, L: [0, 8, 0.99, 44, 60], dL: 'aberta', sL: 14, R: [140, -10, 0.88, 60, 20], dR: 'aberta', pE: [0.04, 0.5, 0, 0, 18], pD: [0.07, -0.32, 60, 20, 8] }, 1],
+        [1.2, { q: [0, 0.93, 0.04], qr: [-2, -22, 0], t: [-6, -6, 0], c: [-8, 4, 8], olho: 1, L: [14, 34, 0.84, 56, 20], dL: 'garra', sL: 12, R: [44, 30, 0.84, 60, 20], dR: 'aberta', sR: 10, ...REGE }],
+        ...[1.32, 1.4, 1.48, 1.56, 1.64, 1.72, 1.8, 1.88].map((t, i) => [t, i % 2 ? { q: [0.02, 0.93, 0.03], qr: [-2, -18, 0], t: [-7, 2, 3], c: [-8, 0, -8], olho: 1, L: [12, 50, 0.86, 56, 10], dL: 'garra', sL: 14, R: [34, 2, 0.72, 50, 30], dR: 'faca', sR: 4, ...REGE } : { q: [-0.02, 0.92, 0.04], qr: [0, -26, 0], t: [-4, -10, -3], c: [-6, 6, 10], olho: 1, L: [8, 6, 0.74, 50, 40], dL: 'garra', sL: 6, R: [44, 48, 0.86, 60, 10], dR: 'aberta', sR: 12, ...REGE }]),
+        [2, { q: [0.01, 0.86, 0.02], qr: [6, -36, 0], t: [12, -8, 0], c: [2, 10, 12], olho: 1, L: [-12, -6, 0.52, 50, 70], mL: 1, sL: 4, R: [120, -20, 0.8, 60, 30], dR: 'aberta', pE: [0.05, 0.42, 0, 0, 14], pD: [0.08, -0.3, 60, 10, 8] }, 1],
+        [2.3, { q: [0.01, 0.87, 0.02], qr: [5, -34, 0], t: [10, -6, 0], c: [4, 8, 16], olho: 0.7, L: [-10, -8, 0.52, 50, 70], mL: 1, sL: 4, R: [130, -36, 0.72, 60, 34], dR: 'frouxa', pE: [0.05, 0.42, 0, 0, 14], pD: [0.08, -0.3, 60, 10, 8] }],
+        [2.6, { q: [0, 0.9, 0], qr: [2, -30, 0], t: [2, 0, 0], c: [-4, 4, 12], olho: 0.7, L: [16, -30, 0.7, 40, 50], dL: 'aberta', ...COSTAS }], [3, {}]),
 
       // Mantra de Quarentena: fecha o sobretudo com as duas mãos e cruza os antebraços diante do bico
       defesa: cena(Infinity, { anda: true, rapido: 42 }, [0, { q: [0, 0.84, -0.06], qr: [4, -26, 0], t: [12, 4, 0], c: [12, 0, 0], L: [-36, 8, 0.5, 24, 50], R: [-40, 0, 0.44, 26, 60], dL: 'garra', dR: 'faca', sL: 16, sR: 14, pE: [0.06, 0.24, 6, 0, 12], pD: [0.09, -0.24, 50, 6, 12] }]),
