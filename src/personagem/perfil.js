@@ -1,4 +1,4 @@
-// Foto de perfil de cada lutador, na moldura dele. As fotos são tiradas por scripts/retratos.mjs; o fundo e a cor da moldura estão aqui, e o desenho dela, em `.perfil` no style.css.
+// Foto de perfil de cada lutador. Vem pronta, com fundo e moldura (scripts/botoes.py a recorta de folhas/perfis); `.perfil`, em menus.css, só acende um fio em volta de quem está escolhido.
 import original from '../../assets/personagem/retratos/original.webp';
 import bruto from '../../assets/personagem/retratos/bruto.webp';
 import septico from '../../assets/personagem/retratos/septico.webp';
@@ -22,7 +22,7 @@ import espantalho from '../../assets/personagem/retratos/espantalho.webp';
 import sombra from '../../assets/personagem/retratos/sombra.webp';
 
 const FOTO = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, arauto, sombra, almas, chamas, eclipse, vael };
-/** Fundo (claro no alto, escuro embaixo) e moldura. */
+/** As cores de cada um nos menus: fundo (claro e escuro) e detalhe. */
 export const CORES = {
   original: ['#58ab63', '#123a30', '#a6e08a'], espantalho: ['#d9762c', '#241a1c', '#ffb14a'], bruto: ['#e8843a', '#5a2212', '#ffb36b'], behemoth: ['#d99a3c', '#35201c', '#ffcf6b'], septico: ['#d3e04c', '#4d5c12', '#e9f27a'], peste: ['#c22a30', '#17141a', '#efe0c4'], vanguarda: ['#b8e0f7', '#3f74a8', '#c8e4f6'],
   imperial: ['#c9402f', '#4a1012', '#ffcf6b'], automato: ['#46b3a2', '#123c44', '#e0a95a'], cronos: ['#c9b9a0', '#3a3540', '#ffb44a'], laminar: ['#e2465e', '#4e0d22', '#ff8b9b'], lord: ['#f394b0', '#7a1f3e', '#ffd0dc'],
@@ -32,11 +32,9 @@ export const CORES = {
 export const PODER = {
   original: '#4fd873', almas: '#c06cff', vael: '#e6ecf6', eclipse: '#ff8f1f', espantalho: '#ff8a1c', bruto: '#ff6a1f', behemoth: '#ffb52a', septico: '#c4f21c', peste: '#ff2438', vanguarda: '#a6e6ff', imperial: '#ffe04a', automato: '#ffab33', cronos: '#ffc44d', laminar: '#ff3547', lord: '#ff74ad', lobisomem: '#2fe6cf', anubis: '#1fd6c4', trovao: '#3f97ff', arauto: '#7a6cff', sombra: '#a452ff', chamas: '#ff8c0a',
 }; // seiva, lava, ácido, aço, ouro, vapor quente, tempo (âmbar dourado), corte, pétalas, espírito, turquesa sagrado, raio, sombra e fogo
-/** A foto na moldura hexagonal. `sombra`: só o vulto (o último andar da torre). */
+/** A foto. `sombra`: só o vulto (o último andar da torre). */
 export function perfil(id, sombra) {
-  const i = document.createElement('i'), b = document.createElement('b'), f = new Image(), [a, e, m] = CORES[id]; i.className = 'perfil' + (sombra ? ' vulto' : ''); i.style = `--f1:${a};--f2:${e};--m:${m}`; f.src = FOTO[id]; f.alt = ''; f.draggable = false; i.append(b, f); return i;
+  const i = document.createElement('i'), f = new Image(); i.className = 'perfil' + (sombra ? ' vulto' : ''); f.src = FOTO[id]; f.alt = ''; f.draggable = false; i.append(f); return i;
 }
 /** A foto no hexágono do placar. `g`: o grupo `.cara` do SVG. */
-export function perfilNoPlacar(g, id) {
-  const [a, e, m] = CORES[id], h = 'M75 17 125.2 46V104L75 133 24.8 104V46Z'; g.style.setProperty('--m', m); g.innerHTML = `<path fill="${e}" d="${h}"/><path fill="${a}" d="M75 17 125.2 46V60L24.8 90V46Z"/><image href="${FOTO[id]}" x="24.8" y="17" width="100.4" height="116" clip-path="url(#cl)"/><path class="aro" d="${h}"/>`;
-}
+export function perfilNoPlacar(g, id) { g.innerHTML = `<image href="${FOTO[id]}" x="14.4" y="5" width="121.2" height="140" preserveAspectRatio="none"/>`; }

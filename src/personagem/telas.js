@@ -9,7 +9,7 @@ import { AURAS } from './auras.js';
 import { GESTOS } from './animacoes/comum.js';
 import { HORAS } from './arena.js';
 import { perfil, CORES, PODER } from './perfil.js';
-import { botaoDe, habilidadeDe, passivaDe } from './botoes.js';
+import { botaoDe, habilidadeDe, passivaDe, passivaDaAlma } from './botoes.js';
 
 const IDS = Object.keys(NATUREZAS);
 const $ = (s) => document.querySelector(s), copia = (o) => JSON.parse(JSON.stringify(o)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
@@ -75,8 +75,9 @@ export function criarTelas(J) {
     const f = $('#folha'); f.scrollTop = 0;
     if (guia === 'golpes') return f.replaceChildren(listaDeGolpes(id, (v, i) => J.ensaia(v, i)), el('p', { class: 'nota' }, 'Toque num golpe para ver.'));
     const dom = (t, d, i, arte) => d && el('div', { class: 'dom' + (arte ? ' ativa' : '') }, i ? icone(i) : desenho('', t === 'Passiva' ? 'solta' : '', t === 'Passiva' ? passivaDe(id) : botaoDe('habilidade')), arte && desenho('', 'arte', arte), el('em', {}, t), el('h3', {}, d[0]), el('p', {}, d[1][0].toUpperCase() + d[1].slice(1)));
+    const comAlmas = (e, n) => { if (n.posturas?.[0].propria) e.append(el('ul', { class: 'das-almas' }, n.posturas.map((p, i) => el('li', {}, desenho('', '', passivaDaAlma(i)), p.propria)))); return e; };
     f.replaceChildren(el('dl', { class: 'barras' }, ATRIBUTOS[id].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', { role: 'img', 'aria-label': v + ' de 10' }, Array.from({ length: 10 }, (_, i) => { const x = el('i', { class: i < v ? 'v' : '' }); x.style.setProperty('--v', i); return x; })), el('b', { 'aria-hidden': 'true' }, String(v)))),
-    ), ...[dom('Estilo de luta', [estiloDe(id).nome, estiloDe(id).texto], 'soco'), dom('Passiva', n.passiva, passivaDe(id) ? '' : 'aura'), dom('Habilidade', n.ativa, '', habilidadeDe(id))].filter(Boolean),
+    ), ...[dom('Estilo de luta', [estiloDe(id).nome, estiloDe(id).texto], 'soco'), comAlmas(dom('Passiva', n.passiva, ''), n), dom('Habilidade', n.ativa, '', habilidadeDe(id))].filter(Boolean),
       el('dl', { class: 'feitos' }, [['Torre', `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`], ['Combos', `${estrelas(id)}/${sequenciasDe(id).length}`], ['30 s', J.milhar(recordes.relogio[id] || 0)]].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', {}, String(v))))));
   }
   /** A lista de golpes com nome. Quem troca de arma tem uma lista por arma, atrás de três botões. */
@@ -247,7 +248,7 @@ export function criarTelas(J) {
   function acertou(via) {
     const { v, nome, kit, i } = atual(), limpo = v.replaceAll('T', ''); let n = 0; if (limpo.startsWith(via)) { let k = via.length; while (k > 0) if (v[n++] !== 'T') k--; const armaCerta = (i + (v.slice(0, n).match(/T/g) || []).length) % listasDe(eu()).length; if (kit !== eu() || nat().posturas) if (J.heroi.postura !== armaCerta) n = 0; }
     if (n === prova.feitos) return; prova.feitos = n; provas(); if (n < v.length || J.ensaiando()) return;
-    const l = recordes.provas[kit] ??= [], novo = !l.includes(v); if (novo) { l.push(v); J.salvaRecordes(); } som('estrela'); J.avisa(nome + '!', 1.1); prova.tempo = 1.2;
+    const l = recordes.provas[kit] ??= [], novo = !l.includes(v); if (novo) { l.push(v); J.salvaRecordes(); } som('estrela'); prova.tempo = 1.2;
   }
   /** O herói trocou de arma: marca a troca, se a prova pedia uma; se não, mostra a primeira sequência da arma nova. */
   function trocou(i) { if (!J.treino.on || J.estado !== 'luta' || J.ensaiando()) return; const { v } = atual(); if (v[prova.feitos] === 'T') prova.feitos++; else if (!prova.tempo) { prova.n = sequenciasDe(eu()).findIndex((x) => x.i === i); prova.feitos = 0; } provas(); }

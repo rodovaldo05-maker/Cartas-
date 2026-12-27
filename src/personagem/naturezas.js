@@ -619,9 +619,9 @@ export const NATUREZAS = {
     ativa: ['Convocação de Almas', 'duas almas saem do corpo e lutam como quem está no controle. As do Fluxo rodeiam o rival e repetem o terceiro golpe da sequência; as do Impacto avançam com joelhada e cruzado; as da Sombra vão para as costas dele, e apertar de novo troca de lugar com a mais próxima, de graça. Golpes do rival as desfazem, e elas só obedecem à alma que as chamou.'],
     efeitos: ['convoca'], convoca: { fluxo: { dura: 6, vidas: 2, espera: 99, eco: 0.3 }, impacto: { dura: 5.5, vidas: 3, espera: 1.7, dano: 185, resiste: 0.2 }, sombra: { dura: 6.5, vidas: 1, espera: 1.9, dano: 125, troca: 2 } }, carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10250, mitiga: 0.13, custoH: 33, esperaH: 12, escala: [1, 0.86, 0.73, 0.61, 0.49, 0.33], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
     posturas: [
-      { postura: 'Fluxo', kit: 'almas', velocidade: 1.04, alcance: 0, mitiga: 0.13, agarra: 'seda', harmonia: { max: 3, dura: 6 } }, // DEF 78
-      { postura: 'Impacto', kit: 'almas_impacto', velocidade: 0.98, alcance: 0, mitiga: 0.16, agarra: 'demolicao', esmaga: { chip: 1.25, contra: 1.12, empurra: 0.7 } }, // DEF 84
-      { postura: 'Sombra', kit: 'almas_umbra', velocidade: 1.16, alcance: 0, mitiga: 0.08, agarra: 'abraco', rastro: { corta: 0.8 } }, // DEF 68
+      { postura: 'Fluxo', kit: 'almas', velocidade: 1.04, alcance: 0, mitiga: 0.13, agarra: 'seda', propria: 'Cadência Lunar', harmonia: { max: 3, dura: 6 } }, // DEF 78
+      { postura: 'Impacto', kit: 'almas_impacto', velocidade: 0.98, alcance: 0, mitiga: 0.16, agarra: 'demolicao', propria: 'Peso da Sombra', esmaga: { chip: 1.25, contra: 1.12, empurra: 0.7 } }, // DEF 84
+      { postura: 'Sombra', kit: 'almas_umbra', velocidade: 1.16, alcance: 0, mitiga: 0.08, agarra: 'abraco', propria: 'Rastro Espectral', rastro: { corta: 0.8 } }, // DEF 68
     ],
     troca: { espera: 84, embalo: 0.1, janela: 0.5, brinde: 10 },
     terror: { nome: 'As Três Vozes', cena: 'vozes', cam: { r: 10.8, y: 0.6, mira: 3.1 }, crava: 0.42, cresce: 0.3, abre: 1.5, solta: 3.85, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },

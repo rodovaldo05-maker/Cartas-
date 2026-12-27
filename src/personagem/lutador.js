@@ -65,7 +65,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos, gato }) {
         vitima: null, pego: false, voa: false, malabares: 0, investe: null, jato: null, vulto: null, salto: null, bote: null,
         marcas: 0, tMarca: 0, tCorroi: 0, tPoca: 0, poca: null, sangra: 0, tSangra: 0, // feridas
         pressao: 0, tPressao: 0, tEscape: 0, blocos: 0, carregado: false, fendas: 0, tFenda: 0, petalas: 0, tPetala: 0, tSolta: 0, caca: null, jardim: null, sumiu: 0, fios: 0, navalha: 0, tFio: 0, frenesi: 0, saciou: false, raios: 0, tRaio: 0, descarregou: false, eletrizou: false, trovoada: null, pisou: 0, medo: 0, florada: null, tTroca: 0, embalo: 0, tAparo: 0, arsenal: null, calor: 0, tNova: 0, queima: 0, tQueima: 0, canhao: null, intimidado: 0, tEsperaH: 0, levou: [], relogio: 0, volta: null, peso: 0, preso: 0, areiaPes: 0, julgou: false, pavor: 0, tPavor: 0, tGato: 0, nTiro: 0, tirou: false, // passivas
-        impeto: 0, tImpeto: 0, metros: 0, tReta: 0, galopa: false, infeccao: 0, tInfeccao: 0, tFebre: 0, reserva: 0, curto: null, renderam: null, zonas: [], colapso: null, consulta: null, tZona: 0, zonou: false, lerdo: 0, congelado: 0, aneis: 0, tAnel: 0, harmonia: 0, tHarmonia: 0, selado: 0, tNega: 0, tNegaMax: 1, tJanela: 0, tAcaso: 1, tInterna: 0, tNegado: 0, tProc: 0, semDash: 0, guardou: false, // as três variantes: Ímpeto e galope, Infecção, Capacitor
+        impeto: 0, tImpeto: 0, metros: 0, tReta: 0, galopa: false, infeccao: 0, tInfeccao: 0, tFebre: 0, reserva: 0, curto: null, renderam: null, zonas: [], colapso: null, consulta: null, tZona: 0, zonou: false, lerdo: 0, congelado: 0, aneis: 0, tAnel: 0, harmonia: 0, tHarmonia: 0, selado: 0, tNega: 0, tNegaMax: 1, tJanela: 0, tAcaso: 1, tInterna: 0, tNegado: 0, semDash: 0, guardou: false, // as três variantes: Ímpeto e galope, Infecção, Capacitor
       });
       this.b.raiz.visible = true; this.b.cor.breu.value = 0; this.p.set(x, 0, z); this.b.zera(); this.b.raio = this.nat.raio; this.b.raiz.rotation.y = dir; this.gato?.junto(this); if (this.gato) this.gato.cor.breu.value = 0;
     }
@@ -254,7 +254,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos, gato }) {
       return null;
     }
     negaJa(acaso = false) {
-      const A = this.alvoDaNega(); if (!A) return false; const N = this.nat.nega, r = this.rival, [que, k] = A; this.tJanela = 0; if (acaso) { this.tInterna = N.interna; this.tProc = 1.1; } else this.tNega = this.tNegaMax = N.espera;
+      const A = this.alvoDaNega(); if (!A) return false; const N = this.nat.nega, r = this.rival, [que, k] = A; this.tJanela = 0; if (acaso) this.tInterna = N.interna; else this.tNega = this.tNegaMax = N.espera;
       som('olho', this); som('negacao', this); fx.olhoDoVazio(this.b, 1.25); this.b.acender(this.b.visual.energia, 0.8); jogo.avisaNega?.(this, que, acaso);
       if (que === 'limpa') { this[k] = 0; if (k === 'fendas') this.tFenda = 0; if (k === 'petalas') this.tPetala = 0; fx.nega(this.b); }
       else if (que === 'tira') { if (k === 'carregado') r.descarrega(); else r[k] = 0; if (k === 'fios') r.navalha = 0; if (k === 'tNova') r.calor = 0; fx.nega(r.b); r.b.brilho = 0; }
@@ -861,7 +861,7 @@ export function criarLutador({ cena, fx, som, jogo, modelos, gato }) {
       if (!/^habilidade/.test(this.acao || '') && !this.volta) { if (this.caca) { this.caca = null; if (this.p.y > 0) this.noChao = false; } this.jardim = this.trovoada = this.arsenal = this.canhao = this.curto = this.colapso = this.consulta = null; this.investe = this.jato = this.vulto = this.salto = this.bote = null; }
       for (const x of this.agenda.splice(0)) { x.t -= dt; if (x.t <= 0) x.f(); else this.agenda.push(x); }
       const n = this.nat, b = this.b, r = this.rival;
-      for (const k of ['tDano', 'invuln', 'tBloq', 'tCadeia', 'tParede', 'medo', 'tTroca', 'embalo', 'tAparo', 'intimidado', 'tEsperaH', 'preso', 'areiaPes', 'tGato', 'lerdo', 'tZona', 'tNega', 'tInterna', 'tNegado', 'tProc', 'semDash']) this[k] = Math.max(0, this[k] - dt); this.eras -= dt;
+      for (const k of ['tDano', 'invuln', 'tBloq', 'tCadeia', 'tParede', 'medo', 'tTroca', 'embalo', 'tAparo', 'intimidado', 'tEsperaH', 'preso', 'areiaPes', 'tGato', 'lerdo', 'tZona', 'tNega', 'tInterna', 'tNegado', 'semDash']) this[k] = Math.max(0, this[k] - dt); this.eras -= dt;
       this.tVia = GOLPE.test(this.acao || '') ? FOLEGO : this.acao || this.defende || this.tDano > 0 ? 0 : (this.tVia || 0) - dt;
       if (this.pedido) { const w = this.pedido, g = this.golpe; if (!(g?.cronometrado && b.tAcao >= g.acerto[0] && !this.brecha)) w.t -= dt; if (this.tenta(w.q, w.d) !== false) { if (this.pedido === w) this.pedido = null; } else if (w.t <= 0) this.pedido = null; } // enquanto o golpe não abre a brecha, o comando guardado não vence
       if (!this.travado) { this.tSurra -= dt; if (this.tSurra <= 0) { this.surra = 0; this.tonteou = false; } }
