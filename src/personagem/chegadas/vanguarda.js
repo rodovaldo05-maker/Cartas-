@@ -4,8 +4,8 @@ import { plano } from './base.js';
 
 const ACO = (m, n) => (n.y > 0.4 ? '#d5e4f4' : n.z > 0.35 ? '#9fb4cf' : '#6b80a2'), FUNDO = (m, n) => (n.y > 0.3 ? '#5a6f96' : '#38496b');
 export const vanguarda = {
-  dur: 14.4, anda: [2.7, 8.9, 8.4], nome: 11.2,
-  planos: [plano(0, 'portao', { ate: [0.8, 0.7, 1.4], de: [2, 1.4, 4.4] }), plano(2.8, 'vulto', { de: [0.4, 0.5, -0.6], ate: [0.25, 0.42, -1.8], olha: [0, 1.7, -9], para: [0, 1.8, -6.4], dura: 2 }), plano(4.8, 'frente', { de: [0.9, 0.4, 4.4], ate: [0.7, 0.35, 3.5], dura: 2.4 }), plano(7.2, 'costas', { de: [0.75, 0.9, -2.6], ate: [0.85, 0.8, -2.3], dura: 1.6 }), plano(8.8, 'rosto', { dura: 1.1 }), plano(9.9, 'heroi', { dura: 1 }), plano(10.75, 'gigante')],
+  dur: 14.4, anda: [2.7, 8.9, 8.4], auge: 11.2,
+  planos: [plano(0, 'portao', { ate: [0.8, 0.7, 1.4], de: [2, 1.4, 4.4] }), plano(2.8, 'vulto', { de: [0.4, 0.5, -0.6], ate: [0.25, 0.42, -1.8], olha: [0, 1.7, -9], para: [0, 1.8, -6.4], dura: 2 }), plano(4.8, 'frente', { de: [0.9, 0.4, 4.4], ate: [0.7, 0.35, 3.5], dura: 2.4 }), plano(7.3, 'grua', { dura: 2.6 }), plano(10.2, 'gigante')],
   cena(P, c) {
     const { T, fx, lut, p0 } = P, cor = P.lume, u = P.estado(cor, { topo: 3 }), um = P.estado(cor, { topo: 6 }), Z = new T.Vector3(0, 0, 1), q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), g = new T.Quaternion(); u.uBanho.value = 0.42; um.uBanho.value = 0.4; u.uSome.value = 0;
     // cada guarda: manto, couraça, elmo fechado com crista e o escudo no braço

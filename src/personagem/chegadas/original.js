@@ -10,8 +10,8 @@ const arvore = (x, z, h, r, curva, s, de, ate, copa) => {
 };
 
 export const original = {
-  dur: 14.4, anda: [2.5, 8.7, 8.4], nome: 11,
-  planos: [plano(0, 'portao'), plano(2.7, 'vulto', { dura: 1.8 }), plano(4.4, 'pes', { dura: 1.7 }), plano(6, 'costas', { dura: 1.6, de: [0.85, 0.95, -3.2], ate: [1, 0.8, -2.8] }), plano(7.5, 'frente', { dura: 1.9 }), plano(9.4, 'rosto', { dura: 1.2 }), plano(10.6, 'gigante', { ate: [0.6, 0.27, 3.9], para: [0, 2.3, -1] })],
+  dur: 14.4, anda: [2.5, 8.7, 8.4], auge: 11,
+  planos: [plano(0, 'portao'), plano(2.7, 'vulto', { dura: 1.8 }), plano(4.4, 'pes', { dura: 1.7 }), plano(6.3, 'flanco', { dura: 2.6 }), plano(9, 'rosto', { dura: 1.2 }), plano(10.9, 'gigante', { ate: [0.6, 0.27, 3.9], para: [0, 2.3, -1] })],
   cena(P) {
     const { fx, lut, p0 } = P, cor = '#a6e04a', u = P.estado(cor, { topo: 8 }), ug = P.estado(cor, { topo: 10 }), r = Math.random; u.uBanho.value = 0.12; ug.uBanho.value = 0.16; u.uCresce.value = ug.uCresce.value = 0;
     // a alameda: raízes rente ao chão dos dois lados e um par de árvores a cada metro e meio, que se inclinam por cima do caminho

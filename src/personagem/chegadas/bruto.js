@@ -4,7 +4,7 @@ import { plano, esfarela } from './base.js';
 
 const PEDRA = ['#6f6e77', '#5c5b65', '#7f7e88', '#4e4d57'], tom = (m, n) => (n.y > 0.55 ? '#9b99a2' : PEDRA[Math.floor(sorte(m.x * 7 + m.z * 3) * 4)]), CACO = ['#7d7c84', '#5d5c66', '#94929a'];
 export const bruto = {
-  dur: 14.6, anda: [2.6, 9, 8.6], nome: 11.6,
+  dur: 14.6, anda: [2.6, 9, 8.6], auge: 11.6,
   planos: [plano(0, 'portao', { dura: 2.6 }), plano(2.6, 'vulto', { dura: 2 }), plano(4.5, 'pes', { dura: 1.8 }), plano(6.2, 'frente', { dura: 2.4, de: [1.9, 0.4, 5], ate: [1.3, 0.32, 4] }), plano(8.8, 'lado', { de: [4.4, 0.6, 1.8], ate: [4, 0.5, 2.2], olha: [0, 1.15, 0.4], dura: 2 }), plano(11, 'gigante', { de: [1.9, 0.3, 3.2], ate: [1.1, 0.3, 4], para: [0, 2, -0.8] })],
   cena(P, c) {
     const { fx, lut, p0 } = P, cor = '#ff8a35', u = P.estado(cor, { topo: 7 }), r = Math.random, R = 0.72, o = V(), solo = V(), eixo = V(0.8, 0.2, 0.5).normalize(); u.uBanho.value = 0.14; u.uGrao.value = 5; let tq = 0, bateu = 0, gira = 0, po = 0;

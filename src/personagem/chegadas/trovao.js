@@ -3,8 +3,8 @@ import { V, TAU, vai, mola, sorte, limita, passa, peca, junta, rocha, poe } from
 import { plano, esfarela } from './base.js';
 
 export const trovao = {
-  dur: 14.6, anda: [2.8, 9, 8.4], nome: 11.7,
-  planos: [plano(0, 'portao', { ate: [1.9, 0.5, 0.6], para: [0, 2.2, -7], dura: 2.8 }), plano(2.8, 'vulto', { dura: 1.9 }), plano(4.6, 'pes', { dura: 1.6 }), plano(6.2, 'frente', { dura: 2.6 }), plano(8.9, 'costas', { dura: 1.5, de: [1.5, 0.7, -3], ate: [1.7, 0.5, -2.7], olha: [0, 1.8, 2.4] }), plano(10.4, 'heroi', { dura: 1.2, ate: [1.4, 0.28, 3.8] }), plano(11.6, 'gigante')],
+  dur: 14.6, anda: [2.8, 9, 8.4], auge: 11.7,
+  planos: [plano(0, 'portao', { ate: [1.9, 0.5, 0.6], para: [0, 2.2, -7], dura: 2.8 }), plano(2.8, 'vulto', { dura: 1.9 }), plano(4.6, 'pes', { dura: 1.6 }), plano(6.2, 'frente', { dura: 2.6 }), plano(8.4, 'flanco', { dura: 2.3, olha: [0, 1.6, 0.7] }), plano(10.8, 'gigante')],
   cena(P, c) {
     const { fx, lut, b, p0 } = P, cor = P.lume, CORES = [cor, '#d9ecff'], u = P.estado(cor, { topo: 10 }), up = P.estado(cor, { topo: 4 }), r = Math.random; u.uGrao.value = 10; up.uBanho.value = 0.5; let clar = 0, vibra = 0, arco = 0;
     const gomo = junta(peca(rocha(1, 3, [1.3, 0.62, 1], 26), (m, n) => (n.y > 0.35 ? '#5d667c' : n.y > -0.3 ? '#454d66' : '#39405a'))), N = 66, nuvem = P.malha(gomo, { n: N, u, larg: 0.035, sombra: false }), G = Array.from({ length: N }, (_, i) => { const k = Math.sqrt((i + 0.5) / N); return { a: i * 2.39996, r: 1.6 + 7.6 * k, y: 8.6 + 1.4 * sorte(i) - 0.6 * k, s: 0.8 + 0.8 * sorte(i + 9) + 0.5 * k, w: 0.8 - 0.5 * k }; });

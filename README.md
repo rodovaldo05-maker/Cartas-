@@ -280,7 +280,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Vael | Teto Baixo | ergue um dedo e um teto de salão aparece no céu, preso ao chão por correntes; a palma manda descer e ele para de estalo pouco acima da cabeça de todos |
 | Sombra | A Outra Metade | puxa a própria sombra do chão; ela se levanta gigante, imita cada gesto e crava espinhos em volta do rival |
 
-**Finalizações.** Quem vence a partida provoca, e a provocação destrói quem perdeu. Dura uns 6 segundos, com o nome na tela e planos de câmera próprios; um toque pula, e em Opções dá para desligar. As peças que voam são réplicas do corpo e da roupa de quem perdeu.
+**Finalizações.** Quem vence a partida provoca, e a provocação destrói quem perdeu. Dura uns 6 segundos, sem nada escrito na tela, numa tomada só: a câmera desliza de um momento ao outro e termina na pose de vitória; um toque pula, e em Opções dá para desligar. As peças que voam são réplicas do corpo e da roupa de quem perdeu.
 
 | Lutador | Finalização | O que acontece |
 |---|---|---|
@@ -318,7 +318,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **Treino:** sequências para cumprir, botão **Ver**, rival parado, na defensiva ou lutando, e desafio de dano em 30 segundos.
 - **Dois jogadores:** cada um com um controle, ou um no toque ou teclado e outro no controle. Cada lado escolhe lutador e traje; vidas, combos e passivas aparecem dos dois lados.
 - **Visões da luta** (em Opções, uma para a luta normal e outra para dois jogadores): **Padrão**, das costas, que com dois jogadores divide a tela; **Panorâmica**, de lado e um pouco do alto, que gira com os dois; e **Lateral**, fixa como num jogo de luta, em que para cima pula e para baixo defende.
-- **Abertura:** antes de cada luta e de cada andar da torre, as duas portas se abrem e cada lutador faz a entrada dele, de uns 14 segundos: aparece como silhueta no fundo do túnel, anda devagar até o lugar e fica em presença enquanto a arena responde (tabela abaixo). Ninguém dá golpe. A câmera troca de plano em cortes secos, quase sempre de baixo para cima. Depois os dois se encontram no meio e, na contagem de três segundos, a câmera vai para o lugar da visão escolhida, as portas se fecham e as barras, o analógico e os botões aparecem um a um. Um toque ou qualquer tecla pula para a contagem; em Opções, **Entrada dos lutadores** desliga a cena.
+- **Abertura:** antes de cada luta e de cada andar da torre, as duas portas se abrem e cada lutador faz a entrada dele, de uns 14 segundos: aparece como silhueta no fundo do túnel, anda devagar até o lugar e fica em presença enquanto a arena responde (tabela abaixo). Ninguém dá golpe. Não há textos nem cortes: a câmera é uma tomada só, da primeira porta até a luta, quase sempre de baixo para cima, e atravessa a arena para ir de um lutador ao outro. Depois os dois se encontram no meio e, na contagem de três segundos, a câmera vai para o lugar da visão escolhida, as portas se fecham e as barras, o analógico e os botões aparecem um a um. Um toque ou qualquer tecla pula para a contagem; em Opções, **Entrada dos lutadores** desliga a cena.
 - **Música:** um tema para as telas e um para cada lutador; na luta toca o de quem está do outro lado e, no treino, o seu. Entra mais percussão quando alguém fica com menos de 35% da vida e no round que decide; abafa na pausa, no golpe final e durante uma provocação. Em Opções, **Música** e **Efeitos** têm volumes separados.
 - **Sons:** golpes, defesas, passos, pousos, quedas e voz são gravações: uma pancada limpa por golpe e, no máximo, mais uma camada (o ar do golpe ou a matéria de quem apanha: madeira, pedra, carne, metal, vapor…), sem mudar muito o tom. Golpe leve não tem voz. Cada lutador tem voz e passo próprios, e o som vem do lado em que ele está. A arquibancada só se mexe: não faz barulho.
 - **Visual:** sete a quatorze conjuntos prontos por corpo e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
@@ -428,6 +428,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/auras.js` | auras |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia; mistura os climas quando dois provocam juntos |
 | `src/personagem/coliseu.js` | a arquibancada, a torcida, os dois portões e a luz que sai deles |
+| `src/personagem/trilho.js` | o trilho da câmera das cinemáticas: mistura um plano no outro sem corte nem tranco, em volta do lutador |
 | `src/personagem/abertura.js` | a cinemática de antes da luta: roteiro, planos de câmera e contagem |
 | `src/personagem/chegadas/` | a entrada de cada lutador: tempos, planos de câmera e o que a arena faz em volta dele (`base.js` tem os enquadramentos) |
 | `src/personagem/animacoes/chegadas.js` | as poses das entradas: como ele carrega o corpo enquanto anda e a presença depois que para |

@@ -6,8 +6,8 @@ import { cruz, lavoura, prepara } from '../provocacoes/milharal.js';
 import { plano } from './base.js';
 
 export const espantalho = {
-  dur: 14.62, anda: [3, 9, 8.4], nome: 11.9,
-  planos: [plano(0, 'vulto', { de: [1.4, 0.5, 0.1], ate: [0.65, 0.4, -2.7], olha: [0, 1.45, -8.6], para: [0, 1.55, -6.4], dura: 4.2, f: [38, 36] }), plano(4.2, 'pes', { de: [1.35, 0.32, 2], ate: [1.25, 0.28, 1.6], olha: [0.1, 0.42, -0.1], dura: 1.7 }), plano(5.9, 'costas', { dura: 1.8, de: [1.05, 0.7, -3.2], ate: [1.0, 0.6, -2.7] }), plano(7.7, 'frente', { dura: 1.7, de: [1.2, 0.4, 4.4] }), plano(9.4, 'gigante', { dura: 1.9, para: [0, 2.1, -1], f: [54, 58] }), plano(11.3, 'rosto', { dura: 1.5 }), plano(12.8, 'heroi', { de: [1.5, 0.5, 3.3], ate: [1.15, 0.42, 2.75], olha: [0.1, 0.9, 0], para: [0.12, 0.82, 0.1], dura: 2, f: 42 })],
+  dur: 14.62, anda: [3, 9, 8.4], auge: 11.9,
+  planos: [plano(0, 'vulto', { de: [1.4, 0.5, 0.1], ate: [0.65, 0.4, -2.7], olha: [0, 1.45, -8.6], para: [0, 1.55, -6.4], dura: 4.2, f: [38, 36] }), plano(4.2, 'pes', { de: [1.35, 0.32, 2], ate: [1.25, 0.28, 1.6], olha: [0.1, 0.42, -0.1], dura: 1.7 }), plano(6.1, 'grua', { dura: 2.6 }), plano(9.2, 'gigante', { dura: 1.9, para: [0, 2.1, -1], f: [54, 58] }), plano(12.4, 'heroi', { de: [1.5, 0.5, 3.3], ate: [1.15, 0.42, 2.75], olha: [0.1, 0.9, 0], para: [0.12, 0.82, 0.1], dura: 2, f: 42 })],
   cena(P, c) {
     const { T, fx, p0, b } = P, cor = P.lume, u = P.estado(cor, { topo: 4 }), uc = P.estado(cor, { topo: 7 }), m1 = V(), m2 = V(); prepara(T); u.uBanho.value = 0.06; uc.uBanho.value = 0.12; c.porta?.luz(0.08);
     const L = []; for (const s of [1, -1]) for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) L.push({ s, x: s * (2 + j * 0.78 + 0.3 * (sorte(i * 7 + j + s) - 0.5)), z: -5.9 + i * 0.7 + 0.35 * (sorte(i + j * 9 + s * 3) - 0.5) }); const M = lavoura(P, L, u); for (const q of L) q.foi = 0;

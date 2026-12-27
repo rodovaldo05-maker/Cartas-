@@ -3,8 +3,8 @@ import { V, TAU, vai, mola, sorte, limita, passa, peca, junta, ramo, casco, poe 
 import { plano, perto } from './base.js';
 
 export const lord = {
-  dur: 14.8, anda: [2.7, 9.1, 8.4], nome: 11.9,
-  planos: [plano(0, 'portao', { ate: [0.5, 0.7, 0.6], de: [1.6, 1.5, 3.4], dura: 3 }), plano(2.9, 'vulto', { dura: 1.9 }), plano(4.8, 'frente', { dura: 2 }), plano(6.8, 'lado', { de: [4.2, 1.75, 1.2], ate: [3.7, 1.6, 1.7], olha: [0, 1.2, 0.2], dura: 2.4 }), plano(9.2, 'rosto', { dura: 1 }), plano(10.2, 'pes', { com: 1, de: [1.3, 1.25, 1.5], olha: [0.12, 1.05, 0.12], ate: [1.15, 1.2, 1.35], dura: 1.3, f: 30 }), plano(11.5, 'gigante', { para: [0, 2.2, -0.9], f: [54, 62] })],
+  dur: 14.8, anda: [2.7, 9.1, 8.4], auge: 11.9,
+  planos: [plano(0, 'portao', { ate: [0.5, 0.7, 0.6], de: [1.6, 1.5, 3.4], dura: 3 }), plano(2.9, 'vulto', { dura: 1.9 }), plano(4.8, 'frente', { dura: 2 }), plano(7, 'lado', { de: [4.2, 1.75, 1.2], ate: [3.7, 1.6, 1.7], olha: [0, 1.2, 0.2], dura: 2.4 }), plano(9.8, 'pes', { com: 1, de: [1.3, 1.25, 1.5], olha: [0.12, 1.05, 0.12], ate: [1.15, 1.2, 1.35], dura: 1.3, f: 30 }), plano(11.7, 'gigante', { para: [0, 2.2, -0.9], f: [54, 62] })],
   cena(P, c) {
     const { T, fx, lut, dir, p0 } = P, cor = '#ff4438', u = P.estado(cor, { topo: 2 }), r = Math.random; u.uBanho.value = 0.2; let voa = 0;
     // o lírio-aranha: haste nua, seis pétalas viradas para trás e estames compridos

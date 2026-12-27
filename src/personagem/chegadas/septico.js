@@ -4,7 +4,7 @@ import { plano, canteiro, local, esfarela } from './base.js';
 
 const OSSO = (m, n) => (n.y > 0.4 ? '#b9c866' : n.y > -0.2 ? '#8a9f45' : '#4d6128');
 export const septico = {
-  dur: 14.4, anda: [2.8, 9, 8.2], nome: 11.3,
+  dur: 14.4, anda: [2.8, 9, 8.2], auge: 11.3,
   planos: [plano(0, 'portao', { ate: [1.2, 0.4, -0.6] }), plano(3, 'vulto', { dura: 1.8 }), plano(4.7, 'pes', { com: 1, de: [-1.9, 0.4, 1.5], olha: [-0.4, 0.25, -0.2], ate: [-2, 0.36, 1.1], dura: 1.8 }), plano(6.4, 'frente'), plano(9.2, 'lado', { dura: 1.8, de: [3.4, 0.5, 1.8], ate: [3, 0.45, 2.2] }), plano(10.9, 'gigante', { ate: [0.4, 0.27, 3.9], para: [0, 2.3, -1] })],
   cena(P, c) {
     const { T, fx, lut, p0 } = P, cor = '#c4d650', u = P.estado(cor, { topo: 2 }), uc = P.estado(cor, { topo: 7 }), r = Math.random; u.uBanho.value = 0.2; uc.uBanho.value = 0.3; uc.uGrao.value = 4; uc.uSome.value = 1; let pinga = 0;

@@ -4,8 +4,8 @@ import { plano } from './base.js';
 
 const BREU = (m, n) => (n.y > 0.3 || n.x > 0.6 ? '#5a4a86' : n.y > -0.4 ? '#372c5a' : '#221a3c'), FIO = '#b58cff';
 export const sombra = {
-  dur: 14.6, anda: [3.1, 9, 8.4], nome: 11.4, flutua: true,
-  planos: [plano(0, 'vulto', { de: [1.6, 0.7, 0.4], ate: [0.7, 0.5, -2.4], olha: [0, 1.7, -8.6], para: [0, 1.8, -6.2], dura: 4.5, f: [42, 38] }), plano(4.6, 'pes', { dura: 1.5, olha: [0, 0.55, 0.1] }), plano(6.1, 'lado', { de: [4.5, 0.5, 1], ate: [4, 0.45, 1.5], dura: 1.8 }), plano(7.9, 'frente', { dura: 1.4, de: [1.3, 0.4, 4.2] }), plano(9.3, 'heroi', { dura: 1.5, de: [2.2, 0.35, 4.4], ate: [1.9, 0.3, 4] }), plano(10.9, 'gigante')],
+  dur: 14.6, anda: [3.1, 9, 8.4], auge: 11.4, flutua: true,
+  planos: [plano(0, 'vulto', { de: [1.6, 0.7, 0.4], ate: [0.7, 0.5, -2.4], olha: [0, 1.7, -8.6], para: [0, 1.8, -6.2], dura: 4.5, f: [42, 38] }), plano(4.6, 'pes', { dura: 1.5, olha: [0, 0.55, 0.1] }), plano(6.3, 'lado', { de: [4.5, 0.5, 1], ate: [4, 0.45, 1.5], dura: 1.8 }), plano(8.7, 'heroi', { dura: 1.5, de: [2.2, 0.35, 4.4], ate: [1.9, 0.3, 4] }), plano(10.9, 'gigante')],
   cena(P, c) {
     const { T, fx, lut, b, p0 } = P, cor = '#a56bff', u = P.estado(cor, { topo: 6 }), r = Math.random, h = V(), Y = new T.Vector3(0, 1, 0), q = new T.Quaternion(), g = new T.Quaternion(), d = V(); u.uBanho.value = 0.75; c.porta?.luz(0.12); let po = 0; b.guardaArmas?.();
     // o escuro que escorre do portão até o lugar dele

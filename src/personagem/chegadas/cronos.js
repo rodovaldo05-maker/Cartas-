@@ -7,8 +7,8 @@ import { plano } from './base.js';
 
 const COBRE = (m, n) => (n.y > 0.35 || n.z > 0.85 ? '#c9833f' : n.y > -0.3 ? '#8f522a' : '#54301a'), FERRO = (m, n) => (n.y > 0.4 || n.z > 0.8 ? '#4a4850' : '#2c2b33'), disco = (r, h, n = 20) => new T.CylinderGeometry(r, r, h, n).rotateX(Math.PI / 2);
 export const cronos = {
-  dur: 14.6, anda: [3, 9, 8.4], nome: 11.9,
-  planos: [plano(0, 'vulto', { de: [1.5, 0.6, 0.2], ate: [0.7, 0.5, -2.6], olha: [0, 1.6, -8.6], para: [0, 1.7, -6.4], dura: 4.4, f: [38, 36] }), plano(4.4, 'pes', { de: [1.3, 0.34, 2.1], ate: [1.15, 0.3, 1.7], dura: 1.7 }), plano(6.1, 'costas', { dura: 1.8, ate: [1.1, 0.7, -2.8] }), plano(7.9, 'frente', { dura: 1.5, de: [1.3, 0.4, 4.3] }), plano(9.4, 'rosto', { dura: 2.3 }), plano(11.7, 'gigante', { dura: 2.9 })],
+  dur: 14.6, anda: [3, 9, 8.4], auge: 11.9,
+  planos: [plano(0, 'vulto', { de: [1.5, 0.6, 0.2], ate: [0.7, 0.5, -2.6], olha: [0, 1.6, -8.6], para: [0, 1.7, -6.4], dura: 4.4, f: [38, 36] }), plano(4.4, 'pes', { de: [1.3, 0.34, 2.1], ate: [1.15, 0.3, 1.7], dura: 1.7 }), plano(6.2, 'flanco', { dura: 2.8 }), plano(9.2, 'rosto', { dura: 2.3 }), plano(11.7, 'gigante', { dura: 2.9 })],
   cena(P, c) {
     const { fx, p0, b } = P, u = P.estado('#ffc44d', { topo: 3 }), up = P.estado('#ffb23a', { topo: 8 }), m1 = V(), m2 = V(); u.uBanho.value = 0.1; up.uBanho.value = 0.12; c.porta?.luz(0.1);
     // postes art déco: base em degraus, haste canelada e a lanterna de quatro folhas

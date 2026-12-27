@@ -10,8 +10,8 @@ const roda = (r, n) => {
   return junta(peca(chapa(pts, 0.34, 0.04), LATAO), peca(disco(r * 0.74, 0.1), FERRO, { em: [0, 0, 0.15] }), Array.from({ length: 5 }, (_, i) => peca(bloco(r * 0.17, r * 0.74, 0.14, 0.03, i + 2), LATAO, { matriz: new T.Matrix4().makeRotationZ(-i / 5 * TAU).multiply(new T.Matrix4().makeTranslation(0, r * 0.37, 0.24)) })), Array.from({ length: 10 }, (_, i) => peca(disco(0.06, 0.08, 6), '#ffd79a', { em: [Math.sin(i / 10 * TAU) * r * 0.82, Math.cos(i / 10 * TAU) * r * 0.82, 0.2] })), peca(disco(r * 0.24, 0.3), LATAO, { em: [0, 0, 0.22] }), peca(disco(r * 0.11, 0.1), '#ffcf7a', { em: [0, 0, 0.38], aceso: 0.9 }));
 };
 export const automato = {
-  dur: 14.6, anda: [3.2, 9.2, 8.6], nome: 11.5,
-  planos: [plano(0, 'vulto', { de: [1.7, 0.7, 0.4], ate: [0.8, 0.5, -2.4], olha: [0, 1.7, -8.6], para: [0, 1.7, -6.4], dura: 4.4, f: [40, 38] }), plano(4.5, 'pes', { de: [1.32, 0.32, 2.15], ate: [1.2, 0.3, 1.75], dura: 1.7 }), plano(6.2, 'costas', { dura: 1.8, ate: [1.1, 0.7, -2.8] }), plano(8, 'frente', { dura: 1.4, de: [1.3, 0.4, 4.2] }), plano(9.4, 'rosto', { dura: 1.3 }), plano(10.7, 'gigante')],
+  dur: 14.6, anda: [3.2, 9.2, 8.6], auge: 11.5,
+  planos: [plano(0, 'vulto', { de: [1.7, 0.7, 0.4], ate: [0.8, 0.5, -2.4], olha: [0, 1.7, -8.6], para: [0, 1.7, -6.4], dura: 4.4, f: [40, 38] }), plano(4.5, 'pes', { de: [1.32, 0.32, 2.15], ate: [1.2, 0.3, 1.75], dura: 1.7 }), plano(6.3, 'grua', { dura: 2.6 }), plano(9.1, 'rosto', { dura: 1.3 }), plano(10.7, 'gigante')],
   cena(P, c) {
     const { fx, lut, p0, b } = P, cor = '#ffb347', u = P.estado(cor, { topo: 3 }), um = P.estado(cor, { topo: 7 }), h = V(), r = Math.random; u.uBanho.value = 0.12; um.uBanho.value = 0.16; let sopra = 0; c.porta?.luz(0.15);
     // os faróis

@@ -3,8 +3,8 @@ import { V, TAU, vai, sorte, limita, passa, amplia } from '../provocacoes/base.j
 import { plano, perto } from './base.js';
 
 export const lobisomem = {
-  dur: 15, anda: [3.6, 9.5, 8.6], nome: 12,
-  planos: [plano(0, 'vulto', { de: [1.5, 0.8, 0.6], ate: [0.6, 0.6, -2.6], olha: [0, 1.7, -9], para: [0, 1.7, -6.6], dura: 4.6, f: [40, 38] }), plano(4.7, 'pes', { dura: 1.7 }), plano(6.4, 'lado', { dura: 1.9 }), plano(8.3, 'frente', { dura: 1.5, de: [1.3, 0.4, 4.2] }), plano(9.8, 'rosto', { dura: 1.4 }), plano(11, 'gigante', { para: [0, 2.35, -0.9], f: [54, 64] })],
+  dur: 15, anda: [3.6, 9.5, 8.6], auge: 12,
+  planos: [plano(0, 'vulto', { de: [1.5, 0.8, 0.6], ate: [0.6, 0.6, -2.6], olha: [0, 1.7, -9], para: [0, 1.7, -6.6], dura: 4.6, f: [40, 38] }), plano(4.7, 'pes', { dura: 1.7 }), plano(6.6, 'lado', { dura: 1.9 }), plano(9.4, 'rosto', { dura: 1.4 }), plano(11.2, 'gigante', { para: [0, 2.35, -0.9], f: [54, 64] })],
   cena(P, c) {
     const { T, fx, lut, b, p0 } = P, cor = '#8fe6ff', roxo = '#ff7ae0', u = P.estado('#a45cff', { topo: 8 }), r = Math.random, h = V(), de = V(), para = V(), M = new T.Matrix4(); u.uTom.value.set('#120b2c'); u.uTinge.value = 1; u.uBanho.value = 0.42; u.uGrao.value = 4; c.porta?.luz(0.08); let po = 0;
     // os olhos no escuro

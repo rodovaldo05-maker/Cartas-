@@ -4,8 +4,8 @@ import { plano } from './base.js';
 
 const OURO = (m, n) => (n.y > 0.3 || n.x > 0.5 ? '#ffe08a' : n.y > -0.4 ? '#efb648' : '#c08428'), PANO = (m, n) => (n.z > 0 ? '#a3202e' : '#7a1622');
 export const imperial = {
-  dur: 14.6, anda: [2.7, 9, 8.4], nome: 11.3,
-  planos: [plano(0, 'portao', { ate: [1, 0.8, 1.6] }), plano(2.6, 'vulto', { dura: 1.9 }), plano(4.5, 'frente', { dura: 2 }), plano(6.5, 'lado', { dura: 2.4, de: [4.6, 0.7, 1.4], ate: [4, 0.6, 2] }), plano(9, 'rosto', { dura: 1.1 }), plano(10.1, 'heroi', { de: [2, 0.3, 3.6], ate: [1.7, 0.26, 3.4], dura: 0.9 }), plano(11, 'gigante')],
+  dur: 14.6, anda: [2.7, 9, 8.4], auge: 11.3,
+  planos: [plano(0, 'portao', { ate: [1, 0.8, 1.6] }), plano(2.6, 'vulto', { dura: 1.9 }), plano(4.5, 'frente', { dura: 2 }), plano(6.7, 'lado', { dura: 2.4, de: [4.6, 0.7, 1.4], ate: [4, 0.6, 2] }), plano(9.2, 'heroi', { de: [2, 0.3, 3.6], ate: [1.7, 0.26, 3.4], dura: 0.9 }), plano(11, 'gigante')],
   cena(P, c) {
     const { T, fx, lut, p0 } = P, cor = '#ffc247', u = P.estado(cor, { topo: 5 }), us = P.estado(cor, { topo: 8 }), r = Math.random, h1 = V(), h2 = V(); u.uBanho.value = 0.12; us.uBanho.value = 0.3; let brasa = 0;
     // o tapete e o rolo que o abre

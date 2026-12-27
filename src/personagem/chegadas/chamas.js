@@ -6,8 +6,8 @@ import { plano, esfarela } from './base.js';
 
 const BASALTO = ['#4a4446', '#39343a', '#5a5254', '#2e2a30'];
 export const chamas = {
-  dur: 14.6, anda: [2.8, 9, 8.6], nome: 11.8,
-  planos: [plano(0, 'portao', { ate: [1.7, 0.55, 0.2], para: [0, 2.1, -7], dura: 3 }), plano(3, 'vulto', { dura: 2.4, de: [0.5, 0.5, -0.6], ate: [0.3, 0.42, -2.2], olha: [0, 1.7, -8], para: [0, 1.65, -6.2] }), plano(5.3, 'pes', { dura: 1.5 }), plano(6.8, 'frente', { dura: 2.4 }), plano(9.2, 'lado', { dura: 1.4, de: [3.8, 0.6, 1.4], ate: [3.4, 0.5, 1.9], olha: [0, 1.2, 0] }), plano(10.6, 'heroi', { dura: 1.1, ate: [1.3, 0.28, 3.7], para: [0, 1.5, 0] }), plano(11.7, 'gigante', { de: [1.7, 0.26, 3.2], ate: [0.6, 0.26, 4.5], para: [0, 1.95, -0.8] })],
+  dur: 14.6, anda: [2.8, 9, 8.6], auge: 11.8,
+  planos: [plano(0, 'portao', { ate: [1.7, 0.55, 0.2], para: [0, 2.1, -7], dura: 3 }), plano(3, 'vulto', { dura: 2.4, de: [0.5, 0.5, -0.6], ate: [0.3, 0.42, -2.2], olha: [0, 1.7, -8], para: [0, 1.65, -6.2] }), plano(5.3, 'pes', { dura: 1.5 }), plano(6.8, 'frente', { dura: 2.4 }), plano(9.2, 'lado', { dura: 1.4, de: [3.8, 0.6, 1.4], ate: [3.4, 0.5, 1.9], olha: [0, 1.2, 0] }), plano(11.4, 'gigante', { de: [1.7, 0.26, 3.2], ate: [0.6, 0.26, 4.5], para: [0, 1.95, -0.8] })],
   cena(P, c) {
     const { T, fx, b, p0, fogo } = P, cor = fogo('#ff7a1e'), r = Math.random, u = P.estado(cor, { topo: 5 }), uq = P.estado(cor, { topo: 5 }), us = P.estado(cor, { topo: 6 }); u.uGrao.value = 6; us.uBanho.value = 0.1; let solta = 0, passou = 0, neve = 0;
     // ---------- a cortina: tiras de lava lado a lado, com gomos mais claros que descem por elas ----------

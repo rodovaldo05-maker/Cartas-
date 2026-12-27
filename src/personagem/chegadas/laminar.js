@@ -6,7 +6,7 @@ const PEDRA = (m, n) => (n.y > 0.5 ? '#a79fa6' : ['#7d757f', '#6a626d', '#8a828b
 /** Coluna de lado `w`, cortada na diagonal na altura `y`: devolve o pé e o topo. */
 const partida = (w, h, y, d) => { const q = w / 2, c = (yb, yt) => casco([[-q, yb[0], -q], [q, yb[1], -q], [-q, yb[0], q], [q, yb[1], q], [-q, yt[0], -q], [q, yt[1], -q], [-q, yt[0], q], [q, yt[1], q]]), tom = (m, n) => (Math.abs(n.y) > 0.4 && Math.abs(n.x) > 0.2 ? MIOLO : PEDRA(m, n)); return [junta(peca(c([-0.3, -0.3], [y - d, y + d]), tom), peca(bloco(w * 1.45, 0.34, w * 1.45, 0.05, 3), PEDRA, { em: [0, 0.17, 0] })), junta(peca(c([0 - d, d], [h - y, h - y]), tom), peca(bloco(w * 1.4, 0.3, w * 1.4, 0.05, 5), PEDRA, { em: [0, h - y + 0.1, 0] }))]; };
 export const laminar = {
-  dur: 14.2, anda: [2.6, 8.7, 8.4], nome: 11.6,
+  dur: 14.2, anda: [2.6, 8.7, 8.4], auge: 11.6,
   planos: [plano(0, 'portao', { ate: [0.9, 0.35, 0.6], dura: 3 }), plano(2.9, 'vulto', { dura: 1.8 }), plano(4.8, 'pes', { dura: 1.6 }), plano(6.4, 'frente', { dura: 2 }), plano(8.4, 'rosto', { dura: 1.8 }), plano(10.3, 'gigante', { dura: 3.4, para: [0, 1.85, -0.9] })],
   cena(P, c) {
     const { T, fx, lut, dir, p0 } = P, cor = '#ff3040', u = P.estado(cor, { topo: 5 }), r = Math.random, H = 4.3, Y = 1.9; u.uBanho.value = 0.1; c.porta?.luz(0.4); let eco = 0;

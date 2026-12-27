@@ -18,8 +18,8 @@ export const guardiao = () => { const g = junta(
 export const olhares = () => junta([-1, 1].map((s) => peca(new T.OctahedronGeometry(0.034), '#ffffff', { escala: [0.5, 0.62, 1.25], gira: [-10, s * 10, 0], em: [s * 0.098, 1.55, 0.36] })), [-0.22, -0.075, 0.075, 0.22].map((x, i) => peca(bloco(i % 2 ? 0.03 : 0.085, i % 2 ? 0.2 : 0.035, 0.02, 0.003), '#ffffff', { em: [x, 0.3, 0.955] })), [-0.22, 0.22].map((x) => peca(bloco(0.03, 0.12, 0.02, 0.003), '#ffffff', { em: [x, 0.24, 0.955] })), [-1, 1].flatMap((s) => [-0.6, -0.36, -0.12, 0.12, 0.36, 0.6].map((z, i) => peca(bloco(0.02, [0.2, 0.035, 0.13][i % 3], [0.03, 0.13, 0.07][i % 3], 0.003), '#ffffff', { em: [s * 0.375, 0.29, z] }))));
 
 export const anubis = {
-  dur: 14.6, anda: [3, 9, 8.4], nome: 11.9,
-  planos: [plano(0, 'vulto', { de: [1.2, 0.5, 0.4], ate: [0.6, 0.45, -2.4], olha: [0, 1.6, -8.6], para: [0, 1.8, -6.4], dura: 4.4, f: [40, 37] }), plano(4.4, 'pes', { de: [0.92, 0.3, 2.5], ate: [0.72, 0.26, 2.15], dura: 1.7 }), plano(6.1, 'costas', { dura: 1.9, de: [1.05, 1, -3.4], ate: [0.85, 0.75, -2.9] }), plano(8, 'frente', { dura: 1.7, de: [1.2, 0.35, 4.9], ate: [0.9, 0.32, 4.2] }), plano(9.7, 'rosto', { dura: 1.7, de: [0.8, -0.24, 1.9] }), plano(11.4, 'gigante', { dura: 3.2, de: [1.7, 0.24, 3.4], ate: [0.6, 0.25, 4.2], para: [0, 2.3, -1], f: [56, 62] })],
+  dur: 14.6, anda: [3, 9, 8.4], auge: 11.9,
+  planos: [plano(0, 'vulto', { de: [1.2, 0.5, 0.4], ate: [0.6, 0.45, -2.4], olha: [0, 1.6, -8.6], para: [0, 1.8, -6.4], dura: 4.4, f: [40, 37] }), plano(4.4, 'pes', { de: [0.92, 0.3, 2.5], ate: [0.72, 0.26, 2.15], dura: 1.7 }), plano(6.2, 'grua', { dura: 2.6 }), plano(9.3, 'rosto', { dura: 1.7, de: [0.8, -0.24, 1.9] }), plano(11.4, 'gigante', { dura: 3.2, de: [1.7, 0.24, 3.4], ate: [0.6, 0.25, 4.2], para: [0, 2.3, -1], f: [56, 62] })],
   cena(P, c) {
     const { fx, p0, b } = P, u = P.estado(TURQUESA, { topo: 3 }), uo = P.estado(TURQUESA, { topo: 8 }), m1 = V(), m2 = V(); u.uBanho.value = 0.1; uo.uBanho.value = 0.12; c.porta?.luz(0.3);
     // a avenida: quatro pares de guardiões, virados para quem passa

@@ -5,8 +5,8 @@ import { luaMinguante, almasEmCena } from '../provocacoes/vozes.js';
 import { plano } from './base.js';
 
 export const almas = {
-  dur: 14.4, anda: [3.0, 9, 8.4], nome: 11.6,
-  planos: [plano(0, 'vulto', { de: [1.5, 0.7, 0.4], ate: [0.8, 0.5, -2.2], olha: [0, 1.7, -8.6], para: [0, 1.7, -6.2], dura: 5.3, f: [42, 34] }), plano(5.3, 'lado', { de: [4.2, 0.6, 1.6], ate: [4, 0.5, 1.8], dura: 1.1 }), plano(6.4, 'pes', { dura: 1.2, olha: [0, 0.4, 0.1] }), plano(7.6, 'frente', { dura: 2.2, de: [1.4, 0.4, 5], ate: [1.1, 0.36, 4.2] }), plano(9.8, 'heroi', { dura: 1.5, de: [1.7, 0.4, 4.2], ate: [1.3, 0.34, 3.7] }), plano(11.3, 'gigante')],
+  dur: 14.4, anda: [3.0, 9, 8.4], auge: 11.6,
+  planos: [plano(0, 'vulto', { de: [1.5, 0.7, 0.4], ate: [0.8, 0.5, -2.2], olha: [0, 1.7, -8.6], para: [0, 1.7, -6.2], dura: 5.3, f: [42, 34] }), plano(5.3, 'lado', { de: [4.2, 0.6, 1.6], ate: [4, 0.5, 1.8], dura: 1.1 }), plano(8, 'frente', { dura: 2.2, de: [1.4, 0.4, 5], ate: [1.1, 0.36, 4.2] }), plano(11, 'gigante')],
   cena(P, c) {
     const { T, fx, lut, b, p0 } = P, cor = '#b44cff', u = P.estado(cor, { topo: 7 }), uL = P.estado(cor, { topo: 7 }), h = V(), A = almasEmCena(P), r = Math.random; u.uBanho.value = 0.8; uL.uBanho.value = 0; c.porta?.luz(0.12); let po = 0, dono = 2, bateu = 0;
     lut.assume(2, true); P.limpa(() => { if (dono) lut.assume(0, true); });

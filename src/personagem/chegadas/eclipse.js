@@ -11,8 +11,8 @@ const braseiro = () => junta(peca(bloco(0.82, 0.26, 0.82, 0.08, 3), BASALTO, { e
 /** Uma fenda reta no piso, funda no meio e fina na ponta, que cresce do pé para fora. */
 const fenda = () => junta(peca(casco([[-0.09, 0, 0], [0.09, 0, 0], [0.07, 0.03, 0.35], [-0.07, 0.03, 0.35], [0.045, 0.03, 0.7], [-0.045, 0.03, 0.7], [0, 0.012, 1]]), (m, n, i) => (i % 3 ? '#ff9a26' : '#ffe08a'), { aceso: 1 }));
 export const eclipse = {
-  dur: 14.6, anda: [2.8, 9, 8.4], nome: 11.7,
-  planos: [plano(0, 'portao', { ate: [1.8, 0.55, 0.5], para: [0, 2, -7], dura: 2.8 }), plano(2.8, 'vulto', { dura: 1.9 }), plano(4.6, 'pes', { dura: 1.6 }), plano(6.2, 'frente', { dura: 2.6 }), plano(8.9, 'costas', { dura: 1.5, de: [1.35, 0.9, -3], ate: [1.55, 0.75, -2.6], olha: [0, 1.4, 2.4] }), plano(10.4, 'heroi', { dura: 1.2, ate: [1.4, 0.28, 3.7] }), plano(11.6, 'gigante')],
+  dur: 14.6, anda: [2.8, 9, 8.4], auge: 11.7,
+  planos: [plano(0, 'portao', { ate: [1.8, 0.55, 0.5], para: [0, 2, -7], dura: 2.8 }), plano(2.8, 'vulto', { dura: 1.9 }), plano(4.6, 'pes', { dura: 1.6 }), plano(6.2, 'frente', { dura: 2.6 }), plano(8.5, 'grua', { dura: 2.6 }), plano(11, 'gigante')],
   cena(P, c) {
     const { fx, b, p0, fogo } = P, cor = P.lume, u = P.estado(cor, { topo: 3 }), uf = P.estado(cor, { topo: 3 }), LZ = [-5.5, -3.9, -2.3, -0.7], L = LZ.flatMap((z, i) => [1, -1].map((s) => ({ s, z, x: s * (2.15 + 0.1 * i), T: 0.35 + i * 0.22 + (s < 0 ? 0.09 : 0), foi: 0, cinza: 0 }))), n = L.length, a = V(), d = V(), r = Math.random; let brilha = 0, solta = 0, arde = 0, puxa = 0;
     const pes = P.malha(braseiro(), { n, u, larg: 0.022 }), carvao = P.malha(junta(peca(rocha(0.42, 5, [1, 0.42, 1], 20), (m, q, i) => fogo(i % 3 ? '#ff7a1e' : '#ffc53a'), { aceso: 1 })), { n, u, larg: 0, sombra: false }), frio = P.malha(junta(peca(rocha(0.42, 5, [1, 0.4, 1], 20), (m, q) => (q.y > 0.3 ? '#6e6260' : '#3b3336'))), { n, u, larg: 0.012 }), raios = P.malha(fenda(), { n: 16, u: uf, larg: 0, sombra: false }), beira = P.malha(junta(peca(casco([[-0.17, 0, 0], [0.17, 0, 0], [0.13, 0.014, 0.5], [-0.13, 0.014, 0.5], [0, 0.006, 1.06]]), '#1d171a')), { n: 16, u: uf, larg: 0, sombra: false });
