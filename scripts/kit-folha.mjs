@@ -8,7 +8,7 @@ export const GRAU = Math.PI / 180, lerp = T.MathUtils.lerp, sm = (x, a, b) => { 
 export const sorteio = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 /** Juntas na pose da folha e na pose T, giro de cada osso entre as duas e os ossos a mais. `extras`: nome → [ponto, osso pai, osso de que herda o giro]. */
-export function criarEsqueleto({ ESC, PERFIL, CHAO, CX = 0.01, EIXO, PAR, PE = 20, DEDO, FECHA, extras, mao, meio = [] }) {
+export function criarEsqueleto({ ESC, PERFIL, CHAO, CX = 0.01, EIXO, PAR, PE = 20, DEDO, FECHA, extras, mao, meio = [], giroMao = 4, giroAnte = 4 }) {
   const fy = (y) => (CHAO - y) / ESC, pz = (p) => (PERFIL - p) / ESC, dq = ([d, y, p]) => V(d / ESC, fy(y), pz(p));
   const S = Object.fromEntries([...Object.entries(EIXO), ...Object.entries(PAR).flatMap(([n, [d, y, p]]) => [['Left' + n, [d, y, p]], ['Right' + n, [-d, y, p]]])].map(([n, p]) => [n, dq(p)])), entre = (a, b) => S[b].clone().sub(S[a]);
   /** Giro que leva o braço da pose T para a direção `d`, com as costas da mão viradas para fora e `giro` graus para a frente. `l` = 1 esquerdo, −1 direito. */
@@ -16,10 +16,11 @@ export function criarEsqueleto({ ESC, PERFIL, CHAO, CX = 0.01, EIXO, PAR, PE = 2
   /** Giro que leva a perna (−y na pose T) para `d`, com a ponta do pé `giro` graus para fora. */
   const giroPerna = (d, giro, l) => { const y = d.clone().normalize().negate(), z = V(l * Math.sin(giro * GRAU), 0, Math.cos(giro * GRAU)); z.addScaledVector(y, -z.dot(y)).normalize(); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z), y, z)); };
   const GIRO = Object.fromEntries([['Left', 1], ['Right', -1]].flatMap(([s, l]) => Object.entries({
-    Arm: giroBraco(entre(s + 'Arm', s + 'ForeArm'), 0, l), ForeArm: giroBraco(entre(s + 'ForeArm', s + 'Hand'), 4, l), Hand: giroBraco(V(l * mao[0], mao[1], mao[2]), 4, l),
+    Arm: giroBraco(entre(s + 'Arm', s + 'ForeArm'), 0, l), ForeArm: giroBraco(entre(s + 'ForeArm', s + 'Hand'), giroAnte, l), Hand: giroBraco(V(l * mao[0], mao[1], mao[2]), giroMao, l),
     UpLeg: giroPerna(entre(s + 'UpLeg', s + 'Leg'), 6, l), Leg: giroPerna(entre(s + 'Leg', s + 'Foot'), 12, l), Foot: giroPerna(V(0, -1, 0), PE, l),
   }).map(([n, g]) => [s + n, g])));
   for (const s of ['Left', 'Right']) for (const n of meio) GIRO[s + n] = new T.Quaternion().slerp(GIRO[s + 'Arm'], 0.5); // peças do ombro: giram metade do que o braço gira (no jogo também: boneco.js)
+  const DE = (s) => DEDO.Left ? DEDO[s] : DEDO, FE = (s) => FECHA.Left ? FECHA[s] : FECHA; // mãos diferentes: { Left, Right }, as duas com d positivo
   const coxa = entre('LeftUpLeg', 'LeftLeg').length(), canela = entre('LeftLeg', 'LeftFoot').length(), ERGUE = coxa + canela - (S.LeftUpLeg.y - S.LeftFoot.y);
   const TP = Object.fromEntries(Object.entries(S).map(([n, p]) => [n, p.clone().add(V(0, ERGUE, 0))]));
   for (const [s, l] of [['Left', 1], ['Right', -1]]) {
@@ -29,7 +30,7 @@ export function criarEsqueleto({ ESC, PERFIL, CHAO, CX = 0.01, EIXO, PAR, PE = 2
   }
   const deMao = (s, p) => p.clone().sub(S[s + 'Hand']).applyQuaternion(GIRO[s + 'Hand'].clone().invert()).add(TP[s + 'Hand']);
   /** Pose da folha para o jogo: rotação de cada osso em relação ao pai, nos eixos do personagem. */
-  const POSE = Object.fromEntries([...Object.keys(EIXO).filter((n) => n !== 'HeadTop_End'), 'LeftShoulder', 'RightShoulder', 'LeftToeBase', 'RightToeBase', ...['Left', 'Right'].flatMap((s) => Object.keys(DEDO).flatMap((n) => [1, 2, 3].map((i) => s + 'Hand' + n + i)))].map((n) => [n, [0, 0, 0, 1]]));
+  const POSE = Object.fromEntries([...Object.keys(EIXO).filter((n) => n !== 'HeadTop_End'), 'LeftShoulder', 'RightShoulder', 'LeftToeBase', 'RightToeBase', ...['Left', 'Right'].flatMap((s) => Object.keys(DE(s)).flatMap((n) => [1, 2, 3].map((i) => s + 'Hand' + n + i)))].map((n) => [n, [0, 0, 0, 1]]));
   for (const s of ['Left', 'Right']) for (const [n, pai] of [['Arm'], ['ForeArm', 'Arm'], ['Hand', 'ForeArm'], ['UpLeg'], ['Leg', 'UpLeg'], ['Foot', 'Leg']]) POSE[s + n] = (pai ? GIRO[s + pai].clone().invert() : new T.Quaternion()).multiply(GIRO[s + n]).toArray();
   /** De que osso cada osso herda o giro da pose da folha. */
   const base = (n) => { if (extras[n]) return extras[n][2] || null; if (GIRO[n]) return n; const l = /^(Left|Right)/.exec(n)?.[0]; return l && /Hand/.test(n) ? l + 'Hand' : l && /Toe/.test(n) ? l + 'Foot' : null; };
@@ -44,9 +45,9 @@ export function criarEsqueleto({ ESC, PERFIL, CHAO, CX = 0.01, EIXO, PAR, PE = 2
     for (const a of root.listAnimations()) for (const c of a.listChannels()) if (c.getTargetPath() === 'translation' && /Hips/.test(c.getTargetNode().getName())) {
       const o = c.getSampler().getOutput(), v = o.getArray().slice(); for (let i = 0; i < v.length; i++) v[i] += novo[i % 3] - hips[i % 3]; o.setArray(v);
     }
-    porDedos(root, Object.fromEntries([['Left', 1], ['Right', -1]].flatMap(([s, l]) => Object.entries(DEDO).map(([n, pts]) => {
+    porDedos(root, Object.fromEntries([['Left', 1], ['Right', -1]].flatMap(([s, l]) => Object.entries(DE(s)).map(([n, pts]) => {
       const pontos = pts.map(([d, y, p]) => deMao(s, dq([l * d, y, p])).add(V(CX, 0, 0))), a = pontos[1].clone().sub(pontos[0]), b = pontos[2].clone().sub(pontos[1]), eixo = a.cross(b).normalize(); // cada dedo dobra em volta do eixo em que já está dobrado
-      return [`${s}Hand${n}`, { pontos, fecha: FECHA[n], eixo }];
+      return [`${s}Hand${n}`, { pontos, fecha: FE(s)[n], eixo }];
     }))));
     const cria = (n, pai, p) => { const P = no(pai), m = new T.Matrix4().fromArray(P.getWorldMatrix()).invert().multiply(new T.Matrix4().makeTranslation(p.x + CX, p.y, p.z)), t = V(), g = new T.Quaternion(); m.decompose(t, g, V()); const o = doc.createNode(n).setTranslation(t.toArray()).setRotation(g.toArray()); P.addChild(o); skin.addJoint(o); };
     for (const [n, [c, pai]] of Object.entries(extras)) cria(n, pai, paraT(n, dq(c)));

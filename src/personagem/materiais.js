@@ -79,6 +79,10 @@ const ESTOPA = {
     diffuseColor.rgb=(diffuseColor.rgb*max(0.,1.-mad-eJunta)+uRosto*mad+uJunta*eJunta)*tm;`,
   luz: MAGMA.luz.replace('vec3(.52,.55,.62)', 'vec3(.8,.82,.88)'),
 };
+/** Os outros corpos de três matérias tiradas da folha: basalto, osso e fibra (Behemoth); pano, osso e couro (Doutor da Peste); aço, cobre e índigo (Arauto). A cor principal, `uRosto` e `uJunta`, nessa ordem. `fenda`: em que matéria as fendas acendem com a passiva. */
+const TRES = { estopa: ESTOPA, fossil: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '(1.-smoothstep(.1,.4,fo.b))'), luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.92,.93,.98)') }, peste: { ...ESTOPA, luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.92,1.)') }, tempestade: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '0.'), base: ESTOPA.base.replace('max(vMix.x,fo.r*cobre)', 'vMix.x').replace('float tm=', 'float vio=clamp(4.*mad*eJunta,0.,1.);vio*=vio;if(vMix.w>.55)calor*=mix(.1,1.,smoothstep(vMix.w*10.-6.35,vMix.w*10.-6.05,uPressao*3.));float tm=').replace('uJunta*eJunta)*tm', 'uJunta*eJunta)*(1.-vio)*tm+vec3(uJunta.r*3.2+.1,uJunta.g*.5,uJunta.b*2.2)*vio*tm') /* `vMix.w` de 0,6 a 0,8: segmento da manopla, que acende com a 1ª, a 2ª ou a 3ª carga (uPressao = cargas ÷ 3) */, luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.93,1.02)') } };
+/** Corpos pintados da folha com luz própria por cima (a mistura do vértice é [calor, matéria, tom, brasa]). */
+export const PINTADA = /^(magma|estopa|fossil|peste|tempestade)$/;
 /** Mapa da pátina (Autômato de Vapor): manchas pintadas, com a borda esfarrapada. Vermelho = azinhavre, verde = cobre, azul = pinceladas claras e escuras. Repete sem emenda.
  *  Cada canal guarda a posição do ponto na fila: a mistura do vértice vira a área coberta. */
 let retalhos;
@@ -251,6 +255,9 @@ const LUZ = {
   pintado: { baixo: '.74,.76,.8', cima: '1.6,1.62,1.5', borda: '.3*topo*(1.-.6*eJunta)' }, // a luz da folha já vem pintada: a do jogo só acompanha
   magma: { baixo: '.72,.72,.8', cima: '1.5,1.5,1.44', borda: '.3*topo*(1.-.6*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   estopa: { baixo: '.8,.78,.82', cima: '1.42,1.4,1.34', borda: '.07*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
+  fossil: { baixo: '.7,.69,.74', cima: '1.5,1.48,1.42', borda: '.16*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
+  peste: { baixo: '.74,.73,.8', cima: '1.44,1.42,1.38', borda: '.14*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
+  tempestade: { baixo: '.66,.68,.76', cima: '1.4,1.5,1.62', borda: '.2*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   aco: { baixo: '.5,.495,.54', cima: '1.62,1.59,1.53', borda: '.26*topo*(1.-.7*vMix.y)' },
   latao: { baixo: '.31,.335,.4', cima: '1.5,1.45,1.36', borda: '.42*topo*(1.-.6*vMix.y)' },
   lamina: { baixo: '.31,.335,.4', cima: '1.46,1.46,1.44', borda: '.3*topo*(1.-.7*vMix.y)' },
@@ -259,13 +266,13 @@ const LUZ = {
   pelo: { baixo: '.5,.44,.55', cima: '1.46,1.42,1.5', borda: '.26*topo*(1.-.55*vMix.y)*(1.-smoothstep(.4,.6,vMix.x))' },
 };
 /** Mistura fixa das peças soltas feitas da matéria do corpo. */
-const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.' };
+const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,.5,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.' };
 /** Material de um lutador. `c.corpo`: matéria do corpo dele. `materia`: numa peça solta, do que ela é feita ('corpo' = igual ao corpo). */
 export function tinta(m, zona, c, materia = null) {
   const a = m.material, solta = !!materia, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map || solta && !/folha|pano|membrana|papel/.test(materia) ? T.FrontSide : T.DoubleSide });
   if (r.map) r.map.anisotropy = 8;
   const pintada = !solta && a.emissiveMap && !!m.geometry.attributes._folha; if (pintada) { a.emissiveMap.colorSpace = T.NoColorSpace; a.emissiveMap.anisotropy = 8; a.emissiveMap.needsUpdate = true; }
-  const magma = !solta && /^(magma|estopa)$/.test(c.corpo), BR = c.corpo === 'estopa' ? ESTOPA : MAGMA, vivo = magma && !!m.geometry.attributes.chama, L = pintada && !magma ? LUZ.pintado : solta && /^(magma|estopa)$/.test(c.corpo) ? LUZ.pedra : LUZ[c.corpo], de = materia === 'corpo' ? c.corpo : /^(casca|cerne)$/.test(materia) ? 'madeira' : solta ? (LUZ[materia] ? materia : null) : c.corpo, M = de ? null : MATERIAS[materia]; // `de`: matéria de corpo que esta peça repete
+  const magma = !solta && PINTADA.test(c.corpo), BR = TRES[c.corpo] || MAGMA, vivo = magma && !!m.geometry.attributes.chama, L = pintada && !magma ? LUZ.pintado : solta && PINTADA.test(c.corpo) ? LUZ.pedra : LUZ[c.corpo], de = materia === 'corpo' ? c.corpo : /^(casca|cerne)$/.test(materia) ? 'madeira' : solta ? (LUZ[materia] ? materia : null) : c.corpo, M = de ? null : MATERIAS[materia]; // `de`: matéria de corpo que esta peça repete
   const lenhosa = de === 'madeira', rochosa = de && !lenhosa, patina = de === 'latao', polido = de === 'lamina', peludo = de === 'pelo', terno = de === 'terno', imperio = terno || de === 'imperio', fosco = /^(aco|imperio|terno)$/.test(c.corpo), DE = terno ? TERNO : IMPERIO, mix = rochosa && (solta || !!m.geometry.attributes._mistura), rosto = !!m.geometry.attributes.rosto;
   const fixa = solta && `vMix=vec4(${SOLTA[materia === 'corpo' ? de : materia] || SOLTA.pedra});`, veio = lenhosa || solta;
   r.onBeforeCompile = (s) => {
@@ -281,7 +288,7 @@ export function tinta(m, zona, c, materia = null) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PADRAO}varying float vTom,vRosto,vAlt;varying vec3 vRep;varying vec4 vMix;uniform vec3 uFrio,uQuente,uRosto,uSombra,uJunta,uAcende;uniform float uAceso,uAcendeK,uOnda,uBreu;uniform sampler2D uMadeira;${rochosa ? 'varying vec2 vPin;' : ''}${veio ? 'varying vec4 vVeio;' : ''}${solta ? 'varying vec3 vAre;' : ''}${pintada ? 'varying vec4 vFolha;varying vec2 vFolhaK;uniform sampler2D uFolha;' : ''}${patina ? PATINA.frag : imperio ? DE.frag : magma ? (vivo ? 'varying vec2 vChama;' : '') + MAGMA.frag : ''}`)
       .replace('#include <map_fragment>', `${solta ? 'float mq=min(vAre.x,min(vAre.y,vAre.z)),li=mix(.918,1.,1.-smoothstep(.0025,.006,mq));' : pintada ? 'float li=mix(texture2D(map,vMapUv).r,.93,vFolhaK.y);' : 'float li=texture2D(map,vMapUv).r;'}${base}${cor}
 diffuseColor.rgb*=${lenhosa ? '.93+.14*vTom' : pintada ? '.94+.12*vTom' : rochosa ? '.86+.28*vTom' : '.9+.18*vTom'};
-float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5||uPadrao>8.5)diffuseColor.rgb=mix(diffuseColor.rgb,uTinta2*(.72+.3*vTom)*mix(.82,1.12,texture2D(uPintura,vP0.xy*1.15+vP0.z*vec2(.83,.41)).r)${lenhosa ? '*(1.-.3*anel)' : BR === ESTOPA && pintada ? '*clamp(tm,.3,1.7)' : ''},pinta);}`)
+float pinta=0.;if(uPadrao>.5){pinta=padrao(vP0)*(1.-eJunta);if(uPadrao<7.5||uPadrao>8.5)diffuseColor.rgb=mix(diffuseColor.rgb,uTinta2*(.72+.3*vTom)*mix(.82,1.12,texture2D(uPintura,vP0.xy*1.15+vP0.z*vec2(.83,.41)).r)${lenhosa ? '*(1.-.3*anel)' : BR !== MAGMA && pintada ? '*clamp(tm,.3,1.7)' : ''},pinta);}`)
       .replace('#include <opaque_fragment>', `vec3 V0=normalize(vViewPosition);float borda=1.-abs(dot(V0,normal)),topo=clamp(normal.y*.75+.4,0.,1.);
         float lado=0.;
         #if NUM_DIR_LIGHTS > 0

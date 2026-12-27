@@ -22,6 +22,7 @@ import { criarMusica } from './musica.js';
 import { criarSons } from './sons.js';
 import { criarLateral, VISOES, CAMPO, maxEntre } from './visoes.js';
 import { criarJogadores } from './jogadores.js';
+import { desempacota } from './pacote.js';
 import glbOriginal from '../../assets/personagem/personagem-blocos.glb';
 import glbBruto from '../../assets/personagem/personagem-bruto.glb';
 import glbSeptico from '../../assets/personagem/personagem-septico.glb';
@@ -545,8 +546,8 @@ function quadro(agora) {
 }
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
-/** Os modelos vêm compactados (gzip). Navegador sem DecompressionStream abre pela biblioteca. */
-const abre = async (z, le = carregarModelo) => le(typeof DecompressionStream === 'function' ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(z).buffer);
+/** Os modelos vêm compactados (scripts/pacote.mjs). Navegador sem DecompressionStream abre pela biblioteca. */
+const abre = async (z, le = carregarModelo) => le(desempacota(typeof DecompressionStream === 'function' ? new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : gunzipSync(z)));
 const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, espantalho: glbEspantalho, bruto: glbBruto, septico: glbSeptico, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, cronos: glbCronos, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, anubis: glbAnubis, trovao: glbTrovao, sombra: glbSombra, chamas: glbChamas }).map(async ([id, g]) => [id, await abre(g)])));
 for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; if (NATUREZAS[id].gato) Object.assign(c, catalogoDoGato()); for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
 /** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
