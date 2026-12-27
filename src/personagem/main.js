@@ -297,11 +297,12 @@ function fimRound() {
 }
 /** A finalização: quem ganhou provoca e a cena dele destrói o outro (final.js). Um toque pula para o resultado. */
 const final = criarFinal({ fx, luzes, som, festeja, retrato: () => camera.aspect < 1, meia: () => Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), avisos: {
-  cala() { $('#entrada').className = 'on cena'; }, fim: (g) => fimPartida(g),
+  cala() { $('#entrada').className = 'on cena'; }, fim: (g) => fimPartida(g), sai: (g) => pulando || terminaFinal(g),
   nome(l, texto) { const e = $('#entrada'), eu = l === heroi; $('#e-quem').textContent = 'Finalização'; $('#e-nome').textContent = texto; $('#e-apelido').textContent = (!eu && rival.apelido) || l.nat.nome; $('#e-tipo').textContent = ''; e.className = ''; void e.offsetWidth; e.className = 'on longo ' + (eu ? 'eu' : 'ou'); },
 } });
 function abreFinal(g) { fila = []; fx.limpa(); jogo.parada = jogo.tremor = jogo.tTremor = 0; semCombo(); modo('finaliza'); $('#entrada').className = 'on cena'; final.comeca(g, g.rival); corte = true; pulando = false; }
-function pulaFinal() { if (estado !== 'finaliza' || pulando || final.t < 0.25) return; pulando = true; const g = final.vencedor; corta(() => { pulando = false; if (estado === 'finaliza') { fx.limpa(); g.p.y = 0; fimPartida(g); } }); }
+function pulaFinal() { if (estado !== 'finaliza' || pulando || final.t < 0.25) return; terminaFinal(final.vencedor); }
+function terminaFinal(g) { pulando = true; corta(() => { pulando = false; if (estado === 'finaliza') { fx.limpa(); g.p.y = 0; if (g.final?.sai) festeja(g); fimPartida(g); } }); }
 const milhar = (n) => Math.round(n).toLocaleString('pt-BR');
 const relogioDe = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function fimPartida(g) {
@@ -523,7 +524,7 @@ function passo(dt) {
   if (estado === 'luta') { conta.tempo += dt; conta.dano += dano; if (corrida && !ensaio) { corrida.dano += dano; passoRelogio(dt); } }
   if (solo) { const a = ator(); if (a && !a.morto && !a.tonto && !a.b.acao) { if (estado === 'resultado') { if ((a.descanso = (a.descanso || 0) + dt) > 1.6) { a.descanso = 0; festeja(a); } } else a.b.fazer('pose'); } if (a && estado !== 'resultado') { const v = a.acao === 'pose' ? amort(5, dt) : 0; a.p.x -= a.p.x * v; a.p.z += (-0.8 - a.p.z) * v; a.dir += difAng(0, a.dir) * v; } }
   if (plano()) prendeNaLinha(dt);
-  const d = rival.p.clone().sub(heroi.p); d.y = 0; let L = d.length(); if (L < 1e-3) { d.set(0, 0, 1e-3 * (heroi.dir > 1.57 || heroi.dir < -1.57 ? -1 : 1)); L = 1e-3; } const MIN = heroi.nat.raio + rival.nat.raio - Math.max(heroi.junto, rival.junto); if (L < MIN && !(plano() && (heroi.tDash > 0 || rival.tDash > 0)) && Math.abs(rival.p.y - heroi.p.y) < (plano() ? 1.05 : 1.8) && !rival.morto && !heroi.morto && !heroi.pego && !rival.pego && !heroi.vulto && !rival.vulto) { d.multiplyScalar((MIN - L) / L / 2 * (plano() && Math.abs(rival.p.y - heroi.p.y) > 0.05 ? 0.22 : 1)); rival.p.add(d); heroi.p.sub(d); }
+  const d = rival.p.clone().sub(heroi.p); d.y = 0; let L = d.length(); if (L < 1e-3) { d.set(0, 0, 1e-3 * (heroi.dir > 1.57 || heroi.dir < -1.57 ? -1 : 1)); L = 1e-3; } const MIN = heroi.nat.raio + rival.nat.raio - Math.max(heroi.junto, rival.junto); if (L < MIN && !(plano() && (heroi.tDash > 0 || rival.tDash > 0)) && Math.abs(rival.p.y - heroi.p.y) < (plano() ? 1.05 : 1.8) && !rival.morto && !heroi.morto && !heroi.guiado && !rival.guiado && !heroi.pego && !rival.pego && !heroi.vulto && !rival.vulto) { d.multiplyScalar((MIN - L) / L / 2 * (plano() && Math.abs(rival.p.y - heroi.p.y) > 0.05 ? 0.22 : 1)); rival.p.add(d); heroi.p.sub(d); }
   if (estado === 'luta' && !treino && (heroi.morto || rival.morto)) fimRound();
   tCombo -= dt; if (tCombo <= 0 && combo) { combo = 0; $('#combo').classList.remove('on'); } tCombo2 -= dt; if (tCombo2 <= 0 && combo2) { combo2 = 0; $('#combo2').classList.remove('on'); } telas.passo(dt);
 }

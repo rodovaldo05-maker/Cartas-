@@ -7,10 +7,10 @@ const ATRAS = -2.2, FRENTE = 1.8, POSE = 2.1; // onde fica quem venceu, onde fic
 /** Planos da provocação, iguais para todos; do golpe em diante valem os da própria finalização. [quando, de onde, olhando, até onde, olhando, em quantos segundos], em metros a partir do vencedor (x para a esquerda dele, z para a frente). */
 const COMUNS = [[0, [-2.7, 0.75, 3.4], [0, 1.35, 0.1], [-2, 0.7, 2.9], [0, 1.55, 0], 1.5], [1.42, [-8.6, 0.7, 5.8], [0, 2.5, 0.8], [-7.6, 0.6, 5.4], [0, 2.3, 1], 1.9]];
 
-/** Avisos: `nome(vencedor, texto)`, `cala()`, `fim(vencedor)`. `festeja(l)`: a pose de vitória dele. */
+/** Avisos: `nome(vencedor, texto)`, `cala()`, `fim(vencedor)`, `sai(vencedor)` (a cena termina com ele fora da arena: não há pose). `festeja(l)`: a pose de vitória dele. */
 /** `meia()`: metade do que a lente abre para os lados, em radianos. */
 export function criarFinal({ fx, luzes, som, retrato, meia, festeja, avisos }) {
-  let g = null, p = null, t = 0, fase = '', plano = -1, corte = false, dito = 0; const P0 = V(), v1 = V(), v2 = V();
+  let g = null, p = null, t = 0, fase = '', plano = -1, corte = false, dito = 0, saiu = false; const P0 = V(), v1 = V(), v2 = V();
   const planos = () => (g.final ? [...COMUNS, ...g.final.cam] : COMUNS), por = ([x, y, z], o = V()) => o.set(P0.x + x, y, P0.z + z);
   /** Celular em pé: se o plano mostra os dois deitado, mira no meio deles e se afasta até caberem os dois. */
   function cabem(r, o) {
@@ -20,12 +20,12 @@ export function criarFinal({ fx, luzes, som, retrato, meia, festeja, avisos }) {
   }
   return {
     get fase() { return fase; }, get t() { return t; }, get vencedor() { return g; },
-    comeca(ganhou, perdeu) { g = ganhou; p = perdeu; g.nasce(0, ATRAS, 0); p.nasce(0, FRENTE, Math.PI); P0.copy(g.p); p.tonto = 99; p.b.fazer('atordoado'); p.b.tAcao = 0.3; g.rematar(); fase = 'golpe'; t = 0; plano = -1; dito = 0; luzes.vibra(1); },
+    comeca(ganhou, perdeu) { g = ganhou; p = perdeu; g.nasce(0, ATRAS, 0); p.nasce(0, FRENTE, Math.PI); P0.copy(g.p); p.tonto = 99; p.b.fazer('atordoado'); p.b.tAcao = 0.3; g.rematar(luzes.portas[0]); saiu = false; fase = 'golpe'; t = 0; plano = -1; dito = 0; luzes.vibra(1); },
     para() { fase = ''; },
-    foco: () => (fase === 'pose' ? g.p : V(0, 0, 0)),
+    foco: () => (fase === 'pose' ? g.p : g.final?.foco?.() || V(0, 0, 0)),
     passo(dt) {
       if (!fase) return; if (fase === 'golpe') {
-        if (g.acao === 'remate') t = g.b.tAcao; else if (t > 1) { fase = 'pose'; t = 0; corte = true; p.morto = true; p.b.raiz.visible = false; g.dir = Math.PI; g.b.raiz.rotation.y = Math.PI; g.p.y = 0; festeja(g); luzes.vibra(1); return; } else t += dt;
+        if (g.acao === 'remate') { t = g.b.tAcao; if (g.final?.sai && t > g.final.sai && !saiu) { saiu = true; p.morto = true; avisos.sai(g); } } else if (g.final?.sai) { if (!saiu) { saiu = true; p.morto = true; avisos.sai(g); } } else if (t > 1) { fase = 'pose'; t = 0; corte = true; p.morto = true; p.b.raiz.visible = false; g.dir = Math.PI; g.b.raiz.rotation.y = Math.PI; g.p.y = 0; festeja(g); luzes.vibra(1); return; } else t += dt;
         if (dito < 1 && t > 0.35) { dito = 1; avisos.nome(g, g.final?.nome || ''); } if (dito < 2 && t > 3) { dito = 2; avisos.cala(); }
       } else { t += dt; if (t > POSE) { fase = ''; avisos.fim(g); } }
     },

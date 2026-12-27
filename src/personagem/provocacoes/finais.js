@@ -9,6 +9,7 @@ import { amonita, OSSO, BASALTO } from './era.js';
 import { torno, vidro } from './laboratorio.js';
 import { V1 } from './pararaios.js';
 import { espantalhinho } from './milharal.js';
+import { possessao } from './possessao.js';
 
 /** Por dentro de cada corpo não há carne: há o que o move. E os cacos que voam são da matéria dele. */
 export const MIOLO = { almas: '#b44cff', original: '#f0b566', espantalho: '#ff8a1c', bruto: '#ff8a35', behemoth: '#ffb42a', septico: '#b6d92e', peste: '#ff3a3a', vanguarda: '#6fd4ff', imperial: '#ffc247', automato: '#ffb04a', cronos: '#ffc44d', laminar: '#ff3b48', lord: '#ff5540', lobisomem: '#8fe6ff', anubis: '#2fe0d0', trovao: '#5f9bff', arauto: '#7f8cff', sombra: '#b48aff', chamas: '#ff9a2e', eclipse: '#ff8f1f' };
@@ -31,24 +32,8 @@ export function fecha(P, D, r, X) {
 
 const ALTO = V(0, 1.2, 0);
 export const FINAIS = {
-  // ---------- ARAUTO DAS SOMBRAS: as três gigantes se recolhem e reaparecem em volta do rival; cada uma passa por dentro dele uma vez, com o golpe dela, e na quarta as três entram juntas ----------
-  vozes(P, D, r, X, F) {
-    const { fx, rx, rz, meta, lut } = P, cor = P.lume, a = V(), h = V(), quem = [[0, 3.98, 'chute_CC', 4.1], [1, 4.28, 'chute_C', 0.5], [2, 4.58, 'soco_SS', 3.3]], L = 2.5; let tinge = 0, solta = 0, feito = 0;
-    const onde = quem.map(([, , , g]) => [rx + Math.sin(g) * L, rz + Math.cos(g) * L, g]), bate = (n) => { const g = onde[n][2]; r.b.osso('Spine2', h); P.som('almaEco'); P.som(['acerto', 'esmaga', 'lamina'][n]); P.som('forte'); P.treme(0.12); fx.clarao(h, cor, 2); fx.clarao(h, '#ffffff', 0.9); const d = P.mundo(-Math.sin(g), 0, -Math.cos(g)).sub(P.p0).setY(0).normalize(); fx.estilhaca(h, 18, [cor, '#ffffff', MIOLO[r.id]], { f: 8, dir: d, g: 4, t: 0.13, d: 0.5, alonga: 2.6 }); fx.pedras(h, 6, CACOS[r.id], { f: 4, cima: 1.4, t: 0.09, d: 0.9, g: 11 }); fx.nevoa(h, 6, { f: 2, r: 0.22, d: 0.6, dir: d, cor }); r.b.brilho = 1; r.b.fazer(['dano', 'danoBarriga', 'dano2'][n]); tinge = (n + 1) / 3; };
-    return { nome: 'Três Sentenças', cam: [[3.3, [-6.4, 0.9, 6], [0, 2.4, 1.6], [-5.8, 0.8, 6.8], [0, 1.6, 2.6], 0.5], [3.8, [-4.4, 0.7, 7.8], [0, 1.4, 3.6], [-3.9, 0.7, 7.4], [0, 1.2, 3.8], 1.1], [4.9, [-4.6, 1, 8.4], [0, 1.4, 3], [-3.4, 0.8, 7.8], [0, 1.2, 2.8], 1.6]],
-      marcos: [[3.42, () => { P.som('almaQuebra'); X.almas.forEach((s) => { for (const n of ['Head', 'Spine2', 'Hips']) fx.nevoa(s.b.osso(n, V()), 6, { f: 2, r: 0.34, d: 0.6, raio: 0.6, cor }); }); }], [3.6, () => { P.som('almaSai'); F.segura(); }], [3.98, () => bate(0)], [4.28, () => bate(1)], [4.58, () => bate(2)], [4.88, () => { P.som('convoca'); F.segura(); }],
-        [5.1, () => { feito = 1; r.b.osso('Spine2', h); F.parte(h, { n: 30, f: 8, tam: 4 }); D.explode(h, { f: 4.6, cima: 3.4 }); for (const n of ['estouro', 'quebra', 'almaQuebra', 'subgrave']) P.som(n); P.treme(0.32); fx.clarao(h, cor, 6); fx.anel(meta, cor, 0.6, 8, 0.7, { chao: true }); fx.racha(meta, 3, cor); fx.nevoa(h, 20, { f: 4, r: 0.34, d: 1, abre: 1, cor }); }]],
-      anda({ t, dt, relogio, fim }) {
-        const A = X.almas; if (!A) return; const some = suave(fim); if (!feito) r.emp.set(0, 0, 0);
-        A.forEach((s, i) => { const [, q, golpe] = quem[i], [x0, z0, g] = onde[i], c = Math.sin(g), w = Math.cos(g), vira = lut.dir + Math.atan2(-c, -w);
-          if (t < 3.6) { const k = vai(t, 3.42, 3.6); s.poe(...(({ x, y, z }) => { const d = V(x, y, z).sub(P.p0); return [d.dot(P.lado), 0, d.dot(P.dir)]; })(s.p), s.b.raiz.rotation.y, s.b.raiz.scale.x, k, 0.86, 0.6 * k); return; }
-          const passa_ = vai(t, q - 0.17, q + 0.15), m = L * (1 - 2 * passa_), junto = vai(t, 4.94, 5.1), M = passa(m, 0, junto), ent = Math.max(1 - vai(t, 3.6 + i * 0.05, 3.85 + i * 0.05), limita((junto - 0.86) * 7), some); if (t - dt < 3.6) { s.b.zera(); s.b.luta = s.b.pesoLuta = 1; }
-          if (dt && t >= q - 0.24 && t - dt < q - 0.24) s.b.fazer(golpe, 1.5); if (feito) { s.poe(rx, 0, rz, vira, 1, 1); return; }
-          s.poe(rx + c * M, 0, rz + w * M, passa_ > 0.9 && t > q + 0.3 ? vira + Math.PI : vira, 1.08, ent, 0.94, 0.9 * (1 - Math.abs(2 * passa_ - 1)) + junto); s.vive(dt, { alvo: r.b }); });
-        D.passo(dt); D.u.uTom.value.set('#1b1030'); D.u.uTinge.value += (0.75 * tinge - D.u.uTinge.value) * Math.min(1, dt * 14); D.u.uLume.value.set(cor); D.u.uBanho.value = 0.9 * tinge; if (feito) F.apaga(t, dt, 5.3, 6.1, [cor, '#ffffff', '#3a2466'], { taxa: 70 });
-        if (dt && t > 3.7 && !feito && (solta -= dt) < 0) { solta = 0.03; const g = relogio * 4 + Math.random(); P.mundo(rx + Math.sin(g) * 1.5, 0.1, rz + Math.cos(g) * 1.5, a); fx.nevoa(a, 1, { f: 0.5, r: 0.18, d: 0.7, sobe: 1, cor }); }
-      } };
-  },
+  // ---------- ARAUTO DAS SOMBRAS: troca de corpo com o rival e sai andando nele (possessao.js) ----------
+  vozes: possessao,
 
   // ---------- ARAUTO DO ECLIPSE: o sol negro sai do céu, engole o rival inteiro e, quando o punho se fecha, some com ele dentro ----------
   coroacao(P, D, r, X, F) {

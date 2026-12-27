@@ -298,7 +298,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Arauto da Tempestade | Sobrecarga | as torres fecham uma gaiola de raios em volta do rival, até ele queimar como um fusível |
 | Chamas | Coração da Montanha | o piso vira lava embaixo do rival, e o vulcão atira um sol em cima dele; sobra uma coluna de fogo |
 | Arauto do Eclipse | Eclipse Total | o sol negro desce, engole o rival inteiro e, quando o punho se fecha, some com ele dentro; sobra um monte de cinza |
-| Arauto das Sombras | Três Sentenças | as almas atravessam o rival uma de cada vez e, na quarta, entram juntas |
+| Arauto das Sombras | Casca Vazia | ele pousa a mão no ombro do rival e as três almas entram no corpo dele, uma por uma. O corpo antigo cai de joelhos, vazio; o do rival se desfaz e, por baixo, já é a Sombra, que vai embora andando pela porta por onde entrou |
 | Sombra | Boca do Abismo | gavinhas erguem o rival, um buraco com dentes abre embaixo e o engole |
 
 
@@ -445,6 +445,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/estopa.js`, `palha.js` | Espantalho: o revólver que sai do coldre, gira e atira, e as roupas vivas; a palha, as cordas, a foice de brasa, os corvos do Pavor, as balas e a Colheita |
 | `src/personagem/eclipse.js` | os efeitos do Arauto do Eclipse: zonas de brasa, pilar e selo do sol, sol negro, correntes vivas, cinza e Colapso Solar |
 | `src/personagem/almas.js` | os vultos do Arauto das Sombras (`Coro`): convocação, troca de lugar, eco, alma residual e os efeitos da troca |
+| `src/personagem/provocacoes/possessao.js` | a finalização do Arauto das Sombras; o roteiro leva o lutador pela arena com `guiado` |
 | `src/personagem/carga.js` | a tela de carregamento (o desenho dela está no `index.html`, para aparecer antes de tudo) |
 | `src/personagem/gato.js`, `companheiro.js` | o Gato de Brasa: corpo, passos, pulo, cauda e chamas; e o que ele decide fazer na luta, no menu e nas cenas |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato; monta os programas de vídeo dos efeitos enquanto os lutadores entram e guarda um de cada, para nenhum golpe travar o jogo |

@@ -200,7 +200,7 @@ export class Boneco {
   /** Monta um enfeite na primeira vez em que ele é usado; daí em diante é uma peça como as outras. A forma é calculada uma vez por corpo e dividida entre os dois lutadores. */
   enfeita(slot, op) {
     const M = this.modelo, def = M.enfeites[slot].find((d) => d.op === op); if (!def || this.pecas[slot]?.[op]) return;
-    const almas = this.pecas.corpo.inteiro.nos.filter((n) => n.userData.alma !== undefined).sort((a, b) => a.userData.alma - b.userData.alma), nos = [], zonas = {}, vivos = [];
+    const almas = (this.pecas.corpo?.inteiro?.nos || []).filter((n) => n.userData.alma !== undefined).sort((a, b) => a.userData.alma - b.userData.alma), nos = [], zonas = {}, vivos = [];
     if (almas.length < 2) this.monta(def, slot + '|' + op, M.medidas, this.corpoInteiro, { nos, zonas, vivos });
     else for (const c of almas) { const a = c.userData.alma, m = (M.medidasDe ??= [])[a] ??= medir(c.isSkinnedMesh ? c : c.children[0], this.esqueleto, this.sk); this.monta(def, slot + '|' + op + '|' + a, m, this.corpoInteiro, { nos, zonas, vivos }, a); } // três corpos: a peça é medida em cada um e aparece com a alma dela
     const peca = (this.pecas[slot] ??= {})[op] = { nos, zonas, def, info: { slot, opcao: op, rotulo: def.rotulo, tapa: def.tapa } }; for (const v of vivos) this.vivos.push({ ...v, peca });

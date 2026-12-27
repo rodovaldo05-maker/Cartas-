@@ -113,7 +113,7 @@ export class Gato {
   /** O visual do dono traz o dele nas chaves que começam com `g`; sem cor própria, ele usa as do dono. */
   vestir(v) {
     const c = this.cor, P = (s) => v[s] || {}, tapa = new Set(); c.energia.value.set(P('gBrasa').cor || v.energia); c.padrao.value = P('gPelo').op ? 9 + PELAGENS.findIndex(([k]) => k === P('gPelo').op) : 0; c.tinta2.value.set(P('gMancha').cor || MANCHA[P('gPelo').op] || '#d8cdb8'); this.pinta(P('gPelo').cor || v.pele);
-    for (const s in ENFEITES_GATO) { if (P(s).op) Boneco.prototype.enfeita.call(this, s, P(s).op); for (const t of this.pecas[s]?.[P(s).op]?.info.tapa || []) tapa.add(t); }
+    for (const s in ENFEITES_GATO) { if (P(s).op) this.enfeita(s, P(s).op); for (const t of this.pecas[s]?.[P(s).op]?.info.tapa || []) tapa.add(t); }
     for (const [s, l] of Object.entries(this.fixas)) for (const m of l) m.visible = s in DE_FABRICA ? !v[s] || v[s].op === DE_FABRICA[s][0] : !tapa.has(s);
     this.fogos.forEach((f, i) => { f.malha.visible = !tapa.has(['dorso', 'dorso', 'topete'][i]); });
     for (const [s, ops] of Object.entries(this.pecas)) for (const [op, p] of Object.entries(ops)) { p.mostra = P(s).op === op; for (const n of p.nos) n.visible = p.mostra; if (p.mostra) for (const [z, { mat }] of Object.entries(p.zonas)) { mat.color.set(corDe(p.def, z, { ...v, energia: P('gBrasa').cor || v.energia }, P(s).cor)); if (z === 'energia') mat.color.lerp(CLARO, 0.16); } }
@@ -178,3 +178,4 @@ export class Gato {
   /** Joelho e ponta de uma perna de dois ossos que sai de `a` e quer chegar a `c`; `polo`: para onde o joelho aponta. */
   dois(a, c, l1, l2, polo) { const d = c.clone().sub(a), n = limita(d.length(), Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-4); d.normalize(); const x = (l1 * l1 - l2 * l2 + n * n) / (2 * n), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)), u = polo.clone().addScaledVector(d, -polo.dot(d)).normalize(); return [a.clone().addScaledVector(d, x).addScaledVector(u, y), a.clone().addScaledVector(d, n)]; }
 }
+Object.assign(Gato.prototype, { enfeita: Boneco.prototype.enfeita, monta: Boneco.prototype.monta }); // o gato veste as peças dele pelo mesmo caminho dos lutadores

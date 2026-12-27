@@ -21,7 +21,7 @@ export function almasEmCena(P) {
 export function vozes(P) {
   const { fx, lut, b, p0, rx, rz } = P, cor = P.lume, r = lut.rival, A = almasEmCena(P), u = P.estado(cor, { topo: 9 }), h = V(), q = V(); u.uBanho.value = 0;
   const lua = P.malha(luaMinguante(), { u, larg: 0.02, sombra: false }), LUGAR = [[2.75, -1.7, 2.5, 0.16], [0, -3.3, 3.1, 0], [-2.75, -1.7, 2.5, -0.16]], dir = lut.dir; let solta = 0;
-  return { clima: { ceu: '#4a3578', nevoa: '#33254f', luz: '#c3a4ff', sol: 0.55, hemi: '#7a62b8', claro: 0.8 }, quando: [0.2, 1.4], resto: 0.9,
+  return { clima: { ceu: '#4a3578', nevoa: '#33254f', luz: '#c3a4ff', sol: P.mata ? 0.95 : 0.55, hemi: P.mata ? '#9a86d0' : '#7a62b8', claro: P.mata ? 1.1 : 0.8 }, quando: [0.2, 1.4], resto: 0.9,
     marcos: [[0.3, () => { P.som('alma0'); P.som('aura'); }], [0.6, () => P.som('alma1')], [0.86, () => P.som('alma2')], [1.36, () => { P.som('convoca'); P.som('subgrave'); }], [1.5, () => { P.som('almaSai'); P.som('terror'); P.osso('Spine2', h); fx.clarao(h, cor, 2.4); fx.clarao(h, '#ffffff', 1.1); fx.fissuras(p0, 2.4, ['#1a1028', cor, '#ffffff'], 2.6); for (let i = 0; i < 3; i++) fx.nevoa(P.mundo(LUGAR[i][0], 0.3, LUGAR[i][1]), 10, { f: 2.4, r: 0.4, d: 0.9, raio: 0.7, cor }); }], [3.4, () => { P.som('almaEco'); P.som('estouro'); fx.treme?.(0.12); }]],
     anda({ t, dt, relogio, vivo, fim }) {
       const some = suave(fim), X = P.mata, meu = X && t > 3.42; X && (X.almas = A);
