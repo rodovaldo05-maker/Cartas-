@@ -3,7 +3,7 @@
 // O revólver mora no coldre e vai para a mão direita quando ela o alcança com a forma `revolver`: é um osso com dois lugares, como o charuto do Don Cronos.
 import * as T from 'three';
 
-const RAD = Math.PI / 180, limita = T.MathUtils.clamp, V = () => new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), qg = new T.Quaternion(), a = V(), d = V(), e = V(), v = V(), eixo = V(), CIMA = new T.Vector3(0, 1, 0), m1 = new T.Matrix4(), m2 = new T.Matrix4(), s1 = V(), s2 = V();
+const RAD = Math.PI / 180, limita = T.MathUtils.clamp, V = () => new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), qg = new T.Quaternion(), a = V(), d = V(), e = V(), v = V(), eixo = V(), CIMA = new T.Vector3(0, 1, 0), m1 = new T.Matrix4(), m2 = new T.Matrix4(), s1 = V(), s2 = V(), d2 = V();
 /** Eixos da arma no coldre, na pose T: para onde o cano aponta, o alto da mira e o lado esquerdo dela. O coldre inclina 22 graus (scripts/revolver.mjs). */
 const CO = Math.cos(22 * RAD), SE = Math.sin(22 * RAD), COLDRE = { cano: [0, -CO, -SE], mira: [0, -SE, CO], lado: [1, 0, 0] };
 /** Na mão direita aberta em T: a palma, a partir do osso da mão, e os mesmos três eixos. */
@@ -21,6 +21,7 @@ export class Fio {
       l.o.parent.getWorldQuaternion(qg); q1.copy(qg).multiply(l.aberto); l.o.getWorldPosition(a); d.copy(l.dir).applyQuaternion(q1); e.copy(d); if (this.prumo) { e.multiplyScalar(1 - this.prumo).addScaledVector(CIMA, -this.prumo); if (this.cintura && ergue > 1) { const g = Math.min(80, ergue) * RAD * this.cintura; e.multiplyScalar(Math.cos(g)).addScaledVector(frente, Math.sin(g)); } }
       const w0 = t * 2.1 + this.fase - i * 0.8, k = this.vento * (0.035 + 0.05 * ar); eixo.set(Math.sin(w0), 0.4 * Math.sin(w0 * 1.7), Math.cos(w0 * 0.8)); e.addScaledVector(eixo, k).normalize().multiplyScalar(l.L).add(a);
       if (l.livre || l.X.distanceToSquared(e) > 0.5) { l.X.copy(e); l.v.set(0, 0, 0); l.livre = false; } else if (h > 0) { const w = 2 * Math.PI * l.f, m = Math.ceil(h / 0.008), s = h / m; for (let j = 0; j < m; j++) { l.v.addScaledVector(v.copy(e).sub(l.X), w * w * s).multiplyScalar(Math.exp(-2 * this.z * w * s)); l.X.addScaledVector(l.v, s); } }
+      if (this.evita) { this.evita.o.getWorldPosition(v); d2.copy(l.X).sub(v); const R = this.evita.r; if (d2.lengthSq() < R * R) { if (d2.lengthSq() < 1e-6) d2.set(0, 1, 0); d2.setLength(R); l.X.copy(v).add(d2); l.v.addScaledVector(d2, -Math.min(0, l.v.dot(d2)) / (R * R)); } } // `evita`: uma esfera em que a ponta não entra
       if (l.X.y < 0.03) { l.X.y = 0.03; l.v.y = Math.max(0, l.v.y); }
       e.copy(l.X).sub(a).normalize(); if (this.cintura) { const x = e.dot(frente), q = d.dot(frente) - 0.06; if (x < q) e.addScaledVector(frente, q - x).normalize(); } // o que pende na cintura não entra no quadril
       const g = d.angleTo(e), teto = this.lim * RAD; q2.setFromUnitVectors(d, e); if (g > teto) { q2.slerp(q3.identity(), 1 - teto / g); l.X.copy(d).applyQuaternion(q2).multiplyScalar(l.L).add(a); }

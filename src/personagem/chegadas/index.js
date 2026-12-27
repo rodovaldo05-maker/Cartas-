@@ -15,4 +15,4 @@ import { sombra } from './sombra.js';
 import { chamas } from './chamas.js';
 
 /** Como cada lutador entra na arena antes da luta. As poses estão em ../animacoes/chegadas.js. */
-export const CHEGADAS = { original, espantalho, bruto, septico, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, sombra, chamas };
+export const CHEGADAS = { original, espantalho, bruto, behemoth: bruto, septico, peste: septico, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, arauto: trovao, sombra, chamas };

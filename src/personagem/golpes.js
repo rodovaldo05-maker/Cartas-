@@ -152,6 +152,43 @@ export const KITS = {
     // <<<
     H: [g('habilidade', [18, 26, 30], 1680, 8, 0, -12, { armadura: 7, hiper: true })], A: [14, 6, 26], danoA: 920,
   },
+  behemoth: { // Behemoth Ancestral. Danos e quadros da ficha; cada carga de Ímpeto soma ao dano (naturezas.js). O chute não derruba: treme o chão e abre a sequência
+    S: g('direto', [9, 5, 14], 490, 5, 4, -4), SS: g('gancho', [12, 6, 17], 580, 6, 4, -6), SSS: g('cratera', [15, 7, 21], 730, 8, 0, -10, { derruba: true }), // Era do Gelo
+    C: g('pisao', [11, 5, 16], 470, 5, 5, -5, { desequilibra: true }), CS: g('gancho', [12, 6, 17], 560, 6, 4, -6), CSS: g('chifrada', [16, 7, 24], 720, 8, 0, -10, { lanca: 7.2 }), // Presa da Terra
+    CC: g('baiana', [15, 6, 26], 600, 7, 0, -9, { derruba: true, alc: 0.2 }), SC: g('joelhada', [11, 5, 17], 480, 5, 5, -5), SCS: g('varal', [14, 6, 22], 640, 7, 0, -8, { derruba: true, empurra: 7 }), SSC: g('baiana', [14, 6, 26], 620, 7, 0, -9, { derruba: true, alc: 0.2 }), // Queda do Mamute, Varal de Pedra
+    // >>> forte
+    F: g('amonita', [16, 7, 22], 860, 9, 0, -12, { carrega: true, derruba: true, armadura: 5, hiper: true }), SF: g('cranio', [13, 5, 22], 560, 7, 0, -7, { tonteia: 0.8 }), // Marreta de Amonita, Testa de Osso
+    SSF: g('tenaz', [16, 6, 26], 700, 8, 0, -9, { quebra: true, tonteia: 0.6 }), CF: g('chifrada', [17, 7, 26], 720, 8, 0, -10, { lanca: 7.8 }), // Concha Partida, Chifre que Desperta
+    CSF: g('britadeira', [30, 6, 26], 860, 8, 0, -10, { derruba: true, armadura: 10 }), SCF: g('britadeira', [28, 6, 26], 820, 8, 0, -10, { derruba: true, armadura: 10 }), // Chuva de Meteoros
+    DF: g('carga', [16, 7, 24], 740, 9, 0, -9, { avanca: 9.4, parede: true, empurra: 14 }), EF: g('cranio', [11, 5, 22], 520, 7, 0, -7, { avanca: 9, tonteia: 0.6 }), // Estouro da Manada Fóssil, Osso Duro
+    PC: g('voadora', [9, 9, 18], 470, 5, 5, -4), PF: g('meteoro', [15, 7, 32], 780, 9, 0, -13, { derruba: true }), PCF: g('meteoro', [13, 7, 32], 660, 9, 0, -13, { derruba: true }), // Queda do Meteoro
+    // <<<
+    H: [g('habilidade', [11, 60, 22], 900, 9, 0, -10, { armadura: 4, hiper: true })], A: [14, 6, 30], danoA: 980,
+  },
+  peste: { // Doutor da Peste. `infecta`: cargas de Infecção que o golpe aplica (sem dizer, os de garra aplicam uma) · `espirra`: o reagente espirra do corte
+    S: g('chicote', [7, 4, 11], 360, 3, 5, -1, { infecta: 0 }), SS: g('rasgo', [9, 5, 13], 440, 4, 4, -3), SSS: g('estocada', [12, 6, 17], 600, 6, 0, -7, { alc: 0.35, derruba: true }), // Incisão, Corte, Exame
+    C: g('rasteira', [9, 4, 14], 410, 4, 5, -3, { quebraAlta: true }), CS: g('rasgo', [9, 5, 14], 430, 4, 4, -3), CSS: g('incisao', [17, 6, 20], 640, 6, 0, -7, { derruba: true }), // Autópsia
+    CC: g('chasse', [11, 5, 17], 440, 4, 4, -4, { empurra: 5 }), SC: g('chasse', [11, 5, 17], 440, 4, 4, -4), SCC: g('fouette', [12, 6, 20], 560, 6, 0, -7, { derruba: true }), SSC: g('fouette', [12, 6, 20], 560, 6, 0, -7, { derruba: true }), // Boas Maneiras
+    // >>> forte
+    F: g('secaveias', [14, 6, 18], 770, 7, 0, -8, { carrega: true, derruba: true, espirra: true, alc: 0.25 }), SF: g('cutelada', [14, 6, 22], 560, 6, 0, -7, { tonteia: 0.7 }), // Seca-Veias, Tampa do Caixão
+    SSF: g('bisturi', [25, 6, 22], 720, 6, 0, -8, { derruba: true, alc: 0.35 }), CF: g('sangria', [14, 6, 22], 560, 6, 0, -7, { derruba: true, quebraAlta: true }), // Três Bisturis, Sangria
+    CSF: g('incisao', [18, 6, 22], 680, 6, 0, -8, { quebra: true, derruba: true, espirra: true }), DF: g('flecha', [15, 7, 22], 640, 7, 0, -8, { avanca: 10.4, derruba: true, empurra: 9 }), // Incisão em Cruz, Flecha
+    EF: g('estocada', [10, 6, 20], 560, 6, 0, -6, { avanca: 8.6, tonteia: 0.6, alc: 0.35 }), PC: g('voadora', [8, 9, 15], 390, 4, 6, -2), PF: g('corvo', [14, 6, 28], 640, 7, 0, -10, { derruba: true }), PCF: g('corvo', [12, 6, 28], 540, 7, 0, -10, { derruba: true }), // Resposta do Médico, Queda do Corvo
+    // <<<
+    H: [g('habilidade', [18, 6, 24], 620, 6, 0, -8)], A: [13, 6, 26], danoA: 900,
+  },
+  arauto: { // Arauto da Tempestade. A Habilidade usa os quadros da ficha: 5 de preparação, 6 de avanço, 3 de impacto e 18 de volta
+    S: g('jabe', [5, 4, 9], 330, 3, 6, 0), SS: g('cruzado', [8, 4, 13], 430, 4, 5, -2), SSS: g('corrente', [18, 6, 18], 700, 6, 0, -7, { empurra: 9, derruba: true }), // Três na Linha
+    C: g('para', [8, 5, 13], 390, 4, 5, -2, { desequilibra: true }), CC: g('estalo', [10, 5, 16], 460, 5, 4, -4), CCC: g('giro', [14, 6, 22], 640, 7, 0, -8, { derruba: true, empurra: 10 }), // Caminho mais Curto
+    CS: g('reverso', [8, 5, 13], 420, 4, 5, -3), CSS: g('uper', [12, 6, 19], 600, 6, 0, -8, { lanca: 6.4 }), SC: g('joelhada', [10, 5, 15], 450, 5, 4, -3), SSC: g('lateral', [12, 6, 19], 610, 7, 0, -7, { derruba: true, empurra: 11 }), SCS: g('cotovelada', [11, 5, 18], 560, 6, 0, -6, { tonteia: 0.6 }), // Fio Terra, Coice de Bobina, Curto na Nuca
+    // >>> forte
+    F: g('polegada', [16, 5, 20], 740, 8, 0, -7, { carrega: true, parede: true, empurra: 14 }), SF: g('reverso', [10, 5, 18], 500, 6, 0, -5, { tonteia: 0.7 }), // Uma Polegada, Estalo Reverso
+    SSF: g('gancho', [12, 6, 20], 620, 7, 0, -7, { derruba: true }), CF: g('martelo', [15, 6, 24], 660, 7, 0, -9, { quebra: true, derruba: true }), SCF: g('sobremao', [14, 6, 23], 620, 7, 0, -8, { derruba: true }), CSF: g('corrente', [19, 6, 20], 740, 7, 0, -8, { quebra: true, derruba: true }), // Bobina Partida, Martelo da Bobina, Arco Voltaico, Corrente Alternada
+    DF: g('relampago', [15, 6, 21], 640, 7, 0, -7, { avanca: 11, derruba: true, empurra: 9 }), EF: g('relampago', [9, 6, 20], 540, 6, 0, -5, { avanca: 11.6, tonteia: 0.6 }), // Passo de Relâmpago, Interceptação
+    PC: g('voadora', [8, 9, 14], 400, 4, 6, -2), PF: g('pararaios', [14, 6, 28], 660, 8, 0, -10, { derruba: true }), PCF: g('pararaios', [12, 6, 28], 560, 8, 0, -10, { derruba: true }), // Para-Raios
+    // <<<
+    H: [g('habilidade', [11, 3, 18], 1250, 7, 0, -8)], A: [6, 2, 22], danoA: 936,
+  },
   chamas: { // Guerreiro das Chamas. `jorra`: labaredas que o golpe solta (fogo.js). `geiser`: a coluna de lava que sobe do chão na frente dele
     // socos e chutes leves empurram pouco e deixam o rival de pé: qualquer um emenda no outro. Só o fim da sequência derruba, ergue ou joga longe
     S: g('gancho', [6, 4, 11], 340, 4, 5, -2, { empurra: 2 }), SS: g('cruzado', [7, 5, 13], 400, 4, 5, -3, { empurra: 2.2 }), SSS: g('impacto', [11, 6, 16], 580, 7, 0, -6, { alc: 0.3, derruba: true, empurra: 13, jorra: 'estouro' }), // Punhos de Lava
@@ -250,6 +287,9 @@ export const SEQUENCIAS = {
   lobisomem: [['SSSS', 'Frenesi Lupino'], ['SSC', 'Chicote de Cauda'], ['CSC', 'Bote da Matilha'], ['HHH', 'Corrente do Abismo'], ['SF', 'Rasga e Morde'], ['SSF', 'Fúria da Matilha'], ['CF', 'Lua Cheia'], ['CSF', 'Quarto Minguante'], ['F', 'Dilacera'], ['DF', 'Caçada'], ['EF', 'Cauda de Fuga'], ['PF', 'Eclipse']],
   anubis: [['SSS', 'Três Pesos'], ['C', 'Rasteira de Areia'], ['SSC', 'Tapete do Deserto'], ['SCS', 'Voo do Ba'], ['CSS', 'Livro dos Mortos'], ['H', 'Julgamento'], ['SF', 'Contrapeso'], ['SSF', 'Khamsin'], ['CF', 'Redemoinho do Nilo'], ['CSF', 'Barca do Sol'], ['F', 'A Pena da Verdade'], ['DF', 'Marcha dos Mortos'], ['EF', 'Miragem'], ['PF', 'Sentença que Cai']],
   espantalho: [['SSS', 'Detonação de Faísca'], ['C', 'Rasteira de Palha'], ['CCS', 'Pé de Vento'], ['CSS', 'Nó Cego'], ['SCS', 'Milharal em Chamas'], ['SCCC', 'Boneco de Corda'], ['H', 'Colheita de Cinzas'], ['SSF', 'Bala de Pesadelo'], ['SSFFF', 'Tambor de Pesadelos'], ['SSFFS', 'Coronhada'], ['SF', 'Sussurro'], ['CF', 'Colheita Rasa'], ['CSF', 'Roda da Foice'], ['F', 'Foice do Espantalho'], ['FF', 'Segunda Colheita'], ['DF', 'Vento no Milharal'], ['EF', 'Tiro pelas Costas'], ['PF', 'Corvo que Desce']],
+  behemoth: [['SSS', 'Era do Gelo'], ['CSS', 'Presa da Terra'], ['SSC', 'Queda do Mamute'], ['SCS', 'Varal de Pedra'], ['H', 'Investida Jurássica'], ['SF', 'Testa de Osso'], ['SSF', 'Concha Partida'], ['CF', 'Chifre que Desperta'], ['CSF', 'Chuva de Meteoros'], ['F', 'Marreta de Amonita'], ['DF', 'Estouro Fóssil'], ['EF', 'Osso Duro'], ['PF', 'Queda do Meteoro']],
+  peste: [['SSS', 'Primeira Consulta'], ['CSS', 'Autópsia'], ['SSC', 'Boas Maneiras'], ['H', 'Destilação Rubra'], ['SF', 'Tampa do Caixão'], ['SSF', 'Três Bisturis'], ['CF', 'Sangria'], ['CSF', 'Incisão em Cruz'], ['F', 'Seca-Veias'], ['DF', 'Flecha'], ['EF', 'Resposta do Médico'], ['PF', 'Queda do Corvo']],
+  arauto: [['SSS', 'Três na Linha'], ['CCC', 'Caminho mais Curto'], ['CSS', 'Fio Terra'], ['SSC', 'Coice de Bobina'], ['SCS', 'Curto na Nuca'], ['H', 'Curto-Circuito'], ['SF', 'Estalo Reverso'], ['SSF', 'Bobina Partida'], ['CF', 'Martelo da Bobina'], ['SCF', 'Arco Voltaico'], ['CSF', 'Corrente Alternada'], ['F', 'Uma Polegada'], ['DF', 'Passo de Relâmpago'], ['EF', 'Interceptação'], ['PF', 'Para-Raios']],
   trovao: [['SSS', 'Três Trovões'], ['SSC', 'Encontrão da Caveira'], ['CSS', 'Quebra-Postura'], ['H', 'Punho do Trovão Negro'], ['SF', 'Punho Reverso'], ['SSF', 'Tempestade de Punhos'], ['CF', 'Sobremão'], ['SCF', 'Martelada Dupla'], ['CSF', 'Chifrada'], ['F', 'Martelo da Tempestade'], ['DF', 'Punho Cadente'], ['EF', 'Troco Relâmpago'], ['PF', 'Queda do Raio']],
   chamas: [['SSS', 'Punhos de Lava'], ['C', 'Erupção de Pata'], ['CCC', 'Roda de Fogo'], ['SSCC', 'Anel de Brasa'], ['CSS', 'Boca do Vulcão'], ['CSCS', 'Clinche de Magma'], ['SSCSS', 'Dança do Vulcão'], ['H', 'Catástrofe Solar'], ['SF', 'Cotovelo em Brasa'], ['SSF', 'Metralha de Magma'], ['CF', 'Mordida do Crânio'], ['CSF', 'Rosnado de Lava'], ['F', 'Marreta do Vulcão'], ['DF', 'Meteoro Rasante'], ['EF', 'Volta da Fênix'], ['PF', 'Queda do Sol']],
   sombra: [['SSS', 'Três Véus'], ['SSC', 'Garra que Sobe'], ['CSS', 'Maré Escura'], ['CC', 'Meia-Lua do Véu'], ['H', 'Arsenal do Abismo'], ['SF', 'Estalo do Véu'], ['SSF', 'Enxame de Punhos'], ['CSF', 'Véu Partido'], ['F', 'Lança do Véu'], ['DF', 'Cometa Negro'], ['EF', 'Emboscada'], ['PF', 'Queda do Véu'], ['STSTS', 'Três Formas'], ['CTSTF', 'Véu, Aço e Ruína']],

@@ -9,7 +9,7 @@ const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), {
 /** Alvo em dB: quanto mais perto de zero, mais alto. O primeiro que casar vale. */
 const ALVO = [
   [/^tiro$/, -10.5], [/^(sacaArma|guardaArma|corda|foice|range|gatoBufa)$/, -19], [/^(pavor|corvos|gatoMia)$/, -20], [/^(palha|lareira|gatilho|brasaSobe)$/, -21.5], [/^(gatoRonrona|gatoSino)$/, -24],
-  [/^passo(bruto|automato|cronos|chamas|anubis)/, -28], [/^passo(laminar|lord|sombra)/, -34], [/^passo/, -31], [/^voz_golpe/, -20], [/^voz_forte/, -16], [/^voz_dor/, -18], [/^voz_cai/, -14.5], [/^voz_grito/, -14], [/^materia/, -16.5], [/^arma/, -15.5],
+  [/^passo(bruto|behemoth|automato|cronos|chamas|anubis)/, -28], [/^passo(laminar|lord|sombra)/, -34], [/^passo/, -31], [/^voz_golpe/, -20], [/^voz_forte/, -16], [/^voz_dor/, -18], [/^voz_cai/, -14.5], [/^voz_grito/, -14], [/^materia/, -16.5], [/^arma/, -15.5],
   [/^(soco|chute|punhoVeu)$/, -24], [/^(haste|lamina|garra|katana|espada|lancaVeu|corte)$/, -21], [/^(machado|chicote)$/, -18], [/^agarrar$/, -21],
   [/^acerto$/, -14], [/^forte$/, -10.5], [/^(nocaute|trovao)$/, -9.5], [/^(trombada|esmaga|empala|execucao|quebra|estouro|terremoto|pisao|florada|ruptura)$/, -11.5], [/^(rasga|mordida|aco|jato|trovoa|leao|pulso|coluna)$/, -13], [/^pedra$/, -16], [/^subgrave$/, -20],
   [/^(explosao|supernova|feixe|geiser)$/, -11.5], [/^cospe$/, -14], [/^(chama|queima|cinzas)$/, -19], [/^sol$/, -18],

@@ -11,6 +11,9 @@ const LADO = -0.6;
 /** De cada um: `s` altura da câmera sobre a cabeça, `e` a claridade, `luz` a cor do contraluz; `mais`: quanto gira além de LADO, para rostos largos ou de focinho não parecerem de frente; `folga`: até onde a cabeça chega no hexágono (1 = na borda); `gesto` e `t`: outra pose, parada nesse segundo; `chama`: quanto as línguas do cabelo de fogo passam da malha dele (m); `lado`: quanto o centro da foto anda para onde ele olha (m). */
 const FOTOS = {
   original: { s: 0.1, e: 0.62, luz: '#ffe2a0', folga: 0.78 },
+  behemoth: { s: -0.6, e: 1.1, luz: '#ffbe5a', folga: 0.74 },
+  peste: { s: -0.9, e: 1, luz: '#ff5a4a', folga: 0.9 },
+  arauto: { s: -0.6, e: 0.95, luz: '#8a9cff', folga: 0.9 },
   bruto: { s: -0.45, e: 1.1, luz: '#ffa050', folga: 0.74 },
   septico: { s: 0.1, e: 0.7, luz: '#e6ff6a', mais: 0.18, folga: 0.78 },
   vanguarda: { s: -0.15, e: 0.8, luz: '#a8d8ff', folga: 0.76 },

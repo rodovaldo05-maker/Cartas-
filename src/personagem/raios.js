@@ -13,13 +13,13 @@ const COLUNA = (() => {
 })();
 
 export function criarRaios({ cena, camera, nasce, veu, luz, estilhaca, pedras, clarao, anel, racha, placa }) {
-  const p = V(), q = V(), u = V(), w = V(), d = V(), o = V(), lado = V(), c0 = new T.Color(), c1 = new T.Color();
+  const p = V(), q = V(), u = V(), w = V(), d = V(), o = V(), lado = V(), c0 = new T.Color(), c1 = new T.Color(), c2 = new T.Color();
 
   /** Um raio de `a` até `b`. `larg`: grossura; `torto`: quanto desvia; `ramos`: galhos; `chao`: deitado no piso; `segue(a, b)`: atualiza as pontas a cada tremida. */
-  function raio(a, b, { cores = ['#2f6bff', '#a9d4ff'], larg = 0.07, dur = 0.16, torto = 0.22, ramos = 0, chao = false, segue = null } = {}) {
+  function raio(a, b, { cores = ['#2f6bff', '#a9d4ff'], larg = 0.07, dur = 0.16, torto = 0.22, ramos = 0, chao = false, segue = null, miolo = null } = {}) {
     a = a.clone(); b = b.clone(); const n = Math.round(limita(a.distanceTo(b) / 0.32, 3, 13)), G = 4, S = n + ramos * G, P = new Float32Array(S * 36), C = new Float32Array(S * 48), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(C, 4));
-    const m = new T.Mesh(g, veu({ vertexColors: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 7; m.userData.proprio = true; c0.set(cores[0]); c1.set(cores[1] || cores[0]);
-    const pinta = (i, cor, op) => { C[i * 4] = cor.r; C[i * 4 + 1] = cor.g; C[i * 4 + 2] = cor.b; C[i * 4 + 3] = op; }; for (let s = 0; s < S; s++) for (let k = 0; k < 6; k++) { pinta(s * 6 + k, s % 3 === 1 ? c1 : c0, s < n ? 1 : 0.9); pinta((S + s) * 6 + k, NEGRO, 1); }
+    const m = new T.Mesh(g, veu({ vertexColors: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 7; m.userData.proprio = true; c0.set(cores[0]); c1.set(cores[1] || cores[0]); const cerne = miolo ? c2.set(miolo) : NEGRO; // `miolo`: um raio claro por dentro, em vez do negro do Trovão
+    const pinta = (i, cor, op) => { C[i * 4] = cor.r; C[i * 4 + 1] = cor.g; C[i * 4 + 2] = cor.b; C[i * 4 + 3] = op; }; for (let s = 0; s < S; s++) for (let k = 0; k < 6; k++) { pinta(s * 6 + k, s % 3 === 1 ? c1 : c0, s < n ? 1 : 0.9); pinta((S + s) * 6 + k, cerne, 1); }
     const fita = (pts, s0, l0, l1) => { // duas camadas: a borda azul primeiro, o miolo preto por cima
       const M = pts.length - 1, E = []; for (let i = 0; i <= M; i++) { d.copy(pts[Math.min(M, i + 1)]).sub(pts[Math.max(0, i - 1)]); if (chao) lado.crossVectors(d, CIMA); else lado.crossVectors(d, o.copy(camera.position).sub(pts[i])); if (lado.lengthSq() < 1e-9) lado.set(1, 0, 0); E.push(lado.normalize().clone().multiplyScalar(l0 + (l1 - l0) * i / M)); }
       for (const [cam, k] of [[0, 1], [S, 0.5]]) for (let i = 0; i < M; i++) { let j = (cam + s0 + i) * 18; const A = pts[i], B = pts[i + 1], ea = E[i], eb = E[i + 1], poe = (v, e, z) => { P[j++] = v.x + e.x * z; P[j++] = v.y + e.y * z; P[j++] = v.z + e.z * z; }; poe(A, ea, k); poe(A, ea, -k); poe(B, eb, k); poe(B, eb, k); poe(A, ea, -k); poe(B, eb, -k); }

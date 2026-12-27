@@ -18,8 +18,10 @@ export const QUADROS = {
   // assombração: do chão, com a cartola no alto e o gato ao lado
   espantalho: { palco: { cam: 0.6, topo: 3.45, larg: 2.5, lente: 50 }, duelo: { a: 0.6, cam: 1.3, mira: 2.05, alto: 1.75, lente: 44 }, luta: { D: 4.8, lado: 1.3, sobe: 0.85, abre: 0.09 }, vitoria: { a: 0.35, cam: 0.6, topo: 3.5, larg: 2.7, lente: 52 } },
   // montanha: do chão, com lente aberta
+  behemoth: { palco: { cam: 0.4, topo: 3.05, larg: 2.3, lente: 60 }, duelo: { a: 0.55, cam: 1.15, mira: 1.86, alto: 1.75, lente: 52 }, luta: { D: 4.95, lado: 1.46, sobe: 0.82, abre: 0.11 }, vitoria: { a: 0.2, cam: 0.35, topo: 3.05, larg: 2.8, lente: 58 } },
   bruto: { palco: { cam: 0.4, topo: 2.95, larg: 2.05, lente: 64 }, duelo: { a: 0.55, cam: 1.15, mira: 1.86, alto: 1.6, lente: 56 }, luta: { D: 4.85, lado: 1.42, sobe: 0.82, abre: 0.1 }, vitoria: { a: 0.1, cam: 0.35, topo: 2.9, larg: 2.6, lente: 62 } },
   // à espreita: quadro torto
+  peste: { palco: { cam: 0.55, topo: 3.3, larg: 2, lente: 52 }, duelo: { a: 0.6, cam: 1.35, mira: 2.05, alto: 1.7, lente: 46 }, luta: { D: 4.75, lado: 1.32, sobe: 0.86, abre: 0.1 }, vitoria: { a: 0.3, cam: 0.5, topo: 3.35, larg: 2.4, lente: 54 } },
   septico: { palco: { cam: 0.75, topo: 2.95, larg: 1.95, lente: 54, tomba: 0.07 }, duelo: { a: 0.7, cam: 1.35, mira: 1.72, alto: 1.6, lente: 52, tomba: 0.07 }, luta: { D: 4.8, lado: 1.5, sobe: 0.88, abre: 0.16 }, vitoria: { a: -0.5, cam: 0.6, topo: 4.1, larg: 2.4, lente: 58, tomba: 0.06 } },
   // muralha: lente fechada, o escudo na frente
   vanguarda: { palco: { cam: 1.15, topo: 2.95, larg: 2, lente: 36 }, duelo: { a: 0.62, cam: 1.6, mira: 1.88, alto: 1.5, lente: 34 }, luta: { D: 4.9, lado: 1.36, sobe: 0.8, abre: 0.09 }, vitoria: { a: -0.45, cam: 0.9, topo: 2.95, larg: 2.3, lente: 38 } },
@@ -38,6 +40,7 @@ export const QUADROS = {
   // juiz: de baixo e de longe, com o bastão inteiro e as orelhas no alto
   anubis: { palco: { cam: 0.55, topo: 3.2, larg: 2, lente: 48 }, duelo: { a: 0.65, cam: 1.3, mira: 2, alto: 1.62, lente: 44 }, luta: { D: 4.75, lado: 1.3, sobe: 0.8, abre: 0.09 }, vitoria: { a: 0.3, cam: 0.5, topo: 3.3, larg: 2.6, lente: 52 } },
   // tempestade: de baixo, com lente aberta
+  arauto: { palco: { cam: 0.5, topo: 2.8, larg: 1.9, lente: 54 }, duelo: { a: 0.6, cam: 1.25, mira: 1.86, alto: 1.5, lente: 48 }, luta: { D: 4.6, lado: 1.26, sobe: 0.78, abre: 0.09 }, vitoria: { a: 0.5, cam: 0.4, topo: 2.85, larg: 2, lente: 56 } },
   trovao: { palco: { cam: 0.5, topo: 2.85, larg: 1.8, lente: 54 }, duelo: { a: 0.6, cam: 1.25, mira: 1.86, alto: 1.5, lente: 48 }, luta: { D: 4.6, lado: 1.24, sobe: 0.76, abre: 0.08 }, vitoria: { a: 0.6, cam: 0.4, topo: 3.35, larg: 1.9, lente: 56 } },
   // aparição: de longe, com lente fechada
   chamas: { palco: { cam: 0.5, topo: 2.75, larg: 1.9, lente: 40 }, duelo: { a: 0.6, cam: 1.3, mira: 1.8, alto: 1.5, lente: 40 }, luta: { D: 4.6, lado: 1.24, sobe: 0.76, abre: 0.08 }, vitoria: { a: 0.3, cam: 0.4, topo: 3.0, larg: 2.1, lente: 48 } },

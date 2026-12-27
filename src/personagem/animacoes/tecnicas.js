@@ -14,6 +14,9 @@ const V = (v) => ({ h: 0.84, z: 0.36, x: 0.08, i: 6, t: 12, E: {}, D: {}, aE: [2
 /** A mesma técnica com o outro lado do corpo: quem luta com o pé direito à frente, ou o chute com a perna da frente. */
 export const outro = (g) => { const LR = { Left: 'Right', Right: 'Left' }, m = (o) => ({ ...o, ...(LR[o.membro] && { membro: LR[o.membro] }), ...(o.lado && { lado: LR[o.lado] }), ...(o.giro && { giro: -o.giro }), ...(o.arco && { arco: { ...o.arco, incl: Math.abs(o.arco.incl) > 1 ? o.arco.incl : -o.arco.incl, ...(Math.abs(o.arco.incl) <= 1 && { de: -o.arco.de, ate: -o.arco.ate }) } }) }); return { ...m(g), ...(g.antes && { antes: g.antes.map(([t, o]) => [t, m(o)]) }), quadros: g.quadros.map(([t, p, s]) => [t, espelha(p), s]) }; };
 
+/** O chute da perna de trás feito com a perna da frente, sem trocar a base: o miolo é o da técnica virada, e a entrada e a volta são a guarda de quem chuta, com o pé de trás alcançando o da frente antes de a perna subir. */
+export const daFrente = (g, guarda, o = {}) => { const v = outro(g), n = v.quadros.length, { L, R, dL, dR, mL, mR, sL, sR, ...pes } = guarda, junto = { ...guarda, q: [0, guarda.q[1] - 0.01, 0.04], pD: [guarda.pD[0], guarda.pD[1] * 0.45, guarda.pD[2], 14, 12] }; return { ...v, quadros: v.quadros.map(([t, p, s], i) => i === 0 ? [t, { ...junto, ...o[0] }, s] : i === n - 2 ? [t, { ...guarda, q: [0, guarda.q[1] - 0.01, 0.03], ...o[4] }, s] : [t, { ...p, ...o.maos, ...o[i] }, s]) }; };
+
 /** A pose do impacto de uma técnica, para compor rajadas. */
 export const batida = (g) => (g.quadros.find((k) => k[2]) || g.quadros.find((k) => k[0] >= 1))[1];
 

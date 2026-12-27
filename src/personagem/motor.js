@@ -261,14 +261,14 @@ const trilha = (x, ...p) => { let i = 0; while (i < p.length - 2 && x > p[i + 1]
  *  e = { curta, longa (passada, em pernas), apoio (parte do ciclo no chão, correndo), alto (altura do pé no ar), joelho (aberto, em graus), base (largura), agacha, tronco (inclinação), quica (quanto o corpo afunda), voo (quanto os pés saem do chão), rebola, quadril, gira, calcanhar }
  *  e.anda e e.ronda = { base, agacha, joelho, inclina, passo… }: o que muda andando à vontade e andando em guarda. `luta`: 0 à vontade, 1 em guarda.
  *  Em guarda ninguém passeia: a base do estilo continua aberta, um pé desliza e o outro acompanha, sem se cruzarem, e o tronco fica armado (`firme`: quanto disso vale; `rente`: altura do passo). */
-export function passada(c, sk, e, { passo, ang, fase, corre, guarda, luta = 1, curta = e.curta ?? 1.4 }) {
+export function passada(c, sk, e, { passo, ang, fase, corre, guarda, luta = 1, quatro = 0, curta = e.curta ?? 1.4 }) {
   const pata = sk.pata, le = (n, dAnda, dRonda) => mistura(e.anda?.[n] ?? dAnda, e.ronda?.[n] ?? dRonda, luta), noPasso = (n, v, dAnda, dRonda) => mistura(le(n, dAnda, dRonda), v, corre);
   const fr = Math.cos(ang), la = Math.sin(ang), lado = Math.abs(la), frente = Math.max(0, fr), costas = Math.max(0, -fr), TAU = Math.PI * 2, ph = fase / TAU;
   const firme = luta * (1 - corre) * (e.firme ?? 1), G = (n) => guarda[I[n]], base = (n, v, g = G(n)) => { c[I[n]] = mistura(v, g, firme); };
   const giroB = limita(Math.atan2(la, Math.abs(fr) + 0.55) / RAD * 0.62 * (2 * suave((fr + 0.6) / 0.7) - 1), -46, 46) * (0.35 + 0.65 * corre);
   const larga = noPasso('base', e.base ?? 0.02, 0.02, 0.05) + 0.07 * lado * lado, dobra = noPasso('joelho', e.joelho ?? 4, 5, 8), calc = noPasso('calcanhar', (e.calcanhar ?? 14) * 0.5, e.calcanhar ?? 20, (e.calcanhar ?? 16) * 0.6);
   const anda = mistura(curta * 0.61, (e.longa ?? 3) * (e.apoio ?? 0.32), corre) * passo / mistura(curta, e.longa ?? 3, corre) * (1 - 0.3 * lado * lado * corre), apoio = Math.min(0.64, anda / passo); // quanto o pé apoiado percorre, e que parte do ciclo isso dura
-  const us = {}; for (const [k, s, d] of [['E', 1, 0], ['D', -1, 0.5]]) us[k] = (ph + d + (s * la < 0 ? 0.13 * lado * lado * mistura(0.5, 1, corre) : 0) + 1) % 1; // o pé de trás do passo lateral fecha logo depois do outro
+  const us = {}; for (const [k, s, d] of [['E', 1, 0], ['D', -1, 0.5 - 0.36 * quatro]]) us[k] = (ph + d + (s * la < 0 ? 0.13 * lado * lado * mistura(0.5, 1, corre) : 0) + 1) % 1; // o pé de trás do passo lateral fecha logo depois do outro
   // no ar: os dois pés entre a saída de um e a chegada do outro
   let voo = 0; if (us.E > apoio && us.D > apoio) { const saiu = Math.min(us.E, us.D) - apoio, chega = 1 - Math.max(us.E, us.D), v = saiu / Math.max(1e-4, saiu + chega); voo = 4 * v * (1 - v) * (e.voo ?? 0.05) * corre; }
   const recuo = -0.1 * corre * frente, solta = pata ? 0.66 : 1, alto = mistura(le('alto', 0.05, 0.06), e.alto ?? 0.34, corre) * (1 - 0.35 * costas) * (1 - 0.3 * lado);

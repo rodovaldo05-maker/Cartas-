@@ -117,3 +117,8 @@ export const marionete = (c, t, k) => {
 };
 /** Fora da luta, pendurado: gira de leve de um lado para o outro, como um boneco no prego. */
 export const pendurado = (c, t, k) => { const f = t * 0.16, o = sen(f), a = sen(f - 0.18), r = 0.5 + 0.5 * sen(t * 0.27); soma(c, k, { qx: 0.022 * o, qt: -1.2 * o, tt: 2.6 * a, tg: 3 * a, ht: 4 * sen(f - 0.3), hg: 4 * sen(t * 0.09), ti: -1.6 * r, hi: 0.8 * r, Ls: 2.4 * r + 1.6 * o, Rs: 2.4 * r - 1.6 * o, Laz: 4 * a, Raz: -4 * a, Ld: 6 * a, Rd: -6 * a, qy: 0.005 * r }); };
+/** Luta olímpica: agachado, o corpo mói para um lado e para o outro sobre as duas pernas enquanto as mãos caçam a pegada no ar. Finta: cai de nível como quem vai nas pernas, e volta. */
+export const luta = (c, t, k) => {
+  const f = t * 0.58, b = vaivem(f, 1.4), a = cos(f), m = sen(t * 0.94), n = sen(t * 0.94 + 0.31), j = finta(t, 4.8, 0.62, 1.6, 0.34);
+  soma(c, k, { qx: 0.075 * b, qz: 0.03 * a + 0.05 * j, qt: -3 * b, tt: -2 * b, tg: 5 * a, qy: 0.016 * Math.abs(a) - 0.075 * j, ti: 2 * m + 5 * j, hi: -2 * m - 4 * j, Ep: 9 * Math.max(0, -b), Dp: 9 * Math.max(0, b), Lel: 6 * m - 9 * j, Rel: 6 * n - 9 * j, Laz: 5 * n, Raz: 5 * m, Lr: 0.06 * n + 0.1 * j, Rr: 0.06 * m + 0.1 * j, Ls: 3 * m, Rs: 3 * n, Ld: 6 * n, Rd: 6 * m });
+};
