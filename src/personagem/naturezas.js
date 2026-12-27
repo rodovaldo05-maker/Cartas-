@@ -59,7 +59,7 @@ const anubis = vis({ nemes: 'listrado', colar: 'wesekh', ombreira: 'escaravelho'
 const gato = (o = {}) => Object.fromEntries(['Cabeca', 'Rosto', 'Pescoco', 'Peito', 'Costas', 'Cauda', 'Patas', 'Pelo', 'Mancha', 'Brasa'].map((s) => { const q = o[s] === undefined ? [{ Pescoco: 'sino', Peito: 'estopa' }[s]] : /Mancha|Brasa/.test(s) ? [null, o[s]] : o[s] || []; return ['g' + s, { op: q[0] || null, cor: q[1] || null }]; }));
 const espantalho_v = vis({ cartola: 'chifres', colar: 'estopa', cruz: 'corda', ombreira: 'espigoes', bracal: 'tabuas', cinturao: 'corda', saiote: 'estopa', grevas: 'espigoes', capa: 'cinzas' }, { pele: '#40413d', rosto: '#7d3b12', junta: '#ac8e5f', energia: '#ff7a1e' }), espantalho = (o = {}) => ({ ...espantalho_v(o), ...gato(o.gato) });
 
-const behemoth = vis({ ombreira: 'amonita', bracal: 'fossil' }, { pele: '#423c40', rosto: '#e0b886', junta: '#963a20', energia: '#ffb428' });
+const behemoth = vis({ ombreira: 'amonita', bracal: 'fossil', colar: null, cinturao: null, tanga: null }, { pele: '#423c40', rosto: '#e0b886', junta: '#963a20', energia: '#ffb428' });
 const peste = vis({ cartola: 'boticario', colar: 'penas', cruz: 'marfim', ombreira: 'espigoes', bracal: 'faixas', cinturao: 'frascos', saiote: 'sobretudo' }, { pele: '#363339', rosto: '#ded0ba', junta: '#b01018', energia: '#ff2c1e' });
 const arauto = vis({ cachecol: 'indigo', ombreira: 'laminas', bracal: 'bobina', faixa: 'raio', costas: 'gerador', grevas: 'bobina' }, { pele: '#312f40', rosto: '#d67a3e', junta: '#3a2884', energia: '#3d90ff' });
 
@@ -135,20 +135,20 @@ export const NATUREZAS = {
     quatro: { veloc: 1.38, longe: 3.4, embala: 0.42 }, // corrida em quatro apoios: velocidade, distância mínima até o rival e segundos correndo reto até ele cair nas mãos
     impeto: { max: 6, dano: 0.045, metros: 2.3, dura: 2.6, perde: 1.1, apara: 2, esquiva: 1 }, // cargas; dano a mais por carga; metros de corrida por carga; segundos parado até começar a perder; segundos entre uma perda e outra; quanto o bloqueio perfeito e a esquiva rendem
     jurassica: { veloc: 13.5, dura: 0.92, contato: 1.5, largura: 1.15, cheio: 1.5, empurra: 17 }, // m/s; segundos no máximo; onde o chifre pega; largura do caminho; dano com o Ímpeto cheio (vezes); empurrão
-    terror: { nome: 'A Era Acorda', cena: 'rochedo', lume: '#ffb42a', brilho: '#ffe08a', cam: { r: 11.4, y: 0.7, mira: 3 }, crava: 0.42, cresce: 0.4, abre: 1.5, solta: 3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'A Era Acorda', cena: 'era', lume: '#ffb42a', brilho: '#ffe08a', cam: { r: 11.4, y: 0.7, mira: 3 }, crava: 0.42, cresce: 0.4, abre: 1.5, solta: 3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'fossil', guarda: { com: 'carapaca', reduz: 0.78, sobe: 7, aparo: 6, folga: 12, cor: '#ffc45a' }, esquiva: { quadros: 23, dist: 3.4, livre: 10, encara: true, efeito: 'galope' }, agarra: 'extincao', braco: 0.8,
     acoes: criarAcoes(behemoth_, KITS.behemoth),
     conjuntos: {
       Fóssil: behemoth(),
-      Âmbar: behemoth({ pele: '#4a3a2a', rosto: '#f0c878', junta: '#a8541c', energia: '#ffd23a' }),
-      Glacial: behemoth({ pele: '#3c4a5a', rosto: '#d8e6ee', junta: '#4a6a8a', energia: '#7ad8ff', acabamento: 'perolado' }),
-      Turfa: behemoth({ pele: '#2f3a2e', rosto: '#c0b088', junta: '#5a6a2a', energia: '#c8ff4a' }),
-      Obsidiana: behemoth({ pele: '#1f1c24', rosto: '#8a8494', junta: '#5a2a6a', energia: '#c86aff', acabamento: 'polido' }),
-      'Cinza Vulcânica': behemoth({ pele: '#55504e', rosto: '#e6d8c4', junta: '#a02a1a', energia: '#ff5a1e', pintura: ['desgaste', '#2a2424'], aura: ['brasas'] }),
-      Calcário: behemoth({ pele: '#a89c88', rosto: '#f0e6d0', junta: '#8a5a3a', energia: '#ffb428' }),
+      Âmbar: behemoth({ ombreira: ['cristais', null], dorso: ['geodo', null], pele: '#4a3a2a', rosto: '#f0c878', junta: '#a8541c', energia: '#ffd23a' }),
+      Glacial: behemoth({ dorso: ['geodo', '#9fe4ff'], bracal: ['grilhao', '#6a7a8a'], pele: '#3c4a5a', rosto: '#d8e6ee', junta: '#4a6a8a', energia: '#7ad8ff', acabamento: 'perolado' }),
+      Turfa: behemoth({ dorso: ['jardim', null], ombreira: ['menir', null], pele: '#2f3a2e', rosto: '#c0b088', junta: '#5a6a2a', energia: '#c8ff4a' }),
+      Obsidiana: behemoth({ ombreira: ['cristais', '#c86aff'], colar: ['presas', '#b8b0c4'], pele: '#1f1c24', rosto: '#8a8494', junta: '#5a2a6a', energia: '#c86aff', acabamento: 'polido' }),
+      'Cinza Vulcânica': behemoth({ bracal: ['grilhao', null], topo: ['argola', '#8a5a3a'], tanga: ['pele', '#4a3028'], pele: '#55504e', rosto: '#e6d8c4', junta: '#a02a1a', energia: '#ff5a1e', pintura: ['desgaste', '#2a2424'], aura: ['brasas'] }),
+      Calcário: behemoth({ colar: ['presas', null], cinturao: ['cacada', null], tanga: ['pele', null], topo: ['penas', null], pele: '#a89c88', rosto: '#f0e6d0', junta: '#8a5a3a', energia: '#ffb428' }),
     },
     rival: { ...behemoth({ pele: '#3a2c2c', rosto: '#c89a7a', junta: '#7a1c1c', energia: '#ff4a2a' }), contra: QUENTE },
-    abas: { pele: 'Basalto', rosto: 'Osso', junta: 'Músculo', energia: 'Âmbar', ombreira: 'Ombros', bracal: 'Braços' },
+    abas: { pele: 'Basalto', rosto: 'Osso', junta: 'Músculo', energia: 'Âmbar', ombreira: 'Ombros', bracal: 'Braços', colar: 'Colar', cinturao: 'Cinto', tanga: 'Tanga' },
     paletas: {
       pele: ['#423c40', '#1f1c24', '#4a3a2a', '#3c4a5a', '#2f3a2e', '#55504e', '#a89c88', '#3a2c2c'], rosto: ['#e0b886', '#f0e6d0', '#f0c878', '#d8e6ee', '#c0b088', '#8a8494', '#c89a7a', '#7a5a42'], junta: ['#963a20', '#a8541c', '#7a1c1c', '#4a6a8a', '#5a6a2a', '#5a2a6a', '#8a5a3a', '#3a2c2c'],
       energia: ['#ffb428', '#ffd23a', '#ff5a1e', '#7ad8ff', '#c8ff4a', '#c86aff', '#ff4a6a', '#ffffff'], '': ['#e0b886', '#423c40', '#963a20', '#f0e6d0', '#7a5a42', '#3c4a5a', '#5a6a2a', '#1f1c24'],
@@ -192,17 +192,17 @@ export const NATUREZAS = {
     garra: 0.22, // alcance a mais da garra
     infecta: { max: 4, dura: 9, ritmo: 0.5, dano: 0.0024, defesa: 0.035 }, // cargas; segundos; de quanto em quanto queima; quanto da vida cada carga tira por segundo; quanto cada carga baixa a defesa
     destila: { alcance: 6, minimo: 1.6, raio: 1.75, voo: 0.42, estouro: 2.3, porCarga: 95, detona: 520, poca: { raio: 1.75, dura: 4.6, dano: 34, ritmo: 0.5, lento: 0.68, trava: 6, cor: ['#ff2438', '#7a0f1c', '#ff9a8a'] } }, // até onde o frasco vai (m); segundos no ar; raio da explosão; dano a mais por carga e com as 4; a poça (`trava`: quadros a mais que ele fica travado em cima dela)
-    terror: { nome: 'A Consulta', cena: 'pantano', lume: '#ff3a3a', brilho: '#ffd2c2', cam: { r: 10.4, y: 0.7, mira: 2.8 }, crava: 0.6, cresce: 0.5, abre: 1.3, solta: 3.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'A Consulta', cena: 'laboratorio', lume: '#ff3a3a', brilho: '#ffd2c2', cam: { r: 10.4, y: 0.7, mira: 2.8 }, crava: 0.6, cresce: 0.5, abre: 1.3, solta: 3.4, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'peste', guarda: { com: 'quarentena', reduz: 0.73, sobe: 6, aparo: 6, folga: 12, cor: '#ff5a5a', recua: 5 }, esquiva: { quadros: 22, dist: 3.5, livre: 12, encara: true, efeito: 'bico' }, agarra: 'inocula', braco: 0.9,
     acoes: criarAcoes(peste_, KITS.peste),
     conjuntos: {
       Médico: peste(),
-      Boticário: peste({ pele: '#4a3a2c', rosto: '#e6d2a0', junta: '#3f6a4a', energia: '#7dff6a' }),
-      Marselha: peste({ pele: '#2c3444', rosto: '#e8e2d4', junta: '#2f5a8a', energia: '#5ac8ff' }),
-      'Peste Branca': peste({ pele: '#c4beb4', rosto: '#8a7f74', junta: '#8f1620', energia: '#ff3a3a' }),
-      Belladona: peste({ pele: '#33283c', rosto: '#d8c4d8', junta: '#7a2a8a', energia: '#d06aff', acabamento: 'perolado' }),
-      Luto: peste({ pele: '#1a191d', rosto: '#6d666c', junta: '#3a3036', energia: '#ff2c1e' }),
-      Cobre: peste({ pele: '#3a302c', rosto: '#c8794a', junta: '#6a2a1c', energia: '#ffae3a', pintura: ['desgaste', '#2f5a4a'] }),
+      Boticário: peste({ dorso: ['alambique', null], cartola: ['larga', '#4a3a2c'], cinturao: ['grimorio', '#5a4028'], pele: '#4a3a2c', rosto: '#e6d2a0', junta: '#3f6a4a', energia: '#7dff6a' }),
+      Marselha: peste({ cartola: ['tricornio', '#2c3444'], cruz: ['relogio', null], pele: '#2c3444', rosto: '#e8e2d4', junta: '#2f5a8a', energia: '#5ac8ff' }),
+      'Peste Branca': peste({ cartola: ['larga', '#a89f92'], cruz: ['relicario', null], ombreira: ['couro', '#8a7f74'], pele: '#c4beb4', rosto: '#8a7f74', junta: '#8f1620', energia: '#ff3a3a' }),
+      Belladona: peste({ cartola: ['coco', '#3a2a44'], cruz: ['relicario', null], cinturao: ['grimorio', '#4a2f52'], pele: '#33283c', rosto: '#d8c4d8', junta: '#7a2a8a', energia: '#d06aff', acabamento: 'perolado' }),
+      Luto: peste({ cartola: ['ossos', null], ombreira: ['corvo', null], dorso: ['caixao', '#2a2226'], pele: '#1a191d', rosto: '#6d666c', junta: '#3a3036', energia: '#ff2c1e' }),
+      Cobre: peste({ cartola: ['coco', '#4a3a30'], cruz: ['relogio', '#c8794a'], dorso: ['alambique', '#c8794a'], pele: '#3a302c', rosto: '#c8794a', junta: '#6a2a1c', energia: '#ffae3a', pintura: ['desgaste', '#2f5a4a'] }),
     },
     rival: { ...peste({ pele: '#2f2226', rosto: '#c8a890', junta: '#7a5a1c', energia: '#ffb02e' }), contra: QUENTE },
     abas: { pele: 'Couro', rosto: 'Marfim', junta: 'Carmim', energia: 'Lentes', cartola: 'Cartola', colar: 'Gola', cruz: 'Peito', ombreira: 'Ombro', bracal: 'Braços', cinturao: 'Cinto', saiote: 'Sobretudo' },
@@ -557,17 +557,17 @@ export const NATUREZAS = {
     efeitos: ['curto'], icone: 'bobina', carga: ['#3d90ff', '#7a6cff', '#e8f4ff'], brilho: ['#3d90ff', '#9a7cff', '#ffffff'], vida: 10400, mitiga: 0.125, custoH: 30, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'habilidade' }, velocidade: 1.08, armadura: false, raio: 0.66, alcance: 0.06,
     capacitor: { max: 3, esquiva: 1, apara: 2, trava: 16 }, // cargas; quanto a esquiva e o aparo rendem; quadros que o atacante fica travado no aparo
     curto: { gasta: 5, ate: 11, alcance: 5.2, danos: [620, 830, 1040, 1250] }, // quadro em que as cargas são gastas e o avanço começa; quadro em que ele acaba; metros; dano por carga
-    terror: { nome: 'Para-Raios Vivo', cena: 'tempestade', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.86, cresce: 0.25, abre: 1.5, solta: 2.8, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
+    terror: { nome: 'Para-Raios Vivo', cena: 'pararaios', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.86, cresce: 0.25, abre: 1.5, solta: 2.8, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'tempestade', guarda: { com: 'intercepta', reduz: 0.8, sobe: 5, aparo: 4, folga: 12, cor: '#6aa8ff' }, esquiva: { quadros: 18, dist: 3.6, livre: 11, encara: true, efeito: 'arco' }, agarra: 'suprema', braco: 0.55,
     acoes: criarAcoes(arauto_, KITS.arauto),
     conjuntos: {
       Tempestade: arauto(),
-      Cobalto: arauto({ pele: '#26344a', rosto: '#a8b4c4', junta: '#1f3a8a', energia: '#5ac8ff' }),
-      Tesla: arauto({ pele: '#2f2a38', rosto: '#e0a050', junta: '#5a1f7a', energia: '#c86aff' }),
-      'Fio de Ouro': arauto({ pele: '#4a4238', rosto: '#e8c05a', junta: '#7a1f24', energia: '#ffd23a', acabamento: 'polido' }),
-      Pátina: arauto({ pele: '#34403c', rosto: '#5aa08a', junta: '#2a4a5a', energia: '#5cffc8', pintura: ['desgaste', '#c8703a'] }),
-      'Curto Vermelho': arauto({ pele: '#28242c', rosto: '#8a4a3a', junta: '#6a1020', energia: '#ff4a4a' }),
-      Cerâmica: arauto({ pele: '#c8c4ba', rosto: '#b87a4a', junta: '#3a2884', energia: '#3d90ff' }),
+      Cobalto: arauto({ topo: ['penacho', null], costas: ['asas', null], pele: '#26344a', rosto: '#a8b4c4', junta: '#1f3a8a', energia: '#5ac8ff' }),
+      Tesla: arauto({ ombreira: ['tesla', '#e0a050'], topo: ['chifres', null], pele: '#2f2a38', rosto: '#e0a050', junta: '#5a1f7a', energia: '#c86aff' }),
+      'Fio de Ouro': arauto({ topo: ['crescente', '#e8c05a'], ombreira: ['sode', '#7a1f24'], pele: '#4a4238', rosto: '#e8c05a', junta: '#7a1f24', energia: '#ffd23a', acabamento: 'polido' }),
+      Pátina: arauto({ costas: ['tambores', '#5aa08a'], cachecol: ['shimenawa', null], pele: '#34403c', rosto: '#5aa08a', junta: '#2a4a5a', energia: '#5cffc8', pintura: ['desgaste', '#c8703a'] }),
+      'Curto Vermelho': arauto({ topo: ['chifres', '#3a2a30'], costas: ['asas', '#ff4a4a'], pele: '#28242c', rosto: '#8a4a3a', junta: '#6a1020', energia: '#ff4a4a' }),
+      Cerâmica: arauto({ cachecol: ['shimenawa', null], faixa: ['obi', null], costas: ['tambores', null], ombreira: ['sode', '#c8c4ba'], pele: '#c8c4ba', rosto: '#b87a4a', junta: '#3a2884', energia: '#3d90ff' }),
     },
     rival: { ...arauto({ pele: '#3a2a26', rosto: '#c88a4a', junta: '#7a2a14', energia: '#ff9a2e' }), contra: QUENTE },
     abas: { pele: 'Aço', rosto: 'Cobre', junta: 'Pano', energia: 'Raio', cachecol: 'Cachecol', ombreira: 'Ombros', bracal: 'Manoplas', faixa: 'Faixa', costas: 'Costas', grevas: 'Pernas' },

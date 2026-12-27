@@ -5,6 +5,9 @@ import { V, TAU, suave, passa, vai, mola, sorte, limita, peca, junta, rocha, ram
 import { petala, tintaDeLirio } from './higanbana.js';
 import { bomba } from './vulcao.js';
 import { pecasDaBalanca } from '../balanca.js';
+import { amonita, OSSO, BASALTO } from './era.js';
+import { torno, vidro } from './laboratorio.js';
+import { V1 } from './pararaios.js';
 import { espantalhinho } from './milharal.js';
 
 /** Por dentro de cada corpo não há carne: há o que o move. E os cacos que voam são da matéria dele. */
@@ -28,6 +31,58 @@ export function fecha(P, D, r, X) {
 
 const ALTO = V(0, 1.2, 0);
 export const FINAIS = {
+  // ---------- BEHEMOTH: o titã urra, o céu se abre e um meteoro de âmbar cai em cima do rival; o que sobra vira fóssil ----------
+  era(P, D, r, X, F) {
+    const { fx, rx, rz, meta } = P, cor = '#ffb42a', LUZ = '#ffe08a', RALO = ['#423c40', '#625a60', '#c49a62'], u = P.estado(cor, { topo: 9 }), uk = P.estado(cor, { topo: 2 }), a = V(), o = V(), de = P.mundo(-4.2, 13.5, -5); let bateu = 0;
+    const met = P.malha(junta(peca(rocha(0.95, 3, [1, 0.95, 1], 22), (m, n, i) => (i % 3 ? cor : LUZ), { aceso: 1 }), Array.from({ length: 13 }, (_, i) => { const y = 1 - (i + 0.5) / 13 * 2, g = i * 2.4, q = Math.sqrt(1 - y * y); return peca(rocha(0.52, i + 2, [1, 0.9, 1], 12), i % 4 ? BASALTO : OSSO, { em: [Math.cos(g) * q * 0.86, y * 0.82, Math.sin(g) * q * 0.86], s: i }); })), { u, larg: 0.035, onde: P.raiz }); met.visible = false;
+    // depois: uma laje de rocha com a concha dentro, no fundo da cratera
+    const laje = P.malha(junta(peca(rocha(1.15, 5, [1.2, 0.3, 1], 20), BASALTO), peca(amonita(), OSSO, { gira: [-90, 0, 20], em: [0, 0.3, 0], escala: 0.78 }), [0, 1, 2, 3, 4].map((i) => peca(casco([[-0.14, 0, 0.1], [0.14, 0, 0.1], [0, 0, -0.14], [0.04, 0.5 + 0.3 * sorte(i), 0]]), (m, n, k) => (k % 2 ? cor : LUZ), { em: [Math.sin(i * 1.26) * 1.05, 0.05, Math.cos(i * 1.26) * 0.9], gira: [Math.cos(i * 1.26) * 26, 0, -Math.sin(i * 1.26) * 26], aceso: 0.85 }))), { u: uk, larg: 0.024 }); laje.visible = false;
+    return { nome: 'Extinção em Massa', cam: [[3.2, [-6.8, 0.6, 5.8], [0, 3, 0.4], [-6.2, 0.5, 6.6], [0, 4.2, 0], 1.2], [4.38, [-4.8, 0.7, 9.2], [0, 2.4, 2.6], [-3.4, 0.9, 7.6], [0, 1.1, 3.3], 1.95]],
+      marcos: [[3.34, () => { P.som('rugeEra'); P.som('subgrave'); P.treme(0.2); fx.anel(P.p0, cor, 0.8, 9, 0.8, { chao: true }); r.b.fazer('gesto_susto'); }], [3.72, () => { met.visible = true; P.som('sol'); fx.clarao(de, cor, 6); }], [4.0, () => { F.segura(); P.som('subgrave'); }],
+        [4.5, () => { bateu = 1; met.visible = false; D.congela(); F.peito(a); for (const n of ['esmaga', 'terremoto', 'explosao', 'quebra', 'rugeEra']) P.som(n); P.treme(0.3); fx.clarao(a, '#ffffff', 7); fx.clarao(a, cor, 10); fx.cratera(meta, 3.6); fx.racha(meta, 4.4, cor); fx.anel(meta, cor, 0.8, 11, 0.9, { chao: true }); fx.anel(meta, LUZ, 0.6, 8, 0.65, { chao: true, fino: true }); fx.pedras(meta, 40, [...RALO, cor], { f: 11, cima: 2.4, t: 0.26, d: 1.2, g: 12, raio: 1.2 }); fx.poeira(meta, 30, 7); D.explode(a.setY(0.3), { f: 5, cima: 7 }); fx.pedras(a, 22, CACOS[r.id], { f: 7, cima: 2.2, t: 0.13, d: 1.1, g: 12, raio: 0.6 }); }],
+        [5.05, () => { P.som('pedra'); laje.visible = true; }], [5.4, () => P.som('pedra')]],
+      anda({ t, dt, relogio, fim }) {
+        X.urra = vai(t, 3.28, 3.42) * (1 - vai(t, 4.7, 5.1)); const k = limita((t - 3.74) / 0.76); if (!bateu && t > 3.72) { r.emp.set(0, 0, 0); a.copy(meta).setY(0.9); o.copy(de).lerp(a, k ** 1.7); met.position.copy(o); met.rotation.set(relogio * 2.4, relogio * 1.7, 0); met.scale.setScalar(0.7 + 0.75 * k); if (dt) { fx.brasas?.(o, 2, { raio: 0.9 }); fx.estilhaca(o, 5, [cor, LUZ, '#ff8a2a'], { f: 2.4, g: -1, t: 0.26, d: 0.7, raio: 0.9 }); fx.fumaca?.(o, 1, { r: 0.45 }); } }
+        D.passo(dt, 11); if (bateu) { const q = t - 4.5; D.u.uTom.value.set(q < 0.1 ? '#fff4d0' : '#c49a62'); D.u.uTinge.value = q < 0.1 ? 1 : vai(q, 0.1, 0.55) * 0.92; D.u.uLume.value.set(cor); D.u.uBanho.value = 0.25 + 1.8 * Math.exp(-q * 2.2); for (const e of D.peca) e.some = Math.max(e.some, vai(t, 5.2 + 0.06 * (e.i % 6), 5.8 + 0.05 * (e.i % 6)) * 1.02); }
+        const s = mola((t - 5.05) / 0.4, 0.8); laje.position.set(rx, passa(-0.9, 0.16, s), rz); laje.rotation.set(0.34, 0.5, 0.06); uk.uSome.value = suave(fim); uk.uBanho.value = 0.25 + 0.1 * Math.sin(relogio * 5);
+      } };
+  },
+
+  // ---------- DOUTOR DA PESTE: uma campânula desce sobre o paciente, o gás o dissolve e o que resta cabe num frasquinho ----------
+  laboratorio(P, D, r, X, F) {
+    const { T, fx, rx, rz, meta } = P, cor = '#e8202c', GAS = ['#8f1620', '#c8303a', '#5a1018'], u = P.estado(cor, { topo: 5 }), ug = P.estado(cor, { topo: 5 }), a = V(), mao = V(), FERRO = (m, n) => (n.y > 0.5 ? '#6a6470' : n.y > -0.3 ? '#3a3642' : '#211f28'), R = 1.35, H = 3.25, sino = new T.Group(); P.base.add(sino); u.uBanho.value = 0.3; let caiu = 0, gas = 0;
+    vidro(P, torno(T, [[R, 0], [R, 1.9], [R * 0.94, 2.4], [R * 0.72, 2.85], [R * 0.36, 3.12], [0, H - 0.05]], 22), '#ffc4bc', { onde: sino, u, forca: 1.25, traco: 0.03 }); P.malha(junta(peca(ramo(Array.from({ length: 17 }, (_, i) => [Math.sin(i / 16 * TAU) * R, 0.09, Math.cos(i / 16 * TAU) * R]), () => 0.13, { N: 32, lados: 6, gomo: 0 }), FERRO), peca(rocha(0.24, 4, [1, 0.8, 1], 14), FERRO, { em: [0, H + 0.1, 0] }), peca(ramo(Array.from({ length: 11 }, (_, i) => [Math.sin(i / 10 * TAU) * 0.24, H + 0.44 + Math.cos(i / 10 * TAU) * 0.24, 0]), () => 0.055, { N: 18, lados: 5, gomo: 0 }), FERRO)), { u, onde: sino, larg: 0.024 });
+    const nivel = P.malha(junta(peca(new T.CylinderGeometry(R * 0.93, R * 0.93, 1, 20).translate(0, 0.5, 0), (m, n, i) => (n.y > 0.7 ? '#ff5a4e' : i % 3 ? '#b5121f' : '#d81f2c'), { aceso: 0.5 })), { u: ug, onde: sino, larg: 0, sombra: false });
+    // o frasquinho na mão dele: enche com o que sobrou do outro
+    const fr = new T.Group(); P.raiz.add(fr); const PF = [[0, 0], [0.085, 0.01], [0.09, 0.2], [0.045, 0.26], [0.045, 0.33], [0.06, 0.34]]; const cheio = P.malha(junta(peca(new T.CylinderGeometry(0.075, 0.075, 1, 9).translate(0, 0.5, 0), (m, n, i) => (i % 3 ? '#d81f2c' : '#ff4a42'), { aceso: 0.8 })), { u: ug, onde: fr, larg: 0, sombra: false }); vidro(P, torno(T, PF, 10), '#ffc4bc', { onde: fr, u: ug, forca: 1.4, traco: 0.012 }); const rolha = P.malha(junta(peca(new T.CylinderGeometry(0.05, 0.04, 0.09, 8), '#d9c8a6')), { u: ug, onde: fr, larg: 0.008 }); rolha.position.y = 0.36; fr.visible = sino.visible = false;
+    return { nome: 'Destilado', cam: [[3.2, [-6.2, 1.4, 6.6], [0, 1.8, 2.6], [-5, 1.1, 7.2], [0, 1.7, 3.2], 1.75], [5.0, [-3.1, 1.2, 2.3], [0.1, 1.4, 0.5], [-1.75, 1.35, 2], [0.15, 1.5, 0.35], 1.35]],
+      marcos: [[3.42, () => { P.som('garra'); P.som('corrente'); sino.visible = true; }], [3.72, () => { caiu = 1; P.som('esmaga'); P.som('frascoSaca'); P.treme(0.24); r.b.fazer('gesto_susto'); fx.anel(meta, cor, 0.8, 5, 0.5, { chao: true }); fx.poeira(meta, 16, 4.5); fx.racha(meta, 2, cor); }], [3.95, () => { P.som('chiado'); P.som('nevoaBico'); gas = 1; }], [4.12, () => { F.segura(); }],
+        [4.42, () => { D.congela(); D.u.uPonto.value.copy(meta); P.som('corrosao'); P.som('infecta'); F.peito(a); fx.clarao(a, cor, 3); fx.estilhaca(a, 26, [cor, '#ff8a7a', MIOLO[r.id]], { f: 2.4, g: 4, t: 0.13, d: 0.7, raio: 0.6 }); gas = 2; }], [4.7, () => P.som('lodo')], [5.02, () => { P.som('frasco'); fr.visible = true; gas = 3; }], [5.75, () => { P.som('frascoSaca'); P.osso('LeftHand', a).y += 0.25; fx.clarao(a, cor, 1.1); fx.anel(a, cor, 0.1, 0.9, 0.4); }]],
+      anda({ t, dt, relogio, fim }) {
+        const cai = limita((t - 3.44) / 0.28), some = Math.max(suave(fim), 0); u.uSome.value = ug.uSome.value = some; sino.position.set(rx, passa(7.5, 0, cai * cai) + (caiu ? 0.12 * Math.exp(-(t - 3.72) * 9) * Math.abs(Math.sin((t - 3.72) * 26)) : 0), rz); if (caiu) r.emp.set(0, 0, 0);
+        const sobe = vai(t, 4.3, 4.85), desce = vai(t, 5.02, 5.65), n = 1.15 * sobe * (1 - desce); nivel.visible = n > 0.01; nivel.scale.set(1, Math.max(0.01, n), 1); nivel.position.y = 0.04; nivel.rotation.y = relogio * 0.8;
+        D.passo(dt); if (gas > 1) { D.u.uDerrete.value = vai(t, 4.42, 5.02); D.u.uTom.value.set('#7a121c'); D.u.uTinge.value = 0.85 * vai(t, 4.4, 4.7); D.u.uLume.value.set(cor); D.u.uBanho.value = 0.9; D.u.uSome.value = Math.max(D.u.uSome.value, vai(t, 4.8, 5.15) * 1.02); }
+        if (dt && gas && t < 4.95) for (let i = 0; i < 3; i++) { const g = Math.random() * TAU, q = Math.random() * R * 0.7; fx.vapor(P.mundo(rx + Math.sin(g) * q, 0.2 + Math.random() * 2.2 * vai(t, 3.95, 4.5), rz + Math.cos(g) * q, a), V(0, 1, 0), 1, { f: 0.3, r: 0.15, d: 0.7, abre: 0.3, sobe: 0.6, cor: GAS }); }
+        // o que resta corre por cima, num fio, até o frasco
+        P.osso('LeftHand', mao); mao.y += 0.05; fr.position.copy(mao).addScaledVector(P.dir, 0.07); const c = vai(t, 5.15, 5.75); cheio.scale.set(1, Math.max(0.01, 0.19 * c), 1); cheio.position.y = 0.015; rolha.visible = t > 5.75; if (dt && t > 5.05 && t < 5.72) for (let i = 0; i < 5; i++) { const k = (relogio * 1.6 + i / 5) % 1; a.copy(meta).setY(H).lerp(V().copy(fr.position).add(V(0, 0.36, 0)), k); a.y += 1.6 * k * (1 - k); fx.estilhaca(a, 1, [cor, '#ff8a7a'], { f: 0.15, g: 1.5, t: 0.09, d: 0.25 }); }
+      } };
+  },
+
+  // ---------- ARAUTO: as torres andam até o rival, fecham uma gaiola de raios e descarregam tudo de uma vez ----------
+  pararaios(P, D, r, X, F) {
+    const { fx, p0, rx, rz, meta } = P, cor = P.lume, CORES = [cor, '#d9ecff'], VIO = [V1, '#e6d4ff'], T1 = X.torres, a = V(), g = V(), canto = [[0.42, -2.1], [-2.1, -0.76], [2.1, 0.76], [-0.42, 2.1]], raio = (i, f, op = {}) => fx.raio(i, f, { cores: CORES, miolo: '#eef6ff', larg: 0.12, dur: 0.2, torto: 0.2, ramos: 2, ...op }); let fio = 0, queimou = 0, caiu = 0;
+    return { nome: 'Sobrecarga', cam: [[3.1, [-7, 1.5, 6.6], [0, 1.9, 2.6], [-6.2, 1.1, 7.4], [0, 2, 3.2], 1.35], [4.44, [-5.4, 0.6, 8.6], [0, 2, 3], [-3.8, 0.8, 7.7], [0, 1.2, 3.4], 1.85]],
+      marcos: [[3.2, () => { P.som('terremoto'); P.som('bobina'); P.treme(0.2); X.cerca = 1; }], ...[0, 1, 2, 3].map((i) => [3.52 + 0.07 * i, () => { P.som('pedra'); P.treme(0.12); const c = P.mundo(rx + canto[i][0], 0, rz + canto[i][1]); fx.cratera(c, 1); fx.poeira(c, 8, 3.6); if (!i) r.b.fazer('gesto_susto'); }]), [3.86, () => { F.segura(); P.som('zumbe'); P.som('bobinaCheia'); }], [4.1, () => P.som('carga')],
+        [4.42, () => { queimou = 1; D.congela(); F.peito(a); for (const n of ['trovao', 'estouro', 'esmaga', 'subgrave']) P.som(n); P.treme(0.3); fx.clarao(a, '#ffffff', 6); fx.clarao(a, V1, 9); fx.anel(meta, V1, 0.8, 9, 0.7, { chao: true }); fx.anel(meta, '#d9ecff', 0.6, 6.5, 0.5, { chao: true, fino: true }); fx.racha(meta, 3.4, cor); for (let i = 0; i < 4; i++) { raio(T1.topo(i), a, { larg: 0.34, dur: 0.5, ramos: 5 }); raio(T1.anel(i, 2), a, { larg: 0.18, dur: 0.42, cores: VIO }); } raio(P.mundo(rx, 8, rz), a, { larg: 0.5, dur: 0.5, ramos: 5 }); fx.pedras(meta, 22, ['#54516a', '#7f7c94', cor], { f: 9, cima: 2.2, t: 0.18, d: 1, g: 12, raio: 1 }); fx.poeira(meta, 20, 6); }],
+        [4.66, () => { P.som('trovoa'); F.peito(a); for (let i = 0; i < 4; i++) raio(T1.topo(i), a, { cores: VIO, larg: 0.18 }); }], [4.98, () => { caiu = 1; P.som('quebra'); P.som('trovao'); P.treme(0.24); F.peito(a); fx.clarao(a, cor, 5); D.explode(a.setY(0.9), { f: 5.5, cima: 4 }); fx.pedras(a, 22, CACOS[r.id], { f: 7, cima: 1.8, t: 0.12, d: 1, g: 12, raio: 0.6 }); fx.anel(meta, cor, 0.6, 6, 0.5, { chao: true }); }]],
+      anda({ t, dt, relogio, fim }) {
+        const some = suave(fim), k = suave(vai(t, 3.2, 3.62)); if (X.cerca) for (let i = 0; i < 4; i++) { const [x0, z0, s0] = X.de[i], baixa = Math.sin(k * Math.PI) * 0.35; T1.poe(i, 1 - baixa - 0.25 * some, 7 * (queimou && t > 5.1 ? 1 - vai(t, 5.1, 5.7) : 1), relogio, { x: passa(x0, rx + canto[i][0], k), z: passa(z0, rz + canto[i][1], k), tam: passa(s0, 0.72, k), some }); }
+        if (!queimou && t > 3.6) { r.emp.set(0, 0, 0); r.p.y = 0.5 * vai(t, 3.86, 4.3) + 0.02 * Math.sin(relogio * 60); } D.passo(dt, 11);
+        if (queimou) { const q = t - 4.42; D.u.uTom.value.set(q < 0.1 || (q < 0.5 && Math.sin(relogio * 50) > 0.6) ? '#ffffff' : '#141024'); D.u.uTinge.value = 0.95; D.u.uLume.value.set(q % 0.2 < 0.1 ? cor : V1); D.u.uBanho.value = 2.2 * Math.exp(-q * 1.5) + 0.3; for (const e of D.peca) e.some = Math.max(e.some, caiu ? vai(t, 5.3 + 0.05 * (e.i % 6), 5.85 + 0.04 * (e.i % 6)) * 1.02 : 0); }
+        fio -= dt; if (!fim && fio < 0 && X.cerca && t > 3.6) { fio = 0.045; const i = Math.floor(Math.random() * 4), j = [1, 3, 0, 2][i], h = Math.floor(Math.random() * 6); if (t < 5) { raio(T1.anel(i, h), T1.anel(j, h, g), { larg: 0.07, dur: 0.13, ramos: 1, cores: Math.random() < 0.4 ? VIO : CORES }); if (Math.random() < 0.6) { D.congelado ? D.ponto(a) : F.peito(a); raio(T1.topo(i), a, { larg: 0.05, dur: 0.12, ramos: 1 }); } } else if (t < 5.7) { D.ponto(a); fx.estilhaca(a, 2, [cor, V1, '#ffffff'], { f: 1, g: 2, t: 0.09, d: 0.5 }); fx.vapor(a, V(0, 1, 0), 1, { f: 0.5, r: 0.14, d: 0.8, abre: 0.4, sobe: 1.1, cor: ['#3a3850', '#24222e'] }); } }
+      } };
+  },
+
   // ---------- CERNE: a mata puxa cada membro para o seu canto e planta uma árvore no que sobrou ----------
   floresta(P, D, r, X, F) {
     const { fx, p0, rx, rz, meta, lado, dir } = P, cor = '#a6e04a', u = P.estado(cor, { topo: 6 }); u.uBanho.value = 0.24; const CASCA = (m, n) => (n.y > 0.5 ? '#7a5a38' : ['#523a25', '#46301f', '#5e442c'][Math.floor(sorte(m.y * 9 + m.x * 5) * 3)]);
