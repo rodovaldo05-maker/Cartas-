@@ -13,6 +13,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-torre" viewBox="0 0 64 64"><path fill="currentColor" d="M14 6H23V13H28V6H36V13H41V6H50V22L45 27V58H37V46Q32 38 27 46V58H19V27L14 22Z"/><path d="M19 30H45" stroke="#1a1626" stroke-width="2.4"/></symbol>
   <symbol id="i-alvo" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4.5" d="M32 6 55 19V45L32 58 9 45V19Z"/><path fill="currentColor" d="M32 20 43 26V38L32 44 21 38V26Z"/></symbol>
+  <symbol id="i-soco" viewBox="0 0 64 64"><g transform="rotate(32 32 32)" fill="currentColor"><rect x="12" y="13" width="9" height="21" rx="4"/><rect x="22" y="10" width="9" height="24" rx="4"/><rect x="32" y="10" width="9" height="24" rx="4"/><rect x="42" y="13" width="9" height="21" rx="4"/><path d="M12 30H51V38Q51 46 45 50V59H22V50Q12 45 12 36Z"/><path d="M10 31H33Q39 31 39 36.500T33 42H25Q24 48 20 49" stroke="#1a1626" stroke-width="2.4" stroke-linejoin="round"/></g></symbol>
   <symbol id="i-controle" viewBox="0 0 64 64"><path fill="currentColor" d="M18 15H46L56 20 62 44 56 53 48 50 42 42H22L16 50 8 53 2 44 8 20Z"/><path d="M20 23V35M14 29H26" stroke="#1a1626" stroke-width="4" fill="none"/><path fill="#1a1626" d="M44 21 47.500 24.500 44 28 40.500 24.500ZM44 30 47.500 33.500 44 37 40.500 33.500Z"/></symbol>
   <symbol id="i-camera" viewBox="0 0 64 64"><path fill="currentColor" d="M5 17H42V47H5ZM45 27 60 18V46L45 37Z"/><path d="M12 24H24" stroke="#1a1626" stroke-width="4" fill="none"/></symbol>
   <symbol id="i-gato" viewBox="0 0 64 64"><path fill="currentColor" d="M9 5 23 16Q32 13 41 16L55 5 57 34Q57 52 32 60 7 52 7 34Z"/><path fill="#1a1626" d="M15 30 28 36 26 41Q18 40 15 30ZM49 30 36 36 38 41Q46 40 49 30ZM28 45H36L32 49Z"/></symbol>
@@ -88,7 +89,7 @@
 <main id="menu" class="tela">
   <header class="marca"><h1><b>Arena</b> <span>do Personagem</span></h1><p id="sub">Carregando…</p></header>
   <nav class="acoes" aria-label="Jogar">
-    <button id="lutar" class="forte"><img alt="" draggable="false">Lutar</button>
+    <button id="lutar" class="forte"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-soco"/></svg>Lutar</button>
     <button id="dupla-b"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-controle"/></svg>2 jogadores</button>
     <button id="torre-b"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-torre"/></svg>Torre<small id="q-torre"></small></button>
     <button id="treino"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-alvo"/></svg>Treino<small id="q-treino"></small></button>

@@ -1,9 +1,10 @@
 // O coliseu em ruínas em volta do ringue: dois lances de arquibancada com torcida e, nas pontas, os portões de onde saem os lutadores.
-// As pedras entram nas malhas da arena (nada a mais para desenhar); só as folhas das portas, a luz do túnel e a torcida são vivas.
+// As pedras entram nas malhas da arena (nada a mais para desenhar); só as folhas das portas, a luz do túnel e a torcida (plateia.js) são vivas.
 import * as T from 'three';
+import { criarPlateia } from './plateia.js';
 
 export const PORTAO = 16.9; // do centro até o vão de cada portão
-const DEGRAUS = 5, R0 = 17.3, FUNDO = 1.25, PASSO = 0.62, BASE = 1.45, GOMOS = 9, GOMO = 0.19, W = 4.4, H = 4.9, PI = Math.PI, limita = T.MathUtils.clamp;
+const DEGRAUS = 5, R0 = 17.3, FUNDO = 1.25, PASSO = 0.62, BASE = 1.45, GOMOS = 9, GOMO = 0.19, W = 4.4, H = 4.9, PI = Math.PI;
 const topo = (i) => BASE + PASSO * i, em = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
 /** Quantos degraus sobraram em cada gomo: nas pontas a arquibancada desmoronou. */
 const inteiros = (j) => Math.min(DEGRAUS, [2, 4, 5, 5, 5, 5, 5, 4, 3][j]);
@@ -62,26 +63,9 @@ export function vidaDoColiseu({ cena, poe, junta, bloco, prisma, tons, mr, mt, n
       } }; return p;
   });
 
-  // ---------- torcida ----------
-  const mao = () => prisma(4, [[0, 0.075], [0.42, 0.055], [0.56, 0.075]]), BRACO = junta(() => poe(mao(), '#fff', 0, 0, 0)).attributes.position.count, pessoa = junta(() => {
-    poe(prisma(6, [[0, 0.27], [0.5, 0.2], [0.84, 0.24], [0.94, 0.12]]), '#ffffff', 0, 0, 0); poe(prisma(6, [[0, 0.1], [0.1, 0.17], [0.27, 0.16], [0.38, 0.05]]), '#d9b594', 0, 0.94, 0);
-    for (const l of [-1, 1]) poe(mao(), '#f0e6dc', l * 0.24, 0.8, 0, 0, 0, l * -0.22);
-  }); { const P = pessoa.attributes.position, b = new Float32Array(P.count); for (let i = 0; i < P.count; i++) b[i] = i >= P.count - 2 * BRACO ? Math.sign(P.getX(i)) : 0; pessoa.setAttribute('braco', new T.BufferAttribute(b, 1)); }
-  const u = { uT: { value: 0 }, uAnimo: { value: 0.15 } }, MEXE = `float fz=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.23)))*43758.5),gz=clamp(uAnimo*1.5-fz*.5,0.,1.);
-float ub=.5+.5*sin(uT*(5.5+fz*2.5)+fz*40.),gi=braco*(1.-gz*smoothstep(.1,.6,ub+gz*.4))*2.6;vec2 om=vec2(braco*.24,.8);if(braco!=0.){transformed.xy=om+mat2(cos(gi),-sin(gi),sin(gi),cos(gi))*(transformed.xy-om);}transformed.y+=gz*max(0.,sin(uT*(5.5+fz*2.5)+fz*40.))*.2;transformed.x+=(.02+.05*gz)*sin(uT*(1.3+fz)+fz*30.)*transformed.y;`;
-  const veste = (m, antes) => { const era = m.onBeforeCompile, chave = m.customProgramCacheKey?.(); m.onBeforeCompile = (sh, r) => { era?.call(m, sh, r); Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float braco;uniform float uT,uAnimo;' + (antes ? 'attribute vec3 suave;' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>\n${MEXE}${antes || ''}`); }; m.customProgramCacheKey = () => 'torcida' + (antes ? 1 : 0) + chave; return m; };
-  const corpo = veste(neutro(new T.MeshToonMaterial({ vertexColors: true, gradientMap: tons }), 0.3)), traco = veste(new T.MeshBasicMaterial({ color: '#1d1820', side: T.BackSide }), 'transformed+=suave*.022;');
-  // três blocos por lance: os que ficam fora da vista não são desenhados. Ordem embaralhada, para a metade que sobra no modo leve ficar espalhada
-  const M = new T.Matrix4(), q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), PANO = ['#8a6f5c', '#6f5a66', '#5c6680', '#9a8462', '#77604f', '#66707a', '#8f5f52', '#a8987c'].map((x) => new T.Color(x));
-  const blocos = [-1, 1].flatMap((s) => [-1, 0, 1].map((k) => {
-    const L = lugares.filter(([x, , z]) => x * s > 0 && Math.round(limita(z / 9, -1, 1)) === k).sort((a, b) => a[5] - b[5]), gente = new T.InstancedMesh(pessoa, corpo, L.length), contorno = new T.InstancedMesh(pessoa, traco, L.length); contorno.instanceMatrix = gente.instanceMatrix;
-    L.forEach(([x, y, z, a, e, c], i) => { gente.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), q.setFromAxisAngle(Y, a), new T.Vector3(e, e, e))); gente.setColorAt(i, PANO[Math.floor(c * 97) % PANO.length]); }); gente.computeBoundingSphere(); contorno.computeBoundingSphere(); cena.add(gente, contorno); return { n: L.length, gente, contorno };
-  }));
-  const calma = 0.12; let pico = 0;
+  const plateia = criarPlateia(cena, lugares, { tons, neutro });
   return {
-    portas,
-    /** Levanta a torcida: `v` de 0 a 1, e ela sossega sozinha. */
-    vibra(v) { pico = Math.max(pico, v); }, leve(sim) { for (const { n, gente, contorno } of blocos) gente.count = contorno.count = sim ? n >> 1 : n; },
-    passo(dt, t) { pico *= Math.exp(-0.55 * dt); u.uAnimo.value += (Math.max(calma, pico) - u.uAnimo.value) * (1 - Math.exp(-5 * dt)); u.uT.value = t; for (const p of portas) p.passo(dt, t); },
+    portas, vibra: plateia.vibra, leve: plateia.leve,
+    passo(dt, t, foco) { plateia.passo(dt, t, foco); for (const p of portas) p.passo(dt, t); },
   };
 }
