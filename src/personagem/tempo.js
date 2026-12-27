@@ -30,6 +30,8 @@ const PLACA = (() => { const g = new T.BoxGeometry(1, 1 / 1.5, 0.3).toNonIndexed
 const chato = (L) => { const P = []; for (const [cx, cz, w, h, a] of L) { const s = Math.sin(a), c = Math.cos(a), q = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, z]) => [cx + x * c + z * s, 0, cz - x * s + z * c]); P.push(...q[0], ...q[2], ...q[1], ...q[0], ...q[3], ...q[2]); } return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(P, 3)); };
 const MARCAS = chato(Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU, g = i % 3 === 0; return [Math.sin(a) * 0.86, Math.cos(a) * 0.86, g ? 0.03 : 0.016, g ? 0.1 : 0.055, a]; })), ARO = new T.RingGeometry(0.985, 1.02, 48).rotateX(-Math.PI / 2), PONTEIRO = chato([[0, 0.34, 0.026, 0.4, 0]]), CURTO = chato([[0, 0.22, 0.04, 0.28, 0]]);
 const DISCO = new T.CircleGeometry(1, 14);
+/** A pancada vista de frente: onze pontas desiguais. */
+const ESTRELA = (() => { const P = [], n = 11, at = (i) => { const a = i / (n * 2) * TAU, r = i % 2 ? 0.34 : 0.72 + 0.28 * Math.abs(Math.sin(i * 1.7)); return [Math.cos(a) * r, Math.sin(a) * r, 0]; }; for (let i = 0; i < n * 2; i++) P.push(0, 0, 0, ...at(i), ...at((i + 1) % (n * 2))); return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(P, 3)); })();
 
 export function criarTempo({ cena, camera, nasce, veu, luz, reserva, chapado, estilhaca, pedras, clarao, anel, racha, fantasma }) {
   // ---------- fitas ----------
@@ -62,7 +64,7 @@ export function criarTempo({ cena, camera, nasce, veu, luz, reserva, chapado, es
     return nasce(o, dur, (k) => { z.copy(em()); L.forEach((x, i) => { const v = limita((k - x.t) / 0.6), w = 1 - v * v, r = x.r * w + fim * (1 - w); a0.copy(x.d).multiplyScalar(r).add(z); a0.y = Math.max(0.05, a0.y + x.h * (0.4 + 0.6 * v)); q4.setFromAxisAngle(x.e, x.g + x.w * w); const s = x.s * Math.min(1, k * 9) * (v >= 1 ? 0 : 1); o.setMatrixAt(i, m4.compose(a0, q4, esc.set(s, s * 1.5, s))); }); o.instanceMatrix.needsUpdate = true; });
   }
   // ---------- a fita de cinema na tela ----------
-  let tela = null; const rebobina = (dur = 0.6) => { if (typeof document === 'undefined') return; tela ??= document.getElementById('fita'); if (!tela) return; tela.style.setProperty('--dur', dur + 's'); tela.classList.remove('corre'); void tela.offsetWidth; tela.classList.add('corre'); };
+  let tela = null, parada = false; const presos = new Set(), rebobina = (dur = 0.6) => { if (typeof document === 'undefined') return; tela ??= document.getElementById('fita'); if (!tela) return; tela.style.setProperty('--dur', dur + 's'); tela.classList.remove('corre'); void tela.offsetWidth; tela.classList.add('corre'); };
   const OSSOS = [['Hips', 0.3, -0.75], ['Hips', 0.36, -0.55], ['LeftForeArm', 0.2, 0], ['RightForeArm', 0.2, 0], ['LeftArm', 0.22, 0.1], ['RightArm', 0.22, 0.1]], olho = V(), olho2 = V(), boca = V(), rumo = V();
   /** Boca de quem fuma: um palmo à frente do queixo. */
   const naBoca = (b, p = boca) => { b.osso('Head', p); rumo.set(0, 0.05, 1).applyQuaternion(b.sk.W.Head); return p.addScaledVector(rumo, 0.17); };
@@ -92,15 +94,30 @@ export function criarTempo({ cena, camera, nasce, veu, luz, reserva, chapado, es
     fissuras_(p, raio) { racha(p, raio, AMBAR[0]); racha(p, raio * 0.72, '#fff1c4'); mostrador(p, raio * 1.05, 1.15, { voltas: -1 }); clarao(V(p.x, 0.35, p.z), AMBAR[0], 2.2); quadros(V(p.x, 0.15, p.z), 30, { f: 7, cima: 2.4, g: 9, t: 0.14, d: 0.95, raio: 0.45 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; fitas(V(p.x + Math.cos(a) * 0.5, 0.1, p.z + Math.sin(a) * 0.5), a0.set(Math.cos(a), 0.12, Math.sin(a)).clone(), 1, { f: 3, d: 1.1, cauda: 0.5, larg: 0.13, sobe: 0.5, curva: 0.36, abre: 0.1 }); } },
     /** Passo de Fumaça: a silhueta borra em fumaça e âmbar. */
     borra(b, dir, n = 1) { b.osso('Spine1', p0); const tras = b0.copy(dir).negate(); if (Math.random() < 0.6) fitas(p0, tras, n, { f: 0.9, d: 1.1, cauda: 0.55, larg: 0.19, sobe: 0.6, curva: 0.42, abre: 1, raio: 0.6 }); quadros(p0, 3 * n, { f: 2.4, g: 0.6, d: 0.7, t: 0.07, dir: tras, raio: 0.5 }); },
-    /** Bate na aba: o pulso de fragmentos e o mostrador que começa a andar para trás. */
-    pulsa(lut) { const p = lut.p; clarao(V(p.x, p.y + 1.5, p.z), AMBAR[0], 1.8); anel(p, AMBAR[0], 0.4, 3.2, 0.45, { chao: true }); anel(V(p.x, p.y + 1.2, p.z), AMBAR[1], 0.3, 2.4, 0.4, { fino: true }); mostrador(p, 2.1, 1, { voltas: -4 }); quadros(V(p.x, p.y + 1.1, p.z), 26, { f: 6, g: 1.5, t: 0.1, d: 0.8, raio: 0.35 }); rebobina(0.62); },
+    /** O mundo para: o mostrador se abre no chão até `raio`, os ponteiros travam e o âmbar fica pendurado no ar. Anda com o relógio de quem parou o tempo: `passo(dt)`; `marca(p, dir, forte)` deixa um golpe suspenso; `solta()` faz tudo cair de uma vez. */
+    paraOTempo(p, raio) {
+      const o = new T.Group(), n = 110, ms = [[MARCAS, AMBAR[0]], [ARO, AMBAR[1]], [PONTEIRO, '#fff1c4'], [CURTO, AMBAR[0]]].map(([g, x], i) => { const m = new T.Mesh(g, luz({ color: x })); m.renderOrder = 4; m.position.set(p.x, 0.05 + 0.002 * i, p.z); o.add(m); return m; }), ar_ = new T.InstancedMesh(PLACA, chapado({ vertexColors: true, opacity: 1, depthWrite: true }), n), marcas = [], c = new T.Vector3(p.x, 0, p.z);
+      const L = Array.from({ length: n }, (_, i) => { const a = i * 2.4, r = raio * Math.sqrt((i + 0.5) / n); return { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r, y: 0.25 + 3 * Math.random() ** 1.3, r, s: acaso(0.04, 0.12), g: Math.random() * TAU, e: V().randomDirection() }; }); L.forEach((_, i) => ar_.setColorAt(i, cor.set(AMBAR[i % 4]))); ar_.frustumCulled = false; o.add(ar_); cena.add(o); let t = 0, solto = false;
+      const poe = (k, cai) => { const abre = raio * (1 - (1 - Math.min(1, k * 4.5)) ** 3), op = (0.55 + 0.45 * Math.max(0, 1 - k * 2)) * (1 - cai); ms.forEach((m, i) => { m.scale.setScalar(Math.max(1e-3, i < 2 ? abre : abre * 0.9)); m.material.opacity = op * (i > 1 ? 1 : 0.8); }); const trava = 1 - (1 - Math.min(1, k * 2.6)) ** 2; ms[2].rotation.y = -1.6 * TAU * trava + cai * 9; ms[3].rotation.y = -0.6 * TAU * trava + 1 + cai * 3;
+        L.forEach((x, i) => { const v = Math.min(1, Math.max(0, (abre - x.r) / 0.8 + 0.2)) * (1 - cai), y = x.y + 0.04 * Math.sin(k * 2 + i) - 2.2 * cai * cai; q4.setFromAxisAngle(x.e, x.g + k * 0.25 + cai * 6); const s = x.s * (abre > x.r - 0.2 ? v : 0); ar_.setMatrixAt(i, m4.compose(a0.set(x.x, Math.max(0.05, y), x.z), q4, esc.set(s, s * 1.5, s))); }); ar_.instanceMatrix.needsUpdate = true;
+        for (const m of marcas) { const v = 1 - (1 - Math.min(1, (k - m.t) * 14)) ** 3; m.g.quaternion.copy(camera.quaternion); m.g.rotateZ(m.a + (k - m.t) * 0.15); m.g.scale.setScalar(Math.max(1e-3, m.s * v * (1 + 0.05 * Math.sin(k * 30)))); } };
+      clarao(V(p.x, p.y + 1.7, p.z), AMBAR[0], 1.8); poe(0, 0); presos.add(o);
+      return {
+        passo(dt) { if (solto) return; t += dt; poe(t, 0); },
+        /** Um golpe parado no meio: a estrela da pancada e as lascas de âmbar, sem sair do lugar. */
+        marca(q, dir, forte) { const g = new T.Group(); for (const [s, h, z] of [[1, AMBAR[1], 0], [0.7, AMBAR[0], 0.01], [0.38, '#fffbe6', 0.02]]) { const m = new T.Mesh(ESTRELA, luz({ color: h })); m.renderOrder = 6; m.scale.setScalar(s); m.position.z = z; g.add(m); } g.position.copy(q).addScaledVector(dir, -0.15); o.add(g); marcas.push({ g, t, s: forte ? 0.95 : 0.62, a: Math.random() * 6, dir: dir.clone(), forte }); },
+        solta() { if (solto) return; solto = true; const t0 = t; marcas.forEach((m) => { m.p = m.g.position.clone(); m.g.visible = false; clarao(m.p, AMBAR[0], m.forte ? 1.9 : 1.3); quadros(m.p, m.forte ? 30 : 16, { f: m.forte ? 8 : 6, g: 6, t: 0.13, d: 0.8, dir: m.dir, firme: 0.25, raio: 0.25 }); fitas(m.p, m.dir, 2, { f: 1.8, d: 1, cauda: 0.45, larg: 0.13, curva: 0.4, abre: 1.4 }); }); marcas.length = 0; rebobina(0.5); presos.delete(o); nasce(o, 0.55, (k) => poe(t0, k)); },
+      };
+    },
+    /** A tela enquanto o tempo está parado: tudo em sépia. */
+    telaParada(on) { if (on === parada || typeof document === 'undefined') return; parada = on; tela ??= document.getElementById('fita'); tela?.classList.toggle('parou', on); },
     /** O rastro de um instante do passado: a silhueta dele e as placas que caminham para trás. */
     eco(b, k) { fantasma(b, [AMBAR[0], '#8d7a5c'], 0.42, 0.5 - 0.25 * k); b.osso('Spine1', p0); quadros(p0, 4, { f: 1.2, g: -0.5, t: 0.07, d: 0.5, raio: 0.45 }); },
     /** Chegou: tudo o que explodiu volta para o corpo, e a fumaça também. */
     refazTempo(lut) { const em = () => b0.copy(lut.p).setY(lut.p.y + 1.15); junta(em, 54, 2.7, 0.62); mostrador(lut.p, 1.7, 0.75, { voltas: -1.5, fica: 0.4 }); fantasma(lut.b, [AMBAR[2], AMBAR[0]], 0.34, 0.55); em(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; fitas(b0, a0.set(Math.cos(a), 0.15, Math.sin(a)).clone(), 1, { f: 3.6, d: 0.62, cauda: 0.3, larg: 0.15, sobe: 0.2, curva: 0.3, abre: 0.3, volta: true }); } },
     juntaTempo: junta,
     amostraTempo: () => [new T.Mesh(PLACA, chapado({ vertexColors: true, opacity: 1, depthWrite: true })), new T.InstancedMesh(DISCO, luz({ color: '#ffffff' }), 1), Object.assign(new T.Mesh(geo, ar.material), { frustumCulled: false })],
-    limpaTempo() { for (let i = 0; i < N; i++) iT.setX(i, -99); iT.needsUpdate = true; ate = 0; for (const e of placas.lista) e.vida = Math.min(e.vida, 0.001); tela?.classList.remove('corre'); },
+    limpaTempo() { for (const o of presos) { cena.remove(o); o.traverse((m) => { if (m.material) m.material.dispose(); if (m.isInstancedMesh) m.dispose(); }); } presos.clear(); fx.telaParada(false); for (let i = 0; i < N; i++) iT.setX(i, -99); iT.needsUpdate = true; ate = 0; for (const e of placas.lista) e.vida = Math.min(e.vida, 0.001); tela?.classList.remove('corre'); },
     passoTempo(dt) { u.uT.value += dt; ar.visible = u.uT.value < ate + 0.05; placas.passo(dt); if (nb || sujo) { m4.makeScale(0, 0, 0); for (let i = nb; i < NB; i++) brilhos.setMatrixAt(i, m4); brilhos.instanceMatrix.needsUpdate = brilhos.instanceColor.needsUpdate = true; sujo = nb > 0; nb = 0; } },
   };
   return fx;

@@ -17,7 +17,7 @@ export const KITS = {
     DF: g('joelho', [16, 7, 26], 560, 6, 0, -9, { avanca: 9.5, derruba: true, empurra: 9 }), EF: g('rasteira', [11, 5, 22], 380, 4, 0, -8, { avanca: 9, derruba: true }),
     PC: g('voadora', [7, 9, 14], 330, 4, 6, -2), PF: g('mergulho', [14, 6, 26], 560, 7, 0, -10, { derruba: true }), PCF: g('mergulho', [12, 6, 26], 480, 7, 0, -10, { derruba: true }),
     // <<<
-    H: [g('habilidade', [30, 4, 26], 985, 8, 0, -10)], A: [7, 7, 16], danoA: 760,
+    H: [g('habilidade', [17, 6, 50], 1040, 8, 0, -10, { armadura: 8 })], A: [7, 7, 16], danoA: 760,
   },
   bruto: {
     S: g('cruzado', [9, 5, 18], 310, 6, 4, -6), SS: g('gancho', [12, 6, 26], 345, 6, 2, -8), SSS: g('marreta', [18, 8, 36], 585, 8, 0, -12, { derruba: true }), // Avalanche de Pedra
@@ -201,7 +201,7 @@ export const KITS = {
     DF: g('marcha', [16, 7, 24], 620, 7, 0, -9, { avanca: 9, derruba: true, empurra: 8 }), EF: g('palma', [9, 5, 19], 480, 6, 0, -6, { avanca: 8.6, tonteia: 0.6 }), // Marcha do Sol Negro, Resposta de Cinza
     PC: g('voadora', [8, 9, 16], 420, 5, 6, -3), PF: g('poente', [15, 6, 28], 680, 8, 0, -11, { derruba: true, zona: 1.2 }), PCF: g('poente', [13, 6, 28], 580, 8, 0, -11, { derruba: true, zona: 1 }), // Poente
     // <<<
-    H: [g('habilidade', [14, 16, 20], 680, 8, 0, -8, { armadura: 6, hiper: true })], A: [13, 8, 24], danoA: 870,
+    H: [g('habilidade', [14, 42, 26], 760, 9, 0, -8, { armadura: 6, hiper: true })], A: [13, 8, 24], danoA: 870,
   },
   chamas: { // Guerreiro das Chamas. `jorra`: labaredas que o golpe solta (fogo.js). `geiser`: a coluna de lava que sobe do chão na frente dele
     // socos e chutes leves empurram pouco e deixam o rival de pé: qualquer um emenda no outro. Só o fim da sequência derruba, ergue ou joga longe
@@ -286,7 +286,7 @@ export const KITS = {
     CSF: g('luva', [15, 6, 26], 600, 7, 0, -8, { quebra: true, tonteia: 0.7 }), DF: g('negocio', [16, 7, 26], 720, 8, 0, -9, { avanca: 8.6, armadura: 8, parede: true, empurra: 13, pistao: 0.3 }), // Negócio Fechado
     EF: g('troco', [12, 6, 22], 520, 6, 0, -8, { avanca: 8.6, derruba: true, pistao: 0.24 }), PC: g('voadora', [8, 9, 16], 420, 4, 6, -3), PF: g('cofre', [15, 7, 30], 700, 9, 0, -11, { derruba: true, ambar: true }), PCF: g('cofre', [13, 7, 30], 600, 9, 0, -11, { derruba: true, ambar: true }),
     // <<<
-    H: [g('habilidade', [12, 14, 22], 0, 0, 0, 0)], A: [15, 6, 30], danoA: 940, // a Volta Temporal não bate: desfaz
+    H: [g('habilidade', [14, 8, 20], 0, 0, 0, 0)], A: [15, 6, 30], danoA: 940, // a Volta Temporal não bate: desfaz
   },
 };
 /** Sequências com nome, na ordem em que aparecem na lista de golpes e nas provas de combo. H = habilidade; T = troca de arma: o golpe seguinte já sai da próxima. */

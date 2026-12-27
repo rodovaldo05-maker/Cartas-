@@ -78,8 +78,11 @@ export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', 
 export const NATUREZAS = {
   original: {
     traje: 'Carvalho', nome: 'Cerne', apelido: 'Coração de Carvalho', tipo: 'Madeira · Equilíbrio', resumo: 'Talhado num tronco só. Ágil, sem ponto fraco.',
-    passiva: null, ativa: ['Raízes Vivas', 'soca o chão e faz uma fileira de raízes brotar até o rival.'],
-    efeitos: ['onda'], icone: 'raiz', carga: [COR.energia, COR.gelo], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
+    passiva: ['Anéis de Carvalho', 'cada golpe que entra e cada golpe defendido engrossa a casca: até três Anéis, que fazem brotar galhos no corpo dele e tiram até 15% do dano que ele leva. Com os três, o próximo golpe pesado ou a habilidade solta a Florada: raízes estouram no rival (240 de dano a mais e passo lento) e a seiva devolve 400 de vida ao Cerne. Oito segundos sem trocar golpes e os Anéis se fecham.'],
+    ativa: ['Raízes Vivas', 'espalma o chão e as raízes correm até 9 metros atrás do rival. Se o pegam, enrolam-se nas pernas dele e o prendem; então o Cerne se levanta com o punho erguido, e um punho gigante de carvalho rompe o piso e joga o rival para o alto. São 1.040 de dano. Pular ou esquivar na hora escapa.'],
+    efeitos: ['raizes'], icone: 'raiz', carga: ['#a6e04a', '#8a6a4c', '#e9ffc0'], vida: 9600, mitiga: 0.12, velocidade: 1, armadura: false, raio: 0.64, alcance: 0,
+    aneis: { max: 6, dura: 8, casca: 0.025, florada: 240, cura: 400 }, // meio Anel por golpe; segundos sem trocar golpes até sumirem; parte do dano que cada meio Anel tira; dano e cura da Florada
+    raizes: { alcance: 9, prende: 0.62, primeiro: 0.27, lanca: 10.5, erra: 1.35 }, // metros; segundos entre a palma no chão e o punho; parte do dano da pegada; impulso para cima; quanto o rival pode ter andado e ainda ser pego
     terror: { nome: 'A Mata Acorda', cena: 'floresta', lume: '#a6e04a', cam: { r: 10.2, y: 0.8, mira: 2.6 }, crava: 0.42, cresce: 0.5, abre: 1.56, solta: 3.7, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'fogo', guarda: { com: 'raizes', reduz: 0.93, sobe: 6, aparo: 6, folga: 10 }, esquiva: { quadros: 20, dist: 3.5, livre: 16, solta: true }, agarra: 'varre',
     acoes: criarAcoes(original_, KITS.original),
@@ -305,13 +308,13 @@ export const NATUREZAS = {
     },
   },
   cronos: { // o traje do Autômato: corpo de Cerne, ombros e braços de Bruto, tudo dentro de um terno
-    skinDe: 'automato', traje: 'Terno', nome: 'Don Cronos', apelido: 'O Agente do Tempo', tipo: 'Tempo · Pesado, controla o ritmo', resumo: 'Bate com uma mão só e nem tira o charuto da boca. Se der errado, volta dez segundos e nega que aconteceu.',
+    skinDe: 'automato', traje: 'Terno', nome: 'Don Cronos', apelido: 'O Agente do Tempo', tipo: 'Tempo · Pesado, controla o ritmo', resumo: 'Bate com uma mão só e nem tira o charuto da boca. Se der errado, para o tempo, cobra a conta e nega que aconteceu.',
     passiva: ['Presença Intimidadora', 'quem chega a menos de 4 metros, ou leva um golpe pesado ou um aparo dele, fica Intimidado por 4 segundos: causa 12% menos dano e recupera energia 20% mais devagar.'],
-    ativa: ['Volta Temporal', 'puxa a aba do chapéu e o relógio corre para trás: ele volta para onde estava 10 segundos antes, intocável, recupera 65% do dano que levou nesse tempo e se livra de ácido, fogo, sangramento e medo. No fim, nega com o dedo. Espera de 22 segundos.'],
+    ativa: ['Volta Temporal', 'estala os dedos e o tempo para num raio de 9 metros: o rival fica congelado, sem poder fazer nada, enquanto ele chega andando, bate três vezes de lados diferentes, vira as costas e ajeita o chapéu. Quando estala os dedos de novo, os três golpes caem de uma vez: 960 de dano, e o rival voa. Os ponteiros também correm para trás no corpo dele: recupera 40% do dano dos últimos 10 segundos e se livra de ácido, fogo, sangramento e medo. Só escapa quem esquivar no estalo. Espera de 22 segundos.'],
     efeitos: ['volta'], icone: 'tempo', carga: AMBAR, vida: 11400, mitiga: 0.135, escala: [1, 0.86, 0.72, 0.6, 0.48, 0.34], custoH: 60, esperaH: 22, velocidade: 0.92, armadura: false, raio: 0.7, alcance: 0.2,
     presenca: { raio: 4, dura: 4, fraco: 0.12, cansa: 0.2 }, // `fraco`: dano a menos do Intimidado; `cansa`: energia a menos
     desdem: { espera: 2.4, longe: 2.5, caiu: ['desdem_ombro', 'desdem_cinza', 'desdem_vem'], tedio: ['desdem_cinza', 'desdem_horas', 'desdem_vem'] }, // os gestos de desprezo: quando o rival cai e quando ele se cansa de esperar (s), só com o rival a mais de `longe` metros
-    volta: { segundos: 10, cura: 0.65, dura: 0.4 }, // quanto do passado ele guarda, que parte do dano volta e quanto demora a viagem
+    volta: { segundos: 10, cura: 0.4, alcance: 9, dano: 960, guardado: 0.6, fim: 1.98 }, // quanto do passado ele guarda e que parte do dano volta; metros da parada; dano dos três golpes juntos; parte dele em quem estava de guarda; segundos até o tempo andar de novo
     terror: { nome: 'Hora Marcada', cena: 'relogio', cam: { r: 10.4, y: 0.8, mira: 2.7 }, crava: 0.8, cresce: 0.9, abre: 1.96, solta: 4.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },
     estilo: 'tempo', guarda: { com: 'chapelaria', reduz: 0.75, sobe: 6, aparo: 6, folga: 10, rende: 15, cor: AMBAR[0] }, esquiva: { quadros: 22, dist: 3.5, livre: 13, encara: true, efeito: 'fumaca' }, agarra: 'cobranca',
     acoes: criarAcoes(cronos_, KITS.cronos),
@@ -556,10 +559,10 @@ export const NATUREZAS = {
   eclipse: { // o fogo do Chamas sem a pressa dele: não persegue, cerca. Quem foge dele foge por cima da brasa
     skinDe: 'chamas', traje: 'Eclipse', nome: 'Arauto do Eclipse', apelido: 'Eclipse Solar', tipo: 'Zona de Brasa · Cerco', resumo: 'Transforma a arena num forno lento. Semeia brasa sob a cinza, fecha os caminhos e detona o chão de quem recua.',
     passiva: ['Brasa Latente', 'os golpes pesados e as esquivas deixam zonas de brasa no chão por 5 s, até 3 de uma vez. Quem recua, pula ou usa a esquiva em cima de uma delas a detona: um pilar solar interrompe a fuga, fere e atrasa. O halo brilha mais a cada zona.'],
-    ativa: ['Colapso Solar', 'acende o eclipse do peito e puxa todas as zonas para o meio dos dois, onde elas colidem num feixe curto e denso: 680 de dano, mais 25% por zona, até 1.190. Depois do sexto quadro nada o interrompe. Recarrega em 15 s.'],
+    ativa: ['Colapso Solar', 'ergue o eclipse do peito acima da cabeça, e o sol negro puxa tudo o que estiver a até 10 metros: o rival é arrastado para debaixo dele, junto com as zonas. Então o sol cai e estoura em volta, num pilar de fogo de 3,4 metros de raio: 760 de dano, mais 22% por zona, até 1.260. Defender segura metade do puxão; só a esquiva escapa dele. Depois do sexto quadro nada o interrompe. Recarrega em 15 s.'],
     efeitos: ['colapso'], icone: 'eclipse', carga: ['#ff7a1e', '#ffc53a', '#d9a441'], brilho: ['#e8380c', '#ff7a1e', '#ffe0a0'], vida: 10100, mitiga: 0.135, custoH: 33, esperaH: 15, escala: [1, 0.86, 0.74, 0.62, 0.5, 0.34], cancela: { SS: 'habilidade' }, velocidade: 0.98, armadura: false, raio: 0.72, alcance: 0.1,
     brasaLatente: { max: 3, dura: 5, arma: 0.25, espera: 0.4, passo: 1, dano: 260, lento: 0.6, lerdo: 1.1, esquiva: 0.85, apara: 1, castigo: 130 }, // zonas; segundos no chão, até armar e entre uma detonação e outra; velocidade (m/s) de quem recua que já a detona; dano; quanto e por quantos segundos atrasa; raio da que a esquiva e o aparo deixam; dano do aparo
-    colapso: { junta: 9.5, alcance: 4.3, maisLonge: 0.35, porZona: 0.25, puxa: 5, empurra: 7, mais: 4 }, // quadros até as zonas colidirem; metros do feixe, e a mais por zona; parte do dano a mais por zona; força com que o rival é puxado; empurrão, e a mais por zona
+    colapso: { junta: 34, cai: 7, puxao: 10, raio: 3.4, maisRaio: 0.3, porZona: 0.22, puxa: 11, alto: 3.1, frente: 1.9, lanca: 7.5, empurra: 6, mais: 2 }, // quadros em que o sol puxa e em que ele cai; metros de onde ele puxa, do estouro e a mais por zona; parte do dano a mais por zona; velocidade do puxão (m/s); altura do sol e distância à frente; impulso para cima; empurrão, e a mais por zona
     terror: { nome: 'Coroação do Sol Negro', cena: 'coroacao', cam: { r: 10.6, y: 0.6, mira: 3.1 }, crava: 0.5, cresce: 0.3, abre: 2.7, solta: 3.9, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 }, // a provocação, como a do Laminar Lord
     estilo: 'eclipse', guarda: { com: 'orbe', reduz: 0.74, sobe: 6, aparo: 6, folga: 11, cor: BRASA.sol }, esquiva: { quadros: 22, dist: 4.1, livre: 11, encara: true, efeito: 'cinza' }, agarra: 'eclipse', braco: 1.2,
     acoes: criarAcoes(eclipse_, KITS.eclipse),

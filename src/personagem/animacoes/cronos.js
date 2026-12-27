@@ -116,15 +116,23 @@ export default {
       [1.18, { q: [0.04, 0.88, 0.2], qr: [4, 20, 2], t: [2, 24, 4], c: [-10, -6, 0], L: [18, 6, 0.72, 60, 60], R: [-18, 12, 0.97, 50, 90], mL: 0.5, mR: 1, sR: 24, pE: [0.12, 0.42, 4, 0, 13], pD: [0.12, -0.3, 6, 52, 2] }, 1],
       [1.34, { ...CINTO, q: [0.045, 0.88, 0.2], qr: [4, 26, 2], t: [2, 28, 4], c: [-14, -12, 0], olho: 0.3, R: [-22, 12, 0.96, 50, 90], mR: 1, sR: 22, pE: [0.12, 0.42, 4, 0, 13], pD: [0.12, -0.3, 4, 54, 2] }], [1.66, {}]),
 
-    // VOLTA TEMPORAL — dois dedos na aba: puxa, e o relógio corre para trás (../tempo.js). A pose segura enquanto ele volta; no fim, ergue o queixo e nega com o dedo: aquilo não aconteceu
-    habilidade: fases({ membro: 'Ambos', forte: true, volta: true },
-      [0, { q: [0, 0.9, -0.02], qr: [2, -14, 0], t: [6, 6, 0], c: [8, 0, 0], L: [16, -58, 0.86, 44, 30], dL: 'aberta', ...NA_ABA, ...PLANTADO }],
-      [0.6, { q: [0, 0.93, -0.03], qr: [-2, -10, 0], t: [-2, 4, 0], c: [2, 4, 0], L: [26, -46, 0.88, 50, 30], dL: 'aberta', ...NA_ABA, ...PLANTADO }],
-      [1, { q: [0, 0.86, 0], qr: [8, -10, 0], t: [14, 0, 0], c: [18, -4, 0], olho: 0.2, L: [44, -38, 0.92, 56, 30], dL: 'aberta', ...NA_ABA, R: [-10, 14, 0.39, 14, 16, 0, 44], ...PLANTADO }, 1],
-      [2, { q: [0, 0.87, 0], qr: [7, -10, 0], t: [12, 0, 0], c: [16, -4, 0], olho: 0.2, L: [46, -36, 0.92, 56, 30], dL: 'aberta', ...NA_ABA, R: [-10, 15, 0.39, 14, 16, 0, 44], ...PLANTADO }],
-      [2.3, { ...CINTO, q: [0, 0.94, -0.02], qr: [-3, -14, 0], t: [-3, 4, 0], c: [-10, 12, 5], olho: 0.8, R: [2, 22, 0.52, 34, 20, -8], dR: 'dedo', sR: 10, ...PLANTADO }],
-      [2.5, { ...CINTO, q: [0, 0.94, -0.02], qr: [-3, -14, 0], t: [-3, 4, 0], c: [-11, -10, -4], olho: 0.8, R: [14, 22, 0.52, 34, 20, 14], dR: 'dedo', sR: 10, ...PLANTADO }],
-      [2.7, { ...CINTO, q: [0, 0.94, -0.02], qr: [-3, -14, 0], t: [-2, 4, 0], c: [-10, 8, 4], olho: 0.8, R: [4, 18, 0.52, 34, 20, -6], dR: 'dedo', sR: 8, ...PLANTADO }], [3, {}]),
+    // VOLTA TEMPORAL — solta a fumaça, baixa a aba com dois dedos e, sem erguer o rosto, estica o braço e estala os dedos: o mundo para. O que ele faz enquanto isso está em `passoVolta` (../lutador.js)
+    habilidade: fases({ membro: 'Right', forte: true, mira: false },
+      [0, { ...CINTO, q: [0, 0.93, -0.03], qr: [-2, -16, 0], t: [-3, 6, 0], c: [-6, 4, 0], ...NA_ABA, ...PLANTADO }],
+      [0.4, { ...CINTO, q: [0, 0.92, -0.03], qr: [2, -14, 0], t: [4, 4, 0], c: [16, 0, 0], olho: 0.2, ...NA_ABA, R: [-10, 15, 0.39, 14, 16, 0, 44], ...PLANTADO }],
+      [0.8, { ...CINTO, q: [0, 0.93, -0.04], qr: [0, -24, 0], t: [2, -6, 0], c: [14, 6, 0], olho: 0.2, R: [18, 8, 0.6, 50, 30, 0, -20], dR: 'estalo', sR: 10, ...PLANTADO }],
+      [1, { ...CINTO, q: [0, 0.94, 0.02], qr: [-2, 4, 0], t: [-2, 14, 0], c: [4, -8, 0], olho: 0.5, R: [-4, 14, 0.93, 40, 40, 0, -10], dR: 'dedo', sR: 16, ...PLANTADO }, 1],
+      [2, { ...CINTO, q: [0, 0.94, 0.02], qr: [-3, 4, 0], t: [-4, 14, 0], c: [-8, -8, 3], olho: 0.7, R: [-3, 15, 0.92, 40, 40, 0, -10], dR: 'dedo', sR: 14, ...PLANTADO }], [3, {}]),
+    // no meio do caminho, parado de pé: ajeita o punho da camisa e olha o rival de cima
+    habilidade_vem: cena(0.6, { rapido: 60 }, [0, { ...DE_PE, q: [0, 0.96, -0.02], qr: [-3, -14, 0], t: [-4, 6, 0], c: [-12, 8, 5], olho: 0.8, L: [-20, -34, 0.56, 50, 70], dL: 'frouxa', R: [-28, -30, 0.5, 40, 50], dR: 'aberta', pE: [0.08, 0.2, 4, 0, 7], pD: [0.1, -0.16, 28, 4, 7] }], [0.6, { ...DE_PE, c: [-13, 4, 4], olho: 0.8, L: [-18, -36, 0.56, 50, 70], R: [-26, -34, 0.5, 40, 50], pE: [0.08, 0.2, 4, 0, 7], pD: [0.1, -0.16, 28, 4, 7] }]),
+    // de costas para o rival parado: espana o ombro, ergue a mão ao lado da cabeça sem se virar e estala os dedos; depois baixa a aba
+    habilidade_vira: cena(1.1, { rapido: 40 },
+      [0, { ...DE_PE, q: [0, 0.955, -0.01], qr: [-4, 0, 0], t: [-4, 4, 0], c: [-6, 4, 0], olho: 0, ...NO_OMBRO, ...PLANTADO }],
+      [0.2, { ...DE_PE, q: [0, 0.955, -0.01], qr: [-4, 0, 0], t: [-4, 8, 0], c: [4, 26, 6], olho: 0, ...NO_OMBRO, R: [-34, -2, 0.62, 34, 44, 0, 26], ...PLANTADO }],
+      [0.4, { ...DE_PE, q: [0, 0.96, -0.02], qr: [-4, 0, 0], t: [-6, -8, 0], c: [-8, -10, 0], olho: 0, R: [44, 26, 0.5, 40, 0, 0, -20], dR: 'estalo', sR: 14, ...PLANTADO }],
+      [0.54, { ...DE_PE, q: [0, 0.965, -0.02], qr: [-5, 0, 0], t: [-8, -10, 0], c: [-12, -14, -3], olho: 0, R: [40, 40, 0.62, 40, -6, 0, -10], dR: 'dedo', sR: 18, ...PLANTADO }, 1],
+      [0.78, { ...DE_PE, q: [0, 0.96, -0.02], qr: [-4, 0, 0], t: [-5, -4, 0], c: [2, -4, 0], olho: 0, ...NA_ABA, ...PLANTADO }],
+      [1.1, { ...DE_PE, q: [0, 0.96, -0.02], qr: [-3, 0, 0], t: [-2, 0, 0], c: [10, 0, 0], olho: 0, ...NA_ABA, R: [-10, 15, 0.39, 14, 16, 0, 44], ...PLANTADO }]),
 
     // Guarda de Chapelaria — os dois antebraços deitados, um em cima do outro: uma muralha do cinto ao queixo. Atrás dela ele está de pé, inclinado para trás, olhando por cima com o rosto meio virado, como quem espera a chuva passar
     defesa: cena(Infinity, { anda: true, rapido: 36 }, [0, { ...TRANCA, q: [0, 0.89, -0.06], qr: [-4, -14, 0], t: [2, 4, 0], c: [-9, 14, 4], olho: 0.75, pE: [0.11, 0.24, 2, 0, 9], pD: [0.12, -0.26, 34, 8, 9] }]),
