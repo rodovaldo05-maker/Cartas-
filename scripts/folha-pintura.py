@@ -75,6 +75,8 @@ partes = sorted({f[0] for fo in dado['folhas'] for l in fo['V'].values() for f i
 with Pool(4) as pool: QUEM = dict(zip(vez, pool.map(quem, vez, 1)))
 TIRA = dado.get('tira', {}); CALMO = dado.get('calmo', 0); RESTO = dado.get('resto', {}) # `resto`: a cor do que nenhuma vista mostra, quando não é a do meio da parte
 FORA = dado.get('fora', {}) # `fora`: { parte: { vista: [[x0, y0, x1, y1], …] } }, pedaços da folha que não são daquela parte
+COME = dado.get('come', {}) # quantos pixels da beira ficam de fora: na ponta fina do cabelo ela é meio contorno, meio papel
+GAMA = dado.get('gama', {}) # [expoente, piso]: acima de 1 separa mais os planos claros, que a luz do jogo juntaria; abaixo do piso o risco a tinta clareia
 TODA = set(dado.get('toda', [])) # partes tiradas inteiras da folha, sem recorte pela malha (discos, placas)
 for i, v in vez:
     o = abertas[i]; q = QUEM[i, v]; K = o.K; faces = {}
@@ -93,13 +95,14 @@ for i, v in vez:
         for a, b, c, d in FORA.get(p, FORA.get(p.rstrip('ED'), {})).get(v, []): vis[int(b * K):int(d * K), int(a * K):int(c * K)] = False
         if p.rstrip('ED') in TIRA: # o que passa na frente dela na folha: cabelo claro sobre a pele, roupa escura sobre o cabelo
             a, b = TIRA[p.rstrip('ED')]; luz = o.F.max(-1); vis &= ~cresce(cresce((luz > a) & (o.F.max(-1) - o.F.min(-1) < .1) | (luz < b), 1) & (borra(((luz > a) & (o.F.max(-1) - o.F.min(-1) < .1) | (luz < b))[..., None].astype(np.float32), 2)[..., 0] > .4), 2)
+        if p in COME: m_ = ~cresce(~vis, COME[p]); vis = m_ if m_.sum() > 120 else vis
         so = dela(o, p)
         if so is not None and (vis & so).sum() > 120: vis &= so
         if corte(vis).sum() < 120: continue
         guarda(o, p, v, corte(o.F), corte(vis), x0, y0, ESCALA.get(p, ESCALA.get(p.rstrip('ED'), BASE)))
 W = dado.get('largura', 1536); H, pecas = prateleiras(lista, W); at = np.zeros((H, W, 4), np.float32) + [0, .5, 0, .5]; ver = np.zeros((H, W, 3), np.float32)
 for h, w, p, v, x0, y0, e, im in lista:
-    _, _, _, u, t, _, _ = pecas[p][v]; m = materia(im, p); limita(m, p); macia = dado.get('macia', {}).get(p.rstrip('ED'), 1); m[..., 1] = m[..., 1] if DIRETA else np.where(m[..., 1] > .5, .5 + (m[..., 1] - .5) * macia, m[..., 1]); ver[t:t + h, u:u + w] = m[..., :3] if DIRETA else ((base(m) * 2 ** ((m[..., 1:2] - .5) * 6) + brasa(m[..., 0])).clip(0, 1)) ** (1 / 2.2); m[..., 3] = .5 + m[..., 3] / 2; at[t:t + h, u:u + w] = m
+    _, _, _, u, t, _, _ = pecas[p][v]; g, piso = GAMA.get(p, (1, 0)); im = im ** g; k = im.max(-1, keepdims=True); im = im * np.where(k < piso, (piso - (piso - k) * .2) / np.maximum(k, .02), 1); m = materia(im, p); limita(m, p); macia = dado.get('macia', {}).get(p.rstrip('ED'), 1); m[..., 1] = m[..., 1] if DIRETA else np.where(m[..., 1] > .5, .5 + (m[..., 1] - .5) * macia, m[..., 1]); ver[t:t + h, u:u + w] = m[..., :3] if DIRETA else ((base(m) * 2 ** ((m[..., 1:2] - .5) * 6) + brasa(m[..., 0])).clip(0, 1)) ** (1 / 2.2); m[..., 3] = .5 + m[..., 3] / 2; at[t:t + h, u:u + w] = m
 Image.fromarray((at * 255).round().astype(np.uint8), 'RGBA').save(D + id_ + '.webp', quality=dado.get('qualidade', 88), alpha_quality=80, method=5, exact=True); json.dump({'tamanho': [W, H], 'pecas': pecas}, open(D + id_ + '.json', 'w'))
 if len(sys.argv) > 3: Image.fromarray((ver * 255).astype(np.uint8)).save(sys.argv[3])
 print('atlas', W, H, os.path.getsize(D + id_ + '.webp') // 1024, 'KB', {p: ''.join(q) for p, q in pecas.items()})

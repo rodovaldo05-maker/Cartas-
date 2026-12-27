@@ -151,7 +151,7 @@ export function vestir(tris, { pose, folha, vistas, ESC, PERFIL, CHAO, CX = 0.01
     const L2 = limiar?.(P) || [0.47, 0.6], irmao = folha.pecas[P.replace(/D$/, 'E')] || proprio, m = t.reduce((s, v) => s.add(pele(t, v)), V()), unica = escolhe?.(P, t.nF.clone().normalize(), t), frente = proprio.T && (m.z < 0 || !proprio.F) ? 'T' : 'F';
     if (unica === null) { t.forEach((v, i) => { t[i] = { ...v, ...nada }; }); continue; }
     t.forEach((v, i) => {
-      const q3 = [(v.f.x - CX) * ESC, CHAO - v.f.y * ESC, PERFIL - v.f.z * ESC]; if (unica) { const f = vai(folha.pecas[unica[0]], unica[1], unica[2] ? unica[2](q3) : vistas(unica[1], unica[0])(q3)); t[i] = { ...v, folha: [...f, ...f], folhaK: [0, 1] }; return; }
+      const q3 = [(v.f.x - CX) * ESC, CHAO - v.f.y * ESC, PERFIL - v.f.z * ESC]; if (unica) { const c = v.pinta?.[unica[1]], f = vai(folha.pecas[unica[0]], unica[1], unica[2] ? unica[2](q3) : vistas(unica[1], unica[0])(c ? [(c.x - CX) * ESC, CHAO - c.y * ESC, PERFIL - c.z * ESC] : q3)); t[i] = { ...v, folha: [...f, ...f], folhaK: [0, 1] }; return; }
       const px_ = (c) => (c ? [(c.x - CX) * ESC, CHAO - c.y * ESC, PERFIL - c.z * ESC] : q3), n = pele(t, v), a = Math.abs(n.x), b = Math.abs(n.z), tem = proprio[frente], f = vai(tem ? proprio : irmao, tem ? frente : 'E', vistas(tem ? frente : 'E', P)(px_(v.pinta?.[tem ? frente : 'E']))); let l = f, q = 0;
       if (irmao.E) { l = vai(irmao, 'E', vistas('E', P)(px_(v.pinta?.E))); q = 1; }
       t[i] = { ...v, folha: [...f, ...l], folhaK: [q * (frente === 'F' && lados?.(P, q3) !== undefined ? lados(P, q3) : sm(a / (a + b + 1e-6), ...L2)), /^(rosto|queixo)$/.test(P) || semRisco?.(P, q3) ? 0.98 : 1] };

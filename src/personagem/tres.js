@@ -29,14 +29,14 @@ export class Vivos3 {
     if (tipo === 'almas') this.criaAlmas(fio);
     if (tipo === 'vael') this.criaVael(fio);
   }
-  /** Vael: a juba comprida em três cordas, as mechas da frente, os brincos, o cordão, a gravata e as abas do casaco. O cabelo assenta na roupa (cabeleira.js). A corrente do cinto e a cauda do casaco são da capa (boneco.js). */
+  /** Vael: a juba em três cordas, as mechas da frente, os brincos, o cordão, a gravata e as abas do casaco. O cabelo assenta na roupa (cabeleira.js). A corrente do cinto e a cauda do casaco são da capa (boneco.js). */
   criaVael(fio) {
     const casca = this.casca = this.b.modelo.casca && new Casca(this.b, this.b.modelo.casca), lados = [['Left', 1, 2.5], ['Right', -1, 2.65]];
     for (const [l, f] of [['M', 2.1], ['L', 2.3], ['R', 2.25]]) fio([1, 2, 3, 4].map((i) => 'Cabelo' + l + i), { f: [f + 1.3, f], z: 0.34, prumo: 0.6, lim: 38, ponta: 0.22, vento: 0.7, minimo: 0.045, atras: 0.95, deita: 0.8, casca, braco: l === 'M' ? 0 : 0.13 });
     for (const [l, s, f] of lados) { // a da têmpora, a que assenta no peito e a que assenta no ombro
       fio([l + 'Franja1', l + 'Franja2'], { f: [f + 1.5, f + 0.7], z: 0.28, prumo: 0.55, lim: 30, ponta: 0.16, final: [-0.09 * s, -1, 0], vento: 0.5, casca, face: true });
-      fio([1, 2, 3].map((i) => l + 'Mecha' + i), { f: [f + 1.4, f], z: 0.3, prumo: 0.7, lim: 44, ponta: 0.16, final: [0.1 * s, -1, 0.17], vento: 0.45, deita: 0.4, casca, braco: 0.13 });
-      fio([1, 2, 3].map((i) => l + 'Cacho' + i), { f: [f + 1.2, f - 0.2], z: 0.28, prumo: 0.7, lim: 48, ponta: 0.09, final: [0.3 * s, -1, 0.02], vento: 0.55, deita: 0.4, casca, braco: 0.13 });
+      fio([1, 2, 3].map((i) => l + 'Mecha' + i), { f: [f + 1.4, f], z: 0.3, prumo: 0.7, lim: 44, ponta: 0.16, final: [0.04 * s, -1, 0.17], vento: 0.45, deita: 0.4, minimo: 0.024, casca, braco: 0.13 });
+      fio([1, 2, 3].map((i) => l + 'Cacho' + i), { f: [f + 1.2, f - 0.2], z: 0.28, prumo: 0.7, lim: 48, ponta: 0.09, final: [0.06 * s, -1, 0.12], vento: 0.55, deita: 0.4, minimo: 0.024, casca, braco: 0.13 });
     }
     for (const [l] of lados) { fio([l + 'Brinco'], { f: [3.4, 3.4], z: 0.12, prumo: 1, lim: 50, ponta: 0.12, vento: 0.2 }); fio([l + 'AbaF1', l + 'AbaF2'], { f: [2.8, 2.2], z: 0.26, prumo: 0.45, lim: 100, ponta: 0.22, vento: 0.6, cintura: 0.12, perna: ['UpLeg', 'Leg', 'Foot'].map((n) => this.b.ossos[l + n].o), para: l === 'Left' ? 1 : -1 }); }
     fio(['Colar'], { f: [3.6, 3.6], z: 0.18, prumo: 0.7, lim: 16, ponta: 0.16, vento: 0.1 }); fio(['Gravata'], { f: [3.4, 3.4], z: 0.24, prumo: 0.4, lim: 14, ponta: 0.2, vento: 0.15 });
