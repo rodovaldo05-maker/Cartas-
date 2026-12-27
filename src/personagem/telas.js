@@ -41,7 +41,7 @@ const NOVOS = { topo: 'Cabeça', dorso: 'Costas', flanco: 'Ombros', emblema: 'Br
 const ATRIBUTOS = (() => {
   const nomes = ['Força', 'Velocidade', 'Defesa', 'Alcance'], q = Object.fromEntries(IDS.map((id) => {
     const n = NATUREZAS[id], P = n.posturas || [n], g = listasDe(id).flatMap(({ kit }) => Object.entries(KITS[kit])).filter(([v]) => /^[SCF]+$/.test(v)).map(([, x]) => x), media = (f) => g.reduce((s, x) => s + f(x), 0) / g.length;
-    return [id, [media((x) => x.dano) + KITS[id].H.reduce((s, h) => s + h.dano, 0) * 0.08, P.reduce((s, p) => s + p.velocidade, 0) / P.length * 20 / media((x) => x.saq[0] + x.saq[2] * 0.4), n.vida / 12000 + n.mitiga * 2 + (n.armadura ? 0.1 : 0), 2 + Math.max(...P.map((p) => p.alcance + (p.haste || 0))) + ((n.garra || 0) + (n.lamina || 0)) * 0.7]];
+    return [id, [media((x) => x.dano) + KITS[id].H.reduce((s, h) => s + h.dano, 0) * 0.08, P.reduce((s, p) => s + p.velocidade, 0) / P.length * 20 / media((x) => x.saq[0] + x.saq[2] * 0.4), n.vida / 12000 + n.mitiga * 2 + (n.armadura ? 0.1 : 0), 2 + Math.max(...P.map((p) => p.alcance + (p.haste || 0) + (p.foice || 0) * 0.65 + (p.bala ? 0.2 : 0))) + ((n.garra || 0) + (n.lamina || 0)) * 0.7]];
   }));
   return Object.fromEntries(IDS.map((id) => [id, nomes.map((n, i) => { const t = IDS.map((x) => q[x][i]), a = Math.min(...t), b = Math.max(...t); return [n, Math.round(3 + 7 * (q[id][i] - a) / (b - a))]; })]));
 })();
