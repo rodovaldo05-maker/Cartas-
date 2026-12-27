@@ -229,6 +229,20 @@ if(corte<.035)o=.95;o=floor(o*7.+.5)/7.;vec3 c=mix(vec3(.72,.07,.006),vec3(1.,.3
       apara(P, dir) { const c = mao('Left', V()); liga2(0.08, 0.24, 2); fx.centelhas(c, 18, ['#ffffff', '#ffb06a', T_().claro], { f: 10, t: 0.12, dir: fora(dir), d: 0.38, g: 5, alonga: 2.2 }); },
       quebra(P, dir) { const c = nosBracos(b, dir, 0.8); for (let i = 0; i < 6; i++) fx.arcoDaBobina(c, c.clone().add(V().randomDirection().multiplyScalar(1.1)), { larg: 0.06, dur: 0.26, ramos: 1 }); fx.centelhas(c, 24, ['#ffffff', '#ffb06a', '#d67a3e'], { f: 9, t: 0.14, dir, d: 0.5, g: 9, alonga: 1.3, firme: 0.3 }); fx.anel(c, T_().e, 0.3, 1.6, 0.38); },
     }; },
+    /** Arauto das Sombras: a Guarda de Manopla. Uma luva de luz com cara de armadura fecha em volta de cada antebraço, e a pancada morre nela. */
+    manopla: (b) => {
+      const e = b.cor.energia.value, casca = new T.CylinderGeometry(0.115, 0.085, 1, 6, 1, true).rotateX(Math.PI / 2), aro = new T.TorusGeometry(0.1, 0.011, 4, 6), L = ['Left', 'Right'].map((l) => { const o = new T.Group(), c = new T.Mesh(casca, luz({ color: e, opacity: 0.4 })), d = new T.Mesh(casca, new T.MeshBasicMaterial({ color: '#efe2ff', wireframe: true, transparent: true, opacity: 0.5, fog: false, depthWrite: false })), aros = [-0.46, 0.1, 0.46].map((z, i) => { const a = new T.Mesh(aro, luz({ color: i === 1 ? '#efe2ff' : e, opacity: 0.9 })); a.position.z = z; a.scale.setScalar(1.18 - 0.24 * (0.46 - z)); return a; }); c.renderOrder = 4; o.add(c, d, ...aros); o.visible = false; b.raiz.add(o); return { l, o, c, d, aros }; });
+      let k = 0, pulso = 0, on = false; const cores = () => fx.tonsDe(b);
+      return {
+        passo(liga, dt) {
+          if (liga && !on && dt) { const c = nosBracos(b, frente(b).negate()); fx.clarao(c, e, 0.6); fx.estilhaca(c, 6, cores(), { f: 2.6, t: 0.08, d: 0.35, g: 0, raio: 0.3 }); } on = liga; k = liga ? Math.min(1, k + dt / 0.1) : Math.max(0, k - dt / 0.14); pulso *= Math.exp(-7 * dt);
+          for (const m of L) { m.o.visible = k > 0.01; if (!m.o.visible) continue; b.osso(m.l + 'ForeArm', q); b.osso(m.l + 'Hand', r); b.raiz.worldToLocal(q); b.raiz.worldToLocal(r); m.o.position.copy(q).lerp(r, 0.62); m.o.quaternion.setFromUnitVectors(p.set(0, 0, 1), r.sub(q).normalize()); const g = (0.7 + 0.3 * k) * (1 + 0.35 * pulso); m.o.scale.set(g, g, 0.3 * k + 0.02); m.c.material.opacity = (0.34 + 0.06 * Math.sin(b.t * 7) + 0.6 * pulso) * k; m.d.material.opacity = (0.4 + pulso) * k; for (const a of m.aros) a.material.opacity = 0.9 * k; }
+        },
+        bate(P, dir, d, forte) { pulso = 1; const c = nosBracos(b, dir), f = fora(dir); fx.clarao(c, e, forte ? 1.1 : 0.7); fx.estilhaca(c, forte ? 14 : 8, [...cores(), '#ffffff'], { f: 6, t: 0.1, dir: f, d: 0.36, g: 4, alonga: 1.7 }); fx.centelhas(c, forte ? 8 : 4, ['#ffffff', '#d9c6ff'], { f: 7, t: 0.1, dir: f, d: 0.3, g: 9, alonga: 1.4, raio: 0.15 }); },
+        apara(P, dir) { pulso = 2; const c = nosBracos(b, dir); fx.clarao(c, e, 1.9); fx.estilhaca(c, 22, [...cores(), '#ffffff'], { f: 8, t: 0.12, dir: fora(dir), d: 0.45, g: 3, alonga: 2 }); },
+        quebra(P, dir) { k = 0; const c = nosBracos(b, dir); fx.estilhaca(c, 26, [...cores(), '#ffffff'], { f: 7, t: 0.15, dir, d: 0.7, g: 9, raio: 0.4 }); fx.anel(c, e, 0.3, 1.6, 0.4); },
+      };
+    },
     /** Autômato: braçadeiras de latão fechadas, com a caldeira soprando por elas. */
     latao: (b) => { const jato = (n, f) => { for (const [l, s] of [['Left', 1], ['Right', -1]]) { b.osso(l + 'ForeArm', q); fx.vapor(q, frente(b).applyAxisAngle(V(0, 1, 0), s * 1.5).setY(-0.35), n, { f, r: 0.075, d: 0.42, abre: 0.3, atrito: 3, quente: 0.25 }); } }; let solta = 0; const pronto = arma(() => { jato(3, 3); b.gesto('alivio'); }); return {
       passo(liga, dt) { pronto(liga, dt); if (liga && dt && (solta -= dt) <= 0) { solta = 0.11; jato(1, 1.9); } }, // sai pelos cotovelos, para os lados: não tapa os braços

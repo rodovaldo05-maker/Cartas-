@@ -8,5 +8,5 @@ const pega = (n) => { if (!prontas.has(n)) { const i = new Image(); i.src = imag
 export function vesteBotoes(raiz, h) {
   const n = h.nat.posturas?.length, kit = n ? (DE[h.id] || h.id) + h.postura : DE[h.id] || h.id, tem = KITS.includes(kit); raiz.dataset.kit = tem ? kit : '';
   for (const a of ACOES) { const b = raiz.querySelector(`[data-a=${a}]`), i = b.querySelector('img'); b.classList.toggle('kit', tem); if (tem) { const s = pega(`${kit}-${a}`); if (i.src !== s) i.src = s; } }
-  for (let k = 0; k < n; k++) for (const a of ACOES) pega(`${h.id}${k}-${a}`);
+  for (let k = 0; k < n; k++) for (const a of ACOES) pega(`${DE[h.id] || h.id}${k}-${a}`);
 }

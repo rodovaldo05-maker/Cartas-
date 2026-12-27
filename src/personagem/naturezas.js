@@ -23,6 +23,7 @@ import espantalho_ from './animacoes/espantalho.js';
 import trovao_ from './animacoes/trovao.js';
 import chamas_ from './animacoes/chamas.js';
 import eclipse_ from './animacoes/eclipse.js';
+import { fluxo, impacto, umbra } from './animacoes/almas.js';
 import sombra_ from './animacoes/sombra.js';
 import sombraEspada_ from './animacoes/sombra-espada.js';
 import sombraMachado_ from './animacoes/sombra-machado.js';
@@ -611,17 +612,18 @@ export const NATUREZAS = {
   },
   almas: { // três donos para o mesmo corpo. Cada alma tem o seu corpo, os seus golpes e a sua passiva, e só vale a de quem está no controle
     skinDe: 'sombra', traje: 'Três Almas', nome: 'Arauto das Sombras', apelido: 'Múltiplas Almas', tipo: 'Três Almas · Sombra', resumo: 'Três almas brigam pelo mesmo corpo: a que espera, a que quebra e a que some. Trocar de alma muda tudo, até quem está olhando para você.',
-    passiva: ['Três Almas', 'x'], ativa: ['Convocação de Almas', 'x'],
-    efeitos: ['arsenal'], icone: 'arsenal', carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10250, mitiga: 0.13, custoH: 33, esperaH: 12, escala: [1, 0.86, 0.73, 0.61, 0.49, 0.33], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
+    passiva: ['Três Almas', 'a tecla E (ou o botão Troca) muda a alma no controle, até no fim de um golpe ou de uma esquiva, e só vale a passiva dela. Fluxo, Cadência Lunar: golpes em círculo juntam até 3 de Harmonia, que apressa a esquiva e a guarda e engole projéteis fracos. Impacto, Peso da Sombra: chutes e golpes fortes esmagam 25% mais a guarda, doem 12% mais em quem está armando um golpe, e ele mal é empurrado. Sombra, Rastro Espectral: cada esquiva certeira adianta a Convocação em 0,8 s e nenhum projétil o pega no meio do passo.'],
+    ativa: ['Convocação de Almas', 'duas almas saem do corpo e lutam como quem está no controle. As do Fluxo rodeiam o rival e repetem o terceiro golpe da sequência; as do Impacto avançam com joelhada e cruzado; as da Sombra vão para as costas dele, e apertar de novo troca de lugar com a mais próxima, de graça. Golpes do rival as desfazem, e elas só obedecem à alma que as chamou.'],
+    efeitos: ['convoca'], icone: 'almas', convoca: { fluxo: { dura: 6, vidas: 2, espera: 99, eco: 0.3 }, impacto: { dura: 5.5, vidas: 3, espera: 1.7, dano: 185, resiste: 0.2 }, sombra: { dura: 6.5, vidas: 1, espera: 1.9, dano: 125, troca: 2 } }, carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10250, mitiga: 0.13, custoH: 33, esperaH: 12, escala: [1, 0.86, 0.73, 0.61, 0.49, 0.33], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
     posturas: [
-      { postura: 'Fluxo', kit: 'almas', velocidade: 1.04, alcance: 0 },
-      { postura: 'Impacto', kit: 'almas_impacto', velocidade: 0.98, alcance: 0 },
-      { postura: 'Sombra', kit: 'almas_umbra', velocidade: 1.16, alcance: 0 },
+      { postura: 'Fluxo', kit: 'almas', velocidade: 1.04, alcance: 0, mitiga: 0.13, agarra: 'seda', harmonia: { max: 3, dura: 6 } }, // DEF 78
+      { postura: 'Impacto', kit: 'almas_impacto', velocidade: 0.98, alcance: 0, mitiga: 0.16, agarra: 'demolicao', esmaga: { chip: 1.25, contra: 1.12, empurra: 0.7 } }, // DEF 84
+      { postura: 'Sombra', kit: 'almas_umbra', velocidade: 1.16, alcance: 0, mitiga: 0.08, agarra: 'abraco', rastro: { corta: 0.8 } }, // DEF 68
     ],
     troca: { espera: 84, embalo: 0.1, janela: 0.5, brinde: 10 },
     terror: { nome: 'A Outra Metade', cena: 'vulto', cam: { r: 10.4, y: 0.6, mira: 2.95 }, crava: 0.42, cresce: 0.3, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },
-    estilo: 'sombra', velocidade: 1.04, alcance: 0, guarda: { com: 'veu', reduz: 0.72, sobe: 6, aparo: 6, folga: 11, cor: COR.eter }, esquiva: { quadros: 22, dist: 4.2, livre: 12, efeito: 'veu' }, agarra: 'veu', braco: 0.5,
-    acoes: Object.assign(criarAcoes(sombra_, KITS.almas), { posturas: [null, criarAcoes(sombra_, KITS.almas_impacto), criarAcoes(sombra_, KITS.almas_umbra)] }),
+    estilo: 'sombra', velocidade: 1.04, alcance: 0, guarda: { com: 'manopla', reduz: 0.72, sobe: 6, aparo: 6, folga: 11, cor: COR.eter }, esquiva: { quadros: 22, dist: 4.2, livre: 12, efeito: 'veu' }, agarra: 'seda', braco: 0.2,
+    acoes: Object.assign(criarAcoes(fluxo, KITS.almas), { posturas: [null, criarAcoes(impacto, KITS.almas_impacto), criarAcoes(umbra, KITS.almas_umbra)] }),
     conjuntos: { Almas: almas() },
     rival: { ...almas({ pele: '#4a3834', rosto: '#e0c8a0', junta: '#8a3a1e', energia: '#ff8a3a' }), contra: QUENTE },
     abas: { pele: 'Tecido', rosto: 'Marfim', junta: 'Seda', energia: 'Almas', ombreira: 'Ombros', manto: 'Manto', cinto: 'Cinto', cordao: 'Cordão', saiote: 'Saiote', bracal: 'Braçais', joelheira: 'Joelhos' },

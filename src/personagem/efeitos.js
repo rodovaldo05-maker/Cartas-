@@ -12,6 +12,7 @@ import { criarAreia } from './areia.js';
 import { criarPalha } from './palha.js';
 import { criarEclipse } from './eclipse.js';
 import { criarMata } from './mata.js';
+import { criarAlmas } from './almas.js';
 import { criarTrio, TRIO } from './trio.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (k, dt) => 1 - Math.exp(-k * dt);
@@ -496,6 +497,7 @@ export function criarEfeitos(cena, camera, render) {
   Object.assign(fx, criarTrio({ camera, nasce, veu, luz, reserva, chapado, estilhaca, pedras: pedras.solta, vapor, clarao, anel, racha, talho, lua, fx })); // as três variantes: basalto e âmbar, reagente e fumaça, arcos das bobinas
   Object.assign(fx, criarEclipse({ camera, veu, luz, estilhaca, pedras: pedras.solta, clarao, anel, racha, lua, fx })); // as zonas de brasa, o sol negro e as correntes do Arauto do Eclipse
   Object.assign(fx, criarMata({ cena, nasce, luz, estilhaca, pedras: pedras.solta, clarao, anel, racha, fx })); // as raízes, o punho de carvalho e os brotos do Cerne
+  Object.assign(fx, criarAlmas({ clarao, anel, estilhaca, fx })); // as almas do Arauto das Sombras
   { const { tinge, retinge } = fx; fx.tinge = (l) => [tinge(l), fx.tingeTrio(l)]; fx.retinge = ([a, b]) => { retinge(a); fx.retingeTrio(b); }; }
   /** Manda a placa de vídeo montar já, enquanto os lutadores entram, os programas que só apareceriam no primeiro golpe de cada tipo: no meio da luta isso trava o jogo por um instante. Vale para a sessão inteira. */
   let pronto = false; fx.prepara = () => {
