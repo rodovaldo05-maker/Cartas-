@@ -21,6 +21,18 @@ export class Companheiro extends Gato {
   avanca(r, bate) { if (this.modo !== 'segue' || this.cena) return false; this.modo = 'avanca'; this.preso = 0; this.alvoR = r; this.bate = bate; this.som('gatoBufa', { p: this.pos }); return true; }
   /** Colheita: corre num arco à frente do dono, de um lado ao outro. `varre(ponto, k)` a cada passo; `fim` quando termina. */
   colhe(l, raio, dura, varre, fim) { const f = l.dir; this.modo = 'colhe'; this.solta(); this.gesto = null; this.alvo = this.salto = null; this.arco = { c: l.p.clone().setY(0), f, raio, dura, t: 0, varre, fim, de: this.pos.clone() }; this.som('gatoMia', { p: this.pos }); }
+  /** Fim do Laço do Corvo: corre até quem está caído e cai com as quatro patas no peito dele, exatamente em `hora` segundos. `alvo()` dá o peito. */
+  pisoteia(l, alvo, hora) { this.solta(); this.modo = 'pisa'; this.gesto = this.alvo = this.salto = null; this.pisao = { alvo, hora, t: 0 }; this.empe = false; this.som('gatoMia', { p: this.pos }); }
+  passoPisa(h, l) {
+    const P = this.pisao, p = P.alvo(), falta = P.hora - P.t; P.t += h; this.olho = null; if (l.tDano > 0 || l.voa || l.morto) { this.modo = 'segue'; this.pisao = null; return; }
+    if (P.t >= P.hora) { // em cima dele: patas no peito, dorso arrepiado, e só então salta de volta
+      if (!P.bateu) { P.bateu = true; this.salto = null; this.pos.set(p.x, p.y, p.z); this.faz('arrepia', 0.5); this.som('gatoBufa', { p: this.pos }); this.fx.patada?.(p.clone(), a.set(0, -1, 0)); }
+      if (P.t < P.hora + 0.3) { this.pos.lerp(p, 0.5); this.corre = 0; return; } const f = dirDe(l.dir), q = this.chao(l, f, LUGAR, V()); this.pisao = null; this.gesto = null; this.modo = 'segue'; this.pula(q.x, q.z, { alto: 0.7, ate: 0, dur: 0.46, agacha: 0.04 }); return;
+    }
+    if (this.salto) { this.salto.x = p.x; this.salto.z = p.z; this.salto.ate = p.y; return; }
+    const d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z); if (falta <= 0.36) { this.alvo = null; this.pula(p.x, p.z, { alto: 0.95, ate: p.y, dur: Math.max(0.1, falta - 0.04), agacha: 0.04 }); return; }
+    if (d > 1.15) this.ir(p.x, p.z, limita((d - 1.1) / Math.max(0.1, falta - 0.36) * 1.2, 2, 9), { perto: 1.1 }); else { if (this.alvo) this.para(Math.atan2(p.x - this.pos.x, p.z - this.pos.z)); this.virar = Math.atan2(p.x - this.pos.x, p.z - this.pos.z); }
+  }
   get livre() { return this.modo === 'segue' && !this.cena && !this.em; }
 
   /** `l`: o lutador; `jogo.vitrine`: no menu, sozinho com ele. */
@@ -32,7 +44,7 @@ export class Companheiro extends Gato {
     if (l.b.estopa) l.b.estopa.querAba = this.em === 'ombro' ? 0.62 : 0;
     if (!this.em && (this.inclina[0] || this.inclina[1])) this.inclina = this.inclina.map((x) => (Math.abs(x) < 0.004 ? 0 : x * Math.exp(-12 * h)));
     if (this.cena) { if (this.em) this.solta(); this.cena.passo?.(this, h); this.vive(dt); this.brasas(h); return; }
-    if (this.modo === 'avanca') this.passoAvanca(h, l, f); else if (this.modo === 'colhe') this.passoColhe(h, l); else if (l.morto) { if (this.em) this.desce(l, f); else { if (this.posa && !this.salto) this.solta(); this.vela(l); } } else this.segue(h, l, f, luta);
+    if (this.modo === 'avanca') this.passoAvanca(h, l, f); else if (this.modo === 'colhe') this.passoColhe(h, l); else if (this.modo === 'pisa') this.passoPisa(h, l); else if (l.morto) { if (this.em) this.desce(l, f); else { if (this.posa && !this.salto) this.solta(); this.vela(l); } } else this.segue(h, l, f, luta);
     this.vive(dt); this.brasas(h);
   }
   /** No guarda-roupa, sem o dono: no lugar dele, sentado ou de pé (`sozinho` = 'senta' | 'empe'). */

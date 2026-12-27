@@ -226,9 +226,9 @@ Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão pa
 |---|---|---|---|
 | Cerne | Karatê Shotokan | base funda e comprida, uma mão à frente e o outro punho recolhido | gyaku-zuki, shutō-uchi, mawashi-geri, ushiro-geri; o agarrão varre a perna (ashi-barai) e soca no chão |
 | Bruto | Sumô | joelhos abertos, bacia baixa, balança de um pé ao outro | tsuppari, teppō, ketaguri, shiko, a arrancada do tachiai |
-| Behemoth | Luta olímpica | agachado, mãos à frente caçando a pegada; com espaço, cai nas quatro patas | entrada nas pernas, marreta de amonita, suplê, galope |
+| Behemoth | Luta olímpica | agachado, mãos à frente caçando a pegada; com espaço, cai nas quatro patas | entrada nas pernas, marreta de amonita, galope; o agarrão é uma chifrada que joga o rival para o alto, o pega pelo pé na descida, o bate no chão três vezes e o arremessa |
 | Séptico | Louva-a-deus do norte | mãos em gancho à frente, que beliscam o ar, e o peso na perna de trás | gancho que puxa e garra, chute do escorpião, passo das sete estrelas |
-| Doutor da Peste | Bartitsu | de perfil, a garra à frente como um florete e a outra mão nas costas | estocada longa, rasgo transversal, chute baixo de savate |
+| Doutor da Peste | Bartitsu | de perfil, a garra à frente como um florete e a outra mão nas costas | estocada longa, rasgo transversal, chute baixo de savate; o agarrão torce o braço do rival nas costas, crava uma seringa de praga no pescoço e o manda embora com um chute, envenenado |
 | Vanguarda | Hoplita e pancrácio | inteiro atrás do escudo, só os olhos de fora | othismós, ponta do escudo, chute de Esparta |
 | Vanguarda Imperial | Lança chinesa | a ponta desenha círculos e procura a garganta | lan, na, zha; varrida sentada, roda de lança |
 | Autômato | Krav Magá | mãos abertas à frente do rosto, passos curtos | palmas, martelo de mão, joelhada na nuca presa, retzev |
@@ -237,7 +237,7 @@ Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão pa
 | Laminar Lord | Kenjutsu e iaidō | chūdan: a ponta na garganta do rival, quase sem se mexer | kesa-giri, nukitsuke, tsuka-ate, nuki-dō |
 | Lobisomem | Garra de tigre (Hung Gar) | base pesada, garras que abrem e fecham | tigre faminto, chute sem sombra, rabo de tigre |
 | Anúbis | Tahtib, a luta de bastão do Egito antigo | de pé, sem pressa: a ponta dorme baixa e o cabo sobe por trás do ombro | estocada de ponta, giro por cima da cabeça, golpe que desce no crânio, rasteira apoiada no bastão |
-| Espantalho | Punho bêbado e Tongbei | corpo mole de marionete, cabeça tombada; a mão direita dorme perto do coldre | braço que estala como chicote, varrida baixa, ceifada larga com a foice de brasa, saque rápido e tiro de quadril |
+| Espantalho | Punho bêbado e Tongbei | corpo mole de marionete, cabeça tombada; a mão direita dorme perto do coldre | braço que estala como chicote, varrida baixa, ceifada larga com a foice de brasa, saque rápido e tiro de quadril; o agarrão é chute na barriga, mão no pescoço, chão, dois tiros no peito e o gato pulando em cima |
 | Trovão | Boxe peek-a-boo | punhos colados no rosto, cabeça passando por baixo de um fio | rolamento de Dempsey, gancho no fígado, uppercut, sobremão |
 | Arauto da Tempestade | Jeet Kune Do | mão forte à frente, passos curtos, pés que nunca se cruzam | soco direto que entra no meio do golpe do outro, chute de parada, palma no peito |
 | Chamas | Kickboxing | guarda alta, saltita e ameaça com a perna da frente | chute baixo, circular na costela, chute na troca de base, clinche com joelhos |

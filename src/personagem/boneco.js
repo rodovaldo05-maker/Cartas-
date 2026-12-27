@@ -329,7 +329,8 @@ export class Boneco {
           lim.mira = m; lim.quer = km * (a.arco && !a.reto ? 0.7 : 0.85);
         }
       }
-      if (s.segura) for (const l of s.acao?.maos ? [s.acao.maos === 'L' ? 'Left' : 'Right'] : ['Left', 'Right']) { const m = (s.miras[l] ??= new T.Vector3()); m.copy(r.sk.P[l === 'Left' ? 'RightArm' : 'LeftArm']); m.y += s.segura.y || 0; m.applyQuaternion(r.raiz.quaternion).add(r.raiz.position).sub(s.raiz.position).applyAxisAngle(EIXO_Y, -ry); sk.braco[l].mira = m; sk.braco[l].quer = s.segura.k ?? 0.8; } // agarrão: as mãos ficam nos ombros dele
+      if (s.segura?.em) for (const l in s.segura.em) { const [n, k = 0.9, dx = 0, dy = 0, dz = 0] = s.segura.em[l]; if (!(k > 0) || !r.sk.P[n]) continue; const m = (s.miras[l] ??= new T.Vector3()); m.copy(r.sk.P[n]); m.x += dx; m.y += dy; m.z += dz; m.applyQuaternion(r.raiz.quaternion).add(r.raiz.position).sub(s.raiz.position).applyAxisAngle(EIXO_Y, -ry); sk.braco[l].mira = m; sk.braco[l].quer = k; } // chave de braço, pescoço, agulha: cada mão no seu lugar
+      else if (s.segura) for (const l of s.acao?.maos ? [s.acao.maos === 'L' ? 'Left' : 'Right'] : ['Left', 'Right']) { const m = (s.miras[l] ??= new T.Vector3()); m.copy(r.sk.P[l === 'Left' ? 'RightArm' : 'LeftArm']); m.y += s.segura.y || 0; m.applyQuaternion(r.raiz.quaternion).add(r.raiz.position).sub(s.raiz.position).applyAxisAngle(EIXO_Y, -ry); sk.braco[l].mira = m; sk.braco[l].quer = s.segura.k ?? 0.8; } // agarrão: as mãos ficam nos ombros dele
     }
     if (sk.lanca) s.apontaLanca(r, bate, ry, dt);
     for (const m of membros) { m.km = (m.km || 0) + (m.quer - (m.km || 0)) * Math.min(1, dt * (m.quer > (m.km || 0) ? 45 : 22)); if (m.km < 0.01) m.km = 0; if (!m.km) m.mira = null; } // solta aos poucos: a mão não salta do ombro dele

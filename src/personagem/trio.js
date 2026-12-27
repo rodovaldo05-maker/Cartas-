@@ -90,7 +90,7 @@ export function criarTrio({ camera, nasce, veu, luz, reserva, chapado, estilhaca
     /** Entrou Infecção: o carmim espirra do corte, e uma marca fina fecha em volta de quem levou. */
     infecta(b, ponto, n, cheio) {
       const p = ponto || osso(b, 'Spine2'); estilhaca(p, 6 + 2 * n, [A.e, A.fundo, A.claro], { f: 3.2, g: 8, t: 0.1, d: 0.6, raio: 0.12, cima: 0.8 }); anel(osso(b, 'Spine2'), A.e, 0.95, 0.35, 0.3, { fino: true }); if (!cheio) return;
-      const o = osso(b, 'Spine2'); fumo(o, CIMA, 6, { f: 1.2, raio: 0.4 }); clarao(o, A.e, 1); anel(o, A.e, 1.5, 0.3, 0.45); anel(b.raiz.position, A.fundo, 1.6, 0.5, 0.5, { chao: true });
+      const o = osso(b, 'Spine2'); fumo(o, CIMA, 6, { f: 1.2, raio: 0.4 }); clarao(o, A.e, 1); anel(b.raiz.position, A.fundo, 1.6, 0.5, 0.5, { chao: true });
     },
     /** A febre de quem está infectado: névoa escura e gotas que caem, mais a cada carga. */
     febre(b, n, dt) { if (!dt || Math.random() > (0.5 + n) * 1.5 * dt) return; const p = perto(osso(b, Math.random() < 0.6 ? 'Spine2' : 'Head'), 0.3); fumo(p, CIMA, 1, { f: 0.35, r: 0.07 + 0.015 * n, d: 0.8 }); estilhaca(p, 1, [A.e, A.fundo], { f: 0.6, g: 5, t: 0.07, d: 0.5, raio: 0.15, cima: 0.1 }); },
@@ -112,8 +112,15 @@ export function criarTrio({ camera, nasce, veu, luz, reserva, chapado, estilhaca
       const o = V(p.x, p.y + 1.05, p.z), n = 1 + k; clarao(o, A.e, 1.5 * n); clarao(o, '#ffffff', 0.6 * n); anel(o, A.e, 0.3, 1.6 * n, 0.42); anel(o, A.alvo, 0.2, 1.1 * n, 0.3, { fino: true, lados: 8 }); anel(p, A.e, 0.4, 2.4 * n, 0.5, { chao: true }); estilhaca(o, 26 * n, [A.e, A.claro, A.fundo], { f: 9, g: 8, t: 0.18, d: 0.6, alonga: 1.6, raio: 0.25 });
       for (let i = 0; i < 8; i++) { d.set(Math.sin(i * 0.785), acaso(0, 0.6), Math.cos(i * 0.785)); fumo(o, d, 2, { f: 3.2, r: 0.24, d: 0.8, abre: 0.4, raio: 0.2 }); } racha(V(p.x, 0, p.z), 1.3 * n, A.e);
     },
-    /** A dose entrando: da mão do cinto para o peito dele. */
-    dose(b, alvo) { const m = osso(b, 'LeftHand'), p = osso(alvo, 'Spine2'); estilhaca(m, 1, [A.e, A.claro], { f: 4, g: 0, t: 0.07, d: 0.2, dir: p.clone().sub(m).normalize(), firme: 0.9, alonga: 2 }); estilhaca(perto(p, 0.2), 1, [A.e, A.fundo], { f: 1, g: -2, t: 0.08, d: 0.5, raio: 0.2 }); },
+    /** A seringa: vidro com o reagente, aros de osso, êmbolo e agulha. Vai na mão do cinto, a esquerda; `rumo()` dá para onde a agulha aponta (ou null: segue o antebraço), `cheia()` quanto ainda tem dentro. */
+    seringa(b, dur, rumo, cheia) {
+      const cil = (r, h, y, n = 8, r2 = r) => { const q = new T.CylinderGeometry(r2, r, h, n); q.translate(0, y, 0); return q; }, u = estado(A.e, { topo: 9 }), uv = estado(A.e, { topo: 9 }), o = new T.Group();
+      const corpo = junta([peca(cil(0.03, 0.022, 0.1), OSSO[0]), peca(cil(0.03, 0.022, -0.1), OSSO[0]), peca(cil(0.044, 0.012, -0.113), OSSO[1]), peca(cil(0.012, 0.03, 0.125), COBRE[1]), peca(cil(0.0052, 0.16, 0.21, 5, 0.0012), '#dfe6ea')]), embolo = junta([peca(cil(0.007, 0.2, -0.1), '#c9ccd2'), peca(cil(0.027, 0.014, -0.2), OSSO[1]), peca(cil(0.022, 0.016, 0), '#1b1a22')]), soro = junta([peca(cil(0.0215, 1, 0.5), A.e, { luz: 1, tinta: 0 })]), vidro = junta([peca(cil(0.0262, 0.18, 0, 8), VIDRO[1])]);
+      const M = cel(u, { dupla: false }), tr = new T.Mesh(corpo, contorno(u, 0.008)), v = new T.Mesh(vidro, new T.MeshBasicMaterial({ color: VIDRO[0], transparent: true, opacity: 0.26, depthWrite: false })), e = new T.Mesh(embolo, M), s = new T.Mesh(soro, cel(uv, { dupla: false })); uv.uBanho.value = 0.8; o.add(new T.Mesh(corpo, M), tr, s, e, v); o.scale.setScalar(1.45); const q = new T.Quaternion(), r = V();
+      nasce(o, dur, () => { const m = osso(b, 'LeftHand'), c = osso(b, 'LeftForeArm'), a = rumo(); r.copy(a || m).sub(a ? m : c).normalize(); q.setFromUnitVectors(CIMA, r); o.quaternion.slerp(q, 0.55); o.position.copy(m).addScaledVector(r, 0.08); const k = cheia(); s.position.y = 0.088 - 0.176 * k; s.scale.y = Math.max(0.001, 0.176 * k); e.position.y = 0.088 - 0.176 * k - 0.004; });
+    },
+    /** A dose entrando: da seringa para o pescoço dele, e dali para o corpo inteiro. */
+    dose(b, alvo) { const p = osso(alvo, 'Neck'); estilhaca(perto(p, 0.1), 1, [A.e, A.fundo], { f: 1.2, g: 2, t: 0.07, d: 0.45, raio: 0.1 }); estilhaca(perto(osso(alvo, 'Spine2'), 0.2), 1, [A.e, A.fundo], { f: 1, g: -2, t: 0.08, d: 0.5, raio: 0.25 }); },
     /** Névoa de Bico: a fumaça que ele solta e em que some, com faíscas carmim. */
     bico(p, dir, n = 3) { fumo(V(p.x, p.y + 0.85, p.z), dir, n * 2, { f: 1.5, r: 0.17, d: 0.55, raio: 0.7, sobe: 0.7 }); estilhaca(V(p.x, p.y + 0.9, p.z), 2, [A.e, A.claro], { f: 1.8, g: -1, t: 0.06, d: 0.5, raio: 0.6, dir }); },
     /** Volta de dentro da fumaça. */
