@@ -83,7 +83,7 @@ export class Gato {
     this.t = Math.random() * 9; this.pos = this.raiz.position; this.dir = 0; this.vel = 0; this.fase = 0; this.pe = 0; this.p = SENTADO; this.gesto = null; this.salto = null; this.olho = null; this.olha = [0, 0]; this.vira = 0; this.lateral = 0; this.vLat = 0; this.alvo = null; this.calor = 0; this.erica = 0; this.chamaDe = 1; this.tique = 0; this.orelha = [0, 0]; this.respira = 0; this.ocio = 3 + Math.random() * 4; this.mostra = 1;
     this.vestir(dono.visual); this.vive(0);
   }
-  vestir(v) { if (v?.pele) for (const m of this.mats) m.color.set(v.pele); }
+  vestir(v) { if (v?.pele) for (const m of this.mats) { const c = m.color.set(v.pele), k = 1 - limita(Math.max(c.r, c.g, c.b) * 2.5, 0, 1); c.r *= 1 - 0.42 * k; c.g *= 1 - 0.2 * k; } } // o sol da arena é alaranjado: sem esfriar a cor, o carvão da folha vira marrom
   poe(x, z, dir = this.dir) { this.pos.set(x, 0, z); this.dir = dir; this.alvo = this.salto = null; this.vel = 0; for (const f of this.fios) for (const l of f.l) l.livre = true; }
   /** Vai até (x, z) à velocidade `v` (m/s); `ao` é chamado na chegada; `dir`: para onde fica virado depois. */
   ir(x, z, v = 1.3, { dir = null, ao = null, perto = 0.06, furtivo = 0 } = {}) { this.alvo = { x, z, v, dir, ao, perto, furtivo }; if (this.gesto && !this.gesto.fixo) this.gesto = null; }
@@ -124,7 +124,7 @@ export class Gato {
   /** Da pose em números aos ossos: a coluna de trás para a frente, as pernas a partir do chão e a cauda por direções. */
   resolve(p, h) {
     const { Rw, Pw, P0, d0 } = this, poe = (n, q) => { const f = this.pai[n]; Rw[n].copy(q); if (f) Pw[n].copy(d0[n]).applyQuaternion(Rw[f]).add(Pw[f]); else Pw[n].copy(P0[n]); }, q = Q(), filho = (n, l) => poe(n, Rw[this.pai[n]].clone().multiply(giro(l)));
-    poe('Raiz', UM); poe('Quadril', giro(p.qr)); Pw.Quadril.set(P0.Quadril.x + p.q[0], P0.Quadril.y + p.q[1], P0.Quadril.z + p.q[2]); filho('Assento', [0, 0, 0]); Pw.Assento.addScaledVector(this.recolhe.set(0, 0.052, 0.012).applyQuaternion(Rw.Quadril), p.s); filho('Lombo', p.l); filho('Peito', p.t); filho('Pescoco', p.n); poe('Cabeca', giro(p.c)); filho('Maxilar', [p.m, 0, 0]); poe('Sino', Rw.Pescoco); poe('Ponta', Rw.Pescoco);
+    poe('Raiz', UM); poe('Quadril', giro(p.qr)); Pw.Quadril.set(P0.Quadril.x + p.q[0], P0.Quadril.y + p.q[1], P0.Quadril.z + p.q[2]); filho('Assento', [0, 0, 0]); Pw.Assento.addScaledVector(this.recolhe.set(0, 0.07, 0.008).applyQuaternion(Rw.Quadril), p.s); filho('Lombo', p.l); filho('Peito', p.t); filho('Pescoco', p.n); poe('Cabeca', giro(p.c)); filho('Maxilar', [p.m, 0, 0]); poe('Sino', Rw.Pescoco); poe('Ponta', Rw.Pescoco);
     for (const [l, i, s] of [['Left', 0, 1], ['Right', 1, -1]]) filho(l + 'Orelha', [-p.o[i] * 0.55, -s * p.o[i] * 0.35, -s * p.o[i] * 0.3]);
     for (const [l, k, s] of [['Left', 'E', 1], ['Right', 'D', -1]]) { void s;
       { const a = l + 'Braco', b = l + 'Antebraco', c = l + 'Mao', f = p['f' + k]; poe(a, Rw.Peito); const alvo = V(f[0], f[1], f[2]), [B, C] = this.dois(Pw[a], alvo, d0[b].length(), d0[c].length(), V(0, -0.15, -1)); poe(a, alinha(d0[b], B.clone().sub(Pw[a]))); poe(b, alinha(d0[c], C.clone().sub(B))); poe(c, giro([f[3], 0, 0])); }
@@ -133,7 +133,7 @@ export class Gato {
     this.lateral += this.vLat * h; this.vLat += ((-this.vira * 0.16 - this.lateral) * 60 - this.vLat * 7) * h; const r = limita(p.r, 0, 1), ER = [[-0.5, -0.02, -1], [-0.62, 0.32, -0.8], [-0.55, 1, -0.25], [-0.2, 0.95, 0.3], [-0.05, 0.86, 0.45], [0.05, 1, 0.12]], ES = [[0, 0.1, -1], [0, 0.06, -1], [0, 0.08, -1], [0, 0.16, -1], [0, 0.26, -1], [0, 0.4, -1]], estica = suave(this.vel, 2, 3.4);
     CAUDA.forEach((n, i) => { const d = i < 5 ? d0[CAUDA[i + 1]] : V(0.03, 0.1, 0.05), w = V(...ER[i]).lerp(V(...ES[i]), estica).normalize(), t = this.t, o = (0.05 + 0.055 * i), x = sen(t * 0.42 - i * 0.11) * o * p.rs * (0.6 + 0.6 * r) + this.lateral * (0.3 + i * 0.22) + sen(t * 0.9 - i * 0.16) * 0.02 * i, y = sen(t * 0.31 + 0.3 - i * 0.13) * o * 0.5 * r; const a = q.setFromUnitVectors(d.clone().normalize(), w).clone(), m = Q().slerpQuaternions(Rw.Quadril, a, r); if (r < 0.5) { const s = i > 3 ? sen(t * 0.5 - i * 0.14) * 0.09 * (i - 2) * (1 - r) : 0; m.premultiply(Q().setFromAxisAngle(V(0, 0, 1), s * (0.6 + p.rs))); } m.premultiply(Q().setFromAxisAngle(V(0, 1, 0), x * r)).premultiply(Q().setFromAxisAngle(LADO, y)); poe(n, m); });
     for (const n of this.ordem) { const f = this.pai[n], o = this.o[n]; if (n === 'Sino' || n === 'Ponta') { continue; } if (f) o.quaternion.copy(Rw[f]).invert().multiply(Rw[n]); else o.quaternion.copy(Rw[n]); if (n === 'Quadril') o.position.copy(Pw[n]).sub(Pw.Raiz); }
-    this.o.Assento.position.copy(d0.Assento).addScaledVector(this.recolhe.set(0, 0.052, 0.012), p.s);
+    this.o.Assento.position.copy(d0.Assento).addScaledVector(this.recolhe.set(0, 0.07, 0.008), p.s);
     this.raiz.updateMatrixWorld(true);
   }
   /** Joelho e ponta de uma perna de dois ossos que sai de `a` e quer chegar a `c`; `polo`: para onde o joelho aponta. */

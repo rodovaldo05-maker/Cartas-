@@ -66,7 +66,7 @@ export function criarPinceis({ J, CX, troca, ESC, PERFIL, CHAO, pose, COLUNA }) 
   /** Tudo o que `f` desenha pertence à parte `nome` da pintura. `lados`: a parte existe dos dois lados, com E ou D no fim do nome. */
   const nova = (nome, f, { lados = false } = {}) => { const n = tris.length; f(); for (let i = n; i < tris.length; i++) { const t = tris[i]; if (t.parte !== undefined) continue; t.parte = nome && lados ? nome + (t[0].p.x + t[1].p.x + t[2].p.x > 3 * CX ? 'E' : 'D') : nome; } };
   const pesos = (o) => new Map(Object.entries(o).filter(([, x]) => x > 0.004).map(([n, x]) => { if (J[n] === undefined) throw new Error('osso ' + n); return [J[n], x]; }));
-  const lado = (x) => (x > 0 ? 'Left' : 'Right'), so = { par: false }, par = { par: true }, D = (l) => l.map((k) => dq(k)), esp = ([d, y, p]) => [-d, y, p], esps = (l) => l.flatMap((k) => (k[0] ? [k, esp(k)] : [k]));
+  const lado = (x) => (x > 0 ? 'Left' : 'Right'), so = { par: false }, par = { par: true }, D = (l) => l.map((k) => (k.w ? Object.assign(dq(k), { w: k.w }) : dq(k))), esp = ([d, y, p]) => [-d, y, p], esps = (l) => l.flatMap((k) => (k[0] ? [k, esp(k)] : [k]));
   /** Pesos fixos: 'Osso:.6 *Outro:.4', com * no lugar de Left ou Right. */
   const pw = (t) => { const l = t.split(' ').map((q) => { const [n, x = 1] = q.split(':'); return [n, +x]; }); return (p) => { const s = lado(px(p)[0]); return pesos(Object.fromEntries(l.map(([n, x]) => [n.replace('*', s), x]))); }; };
   /** Pesos que mudam com a altura: [[y, osso, passagem], …] de cima para baixo. */
