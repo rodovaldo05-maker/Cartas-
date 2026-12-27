@@ -27,6 +27,7 @@ import { fluxo, impacto, umbra } from './animacoes/almas.js';
 import sombra_ from './animacoes/sombra.js';
 import sombraEspada_ from './animacoes/sombra-espada.js';
 import sombraMachado_ from './animacoes/sombra-machado.js';
+import vael_ from './animacoes/vael.js';
 import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
 import { BRASA } from './brasa.js';
@@ -72,6 +73,8 @@ const sombra = vis({ capuz: 'manto', ombreiras: 'aro', cinturao: 'vertice', plac
 
 const chamas = vis({ crista: 'fogo', ombreiras: 'cranio', cinturao: 'bola', tanga: 'rasgada', placas: 'saiote', correntes: 'ferro' }, { pele: '#56504f', rosto: '#8f8a88', junta: '#704a36', energia: '#ff7a1e' });
 const eclipse = vis({ eclipse: 'sol', coroa: 'chamas', halo: 'ouro', ombreira: 'dragao', argola: 'runas', bracal: 'correntes', cinto: 'solar', faixa: 'carmesim', tassetas: 'basalto', joelheira: 'losango' }, { pele: '#3a3035', rosto: '#d9a441', junta: '#8e1c22', energia: '#ff7a1e' });
+
+const vael = vis({ cabelo: 'juba', brincos: 'cones', broche: 'estrela', colar: 'corrente', casaco: 'bordado', corrente: 'pendulo', aneis: 'runas', topo: null, ombreira: null, punhos: null, cinto: null, costas: null, joelheira: null }, { pele: '#232023', rosto: '#cfc8c4', junta: '#4a342e', energia: '#ff2a1e', carne: '#e2dfe1' });
 
 /** Cores de energia de quem não tem uma lista própria. */
 export const ENERGIAS = ['#6fe6ff', '#ff9a45', '#ffd76a', '#ff5a4f', '#a8ff7a', '#b48aff', '#ff8ad0', '#ffffff'];
@@ -677,6 +680,35 @@ export const NATUREZAS = {
   },
 };
 // Quem luta com mais de uma arma: cada postura é a natureza inteira com o que ela muda por cima
+NATUREZAS.vael = { // corpo próprio, sem variante: o duelista que nega
+  nome: 'Vael', apelido: 'Senhor do Vazio', tipo: 'Vazio · Nega vida, bônus e habilidades',
+  passiva: ['Negação Parcial', 'aperte a defesa no instante em que há algo para negar: ele se livra de um efeito ruim, tira um bônus do rival ou cancela a habilidade que o rival está começando. A janela é de 0,16 segundo; acertou, espera 5 segundos. Errou, espera 1,4, mas a defesa vale igual. Às vezes, a cada segundo, ele nega sozinho.'],
+  ativa: ['Ruptura de Teto', 'puxa uma corrente do céu e tranca um pedaço da vida máxima do rival até o fim do round: 900 por uso, somando sempre. Não tira a vida que ele tem agora, mas o que ficou trancado não volta com cura nenhuma. O cadeado na barra marca o novo teto.'],
+  efeitos: ['ruptura'], carga: ['#c6cfdb', '#ff2a1e'], vida: 9800, mitiga: 0.105, escala: [1, 0.9, 0.78, 0.66, 0.54, 0.4], custoH: 45, esperaH: 9, velocidade: 0.98, armadura: false, raio: 0.6, alcance: 0.12,
+  nega: { janela: 0.16, espera: 5, erra: 1.4, chance: 0.08, cada: 1, interna: 15 }, // segundos: a janela da defesa, a espera ao acertar e ao errar; o acaso: chance a cada `cada` s, e quanto ele descansa depois
+  ruptura: { base: 1000, k: 0.9, alcance: 13, minimo: 0.3 }, // o que tranca por uso é `base` × `k`; até onde alcança (m); parte da vida que nunca é trancada
+  desdem: { espera: 2.8, longe: 2.4, caiu: ['desdem_gravata', 'desdem_levanta', 'desdem_unhas'], tedio: ['desdem_unhas', 'desdem_gravata'], ofendido: ['desdem_gravata'] },
+  terror: { nome: 'Teto Baixo', cena: 'teto', cam: { r: 9.6, y: 0.8, mira: 2.6 }, crava: 0.02, cresce: 0.02, abre: 2.02, solta: 3.9, energia: 34, raio: 9, dura: 4.5, lento: 0.74, fraco: 0.85 },
+  estilo: 'vazio', guarda: { com: 'palma', reduz: 0.7, sobe: 5, aparo: 7, folga: 12, rende: 16, cor: '#ff3a2a' }, esquiva: { quadros: 21, dist: 3.7, livre: 13, encara: true, efeito: 'vazio' }, agarra: 'colapsa',
+  acoes: () => criarAcoes(vael_, KITS.vael),
+  conjuntos: {
+    'Senhor do Vazio': vael(),
+    'Meia-Noite': vael({ pele: '#1c2036', rosto: '#c9d0dc', carne: '#cfd8ea', energia: '#5ab4ff', brincos: ['luas'], ombreira: ['dragonas'], broche: ['olho'], colar: ['tres'] }),
+    'Vinho Velho': vael({ pele: '#3d1620', rosto: '#d2c4b8', carne: '#ece2d6', energia: '#ff5a3a', corrente: ['relogio'], colar: ['chave'], broche: ['cadeado'] }),
+    Carcereiro: vael({ pele: '#2b2a30', rosto: '#c4bfbc', carne: '#d5d3d8', energia: '#ffb23a', brincos: ['chaves'], corrente: ['chaveiro'], costas: ['xis'], punhos: ['grilhoes'], cinto: ['fecho'], joelheira: ['estrela'] }),
+    'Marfim e Ferro': vael({ pele: '#b9b1a2', rosto: '#dcd4c6', carne: '#2a2730', energia: '#ff2a1e', ombreira: ['dragonas', '#c9963c'], topo: ['diadema', '#c9963c'], cinto: ['fecho'] }),
+    'Cinza de Luto': vael({ pele: '#4c4a50', rosto: '#bdb8b6', carne: '#d5d3d8', energia: '#c9a0ff', topo: ['chifres'], punhos: ['renda'], brincos: ['luas'] }),
+    'Verde Absinto': vael({ pele: '#1e2f28', rosto: '#cfcab8', carne: '#e6e6d6', energia: '#8dff5a', corrente: ['relogio'], broche: ['olho', '#c9963c'], punhos: ['renda', '#c9963c'] }),
+    'Cadeado de Ouro': vael({ pele: '#1b191c', rosto: '#e0cfa2', carne: '#f0e3bd', energia: '#ffc65a', acabamento: 'polido', ombreira: ['estrelas', '#c9963c'], topo: ['diadema', '#d8a94e'], colar: ['chave'], costas: ['xis', '#c9963c'], joelheira: ['estrela', '#c9963c'], cinto: ['fecho'] }),
+  },
+  rival: { ...vael({ pele: '#2a1a1e', rosto: '#bfb4ae', carne: '#c9c2c4', energia: '#ff6a2a' }), contra: QUENTE },
+  abas: { pele: 'Casaco', rosto: 'Osso', junta: 'Pele', energia: 'Olho', carne: 'Juba', cabelo: 'Cabelo', brincos: 'Brincos', broche: 'Broche', colar: 'Colar', casaco: 'Barra do casaco', corrente: 'Corrente', aneis: 'Anéis', topo: 'Cabeça', ombreira: 'Ombros', punhos: 'Punhos', cinto: 'Cinto', costas: 'Peito e costas', joelheira: 'Joelhos' },
+  paletas: {
+    pele: ['#232023', '#1c2036', '#3d1620', '#b9b1a2', '#4c4a50', '#1e2f28', '#1b191c', '#2f2a44'], rosto: ['#cfc8c4', '#c9d0dc', '#d2c4b8', '#dcd4c6', '#bdb8b6', '#e0cfa2', '#8f8a94'], junta: ['#4a342e', '#6b4a36', '#8a6248', '#b98a6a', '#d9b292', '#33262a', '#3a3f52'],
+    energia: ['#ff2a1e', '#ff6a2a', '#ffc65a', '#5ab4ff', '#6fe6ff', '#c9a0ff', '#8dff5a', '#ffffff'], carne: ['#e2dfe1', '#cfd8ea', '#ece2d6', '#2a2730', '#d5d3d8', '#f0e3bd', '#a83a3a', '#6d6a8c'],
+    '': ['#c9c5c8', '#8f8a94', '#d29a3c', '#4a342e', '#232023', '#5a1a20', '#2a3a6a'],
+  },
+};
 for (const n of Object.values(NATUREZAS)) if (n.posturas) n.posturas = n.posturas.map((p, i) => tardia({ ...n, ...p, guarda: { ...n.guarda, ...p.guarda } }, () => n.acoes.posturas[i]));
 /** Os golpes de cada um só são montados quando ele entra em cena: fazer os de todos atrasava a abertura do jogo. */
 function tardia(n, faz) { return Object.defineProperty(n, 'acoes', { configurable: true, enumerable: false, get() { const a = faz(); if (a.posturas) a.posturas[0] = a; Object.defineProperty(n, 'acoes', { value: a, writable: true }); return a; } }); }

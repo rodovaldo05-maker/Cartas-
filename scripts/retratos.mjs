@@ -29,6 +29,7 @@ const FOTOS = {
   eclipse: { s: -0.45, e: 0.95, luz: '#ffb050', chama: 0.1, folga: 0.87 },
   chamas: { s: -0.1, e: 0.95, luz: '#ff9a4a', chama: 0.1, lado: 0.055, folga: 0.87 },
   almas: { s: -0.12, e: 1.0, luz: '#c89aff', folga: 0.84, alma: 2 },
+  vael: { s: -0.12, e: 0.72, luz: '#c8d6f4', mais: -0.5, folga: 0.92 },
   sombra: { s: 0.05, e: 0.95, luz: '#c89aff', folga: 0.8 },
 };
 const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await nav.newPage({ viewport: { width: 760, height: 1000 } });

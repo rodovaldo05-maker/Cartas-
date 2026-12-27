@@ -3,7 +3,7 @@
 // O revólver mora no coldre e vai para a mão direita quando ela o alcança com a forma `revolver`: é um osso com dois lugares, como o charuto do Don Cronos.
 import * as T from 'three';
 
-const RAD = Math.PI / 180, limita = T.MathUtils.clamp, V = () => new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), qg = new T.Quaternion(), a = V(), d = V(), e = V(), v = V(), eixo = V(), CIMA = new T.Vector3(0, 1, 0), m1 = new T.Matrix4(), m2 = new T.Matrix4(), s1 = V(), s2 = V(), d2 = V();
+const RAD = Math.PI / 180, limita = T.MathUtils.clamp, V = () => new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), qg = new T.Quaternion(), a = V(), lado = V(), d = V(), e = V(), v = V(), eixo = V(), CIMA = new T.Vector3(0, 1, 0), m1 = new T.Matrix4(), m2 = new T.Matrix4(), s1 = V(), s2 = V(), d2 = V();
 /** Eixos da arma no coldre, na pose T: para onde o cano aponta, o alto da mira e o lado esquerdo dela. O coldre inclina 22 graus (scripts/revolver.mjs). */
 const CO = Math.cos(22 * RAD), SE = Math.sin(22 * RAD), COLDRE = { cano: [0, -CO, -SE], mira: [0, -SE, CO], lado: [1, 0, 0] };
 /** Na mão direita aberta em T: a palma, a partir do osso da mão, e os mesmos três eixos. */
@@ -24,6 +24,7 @@ export class Fio {
       if (this.evita) { this.evita.o.getWorldPosition(v); d2.copy(l.X).sub(v); const R = this.evita.r; if (d2.lengthSq() < R * R) { if (d2.lengthSq() < 1e-6) d2.set(0, 1, 0); d2.setLength(R); l.X.copy(v).add(d2); l.v.addScaledVector(d2, -Math.min(0, l.v.dot(d2)) / (R * R)); } } // `evita`: uma esfera em que a ponta não entra
       if (l.X.y < 0.03) { l.X.y = 0.03; l.v.y = Math.max(0, l.v.y); }
       e.copy(l.X).sub(a).normalize(); if (this.cintura) { const x = e.dot(frente), q = d.dot(frente) - 0.06; if (x < q) e.addScaledVector(frente, q - x).normalize(); } // o que pende na cintura não entra no quadril
+      if (this.perna) { const [A, B] = this.perna, p = i ? 1 : 0; [A, B, this.perna[2]][p].getWorldPosition(v); [A, B, this.perna[2]][p + 1].getWorldPosition(d2); d2.sub(v).normalize(); lado.set(frente.z, 0, -frente.x).multiplyScalar(this.para); let x = d2.dot(frente) + 0.02 - e.dot(frente); if (x > 0) e.addScaledVector(frente, x); x = d2.dot(lado) + 0.1 - e.dot(lado); if (x > 0) e.addScaledVector(lado, x); e.normalize(); } // `perna`: o pano passa por fora da coxa e da canela do lado dele (`para`: 1 esquerda, -1 direita)
       const g = d.angleTo(e), teto = this.lim * RAD; q2.setFromUnitVectors(d, e); if (g > teto) { q2.slerp(q3.identity(), 1 - teto / g); l.X.copy(d).applyQuaternion(q2).multiplyScalar(l.L).add(a); }
       l.o.quaternion.copy(qg.invert()).multiply(q2).multiply(q1); l.o.updateMatrixWorld(true);
     });

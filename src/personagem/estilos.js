@@ -1,6 +1,8 @@
 // O estilo de luta de cada um e o nome das técnicas de verdade, para a ficha, a lista de golpes e a apresentação na arena.
 // As chaves são as dos kits (./golpes.js): quem troca de arma tem um estilo por arma. Em `golpes`, cada chave é a animação que o kit usa; o que falta aparece sem nome.
 export const ESTILOS = {
+  vael: { nome: 'Savate de salão', texto: 'O boxe francês dos cavalheiros: tronco para trás, passo curto, o sapato chega antes da mão. Uma das mãos nem sai do bolso.', golpes: {
+    dorso: 'dorso da mão', palma: 'palma no queixo', dedo: 'dedo na testa', fouette: 'fouetté baixo', alto: 'fouetté alto', chasse: 'chassé frontal', lateral: 'chassé lateral', revers: 'revers', varre: 'coup de pied bas', nega: 'palma do vazio', duas: 'duas mãos', gira: 'revers em giro', passo: 'chassé em deslize', voadora: 'voadora', calcanhar: 'calcanhar em queda' } },
   original: { nome: 'Karatê Shotokan', texto: 'Base funda e comprida, quadril que gira antes do punho e a outra mão puxando para a cintura.', golpes: {
     jab: 'kizami-zuki', cruzado: 'gyaku-zuki', cutelo: 'shutō-uchi', uper: 'ura-zuki', circular: 'mawashi-geri', frontal: 'mae-geri', machado: 'kakato-geri', tronco: 'ushiro-geri', cotovelo: 'empi-uchi', raizes: 'sanbon-zuki', joelho: 'tobi-hiza-geri', rasteira: 'ashi-barai', voadora: 'tobi-yoko-geri', mergulho: 'otoshi-zuki' } },
   espantalho: { nome: 'Punho bêbado e Tongbei', texto: 'Corpo mole de marionete: cambaleia, tomba a cabeça e, do nada, o braço comprido estala como chicote. A mão direita dorme perto do coldre.', golpes: {

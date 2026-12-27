@@ -83,8 +83,16 @@ const ESTOPA = {
 const TRES = { estopa: ESTOPA, fossil: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '(1.-smoothstep(.1,.4,fo.b))*(1.-.8*smoothstep(.52,.66,fo.a))'), luz: ESTOPA.luz.replace('(.34+.16*topo)', '(.05+.04*topo)').replace('vec3(.8,.82,.88)', 'vec3(.92,.93,.98)') }, peste: { ...ESTOPA, luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.92,1.)') }, tempestade: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '0.'), base: ESTOPA.base.replace('max(vMix.x,fo.r*cobre)', 'vMix.x').replace('float tm=', 'float vio=clamp(4.*mad*eJunta,0.,1.);vio*=vio;if(vMix.w>.55)calor*=mix(.1,1.,smoothstep(vMix.w*10.-6.35,vMix.w*10.-6.05,uPressao*3.));float tm=').replace('uJunta*eJunta)*tm', 'uJunta*eJunta)*(1.-vio)*tm+vec3(uJunta.r*3.2+.1,uJunta.g*.5,uJunta.b*2.2)*vio*tm') /* `vMix.w` de 0,6 a 0,8: segmento da manopla, que acende com a 1ª, a 2ª ou a 3ª carga (uPressao = cargas ÷ 3) */, luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.93,1.02)') }, eclipse: { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '(1.-smoothstep(.1,.4,fo.b))'), luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.9,.9,.96)') } };
 /** Arauto das Sombras: grafite, marfim e violeta. Marfim e violeta inteiros no mesmo ponto são couro, que tem cor própria. */
 TRES.almas = { ...ESTOPA, folha: ESTOPA.folha.replace('smoothstep(.1,.4,fo.b)', '0.'), base: ESTOPA.base.replace('max(vMix.x,fo.r*cobre)', 'vMix.x').replace('float tm=', 'float vio=max(clamp((mad+eJunta-1.2)/.6,0.,1.),(1.-cobre)*step(abs(mt-.75),.1));float tm=').replace('uJunta*eJunta)*tm', 'uJunta*eJunta)*(1.-vio)*tm+vec3(.115,.068,.052)*vio*tm'), luz: ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.92,.9,1.)') };
+/** Vael: a cor sai inteira da folha (vermelho, verde e azul do atlas; no alfa, de 0,5 a 1, o que acende). As cores do jogo entram como razão entre a escolhida e a de fábrica: `vMix.y` 0 é pano (o bordado, claro, segue `uRosto`), 0,3 cabelo e prata soltos (a cor da peça), 0,5 prata e osso do corpo, 1 pele. */
+TRES.vael = {
+  folha: 'vec4 fo=mix(texture2D(uFolha,vFolha.xy),texture2D(uFolha,vFolha.zw),smoothstep(.4,.6,vFolhaK.x));float cobre=smoothstep(.5,.9,vFolhaK.y),fenda=0.;', nua: 'vec4 fo=vec4(0.);float cobre=0.,fenda=0.;',
+  base: `float mt=clamp(vMix.y,0.,1.),solto=step(.15,mt)*step(mt,.4),eJunta=smoothstep(.7,.9,mt),mad=step(.4,mt)*(1.-eJunta),calor=max(vMix.x,cobre*clamp(fo.a*2.-1.,0.,1.));float tm=exp2((vMix.z-.5)*4.);
+    vec3 cf=pow(fo.rgb,vec3(2.2)),alvo=diffuseColor.rgb*(1.-mad-eJunta)+uRosto*mad+uJunta*eJunta,ref=mix(mix(vec3(.0168,.0144,.0168),vec3(.76,.735,.75),solto),vec3(.0685,.0343,.0273),eJunta);float claro=smoothstep(.09,.24,dot(cf,vec3(.21,.72,.07)))*(1.-solto);
+    diffuseColor.rgb=mix(alvo,cf*mix(clamp(alvo/ref,0.,30.),uRosto/vec3(.62,.578,.552),claro),cobre)*tm*mix(1.,mix(.7,1.,max(claro,max(solto,max(mad,eJunta)))),cobre);`,
+  luz: 'vec3 rz=outgoingLight/max(diffuseColor.rgb,vec3(.003));outgoingLight=diffuseColor.rgb*mix(rz,vec3(dot(rz,vec3(.3,.59,.11))),.62);' /* cabelo branco e pele cinza: a luz laranja e a sombra azul da arena entram pela metade */ + ESTOPA.luz.replace('vec3(.8,.82,.88)', 'vec3(.94,.95,1.)'),
+};
 /** Corpos pintados da folha com luz própria por cima (a mistura do vértice é [calor, matéria, tom, brasa]). */
-export const PINTADA = /^(magma|estopa|fossil|peste|tempestade|eclipse|almas)$/;
+export const PINTADA = /^(magma|estopa|fossil|peste|tempestade|eclipse|almas|vael)$/;
 /** Mapa da pátina (Autômato de Vapor): manchas pintadas, com a borda esfarrapada. Vermelho = azinhavre, verde = cobre, azul = pinceladas claras e escuras. Repete sem emenda.
  *  Cada canal guarda a posição do ponto na fila: a mistura do vértice vira a área coberta. */
 let retalhos;
@@ -261,6 +269,7 @@ const LUZ = {
   peste: { baixo: '.74,.73,.8', cima: '1.44,1.42,1.38', borda: '.14*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   tempestade: { baixo: '.66,.68,.76', cima: '1.4,1.5,1.62', borda: '.2*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   almas: { baixo: '.68,.66,.76', cima: '1.46,1.44,1.54', borda: '.22*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
+  vael: { baixo: '.72,.71,.76', cima: '1.44,1.42,1.42', borda: '.16*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   eclipse: { baixo: '.68,.66,.72', cima: '1.5,1.46,1.42', borda: '.2*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   aco: { baixo: '.5,.495,.54', cima: '1.62,1.59,1.53', borda: '.26*topo*(1.-.7*vMix.y)' },
   latao: { baixo: '.31,.335,.4', cima: '1.5,1.45,1.36', borda: '.42*topo*(1.-.6*vMix.y)' },
@@ -270,7 +279,7 @@ const LUZ = {
   pelo: { baixo: '.5,.44,.55', cima: '1.46,1.42,1.5', borda: '.26*topo*(1.-.55*vMix.y)*(1.-smoothstep(.4,.6,vMix.x))' },
 };
 /** Mistura fixa das peças soltas feitas da matéria do corpo. */
-const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,0.,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.', eclipse: '0.,0.,.5,0.', almas: '0.,0.,.5,0.' };
+const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,0.,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.', eclipse: '0.,0.,.5,0.', almas: '0.,0.,.5,0.', vael: '0.,.5,.5,0.' };
 /** Material de um lutador. `c.corpo`: matéria do corpo dele. `materia`: numa peça solta, do que ela é feita ('corpo' = igual ao corpo). */
 export function tinta(m, zona, c, materia = null) {
   const a = m.material, solta = !!materia, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map || solta && !/folha|pano|membrana|papel/.test(materia) ? T.FrontSide : T.DoubleSide });
@@ -320,6 +329,8 @@ const traco = (min, k, max, recuo, cor = 0x0c0e18) => {
   m.customProgramCacheKey = () => 'traco' + [min, k, max, recuo]; return m;
 };
 export const TRACO_FINO = traco('.004', '.0013', '.016', '.0'), TRACO_FORTE = traco('.0085', '.0034', '.038', '.3');
+/** Entre as mechas do cabelo branco o risco é cinza e fino, como na folha; o preto fica só na silhueta. */
+export const TRACO_CABELO = traco('.0016', '.0007', '.008', '.0', 0x5a5466);
 /** Halo das fendas: casca macia somada à cena. */
 export function halo(c, raio) {
   const m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });

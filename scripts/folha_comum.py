@@ -6,9 +6,9 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/personag
 
 class Folha:
     """Folha de referência: a imagem, o que nela é fundo (o cinza-claro ligado à borda) e onde cai cada ponto do corpo."""
-    def __init__(s, nome, mapa, partes):
+    def __init__(s, nome, mapa, partes, limiar=.6):
         im = Image.open(D + nome).convert('RGB'); s.K = im.width / 2000; s.F = F = np.asarray(im).astype(np.float32) / 255; s.A, s.L = A, L = F.shape[:2]; s.mapa, s.partes = mapa, partes
-        luz = F @ np.array([.3, .59, .11], np.float32); cand = (luz > .6) & (F.max(2) - F.min(2) < .13); fundo = np.zeros((A, L), bool); fundo[0] = cand[0]; fundo[-1] = cand[-1]; fundo[:, 0] |= cand[:, 0]; fundo[:, -1] |= cand[:, -1]
+        luz = F @ np.array([.3, .59, .11], np.float32); cand = (luz > limiar) & (F.max(2) - F.min(2) < .13); fundo = np.zeros((A, L), bool); fundo[0] = cand[0]; fundo[-1] = cand[-1]; fundo[:, 0] |= cand[:, 0]; fundo[:, -1] |= cand[:, -1]
         while True:
             n = fundo.sum()
             for y in range(1, A): fundo[y] |= fundo[y - 1] & cand[y]

@@ -22,8 +22,14 @@ def base(m):
 def brasa(h): h = np.asarray(h, np.float32)[..., None]; return np.minimum(1, 2.2 * h ** 1.7) * ENERGIA ** np.maximum(.05, 1.2 - np.clip(h * 2 - 1, 0, 1) * (.95 + .75 * PUXA)) # a mesma conta está no material (BRASEIRO)
 def borra(a, r): return np.stack([np.asarray(Image.fromarray((a[..., i] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))) for i in range(a.shape[-1])], -1).astype(np.float32) / 255
 ACENDE = dado.get('acende') # partes em que a cor da energia, saturada e clara, é luz própria: { parte: [limiar, …] }
+DIRETA = dado.get('direta') # a cor da folha vai inteira para o atlas (Vael): vermelho, verde e azul em sRGB, e no alfa a luz própria, tirada do vermelho vivo das partes que acendem
 def materia(c, p):
-    c = np.clip(c, 0, 1); l = lin(c); h = np.zeros(c.shape[:2], np.float32)
+    c = np.clip(c, 0, 1)
+    if DIRETA:
+        h = .8 * suave(c[..., 0] - np.maximum(c[..., 1], c[..., 2]) * .9, .3, .6) * suave(c[..., 0], .45, .8) if p in ACENDE['partes'] else np.zeros(c.shape[:2], np.float32)
+        if h.any(): k = Image.fromarray((h * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15)); k = np.asarray(k, np.float32) / 255; h = np.maximum(h, k + .16 * k * suave(c[..., 1], .35, .7)) # o miolo da brasa é quase branco: também acende
+        return np.concatenate([c, h[..., None]], -1).astype(np.float32)
+    l = lin(c); h = np.zeros(c.shape[:2], np.float32)
     if ACENDE and p.rstrip('ED') in ACENDE['partes']:
         A = {**ACENDE, **ACENDE.get('de', {}).get(p.rstrip('ED'), {})}; e = np.array(dado['energia'], np.float32) / 255; e /= np.linalg.norm(e); k = c @ e / np.maximum(np.linalg.norm(c, axis=-1), .02); h = suave(k, *A['cor']) * suave(c.max(-1), *A['luz']); a, b = A.get('calor', [.45, .5])
         if 'satura' in A: h = h * suave((c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), .02), *A['satura']) # o ouro tem o mesmo matiz da brasa, mas é menos saturado
@@ -64,10 +70,10 @@ def guarda(o, p, v, c, vis, X0, Y0, e):
     if CALMO: c = np.where(cresce(vis, 3)[..., None], c, c * (1 - CALMO) + meio * CALMO) # longe do desenho, a cor média da parte: um risco claro da borda não vira mancha
     w, h = round(c.shape[1] / K * e), round(c.shape[0] / K * e)
     n = np.asarray(Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 50, 0))).astype(np.float32) / 255; lista.append((h, w, p, v, X0 / K, Y0 / K, e, n))
-abertas = [Folha(f['nome'], None, None) for f in dado['folhas']]
+abertas = [Folha(f['nome'], None, None, dado.get('fundo', .6)) for f in dado['folhas']]
 partes = sorted({f[0] for fo in dado['folhas'] for l in fo['V'].values() for f in l if f[2]} - {'-'}); num = {p: i + 1 for i, p in enumerate(partes)}; vez = [(i, v) for i in range(len(abertas)) for v in 'FTE' if any(f[2] for f in dado['folhas'][i]['V'][v])]
 with Pool(4) as pool: QUEM = dict(zip(vez, pool.map(quem, vez, 1)))
-CALMO = dado.get('calmo', 0); FORA = dado.get('fora', {}) # `fora`: { parte: { vista: [[x0, y0, x1, y1], …] } }, pedaços da folha que não são daquela parte
+TIRA = dado.get('tira', {}); CALMO = dado.get('calmo', 0); FORA = dado.get('fora', {}) # `fora`: { parte: { vista: [[x0, y0, x1, y1], …] } }, pedaços da folha que não são daquela parte
 TODA = set(dado.get('toda', [])) # partes tiradas inteiras da folha, sem recorte pela malha (discos, placas)
 for i, v in vez:
     o = abertas[i]; q = QUEM[i, v]; K = o.K; faces = {}
@@ -84,13 +90,15 @@ for i, v in vez:
             outro[:] = False
         vis = vis & ~cresce(o.fundo, 3) & ~cresce(outro, 2); vis &= ~(o.escuro & cresce(o.fundo | outro, 5)) # o contorno a tinta fica de fora: no jogo ele é geometria
         for a, b, c, d in FORA.get(p, FORA.get(p.rstrip('ED'), {})).get(v, []): vis[int(b * K):int(d * K), int(a * K):int(c * K)] = False
+        if p.rstrip('ED') in TIRA: # o que passa na frente dela na folha: cabelo claro sobre a pele, roupa escura sobre o cabelo
+            a, b = TIRA[p.rstrip('ED')]; luz = o.F.max(-1); vis &= ~cresce(cresce((luz > a) & (o.F.max(-1) - o.F.min(-1) < .1) | (luz < b), 1) & (borra(((luz > a) & (o.F.max(-1) - o.F.min(-1) < .1) | (luz < b))[..., None].astype(np.float32), 2)[..., 0] > .4), 2)
         so = dela(o, p)
         if so is not None and (vis & so).sum() > 120: vis &= so
         if corte(vis).sum() < 120: continue
         guarda(o, p, v, corte(o.F), corte(vis), x0, y0, ESCALA.get(p, ESCALA.get(p.rstrip('ED'), BASE)))
 W = dado.get('largura', 1536); H, pecas = prateleiras(lista, W); at = np.zeros((H, W, 4), np.float32) + [0, .5, 0, .5]; ver = np.zeros((H, W, 3), np.float32)
 for h, w, p, v, x0, y0, e, im in lista:
-    _, _, _, u, t, _, _ = pecas[p][v]; m = materia(im, p); limita(m, p); macia = dado.get('macia', {}).get(p.rstrip('ED'), 1); m[..., 1] = np.where(m[..., 1] > .5, .5 + (m[..., 1] - .5) * macia, m[..., 1]); ver[t:t + h, u:u + w] = ((base(m) * 2 ** ((m[..., 1:2] - .5) * 6) + brasa(m[..., 0])).clip(0, 1)) ** (1 / 2.2); m[..., 3] = .5 + m[..., 3] / 2; at[t:t + h, u:u + w] = m
+    _, _, _, u, t, _, _ = pecas[p][v]; m = materia(im, p); limita(m, p); macia = dado.get('macia', {}).get(p.rstrip('ED'), 1); m[..., 1] = m[..., 1] if DIRETA else np.where(m[..., 1] > .5, .5 + (m[..., 1] - .5) * macia, m[..., 1]); ver[t:t + h, u:u + w] = m[..., :3] if DIRETA else ((base(m) * 2 ** ((m[..., 1:2] - .5) * 6) + brasa(m[..., 0])).clip(0, 1)) ** (1 / 2.2); m[..., 3] = .5 + m[..., 3] / 2; at[t:t + h, u:u + w] = m
 Image.fromarray((at * 255).round().astype(np.uint8), 'RGBA').save(D + id_ + '.webp', quality=dado.get('qualidade', 88), alpha_quality=80, method=5, exact=True); json.dump({'tamanho': [W, H], 'pecas': pecas}, open(D + id_ + '.json', 'w'))
 if len(sys.argv) > 3: Image.fromarray((ver * 255).astype(np.uint8)).save(sys.argv[3])
 print('atlas', W, H, os.path.getsize(D + id_ + '.webp') // 1024, 'KB', {p: ''.join(q) for p, q in pecas.items()})

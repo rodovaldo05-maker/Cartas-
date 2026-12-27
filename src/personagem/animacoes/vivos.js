@@ -110,6 +110,10 @@ export const soberba = (c, t, k) => {
 };
 /** Fora da luta: a respiração funda de quem está fumando. Solta o ar mais devagar do que puxa. */
 export const fumante = (c, t, k) => { const u = (t / 5.4) % 1, r = u < 0.34 ? liso(u / 0.34) : 1 - liso((u - 0.34) / 0.6), o = sen(t * 0.11); soma(c, k, { ti: -2.6 * r, hi: -1.5 * r + 1.4, Ls: 3.4 * r, Rs: 3.4 * r, qy: 0.005 * r, qx: 0.02 * o, qt: -1 * o, tt: 1.2 * o, hg: 5 * sen(t * 0.07) }); };
+/** Savate de salão: quase imóvel. O peso passa devagar para a perna de trás e volta, os ombros não sobem, e só a mão livre desenha um círculo curto. De vez em quando a ponta do sapato da frente se ergue, como quem marca o compasso, e volta ao lugar. */
+export const salao = (c, t, k) => { const o = sen(t * 0.17), a = sen(t * 0.17 - 0.16), r = 0.5 + 0.5 * sen(t * 0.24), e = finta(t, 6.1, 0.9, 2.2, 0.34), m = t * 0.4; soma(c, k, { qx: 0.014 * o, qz: -0.016 * r, qg: 2.4 * a, tg: -1.6 * a, qt: -0.7 * o, tt: 0.8 * o, qy: 0.004 * r, ti: -1.4 * r, hi: 1 * r - 2.4 * e, ht: 2.6 * sen(t * 0.11) + 3 * e, hg: 3 * sen(t * 0.083), Raz: 4 * cos(m) + 4 * e, Rel: 3.4 * sen(m) + 7 * e, Rd: 8 * sen(m - 0.2) - 14 * e, Rg: 5 * cos(m - 0.1), Ls: 1.2 * r, Rs: 1.2 * r + 2 * e, Dp: -9 * e }); };
+/** Fora da luta: a mesma calma, mais funda. */
+export const silencio = (c, t, k) => { const r = 0.5 + 0.5 * sen(t * 0.2), o = sen(t * 0.09); soma(c, k, { ti: -1.8 * r, hi: 0.9 * r, qy: 0.004 * r, Ls: 2 * r, Rs: 2 * r, qx: 0.016 * o, qt: -0.8 * o, tt: 1 * o, hg: 5 * sen(t * 0.061), ht: 2 * o, Rel: 1.2 * r, Rd: 4 * sen(t * 0.23) }); };
 /** Marionete: os ombros descem um de cada vez, a cabeça rola de lado e os braços moles chegam depois. Finta: o corpo escorre, como se fosse cair, e de repente um fio o puxa de volta. */
 export const marionete = (c, t, k) => {
   const f = t * 0.46, b = sen(f), a = sen(f - 0.16), m = sen(f - 0.3), j = finta(t, 5.2, 0.72, 2.4, 0.62), e = finta(t, 5.2, 0.24, 1.72, 0.3);

@@ -145,7 +145,8 @@ export class Esqueleto {
     if (w > 0.001) { vh.set(this.cx + s * C('cx') * this.L, chao + 0.13, C('cz') * this.L); M.lerp(vh, w); }
     if (b.mira) { M.lerp(b.mira, b.km); } // o punho vai até o corpo do rival
     if (b.haste) M.lerp(b.haste, b.kh); // a mão vai até a haste
-    this.desvia(M, 0.1); if (M.y < chao + 0.1) M.y = chao + 0.1;
+    this.desvia(M, 0.1); if (b.bolso && b.kb > 0.001) M.lerp(vh.copy(b.bolso).applyQuaternion(W.Hips).add(P.Hips), b.kb); // no bolso: presa à bacia, seja qual for o golpe
+    if (M.y < chao + 0.1) M.y = chao + 0.1;
     let dist = M.distanceTo(O); const min = Math.max(Math.abs(ba - b.b) + 0.02, bL * 0.27), max = bL * 0.985; d.copy(M).sub(O).divideScalar(dist || 1); if (dist > max || dist < min) { dist = limita(dist, min, max); M.copy(O).addScaledVector(d, dist); }
     polo.addScaledVector(d, -polo.dot(d)); if (polo.lengthSq() < 1e-6) polo.copy(fora).addScaledVector(d, -fora.dot(d)); polo.normalize();
     const co = limita((ba * ba + dist * dist - b.b * b.b) / (2 * ba * dist), -1, 1), si = Math.sqrt(1 - co * co), E = this.cot[l];

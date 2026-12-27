@@ -26,6 +26,13 @@ export class Vivos3 {
     }
     if (tipo === 'eclipse') this.criaEclipse(b, no, fio);
     if (tipo === 'almas') this.criaAlmas(fio);
+    if (tipo === 'vael') this.criaVael(fio);
+  }
+  /** Vael: a juba comprida em três cordas, as mechas da frente, os brincos, o cordão, a gravata e as abas do casaco. A corrente do cinto e a cauda do casaco são da capa (boneco.js). */
+  criaVael(fio) {
+    for (const [l, f] of [['M', 2.1], ['L', 2.3], ['R', 2.25]]) fio([1, 2, 3, 4].map((i) => 'Cabelo' + l + i), { f: [f + 1.3, f], z: 0.32, prumo: 0.5, lim: 26, ponta: 0.2, vento: 0.7 });
+    for (const [l, f] of [['Left', 2.5], ['Right', 2.65]]) { fio([l + 'Mecha1', l + 'Mecha2'], { f: [f + 1.2, f + 0.4], z: 0.3, lim: 13, ponta: 0.18, vento: 0.45 }); /* deitadas na lapela: sem prumo, senão entram no peito */ fio([l + 'Brinco'], { f: [3.4, 3.4], z: 0.12, prumo: 1, lim: 50, ponta: 0.12, vento: 0.2 }); fio([l + 'AbaF1', l + 'AbaF2'], { f: [2.8, 2.2], z: 0.26, prumo: 0.45, lim: 100, ponta: 0.22, vento: 0.6, cintura: 0.12, perna: ['UpLeg', 'Leg', 'Foot'].map((n) => this.b.ossos[l + n].o), para: l === 'Left' ? 1 : -1 }); }
+    fio(['Colar'], { f: [3.6, 3.6], z: 0.18, prumo: 0.7, lim: 16, ponta: 0.16, vento: 0.1 }); fio(['Gravata'], { f: [3.4, 3.4], z: 0.24, prumo: 0.4, lim: 14, ponta: 0.2, vento: 0.15 });
   }
   /** Arauto das Sombras: cada alma tem o seu capuz, as suas tiras e o seu cordão (F, I e U no nome do osso). Só as molas da alma à mostra trabalham. */
   criaAlmas(fio) {

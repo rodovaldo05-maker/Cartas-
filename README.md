@@ -183,6 +183,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | **Chamas**, o Guerreiro das Chamas (pugilista, fogo) | **Ignição Acanista:** cada ataque que entra acumula Calor; a cabeça de fogo cresce e as rachaduras do corpo acendem com ele. Em 100%, explode a Supernova por 6 s: 20% mais dano, golpes que estouram em volta e deixam o rival queimando (1,5% da vida por segundo, por 3 s) | **Catástrofe Solar: Canhão de Supernova:** uma bola de fogo cresce entre as mãos e vira um feixe que atravessa a arena: doze golpes e uma explosão no fim, 1.820 de dano ao todo. Custa 60 de energia e nada o interrompe depois que arma |
 | **Arauto do Eclipse** (traje **Eclipse** do Chamas; controle de espaço) | **Brasa Latente:** os golpes pesados e as esquivas deixam zonas de brasa no chão por 5 s, até 3 de uma vez. Quem recua, pula ou usa a esquiva em cima de uma delas a detona: um pilar solar interrompe a fuga, fere e atrasa. O halo brilha mais a cada zona | **Colapso Solar:** ergue o eclipse do peito acima da cabeça, e o sol negro puxa tudo o que estiver a até 10 metros: o rival é arrastado para debaixo dele, junto com as zonas. Então o sol cai e estoura em volta, num pilar de fogo de 3,4 metros de raio: 760 de dano, mais 22% por zona, até 1.260. Defender segura metade do puxão; só a esquiva escapa dele. Depois do sexto quadro nada o interrompe. Recarrega em 15 s |
 | **Arauto das Sombras** (traje **Três Almas** do Guerreiro das Sombras; três corpos, três jeitos de lutar) | **Três Almas:** a tecla E (ou o botão Troca) muda a alma no controle, até no fim de um golpe ou de uma esquiva, e só vale a passiva dela. Fluxo, Cadência Lunar: golpes em círculo juntam até 3 de Harmonia, que apressa a esquiva e a guarda e engole projéteis fracos. Impacto, Peso da Sombra: chutes e golpes fortes esmagam 25% mais a guarda, doem 12% mais em quem está armando um golpe, e ele mal é empurrado. Sombra, Rastro Espectral: cada esquiva certeira adianta a Convocação em 0,8 s e nenhum projétil o pega no meio do passo | **Convocação de Almas:** duas almas saem do corpo e lutam como quem está no controle. As do Fluxo rodeiam o rival e repetem o terceiro golpe da sequência; as do Impacto avançam com joelhada e cruzado; as da Sombra vão para as costas dele, e apertar de novo troca de lugar com a mais próxima, de graça. Golpes do rival as desfazem, e elas só obedecem à alma que as chamou |
+| **Vael**, Senhor do Vazio (corpo próprio, sem traje; duelista que nega) | **Negação Parcial:** apertar a defesa no instante certo, numa janela de 0,16 s, com alguma coisa para negar: ele se livra de um efeito ruim, tira um bônus do rival ou cancela a habilidade que está começando. Espera 5 s ao acertar e 1,4 s ao errar, e a defesa vale do mesmo jeito. A cada segundo há 8% de chance de ele negar sozinho (no máximo uma vez a cada 15 s). O olho vermelho pulsa em todas | **Ruptura de Teto:** uma corrente desce do céu e tranca 900 da vida máxima do rival até o fim do round, somando sempre. Não tira a vida que ele tem, mas o que ficou trancado não volta com cura. A barra mostra a faixa hachurada e o cadeado; cura acima do teto treme e avisa "NEGADO" |
 | **Sombra**, o Guerreiro das Sombras (três armas, versátil) | **Arsenal das Sombras:** luta de punhos e magia, de espada e escudo ou de machado, e troca na hora (tecla **E** ou o botão com a próxima arma), até no fim de um golpe. A sequência continua com a arma nova, e trocar no meio de um combo deixa o próximo golpe 10% mais rápido | **Arsenal do Abismo:** dois socos e um estouro de magia, investida de escudo com corte que sobe, e um machado gigante que racha o chão. Custa 60 de energia e nada o interrompe depois que arma |
 
 | Lutador | Vida | Dano que o corpo segura | Defesa |
@@ -206,6 +207,7 @@ Cada um tem corpo, passiva, ativa, sequências, animações e guarda-roupa próp
 | Chamas | 9.800 | 12% | um anel de fogo vivo diante dos punhos, que segura 70% do golpe; no aparo, explode e joga o atacante longe |
 | Arauto do Eclipse | 10.100 | 13,5% | o halo projeta uma cúpula de calor na frente dele, que segura 74% do golpe; no aparo, a cinza corre até os pés do atacante, explode e deixa ali uma zona acesa |
 | Arauto das Sombras | 10.250 | cruza as manoplas na frente do corpo, com a luz da alma que está no controle; segura 72% do golpe, e o aparo deixa uma alma residual no lugar |
+| Vael | 9.800 | 10,5% | a palma da mão direita, sem tirar a esquerda do bolso; segura 70% do golpe |
 | Sombra | 10.400 | 13% (17% com espada e escudo) | o manto vira uma barreira viva de névoa e cristal; no aparo, devolve 10 de energia e a troca de arma sai de graça, com vantagem |
 
 Dentro de um combo, cada golpe seguinte fere menos: 100% nos dois primeiros, depois 85%, 85%, 70%, 70% e 50% (os nove trajes, o Trovão, o Chamas e a Sombra têm tabela própria, em `escala`). Agarrão e última etapa da habilidade nunca caem abaixo de 75%.
@@ -245,6 +247,7 @@ Defender no instante do golpe é um aparo e deixa o atacante aberto. Agarrão pa
 | Chamas | Kickboxing | guarda alta, saltita e ameaça com a perna da frente | chute baixo, circular na costela, chute na troca de base, clinche com joelhos |
 | Arauto do Eclipse | Choy Li Fut | uma mão alta e a outra na cintura, base larga e tronco que gira como roda | braços compridos em arco, com a corrente na ponta; punho de martelo de cima para baixo, varredura rente ao chão |
 | Arauto das Sombras | Tai chi (Fluxo), Muay thai (Impacto) e Ninjutsu (Sombra) | cada alma tem a sua: mãos abertas em círculo, guarda alta e pesada, ou agachado de perfil | palmas que giram, joelhadas e cotovelos, ou cortes rentes ao chão; cada alma tem também o seu agarrão |
+| Vael | Savate de salão | uma mão no bolso, tronco recuado, ombros parados e passos curtos | chutes de bico de bota, fouetté e tapas de mão aberta; a mão só sai do bolso nos golpes longos e pesados |
 | Sombra (punhos) | Bagua | palmas abertas, cintura em espiral | palma da troca simples, dez mil palmas, arremesso de sombra |
 | Sombra (espada) | Espada e escudo | escudo à frente, espada em cima do ombro | batida de escudo e corte por cima, molinete, borda do escudo |
 | Sombra (machado) | Machado de haste | ponta do cabo à frente, a lâmina em cima do ombro | gancho com a barba, golpe de haste, ponta do cabo, volta inteira |
@@ -274,6 +277,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Chamas | O Vulcão Desperta | uma pisada racha o piso e ele puxa um vulcão para fora do chão, com o rosto do crânio do ombro dele; quando ele urra, o crânio urra junto, a lava desce até o rival e pedras acesas caem em volta |
 | Arauto do Eclipse | Coroação do Sol Negro | ele ergue a mão, um sol se acende no alto e a sombra o cobre; quando o punho se fecha no peito, pontas de basalto e ouro rompem o piso em volta dele, como uma coroa |
 | Arauto das Sombras | As Três Vozes | aperta a cabeça enquanto as almas tremem dentro dele; elas saltam para fora, do tamanho de casas, debaixo de uma lua minguante, e as quatro encaram o rival |
+| Vael | Teto Baixo | ergue um dedo e um teto de salão aparece no céu, preso ao chão por correntes; a palma manda descer e ele para de estalo pouco acima da cabeça de todos |
 | Sombra | A Outra Metade | puxa a própria sombra do chão; ela se levanta gigante, imita cada gesto e crava espinhos em volta do rival |
 
 **Finalizações.** Quem vence a partida provoca, e a provocação destrói quem perdeu. Dura uns 6 segundos, com o nome na tela e planos de câmera próprios; um toque pula, e em Opções dá para desligar. As peças que voam são réplicas do corpo e da roupa de quem perdeu.
@@ -299,6 +303,7 @@ O golpe nasce no chão: o pé de apoio gira, o quadril vai, o tronco atrasa, e s
 | Chamas | Coração da Montanha | o piso vira lava embaixo do rival, e o vulcão atira um sol em cima dele; sobra uma coluna de fogo |
 | Arauto do Eclipse | Eclipse Total | o sol negro desce, engole o rival inteiro e, quando o punho se fecha, some com ele dentro; sobra um monte de cinza |
 | Arauto das Sombras | Casca Vazia | ele acorda aos solavancos, vai até o rival dançando sozinho, para no meio para ouvir uma das vozes e dá dois tapinhas no ombro dele. As três almas saltam para fora, uma por uma, e mergulham no outro corpo; o antigo cai de joelhos, vazio. O rival endoidece, disputado por dentro, se desfaz e, por baixo, já é a Sombra: ela ri, troca de dono três vezes, faz um cafuné na casca e desfila até a porta por onde entrou |
+| Vael | Negação de Existência | anda devagar até o rival ajoelhado, com a mão no bolso; tira a mão só para erguê-lo pelo pescoço. O olho pulsa, a cor do outro vai embora, sobra o contorno, e o contorno se apaga. Ele limpa a mão no terno |
 | Sombra | Boca do Abismo | gavinhas erguem o rival, um buraco com dentes abre embaixo e o engole |
 
 
@@ -351,6 +356,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 | Chamas | a lava escorre da verga e fecha o portão; ele atravessa a cortina, deixa pegadas acesas e, quando para, um sol de magma nasce às costas dele |
 | Arauto do Eclipse | oito braseiros iluminam o caminho; ele passa, a chama de cada par corre para o peito dele e o braseiro apaga. Parado, abre os braços e devolve o fogo por raios abertos no piso |
 | Arauto das Sombras | só o olho em lua no escuro; enquanto anda, o corpo troca de dono, e quem saiu continua andando ao lado, feito de luz. Quando para, os dois voltam para dentro e uma lua minguante sobe do chão rachado às costas |
+| Vael | só o olho vermelho no escuro; três portais de prata se trancam nas costas dele, um por um. Parado, ajeita a gravata, ergue o queixo, o olho pisca e tudo em volta deixa de existir |
 | Sombra | vem flutuando de braços cruzados com três armas em volta; elas se cravam no chão e um trono de lascas se abre atrás dele |
 
 Visuais, recordes e opções ficam guardados no navegador (`localStorage`, chaves `arena-personagem-…`).
@@ -417,7 +423,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/estilos.js` | o nome do estilo e das técnicas de cada lutador, que a interface mostra |
 | `src/personagem/boneco.js` | monta o boneco, veste as peças e aplica a pose |
 | `src/personagem/materiais.js` | cel-shading, contorno a tinta, matérias, pinturas e acabamentos |
-| `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`, `trovao.js`, `chamas.js`, `eclipse.js`, `sombra.js`, `almas.js`, `espantalho.js`), os do gato (`gato.js`), as abóboras, corvos e palhas que os dois usam (`roca.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
+| `src/personagem/enfeites/` | enfeites de cada corpo (`madeira.js`, `bruto.js`, `septico.js`, `vanguarda.js`, `automato.js`, `laminar.js`, `lobisomem.js`, `trovao.js`, `chamas.js`, `eclipse.js`, `sombra.js`, `almas.js`, `vael.js`, `espantalho.js`), os do gato (`gato.js`), as abóboras, corvos e palhas que os dois usam (`roca.js`), as formas (`formas.js`) e a montagem deles no corpo (`montagem.js`) |
 | `src/personagem/defesas.js` | a defesa de cada lutador: o que aparece ao erguer, segurar um golpe, aparar e quebrar |
 | `src/personagem/auras.js` | auras |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia; mistura os climas quando dois provocam juntos |
@@ -446,6 +452,7 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/eclipse.js` | os efeitos do Arauto do Eclipse: zonas de brasa, pilar e selo do sol, sol negro, correntes vivas, cinza e Colapso Solar |
 | `src/personagem/almas.js` | os vultos do Arauto das Sombras (`Coro`): convocação, troca de lugar, eco, alma residual e os efeitos da troca |
 | `src/personagem/provocacoes/possessao.js` | a finalização do Arauto das Sombras; o roteiro leva o lutador pela arena com `guiado` |
+| `src/personagem/vazio.js`, `teto.js`, `provocacoes/negacao.js` | os efeitos de Vael (olho, corrente, cadeado, buraco, pulso de negação), a faixa trancada nas barras de vida e a finalização dele |
 | `src/personagem/carga.js` | a tela de carregamento (o desenho dela está no `index.html`, para aparecer antes de tudo) |
 | `src/personagem/gato.js`, `companheiro.js` | o Gato de Brasa: corpo, passos, pulo, cauda e chamas; e o que ele decide fazer na luta, no menu e nas cenas |
 | `src/personagem/efeitos.js` | arcos, estilhaços, anéis, raízes, poças, vapor, cortes, pétalas e sombra de contato; monta os programas de vídeo dos efeitos enquanto os lutadores entram e guarda um de cada, para nenhum golpe travar o jogo |
@@ -487,6 +494,8 @@ Vale para tudo o que for criado neste jogo:
 `personagem-eclipse.glb` usa os mesmos 52 e mais: a ombreira e o queixo do dragão, o halo, o eclipse do peito, a coroa de fogo (sete línguas), as tassetas, as correntes dos pulsos, a ponta da faixa, as duas fitas e a tanga. Os slots são `coroa` (chamas), `eclipse` (sol), `halo` (ouro), `ombreira` (dragao), `argola` (runas), `bracal` (correntes), `cinto` (solar), `faixa` (carmesim), `tassetas` (basalto) e `joelheira` (losango). Saem de `scripts/corpo-eclipse.mjs`, `montar-eclipse.mjs` e `folha-pintura.py eclipse`.
 
 `personagem-almas.glb` traz três corpos no mesmo esqueleto, um por alma (`alma` 0 Fluxo, 1 Impacto, 2 Sombra); no jogo só aparece o de quem está no controle, e cada enfeite é medido nos três. Saem de `scripts/corpo-almas.mjs` e `montar-almas.mjs`.
+
+`personagem-vael.glb` usa os mesmos 52 ossos e mais: a juba em três cordas de quatro, as mechas da frente em dois ossos de cada lado, os brincos, as duas abas da frente e as três cordas da cauda do casaco, o cordão, a gravata, a corrente do cinto e as ombreiras. As abas passam por fora das pernas (`perna`, em `estopa.js`). Os slots são `cabelo` (juba), `brincos` (cones), `broche` (estrela), `colar` (corrente), `casaco` (bordado), `corrente` (pendulo) e `aneis` (runas). Saem de `scripts/corpo-vael.mjs` (corpo e roupa), `vael-cabeca.mjs` (rosto, orelhas e cabelo, medidos no estudo de cabeça), `montar-vael.mjs` e `folha-pintura.py vael`.
 
 `personagem-sombra.glb` tem 70 ossos: os 52, doze da capa em três cordas, dois do pano da frente, as tassetas e um para cada arma (`Lanca`, na mão direita, e `Escudo`, no antebraço esquerdo). Os slots são `capuz` (manto), `ombreiras` (aro), `cinturao` (vertice), `placas` (tassetas), `tabardo` (estandarte), `saiote` (rasgado), `joelheiras` (bloco), `espada`, `escudo` e `machado` (sombra). As armas só aparecem na postura delas.
 

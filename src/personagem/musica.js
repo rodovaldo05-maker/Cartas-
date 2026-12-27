@@ -48,7 +48,7 @@ const FRASE = { arco: [0.05, 0.16, 1700], coro: [0.35, 0.7, 0], metais: [0.045, 
 // ---------- temas ----------
 const EOLIO = [0, 2, 3, 5, 7, 8, 10], DORICO = [0, 2, 3, 5, 7, 9, 10], FRIGIO = [0, 1, 3, 5, 7, 8, 10], MIXO = [0, 2, 4, 5, 7, 9, 10], HARMONICO = [0, 2, 3, 5, 7, 8, 11], HIJAZ = [0, 1, 4, 5, 7, 8, 10], HIRA = [0, 2, 3, 7, 8], MIYAKO = [0, 1, 5, 7, 8];
 // `bate`: X forte, x médio, o fraco. `gira` e `baixo`: graus da escala contados do acorde do compasso (`-` segura a nota). `canto`: grau/duração em passos. `aperta`: percussão que entra quando a luta esquenta.
-const TEMAS = {
+export const TEMAS = {
   menu: { bpm: 82, raiz: 50, escala: DORICO, acordes: [1, 1, 7, 4, 1, 3, 7, 1], bate: { grave: 'X.........x.....', aro: '......o.......o.' }, gira: ['alaude', '1 . 5 . 8 . 9 . 10 . 9 . 8 . 5 .'], baixo: ['baixo', '1 - - - - - - - . . 5 - 1 - - -'], cama: 'coro',
     canto: ['flauta', 12, '5/6 4/2 3/4 4/4 5/12 _/4 7/6 8/2 7/4 5/4 6/12 _/4 8/6 7/2 5/4 4/4 3/8 5/8 4/6 3/2 2/4 0/4 1/12 _/4'], calmo: true },
   original: { ganho: 1.06, bpm: 104, raiz: 55, escala: DORICO, acordes: [1, 1, 4, 1, 3, 7, 4, 5], bate: { grave: 'X.....x.X...x...', aro: '..x.x..x..x.x.xo', chocalho: 'x.o.x.o.x.o.x.oo' }, aperta: { taiko: '..x...x...x..xXx' }, gira: ['marimba', '1 . 5 3 . 5 8 . 1 . 5 3 . 7 5 .'], baixo: ['baixo', '1 - - . . . 1 - 1 - - . 5 - 3 -'], cama: 'coro',
@@ -62,7 +62,7 @@ const TEMAS = {
   arauto: { ganho: 0.86, bpm: 140, raiz: 52, escala: DORICO, acordes: [1, 1, 3, 4, 1, 7, 4, 5], bate: { grave: 'X...X..xX...X.x.', couro: '....X.......X..x', chocalho: 'x.xxx.xxx.xxx.xx' }, aperta: { taiko: 'x..x..x.x..x.xxx', metal: 'x.......x...x...' }, gira: ['guitarra', '1 . 1 5 . 1 4 . 1 . 1 3 . 1 7 .', -12], baixo: ['baixo', '1 . 1 . 1 - . 1 1 . 1 . 5 - 7 -'], cama: null, canto: ['sino', 0, '1/4 3/4 5/8 4/4 3/4 1/8 7/4 1/4 3/8 5/16 8/4 7/4 5/8 4/4 5/4 3/8 1/4 3/4 4/8 1/16'] },
   // Arauto do Eclipse: fornalha lenta. Um taiko que não apressa, corrente no contratempo, coro grave e uma melodia de cana que sempre desce, como o sol
   eclipse: { ganho: 1.06, bpm: 88, raiz: 46, escala: FRIGIO, acordes: [1, 1, 2, 1, 7, 6, 2, 1], bate: { grave: 'X.......X..x....', taiko: 'X...x..x....X...', metal: '....x.......x..x' }, aperta: { couro: 'x.x.X.x.x.xxX.xx', chocalho: 'x.xxx.xxx.xxx.xx' }, gira: ['arco', '1 - - 1 2 - 1 - 5 - - 4 2 - 1 -'], baixo: ['baixo', '1 - - - - - 1 - 1 - - - 2 - - -'], cama: 'coro',
-    canto: ['cana', 0, '8/8 7/4 6/4 5/12 4/4 5/6 4/2 3/4 2/4 1/16 6/8 5/4 4/4 3/6 2/2 4/8 2/4 _/2 3/2 2/4 1/16 _/6'] },
+    canto: ['cana', 0, '8/8 7/4 6/4 5/12 4/4 5/6 4/2 3/4 2/4 1/16 6/8 5/4 4/4 3/6 2/2 4/8 2/4 _/2 3/2 2/4 1/16 _/4'] },
   // Arauto das Sombras: três vozes que não concordam. O koto anda de cinco em cinco num compasso de dezesseis, o arco responde embaixo e a flauta canta por cima dos dois; o gongo só marca quando elas se encontram
   almas: { ganho: 1.1, bpm: 96, raiz: 49, escala: MIYAKO, acordes: [1, 1, 4, 1, 2, 5, 2, 1], bate: { grave: 'X..x......X..x..', aro: '..o....x.o....x.', taiko: '......x.......X.' }, aperta: { couro: 'X..x..X..x..X.xx', chocalho: 'x.oxx.oxx.oxx.ox' }, gira: ['koto', '1 . 4 5 . 1 . 4 5 . 1 . 6 5 . 4'], baixo: ['arco', '1 - - - - - 1 - - - 2 - - - 1 -'], cama: 'coro', marca: 'gongo',
     canto: ['flauta', 12, '6/8 5/4 4/4 2/12 _/4 4/6 5/2 6/4 9/4 8/12 _/4 7/8 6/4 5/4 4/6 2/2 1/8 2/4 4/4 5/8 1/12 _/4'] },
@@ -77,6 +77,9 @@ const TEMAS = {
   automato: { ganho: 0.97, bpm: 126, raiz: 52, escala: EOLIO, acordes: [1, 3, 6, 7, 1, 3, 4, 5], bate: { grave: 'X...x...X...x...', metal: '..x...x...x..xx.', chocalho: 'x.oox.oox.oox.oo', vapor: '........o.......' }, aperta: { taiko: 'x..x..x.x..x..x.' }, gira: ['cravo', '1 5 8 5 10 8 5 8 1 5 8 5 9 8 5 3'], baixo: ['baixo', '1 . 1 . . 1 1 . 1 . 1 . . 1 5 .'], cama: null,
     canto: ['caixinha', 12, '8/2 7/2 8/4 10/4 8/4 9/2 10/2 12/8 10/4 10/2 8/2 6/4 8/4 10/4 9/12 _/4 12/2 10/2 8/4 10/4 12/4 12/4 10/4 7/8 8/2 9/2 10/4 8/4 6/4 9/8 7/4 5/4'] },
   // fumaça e relógio: a caixinha é o tique-taque, o baixo caminha como quem não tem pressa e o metal fala pouco, grave
+  // Vael: um salão vazio. Cravo em valsa lenta, sino ao longe, baixo que quase não anda e um arco que nunca levanta a voz
+  vael: { ganho: 1, bpm: 92, comp: 12, raiz: 46, escala: HARMONICO, acordes: [1, 6, 4, 5, 1, 2, 5, 1, 1, 5, 4, 1], bate: { grave: 'X.....x.....', aro: '...o..o..o.o' }, aperta: { taiko: 'X..x..X..x.x', couro: '......X.....', chocalho: 'x..x..x..x.x' }, gira: ['cravo', '1 . 5 . 8 . 10 . 8 . 5 .'], baixo: ['baixo', '1 - - - - - 5 - - 1 - -'], cama: 'coro',
+    canto: ['arco', 0, '8/6 7/3 8/3 5/9 _/3 6/6 5/3 4/3 3/9 _/3 4/3 5/3 6/6 8/6 7/6 5/12 _/6 8/6 10/3 9/3 8/9 _/3 7/6 6/3 5/3 1/12 _/6'] },
   cronos: { ganho: 1, bpm: 104, raiz: 48, escala: HARMONICO, acordes: [1, 6, 4, 5, 1, 3, 4, 5], bate: { aro: 'x...o...x...o...', grave: 'X.....x...X.....', chocalho: '..x..xx...x..xx.' }, aperta: { couro: '....X.......X..o', metal: '....x.......x.x.', vapor: '......o.........' }, gira: ['caixinha', '8 . 5 . 10 . 5 . 8 . 5 . 12 . 10 .'], baixo: ['baixo', '1 - . 1 3 - . . 5 - . 5 4 - 3 .'], cama: 'coro',
     canto: ['metais', 0, '5/6 4/2 3/4 1/4 3/6 2/2 1/8 4/4 6/4 8/4 6/4 7/4 8/2 7/2 5/6 _/2 8/6 7/2 8/4 10/4 10/4 9/4 7/6 _/2 8/4 6/4 4/4 6/4 5/4 4/2 3/2 2/4 1/4'] },
   laminar: { ganho: 0.92, bpm: 138, raiz: 50, escala: HIRA, acordes: [1, 1, 5, 1, 1, 3, 5, 1], bate: { grave: 'X.....x...X.....', taiko: '....x..x....x.xx', aro: 'x.x...x.x.x...x.' }, aperta: { chocalho: 'xoxoxoxoxoxoxoxx', couro: '....X.......X...' }, gira: ['koto', '1 4 6 4 1 4 7 4 1 4 6 4 8 6 4 3'], baixo: ['baixo', '1 - - - - - 1 - . . 1 - 1 - - -'], cama: null,
@@ -98,7 +101,7 @@ const TEMAS = {
 };
 const FORCA = { X: 1, x: 0.68, o: 0.36 }, hz = (n) => 440 * 2 ** ((n - 69) / 12);
 /** Lê a partitura de um tema uma vez: listas de [passo, grau, duração]. */
-function le(t) {
+export function le(t) {
   if (t.lido) return t; t.comp ??= 16; t.lido = true; t.passo = 60 / t.bpm / (t.comp === 12 ? 3 : 4);
   const linha = (s) => { const v = s.split(' '), o = []; v.forEach((x, i) => { if (x === '.' || x === '-') return; let d = 1; while (v[i + d] === '-') d++; o.push([i, +x, d]); }); return o; };
   t.giro = linha(t.gira[1]); t.fundo = linha(t.baixo[1]); let p = 0; t.melodia = t.acordes.map(() => []); for (const x of t.canto[2].split(' ')) { const [g, d] = x.split('/'); if (g !== '_') t.melodia[Math.floor(p / t.comp)].push([p % t.comp, +g, +d]); p += +d; } t.fecha = p === t.comp * t.acordes.length; return t;

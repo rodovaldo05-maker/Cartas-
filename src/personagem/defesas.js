@@ -257,6 +257,13 @@ if(corte<.035)o=.95;o=floor(o*7.+.5)/7.;vec3 c=mix(vec3(.72,.07,.006),vec3(1.,.3
       apara(P, dir) { const c = nosBracos(b, dir); fx.lentes(b, 0.16, '#ffd9a0'); fx.baforada(b, 1.4); fx.quadros(c, 16, { f: 6.5, g: 4, t: 0.09, dir: fora(dir), d: 0.6, raio: 0.3 }); fx.mostrador(b.raiz.position, 1.5, 0.6, { voltas: 0.5 }); b.gesto('aba'); },
       quebra(P, dir) { const c = nosBracos(b, dir); fx.pedras(c, 22, BASALTO, { f: 7, t: 0.16, dir, d: 0.9, g: 13, raio: 0.5, firme: 0.3 }); fx.quadros(c, 18, { f: 6, g: 8, t: 0.11, d: 0.8, raio: 0.5 }); fx.anel(c, '#ffb23a', 0.3, 1.6, 0.4); },
     }; },
+    /** Vael: a palma livre, aberta. O golpe chega nela e não continua; no aparo, some. */
+    palma: (b) => { const mao = (dir) => b.osso('RightHand', V()).addScaledVector(dir, -0.16); return {
+      passo: arma(() => fx.anel(mao(frente(b).negate()), '#c6cfdb', 0.5, 0.12, 0.2, { lados: 40, fino: true })),
+      bate(P, dir, d, forte) { const c = mao(dir); fx.buraco(c, forte ? 0.55 : 0.4, 0.26); fx.estilhaca(c, forte ? 9 : 5, ['#c6cfdb', '#ffffff', '#5a6070'], { f: 4.5, g: 5, t: 0.09, dir: fora(dir), d: 0.35, alonga: 1.8, raio: 0.1 }); },
+      apara(P, dir) { const c = mao(dir); fx.buraco(c, 0.95, 0.4, '#ffffff'); fx.olhoDoVazio(b, 1); fx.estilhaca(c, 14, ['#ffffff', '#c6cfdb', '#ff3a2a'], { f: 7, g: 2, t: 0.11, dir: fora(dir), d: 0.4, alonga: 2.4, raio: 0.1 }); },
+      quebra(P, dir) { const c = mao(dir); fx.anel(c, '#ff3a2a', 0.2, 1.4, 0.36, { lados: 40 }); fx.estilhaca(c, 22, ['#c6cfdb', '#ffffff', '#ff3a2a', '#232023'], { f: 7, g: 6, t: 0.14, dir, d: 0.6, raio: 0.3 }); },
+    }; },
     /** Trovão: as duas manoplas fechadas no tronco, e a estática corre de uma para a outra. */
     manoplas: (b) => { const C2 = [COR.cobalto, COR.raio], punho = (l, v) => { b.osso(l + 'ForeArm', q); b.osso(l + 'Hand', v); return v.lerp(q, 0.2); }, liga2 = (larg, dur, n = 1) => { for (let i = 0; i < n; i++) { const a = punho('Left', V()), c = punho('Right', V()); fx.raio(a, c, { cores: C2, larg, dur, torto: 0.34, segue: (x, y) => { punho('Left', x); punho('Right', y); } }); } }; let solta = 0; const pronto = arma(() => { liga2(0.06, 0.24, 2); fx.clarao(nosBracos(b, frente(b).negate(), 0.8), COR.cobalto, 0.6); }); return {
       passo(liga, dt) { pronto(liga, dt); if (liga && dt && (solta -= dt) <= 0) { solta = 0.1 + Math.random() * 0.12; liga2(0.032, 0.13); } },

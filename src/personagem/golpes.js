@@ -315,6 +315,18 @@ export const KITS = {
     // <<<
     H: [g('habilidade', [15, 17, 26], 615, 5, 0, -8), g('habilidade2', [8, 6, 18], 880, 7, 0, -10, { custo: 8 }), g('habilidade3', [10, 8, 20], 395, 5, 0, -8, { custo: 8 })], A: [10, 8, 30], danoA: 700,
   },
+  vael: { // golpes leves, limpos e sem brecha: quase todos deixam a mão no bolso
+    S: g('dorso', [6, 5, 12], 380, 4, 5, -1), SS: g('palma', [8, 5, 14], 400, 4, 4, -2), SSS: g('gira', [13, 6, 22], 620, 7, 0, -7, { derruba: true }), // Tese, Antítese, Síntese
+    SSC: g('lateral', [12, 6, 21], 560, 6, 0, -6, { parede: true, empurra: 12, derruba: true, alc: 0.2 }), // Fora de Questão
+    C: g('fouette', [9, 5, 14], 380, 4, 4, -3), CC: g('alto', [11, 6, 18], 480, 5, 3, -4), CS: g('dedo', [9, 5, 16], 300, 4, 5, -3, { alc: 0.15 }), CSS: g('duas', [14, 6, 23], 620, 7, 0, -8, { quebra: true, derruba: true, empurra: 9 }), // As Duas Mãos
+    SC: g('chasse', [10, 5, 16], 420, 5, 3, -3, { alc: 0.2 }), SCS: g('revers', [12, 6, 20], 560, 6, 0, -6, { lanca: 7.4 }), // Réplica
+    // >>> forte
+    F: g('nega', [15, 6, 22], 760, 8, 0, -8, { carrega: true, derruba: true, empurra: 9, alc: 0.25 }), SF: g('dedo', [12, 6, 20], 420, 6, 0, -6, { tonteia: 0.75, alc: 0.15 }), // Silêncio
+    SSF: g('duas', [15, 6, 24], 640, 7, 0, -8, { quebra: true, derruba: true, empurra: 9 }), CF: g('lateral', [14, 6, 24], 600, 7, 0, -8, { derruba: true, parede: true, empurra: 12, alc: 0.2 }), CSF: g('gira', [14, 6, 24], 620, 7, 0, -8, { derruba: true }), // Ponto Final
+    DF: g('passo', [14, 7, 24], 660, 7, 0, -8, { avanca: 8.8, parede: true, empurra: 12, alc: 0.2 }), EF: g('varre', [11, 5, 21], 460, 5, 0, -7, { avanca: 8, derruba: true }), PC: g('voadora', [7, 9, 14], 400, 4, 6, -2), PF: g('calcanhar', [14, 6, 27], 640, 8, 0, -10, { derruba: true }), PCF: g('calcanhar', [12, 6, 27], 560, 8, 0, -10, { derruba: true }),
+    // <<<
+    H: [g('habilidade', [26, 6, 26], 0, 0, 0, 0)], A: [14, 6, 28], danoA: 760, // a Ruptura de Teto não fere: rebaixa a vida máxima
+  },
   cronos: { // `pistao`: quanto o antebraço avança sobre as hastes no impacto (m) · `ambar`: estoura em fragmentos do tempo · `intimida`: deixa o rival Intimidado na hora
     S: g('jab', [9, 5, 14], 480, 5, 4, -3, { pistao: 0.16 }), SS: g('cruzado', [11, 6, 16], 560, 5, 3, -4, { pistao: 0.34, alc: 0.3 }), SSS: g('esmaga', [13, 6, 19], 690, 7, 0, -8, { derruba: true, ambar: true }), // Alta Costura
     SSC: g('sola', [13, 6, 22], 560, 6, 0, -7, { parede: true, empurra: 12, derruba: true }), // Olho da Rua
@@ -331,6 +343,7 @@ export const KITS = {
 };
 /** Sequências com nome, na ordem em que aparecem na lista de golpes e nas provas de combo. H = habilidade; T = troca de arma: o golpe seguinte já sai da próxima. */
 export const SEQUENCIAS = {
+  vael: [['SSS', 'Tese, Antítese, Síntese'], ['SSC', 'Fora de Questão'], ['CSS', 'As Duas Mãos'], ['SCS', 'Réplica'], ['H', 'Ruptura de Teto'], ['SF', 'Silêncio'], ['SSF', 'Nada a Declarar'], ['CF', 'Porta de Saída'], ['CSF', 'Ponto Final'], ['F', 'Palma do Vazio'], ['DF', 'Passo de Salão'], ['EF', 'Pé de Página'], ['PF', 'Veto']],
   original: [['SSS', 'Três Machadadas'], ['CC', 'Corta-Raiz'], ['CS', 'Broto Alto'], ['SCC', 'Galho Partido'], ['SSCC', 'Quatro Estações'], ['H', 'Raízes Vivas'], ['SF', 'Nó de Madeira'], ['SSF', 'Três Raízes'], ['CF', 'Tronco Rolante'], ['SCF', 'Galho Quebrado'], ['F', 'Machado do Cerne'], ['FF', 'Machado e Tronco'], ['DF', 'Cervo em Disparada'], ['EF', 'Raiz Traiçoeira'], ['PF', 'Queda do Carvalho'], ['PCF', 'Folha e Trovão']],
   bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HHH', 'Impacto Terrestre'], ['SF', 'Testa de Pedra'], ['SSF', 'Trovão Seco'], ['CF', 'Moinho de Rocha'], ['SCF', 'Pedra Arrancada'], ['F', 'Desenterro'], ['DF', 'Estouro da Manada'], ['EF', 'Eco da Montanha'], ['PF', 'Cometa']],
   septico: [['SSSS', 'Fúria Pestilenta'], ['SSC', 'Ferrão Dorsal'], ['CSS', 'Bote Tóxico'], ['HHH', 'Disparo de Lodo'], ['SF', 'Dupla Infecção'], ['SSF', 'Ciclone de Bile'], ['CF', 'Tesoura de Brejo'], ['CSF', 'Praga Giratória'], ['F', 'Arado Podre'], ['DF', 'Bote Rastejante'], ['EF', 'Ferrão de Fuga'], ['PF', 'Chuva Ácida']],
