@@ -12,10 +12,12 @@ lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 A3 = [lin(np.array(c, np.float32) / 255) for c in dado['paleta']]; ENERGIA = lin(np.array(dado['energia'], np.float32) / 255); PESO = np.array([.2126, .7152, .0722], np.float32); INV = np.linalg.inv(np.stack(A3, 1)).astype(np.float32)
 PUXA = ((ENERGIA - ENERGIA.min()) / (ENERGIA.max() - ENERGIA.min())) ** .3
 QUENTE = dado.get('quente'); VIOLETA = dado.get('violeta') # matéria a mais, metade segunda e metade terceira: o bordado violeta do Arauto ({ razao: [de, até] } entre o vermelho e o azul). A cor sai da terceira (materiais.js, TRES.tempestade)
-COR_VIOLETA = np.array([A3[2][0] * 3.2 + .1, A3[2][1] * .5, A3[2][2] * 2.2], np.float32)
+COURO = dado.get('couro') # segunda e terceira matérias inteiras ao mesmo tempo, o que nenhuma mistura dá, são uma cor à parte: o couro do Arauto das Sombras ([de, até] entre o vermelho e o azul). A cor fixa é a de materiais.js (TRES.almas)
+COR_VIOLETA = np.array([.115, .068, .052] if COURO else [A3[2][0] * 3.2 + .1, A3[2][1] * .5, A3[2][2] * 2.2], np.float32)
 def base(m):
     r = A3[0] * (1 - m[..., 2:3] - m[..., 3:4]) + A3[1] * m[..., 2:3] + A3[2] * m[..., 3:4]
     if VIOLETA: v = np.clip(4 * m[..., 2:3] * m[..., 3:4], 0, 1) ** 2; r = r * (1 - v) + COR_VIOLETA * v
+    if COURO: v = np.clip((m[..., 2:3] + m[..., 3:4] - 1.2) / .6, 0, 1); r = r * (1 - v) + COR_VIOLETA * v
     return r
 def brasa(h): h = np.asarray(h, np.float32)[..., None]; return np.minimum(1, 2.2 * h ** 1.7) * ENERGIA ** np.maximum(.05, 1.2 - np.clip(h * 2 - 1, 0, 1) * (.95 + .75 * PUXA)) # a mesma conta está no material (BRASEIRO)
 def borra(a, r): return np.stack([np.asarray(Image.fromarray((a[..., i] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))) for i in range(a.shape[-1])], -1).astype(np.float32) / 255
@@ -32,13 +34,14 @@ def materia(c, p):
     x /= x.sum(-1, keepdims=True); k = suave(resto @ PESO, .004, .03)[..., None]; neutro = np.array(dado.get('neutro', [1, 0, 0]), np.float32)
     x = borra(x, 1.1); q = x ** 1.6; x = q / q.sum(-1, keepdims=True); x = x * k + (borra(x, 5) * .7 + neutro * .3) * (1 - k); x /= x.sum(-1, keepdims=True) # no escuro a cor não se lê: fica a da vizinhança
     if VIOLETA and SO.get(p, SO.get(p.rstrip('ED'), [1, 1, 1]))[2] >= .5: v = (suave(c[..., 0] / np.maximum(c[..., 2], .05), *VIOLETA['razao']) * (c[..., 2] > c[..., 0] * 1.02) * suave(c[..., 2] - c[..., 1], .12, .25))[..., None]; x = x * (1 - v) + np.array([0, .5, .5], np.float32) * v
+    if COURO and SO.get(p, SO.get(p.rstrip('ED'), [1, 1, 1]))[2] >= .5: v = (suave(borra(c, 1.6)[..., 0] / np.maximum(borra(c, 1.6)[..., 2], .05), *COURO) * (1 - suave(c.max(-1), .5, .7)))[..., None]; x = x * (1 - v) + np.array([0, 1, 1], np.float32) * v
     m = np.stack([h, h, x[..., 1], x[..., 2]], -1); m[..., 1] = np.clip(np.log2(np.maximum(resto @ PESO, 1.5e-3) / (base(m) @ PESO)) / 6 + .5, 0, 1); return m
 
 SO = dado.get('so', {}) # matérias que cada parte pode ter ([principal, segunda, terceira], de 0 a 1): o que passa na frente dela na folha não mancha a pintura
 def limita(m, p):
     q = SO.get(p, SO.get(p.rstrip('ED')))
     if not q: return
-    antes = base(m) @ PESO; x = np.stack([1 - m[..., 2] - m[..., 3], m[..., 2], m[..., 3]], -1).clip(0, 1) * np.array(q, np.float32) + 1e-4 * np.array(q); x /= x.sum(-1, keepdims=True); m[..., 2:] = x[..., 1:]; m[..., 1] = np.clip(m[..., 1] + np.log2(antes / (base(m) @ PESO)) / 6 * .5, 0, 1)
+    antes = base(m) @ PESO; x = np.stack([1 - m[..., 2] - m[..., 3], m[..., 2], m[..., 3]], -1).clip(0, 1) * np.array(q, np.float32) + 1e-4 * np.array(q); x /= x.sum(-1, keepdims=True); c = COURO and m[..., 2:3] + m[..., 3:4] > 1.2; m[..., 2:] = np.where(c, m[..., 2:], x[..., 1:]) if COURO else x[..., 1:]; m[..., 1] = np.clip(m[..., 1] + np.log2(antes / (base(m) @ PESO)) / 6 * .5, 0, 1)
 def dela(o, p):
     q = SO.get(p, SO.get(p.rstrip('ED')))
     if not q: return None

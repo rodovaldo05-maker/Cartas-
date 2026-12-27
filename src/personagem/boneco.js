@@ -37,8 +37,8 @@ export async function carregarModelo(buffer) {
   const { pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits, magma, charuto } = g.scene.userData;
   const pele = malhas.filter((m) => corpo.some((n) => { let q = m; while (q && q !== n) q = q.parent; return q; }));
   for (const m of pele) { let n = m; while (!n.userData.slot) n = n.parent; const G = m.geometry, N = G.attributes.normal, P = G.attributes.position, rosto = new Float32Array(N.count).fill({ junta: 2, sombra: 3 }[m.material.name] || 0); if (n.userData.opcao === 'cabeca' && !pose) for (let i = 0; i < N.count; i++) rosto[i] = P.getZ(i) > 0.12 && Math.abs(P.getX(i)) < 0.15 ? 1 : 0; G.setAttribute('rosto', new T.BufferAttribute(rosto, 1)); }
-  const tudo = new T.SkinnedMesh(mergeGeometries(pele.map((m) => m.geometry)), pele[0].material); tudo.name = 'corpo_inteiro'; tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo' };
-  const pai = corpo[0].parent; pai.add(tudo); tudo.bind(pele[0].skeleton, pele[0].bindMatrix); corpo.forEach((n) => n.removeFromParent());
+  const pai = corpo[0].parent, dona = (m) => { let n = m; while (!n.userData.slot) n = n.parent; return n.userData.alma; }; // o Arauto das Sombras traz três corpos no mesmo esqueleto, um por alma
+  for (const alma of new Set(pele.map(dona))) { const l = pele.filter((m) => dona(m) === alma), tudo = new T.SkinnedMesh(mergeGeometries(l.map((m) => m.geometry)), l[0].material); tudo.name = 'corpo_inteiro' + (alma || ''); tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo', alma }; pai.add(tudo); tudo.bind(l[0].skeleton, l[0].bindMatrix); } corpo.forEach((n) => n.removeFromParent());
   const peles = []; g.scene.traverse((o) => { if (o.isSkinnedMesh) peles.push(o); }); meiasJuntas(peles);
   return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits, magma, charuto, fogo };
 }
@@ -96,7 +96,7 @@ export class Boneco {
     this.raiz = new T.Group();       // posição e direção no mundo
     this.corpo = clonar(modelo.cena); // ajustes de altura e queda
     this.raiz.add(this.corpo);
-    this.pecas = {}; this.brilho = 0; this.carga = 0;
+    this.pecas = {}; this.brilho = 0; this.carga = 0; this.alma = 0; // `alma`: qual dos três corpos do Arauto das Sombras está à mostra
     this.cor = { frio: { value: new T.Color(0.3, 0.52, 0.66) }, quente: { value: new T.Color(1, 0.74, 0.46) }, rosto: { value: new T.Color() }, sombra: { value: new T.Color(0.02, 0.2, 0.3) }, energia: { value: new T.Color('#35e0ff') }, forca: { value: 1 }, junta: { value: new T.Color('#9a5f46') }, pano: { value: new T.Color('#7a1a24') }, carne: { value: new T.Color('#d39a78') }, aco: modelo.imperio === 'aco', aceso: { value: 0 }, acende: { value: new T.Color('#46e4ff') }, acendeK: { value: 0 }, onda: { value: -1 }, chama: { value: new T.Vector4() }, breu: { value: 0 }, corpo: modelo.magma ? (modelo.magma === true ? 'magma' : modelo.magma) : modelo.patina ? 'latao' : modelo.polido ? 'lamina' : modelo.fosco ? 'aco' : modelo.garra ? 'quitina' : modelo.pelo ? 'pelo' : modelo.imperio ? (modelo.imperio === 'terno' ? 'terno' : 'imperio') : modelo.pose ? 'pedra' : 'madeira', padrao: { value: 0 }, tinta2: { value: new T.Color(COR_PINTURA) }, acabado: { value: 0 }, pressao: { value: 0 } };
     const malhas = [];
     this.corpo.traverse((o) => { if (o.isSkinnedMesh) malhas.push(o); });
@@ -109,7 +109,7 @@ export class Boneco {
       m.frustumCulled = false;
       if (slot === 'fendas') { m.material = new T.MeshBasicMaterial({ fog: false }); filha(halo(this.cor, modelo.lanca?.mao || modelo.kits ? '.0035' : modelo.patina || modelo.imperio ? '.009' : '.02'), 2); }
       else if (zona === 'tinta') m.material = TINTA;
-      else { m.material = tinta(m, zona, this.cor); if (!m.geometry.attributes.chama) { m.castShadow = m.receiveShadow = true; filha(TRACO_FINO); filha(TRACO_FORTE); } } // fogo não faz sombra nem tem contorno a tinta
+      else { m.material = this.pecas[slot]?.[opcao]?.zonas[zona]?.mat || tinta(m, zona, this.cor); if (!m.geometry.attributes.chama) { m.castShadow = m.receiveShadow = true; filha(TRACO_FINO); filha(TRACO_FORTE); } } // fogo não faz sombra nem tem contorno a tinta
       const peca = ((this.pecas[slot] ??= {})[opcao] ??= { nos: [], zonas: {}, info: no.userData });
       peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao };
     }
@@ -165,7 +165,7 @@ export class Boneco {
     this.fio = modelo.fio && Object.fromEntries(['Left', 'Right'].map((l) => { const o = this.corpo.getObjectByName(l + 'Lamina'), m = o.matrixWorld.clone().invert(); return [l, { o, p: modelo.fio[l].map((k) => new T.Vector3(...k).applyMatrix4(m)) }]; })); // o fio de cada lâmina: base, meio e ponta
     this.canos = ['Left', 'Right'].map((l) => this.corpo.getObjectByName(l + 'Cano')).filter(Boolean).map((o, i) => ({ l: i ? -1 : 1, ...solto(o.name) })); this.tombo = 0; // escapamentos: inclinam para trás no impulso
     this.bocas = modelo.bocas && modelo.bocas.canos.map(([x, y, z, a, b, c], i) => { const o = this.canos[i]?.o || this.ossos[modelo.bocas.osso].o, m = o.matrixWorld.clone().invert(); return { o, p: new T.Vector3(x, y, z).applyMatrix4(m), d: new T.Vector3(a, b, c).transformDirection(m) }; }); // por onde sai o vapor
-    this.abreBoca = 0; this.ourica = 0; this.halo = 0; this.furia = 0; this.voz = 0; this.vozA = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); else this.mandibula = solto('Mandibula'); if (this.corpo.getObjectByName('LeftAba')) this.chacal = this.criaChacal(); if (modelo.magma === true) this.magma = this.criaMagma(); if (/^(fossil|peste|tempestade|eclipse)$/.test(modelo.magma)) this.tres = new Vivos3(this, modelo.magma); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa(); if (modelo.charuto) this.terno = new Terno(this, modelo.charuto); if (modelo.magma === 'estopa') { this.estopa = new Estopa(this); this.cor.frio.value.set(0.36, 0.38, 0.58); this.cor.sombra.value.set(0.2, 0.17, 0.2); } // a sombra dele não puxa para o verde: a palha continua cor de palha
+    this.abreBoca = 0; this.ourica = 0; this.halo = 0; this.furia = 0; this.voz = 0; this.vozA = 0; if (this.corpo.getObjectByName('Cauda1')) this.lobo = this.criaLobo(); else this.mandibula = solto('Mandibula'); if (this.corpo.getObjectByName('LeftAba')) this.chacal = this.criaChacal(); if (modelo.magma === true) this.magma = this.criaMagma(); if (/^(fossil|peste|tempestade|eclipse|almas)$/.test(modelo.magma)) this.tres = new Vivos3(this, modelo.magma); if (this.corpo.getObjectByName('MeioCapa1')) this.capa = this.criaCapa(); if (modelo.charuto) this.terno = new Terno(this, modelo.charuto); if (modelo.magma === 'estopa') { this.estopa = new Estopa(this); this.cor.frio.value.set(0.36, 0.38, 0.58); this.cor.sombra.value.set(0.2, 0.17, 0.2); } // a sombra dele não puxa para o verde: a palha continua cor de palha
     this.t = Math.random() * 9; this.fase = 0; this.vel = 0; this.angulo = 0; this.pesoAr = 0; this.pesoAcao = 0; this.andaP = 0; this.curva = 0; this.arranca = 0; this.trocou = 0; this.volta = 0; this.cambota = 0;
     this.acao = null; this.tAcao = 0; this.ritmo = 1; this.luta = 0; this.pesoLuta = 0;
     this.vestir(visual);
@@ -180,7 +180,7 @@ export class Boneco {
     const tapa = new Set(); for (const [slot, ops] of Object.entries(this.pecas)) for (const t of ops[visual[slot]?.op]?.info?.tapa || []) tapa.add(t); // a máscara cobre a cara; o elmo, também as orelhas
     for (const [slot, ops] of Object.entries(this.pecas)) for (const [id, p] of Object.entries(ops)) {
       const v = visual[slot] || {}, mostra = /^(corpo|tracos|fendas|labaredas)$/.test(slot) || (SOLTA.test(slot) && !this.magma ? !tapa.has(slot) : v.op === id && !tapa.has(slot));
-      p.quer = mostra; p.nos.forEach((n) => { n.visible = mostra; }); p.mostra = mostra;
+      p.quer = mostra; p.nos.forEach((n) => { n.visible = mostra && (n.userData.alma ?? this.alma) === this.alma; }); p.mostra = mostra;
       for (const [zona, z] of Object.entries(p.zonas)) {
         if (zona === 'tinta') continue;
         if (p.def) { z.mat.color.set(corDe(p.def, zona, visual, v.cor)); if (zona === 'energia') z.mat.color.lerp(CLARO, 0.16); continue; }
@@ -522,7 +522,13 @@ export class Boneco {
     if (i === this.armado && !ja) return; this.armado = i; const a = this.armas[i]; this.sk.lanca = a?.sk || null; this.lanca = a?.lanca || null; if (a) { a.sk.antes = null; a.sk.pressa = a.sk.foge = a.sk.km = 0; } this.firma(this.posturas[i].estilo); this.forja = ja ? 1 : 0; this.trocou = Math.max(this.trocou, 24); this.mostraArmas();
   }
   /** Assume uma postura: outras ações, outro passo, outra arma. */
-  empunhar(i, ja = false) { this.postura = i; this.acoes = this.posturas[i]; this.estilo = this.acoes.estilo; this.armar(i, ja); }
+  empunhar(i, ja = false) { this.postura = i; this.acoes = this.posturas[i]; this.estilo = this.acoes.estilo; if (this.armas) this.armar(i, ja); else this.encarna(i, ja); }
+  /** Outra alma assume: o corpo dela toma o lugar do anterior, na mesma pose e no mesmo esqueleto. */
+  encarna(i, ja = false) {
+    this.firma(this.estilo); if (!ja) this.trocou = Math.max(this.trocou, 24); if (i === this.alma) return; this.alma = i;
+    for (const ops of Object.values(this.pecas)) for (const p of Object.values(ops)) for (const n of p.nos) if (n.userData.alma !== undefined) { n.visible = p.mostra && n.userData.alma === i; if (n.userData.slot === 'corpo') this.corpoInteiro = n.isSkinnedMesh ? n : n.children[0]; }
+    this.tres?.zera();
+  }
   /** Arma que a ação do momento pede: `arma` fixa ou `armas` [[fase, arma]…]; sem nada, a da postura. */
   armaDaVez() { const a = this.acao && !this.saindo ? this.acao : null; if (a?.armas) { const [t0, t1] = a.acerto, t = this.tAcao, f = t < t0 ? t / t0 : t < t1 ? 1 + (t - t0) / (t1 - t0) : 2 + (t - t1) / (a.dur - t1); let i = this.postura; for (const [q, x] of a.armas) if (f >= q) i = x < 0 ? this.postura : x; return i; } return a?.arma ?? this.postura; }
 

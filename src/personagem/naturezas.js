@@ -66,6 +66,7 @@ const arauto = vis({ cachecol: 'indigo', ombreira: 'laminas', bracal: 'bobina', 
 
 const trovao = vis({ crina: 'laminas', ombreira: 'caveira', cinturao: 'adaga', placas: 'tassetas', tabardo: 'chamas', capa: 'rasgada', joelheiras: 'cunha' }, { pele: '#505967', rosto: '#566070', junta: '#312f2f', energia: '#4aa0ff', pano: '#28467e', carne: '#e6b496' });
 
+const almas = vis({ ombreira: 'traje', manto: 'traje', cinto: 'traje', cordao: 'traje', saiote: 'traje', bracal: 'traje', joelheira: 'traje' }, { pele: '#3a363e', rosto: '#d6cbc6', junta: '#76349e', energia: '#b44cff' });
 const sombra = vis({ capuz: 'manto', ombreiras: 'aro', cinturao: 'vertice', placas: 'tassetas', tabardo: 'estandarte', saiote: 'rasgado', joelheiras: 'bloco', espada: 'sombra', escudo: 'sombra', machado: 'sombra' }, { pele: '#343d4b', rosto: '#8494a8', junta: '#282c37', energia: '#a850ff', pano: '#1e2631', carne: '#c6d8ec' });
 
 const chamas = vis({ crista: 'fogo', ombreiras: 'cranio', cinturao: 'bola', tanga: 'rasgada', placas: 'saiote', correntes: 'ferro' }, { pele: '#56504f', rosto: '#8f8a88', junta: '#704a36', energia: '#ff7a1e' });
@@ -604,6 +605,24 @@ export const NATUREZAS = {
       pele: ['#312f40', '#26344a', '#4a4238', '#34403c', '#28242c', '#c8c4ba', '#3a2a26', '#505967'], rosto: ['#d67a3e', '#e8c05a', '#a8b4c4', '#e0a050', '#5aa08a', '#8a4a3a', '#b87a4a', '#6a6478'], junta: ['#3a2884', '#1f3a8a', '#5a1f7a', '#7a1f24', '#2a4a5a', '#6a1020', '#1f4a3a', '#2a2830'],
       energia: ['#3d90ff', '#5ac8ff', '#c86aff', '#ffd23a', '#5cffc8', '#ff4a4a', '#ff9a2e', '#ffffff'], '': ['#3a2884', '#d67a3e', '#312f40', '#1f3a8a', '#7a1f24', '#e8c05a', '#2a4a5a', '#c8c4ba'],
     },
+  },
+  almas: { // três donos para o mesmo corpo. Cada alma tem o seu corpo, os seus golpes e a sua passiva, e só vale a de quem está no controle
+    skinDe: 'sombra', traje: 'Três Almas', nome: 'Arauto das Sombras', apelido: 'Múltiplas Almas', tipo: 'Três Almas · Sombra', resumo: 'Três almas brigam pelo mesmo corpo: a que espera, a que quebra e a que some. Trocar de alma muda tudo, até quem está olhando para você.',
+    passiva: ['Três Almas', 'x'], ativa: ['Convocação de Almas', 'x'],
+    efeitos: ['arsenal'], icone: 'arsenal', carga: [COR.abismo, COR.eter], brilho: [COR.abismo, COR.eter, '#efe2ff'], vida: 10250, mitiga: 0.13, custoH: 33, esperaH: 12, escala: [1, 0.86, 0.73, 0.61, 0.49, 0.33], cancela: { SS: 'esquiva' }, armadura: false, raio: 0.7,
+    posturas: [
+      { postura: 'Fluxo', kit: 'almas', velocidade: 1.04, alcance: 0 },
+      { postura: 'Impacto', kit: 'almas_impacto', velocidade: 0.98, alcance: 0 },
+      { postura: 'Sombra', kit: 'almas_umbra', velocidade: 1.16, alcance: 0 },
+    ],
+    troca: { espera: 84, embalo: 0.1, janela: 0.5, brinde: 10 },
+    terror: { nome: 'A Outra Metade', cena: 'vulto', cam: { r: 10.4, y: 0.6, mira: 2.95 }, crava: 0.42, cresce: 0.3, abre: 1.5, solta: 3.3, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },
+    estilo: 'sombra', velocidade: 1.04, alcance: 0, guarda: { com: 'veu', reduz: 0.72, sobe: 6, aparo: 6, folga: 11, cor: COR.eter }, esquiva: { quadros: 22, dist: 4.2, livre: 12, efeito: 'veu' }, agarra: 'veu', braco: 0.5,
+    acoes: Object.assign(criarAcoes(sombra_, KITS.almas), { posturas: [null, criarAcoes(sombra_, KITS.almas_impacto), criarAcoes(sombra_, KITS.almas_umbra)] }),
+    conjuntos: { Almas: almas() },
+    rival: { ...almas({ pele: '#4a3834', rosto: '#e0c8a0', junta: '#8a3a1e', energia: '#ff8a3a' }), contra: QUENTE },
+    abas: { pele: 'Tecido', rosto: 'Marfim', junta: 'Seda', energia: 'Almas', ombreira: 'Ombros', manto: 'Manto', cinto: 'Cinto', cordao: 'Cordão', saiote: 'Saiote', bracal: 'Braçais', joelheira: 'Joelhos' },
+    paletas: { pele: ['#3a363e'], rosto: ['#d6cbc6'], junta: ['#76349e'], energia: ['#b44cff'], '': ['#3a363e'] },
   },
   sombra: {
     nome: 'Sombra', apelido: 'Guerreiro das Sombras', tipo: 'Versátil · Sombra', resumo: 'Um manto vivo que vira arma. Punhos e magia, espada e escudo ou machado: troca no meio do combo.',

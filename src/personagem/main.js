@@ -23,6 +23,7 @@ import { criarSons } from './sons.js';
 import { criarLateral, VISOES, CAMPO, maxEntre } from './visoes.js';
 import { criarJogadores } from './jogadores.js';
 import { desempacota } from './pacote.js';
+import { dilui } from './denso.js';
 import { criarCarga } from './carga.js';
 import glbOriginal from '../../assets/personagem/personagem-blocos.glb';
 import glbBruto from '../../assets/personagem/personagem-bruto.glb';
@@ -34,6 +35,7 @@ import glbAutomato from '../../assets/personagem/personagem-automato.glb';
 import glbAnubis from '../../assets/personagem/personagem-anubis.glb';
 import glbBehemoth from '../../assets/personagem/personagem-behemoth.glb';
 import glbPeste from '../../assets/personagem/personagem-peste.glb';
+import glbAlmas from '../../assets/personagem/personagem-almas.glb';
 import glbEclipse from '../../assets/personagem/personagem-eclipse.glb';
 import glbArauto from '../../assets/personagem/personagem-arauto.glb';
 import glbEspantalho from '../../assets/personagem/personagem-espantalho.glb';
@@ -190,7 +192,7 @@ function valor({ v, fim, dano }, h, d) {
 function escolheRota(id, h, d, inicio = '') { const l = rotasDe(id).filter((r) => r.v.startsWith(inicio) && r.v.length > inicio.length), w = l.map((r) => valor(r, h, d)); let s = Math.random() * w.reduce((a, b) => a + b, 0); return l[w.findIndex((x) => (s -= x) <= 0)] || l[0]; }
 function sorteiaPlano(id, h = heroi, d = V(0, 0, 1)) { const { v } = escolheRota(id, h, d); ia.ultimo = v; ia.carrega = v[0] === 'F' && (h.tonto > 0.5 || h.defende || Math.random() < 0.25); return Math.random() < ia.nivel.inteiro ? v : v.slice(0, 1 + Math.floor(Math.random() * v.length)); }
 /** Temperamento de cada corpo: quanto demora entre decisões, quanto devolve depois de bloquear e quanto o golpe dele pesa quando é o rival. O Bruto é lento e não recua; o Vanguarda vive do contra-ataque. */
-const TEMPERAMENTO = { eclipse: [1.2, 0.7, 0.92], original: [0.85, 0.6, 1.15], espantalho: [0.95, 0.7, 0.98], bruto: [1.7, 0.3, 0.72], behemoth: [1.6, 0.4, 0.74], septico: [1, 0.45, 1], peste: [1.15, 0.7, 0.96], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], cronos: [1.35, 0.75, 0.86], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1], anubis: [1.1, 0.85, 1], trovao: [0.9, 0.6, 1], arauto: [0.8, 0.9, 1.1], sombra: [0.95, 0.6, 1.05], chamas: [1, 0.5, 1] };
+const TEMPERAMENTO = { almas: [1.05, 0.7, 1.05], eclipse: [1.2, 0.7, 0.92], original: [0.85, 0.6, 1.15], espantalho: [0.95, 0.7, 0.98], bruto: [1.7, 0.3, 0.72], behemoth: [1.6, 0.4, 0.74], septico: [1, 0.45, 1], peste: [1.15, 0.7, 0.96], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], cronos: [1.35, 0.75, 0.86], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1], anubis: [1.1, 0.85, 1], trovao: [0.9, 0.6, 1], arauto: [0.8, 0.9, 1.1], sombra: [0.95, 0.6, 1.05], chamas: [1, 0.5, 1] };
 /** Quem tem mais de uma arma escolhe pela distância e pela situação: a lança dos punhos de longe, o machado contra a guarda e a meia distância, a espada quando apanha. No meio do combo, às vezes passa para outra e segue a sequência. */
 function trocaDeArma(e, h, L, d, dt, { livre, ameaca }) {
   ia.arma = (ia.arma ?? 1.5) - dt; const N = ia.nivel, i = e.postura;
@@ -560,10 +562,9 @@ function quadro(agora) {
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
 /** Os modelos vêm compactados (scripts/pacote.mjs). Navegador sem DecompressionStream abre pela biblioteca. */
-const bytes = (t) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t); const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i); return b; };
-const abre = async (t, le = carregarModelo) => { const z = bytes(t); return le(desempacota(typeof DecompressionStream === 'function' ? new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : gunzipSync(z))); };
+const abre = async (t, le = carregarModelo) => { const z = dilui(t); return le(desempacota(typeof DecompressionStream === 'function' ? new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : gunzipSync(z))); };
 /** Um de cada vez, para a tela de carregamento andar de verdade entre um e outro. */
-const modelos = {}, GLB = { original: glbOriginal, espantalho: glbEspantalho, bruto: glbBruto, behemoth: glbBehemoth, septico: glbSeptico, peste: glbPeste, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, cronos: glbCronos, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, anubis: glbAnubis, trovao: glbTrovao, arauto: glbArauto, sombra: glbSombra, chamas: glbChamas, eclipse: glbEclipse }, vez = Object.keys(NATUREZAS); for (const [i, id] of vez.entries()) { await carga.passo(`Acordando ${NATUREZAS[id].nome}…`, 0.05 + 0.78 * i / vez.length); modelos[id] = await abre(GLB[id]); carga.pronto(id); }
+const modelos = {}, GLB = { original: glbOriginal, espantalho: glbEspantalho, bruto: glbBruto, behemoth: glbBehemoth, septico: glbSeptico, peste: glbPeste, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, cronos: glbCronos, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, anubis: glbAnubis, trovao: glbTrovao, arauto: glbArauto, sombra: glbSombra, chamas: glbChamas, eclipse: glbEclipse, almas: glbAlmas }, vez = Object.keys(NATUREZAS); for (const [i, id] of vez.entries()) { await carga.passo(`Acordando ${NATUREZAS[id].nome}…`, 0.05 + 0.78 * i / vez.length); modelos[id] = await abre(GLB[id]); carga.pronto(id); }
 for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; if (NATUREZAS[id].gato) Object.assign(c, catalogoDoGato()); for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
 /** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
 function atualiza(id, v) {

@@ -313,8 +313,9 @@ export const SEQUENCIAS = {
   cronos: [['SSS', 'Alta Costura'], ['SSC', 'Olho da Rua'], ['SCS', 'Imposto de Renda'], ['CSS', 'Fio de Escócia'], ['CCS', 'Hora Extra'], ['H', 'Volta Temporal'], ['SF', 'Aperto de Mão'], ['SSF', 'Três Prestações'], ['CF', 'Tapa de Luva'], ['CSF', 'Luva de Pelica'], ['F', 'Acerto de Contas'], ['DF', 'Negócio Fechado'], ['EF', 'Troco Justo'], ['PF', 'Cofre que Cai']],
   automato: [['SSS', 'Ciclo de Pistão'], ['SCS', 'Válvula Dupla'], ['CC', 'Caldeira em Fúria'], ['HHH', 'Jato Propulsor'], ['SF', 'Morsa a Vapor'], ['SSF', 'Rebitadeira'], ['CF', 'Volante'], ['SCF', 'Virabrequim'], ['F', 'Canhão de Caldeira'], ['DF', 'Trem das Seis'], ['EF', 'Freio de Mão'], ['PF', 'Bate-Estaca']],
 };
+for (const n of ['almas', 'almas_impacto', 'almas_umbra']) { KITS[n] = KITS.sombra; SEQUENCIAS[n] = SEQUENCIAS.sombra; }
 /** A ordem em que o Guerreiro das Sombras passa pelas armas. */
-export const PROXIMO = { sombra: 'sombra_espada', sombra_espada: 'sombra_machado', sombra_machado: 'sombra' };
+export const PROXIMO = { sombra: 'sombra_espada', sombra_espada: 'sombra_machado', sombra_machado: 'sombra', almas: 'almas_impacto', almas_impacto: 'almas_umbra', almas_umbra: 'almas' };
 /** Dano somado de uma sequência inteira. */
 /** Os golpes por que uma sequência passa, em ordem: [kit, animação]. O T muda de arma no meio. */
 export const passosDe = (id, via) => { let k = id, v = ''; const l = []; for (const c of via) { if (c === 'T') { k = PROXIMO[k]; continue; } v += c; if (c !== 'H' && KITS[k][v]) l.push([k, KITS[k][v].anim]); } return l; };

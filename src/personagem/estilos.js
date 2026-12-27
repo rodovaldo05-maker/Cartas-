@@ -46,4 +46,5 @@ export const ESTILOS = {
 };
 
 /** O estilo de um lutador, para a ficha e a apresentação. Quem troca de arma junta os das três. */
+for (const n of ['almas', 'almas_impacto', 'almas_umbra']) ESTILOS[n] = ESTILOS.sombra;
 export const estiloDe = (id) => (id === 'sombra' ? { nome: 'Bagua, espada e machado', texto: 'De mãos vazias, palmas e cintura em espiral; com o escudo, guarda alta e a lâmina por cima dele; com o machado, haste, cabo e a barba que puxa.' } : ESTILOS[id]);

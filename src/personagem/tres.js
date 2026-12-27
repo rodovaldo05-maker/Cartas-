@@ -1,4 +1,4 @@
-// O que se mexe sozinho nas três variantes. Behemoth: ombreiras e espinhos do lombo. Doutor da Peste: cartola, gola de penas, a cruz, os frascos do cinto. Arauto: cachecol, faixa e o gerador das costas. Arauto do Eclipse: a coroa de fogo, o halo, o sol do peito, o queixo do dragão, a faixa, as tassetas e as correntes dos pulsos.
+// O que se mexe sozinho nas três variantes. Behemoth: ombreiras e espinhos do lombo. Doutor da Peste: cartola, gola de penas, a cruz, os frascos do cinto. Arauto: cachecol, faixa e o gerador das costas. Arauto do Eclipse: a coroa de fogo, o halo, o sol do peito, o queixo do dragão, a faixa, as tassetas e as correntes dos pulsos. Arauto das Sombras: capuz, tiras, cordões, panos e tassetas de cada alma.
 // As molas são as mesmas do Espantalho (`Fio`, em estopa.js); a capa do Doutor é a de boneco.js.
 import * as T from 'three';
 import { Fio } from './estopa.js';
@@ -8,7 +8,7 @@ const CIMA = new T.Vector3(0, 1, 0), suave = (x) => { x = Math.min(1, Math.max(0
 const RAD = Math.PI / 180, limita = T.MathUtils.clamp, q1 = new T.Quaternion(), q2 = new T.Quaternion(), a = new T.Vector3(), e1 = new T.Euler(), m1 = new T.Matrix4(), v = new T.Vector3(), v2 = new T.Vector3();
 
 export class Vivos3 {
-  /** `b`: o boneco, ainda na pose T. `tipo`: 'fossil', 'peste', 'tempestade' ou 'eclipse'. */
+  /** `b`: o boneco, ainda na pose T. `tipo`: 'fossil', 'peste', 'tempestade', 'eclipse' ou 'almas'. */
   constructor(b, tipo) {
     const no = (n) => b.corpo.getObjectByName(n), tem = (...l) => l.map(no).filter(Boolean), solto = (n) => { const o = no(n); return o && { o, aberto: o.quaternion.clone(), eixo: new T.Vector3(1, 0, 0).applyQuaternion(o.getWorldQuaternion(new T.Quaternion()).invert()), escala: o.scale.clone() }; };
     Object.assign(this, { b, tipo, t: Math.random() * 9, frente: new T.Vector3(), fios: [], espinhos: [], ombros: ['Left', 'Right'].map((l) => ({ ...solto(l + 'Ombreira'), braco: b.ossos[l + 'Arm'] })).filter((o) => o.o) });
@@ -25,6 +25,22 @@ export class Vivos3 {
       for (const [l, f] of [['FaixaA', 2.5], ['FaixaB', 2.2]]) fio([1, 2, 3].map((i) => l + i), { f: [f + 0.5, f], z: 0.2, prumo: 0.72, lim: 80, ponta: 0.18, vento: 1.2, cintura: 1 });
     }
     if (tipo === 'eclipse') this.criaEclipse(b, no, fio);
+    if (tipo === 'almas') this.criaAlmas(fio);
+  }
+  /** Arauto das Sombras: cada alma tem o seu capuz, as suas tiras e o seu cordão (F, I e U no nome do osso). Só as molas da alma à mostra trabalham. */
+  criaAlmas(fio) {
+    this.porAlma = []; for (const [i, P] of ['F', 'I', 'U'].entries()) {
+      this.fios = []; const n = (nome, q) => Array.from({ length: q }, (_, k) => P + nome + (k + 1));
+      fio(n('Ponta', 2), { f: [3.6, 3], z: 0.26, lim: 26, ponta: 0.12, vento: 0.5 });
+      for (const [l, f] of [['A', 2.5], ['B', 2.25]]) fio(n('Cordao' + l, 2), { f: [f + 0.4, f], z: 0.17, prumo: 0.9, lim: 70, ponta: 0.16, vento: 0.7, cintura: 1 });
+      for (const [l, f] of [['Alta', 1.9], ['Meia', 2.05], ['Baixa', 2.2], ['Lado', 2.4], ['Funda', 2.3]]) fio(n(l, 3), { f: [f + 0.6, f], z: 0.24, prumo: 0.1, lim: 60, ponta: 0.22, vento: 2, cintura: l === 'Alta' ? 0 : 0.35 });
+      if (i === 2) fio(['URabicho1'], { f: [2.3, 2.3], z: 0.2, prumo: 0.5, lim: 60, ponta: 0.2, vento: 1.8 });
+      if (i < 2) for (const [l, r] of [['AbaF', 1], ['AbaT', 0.8]]) fio([l + 1, l + 2], { f: [2.9, 2.4], z: 0.24, prumo: 0.5, lim: 50, ponta: 0.16, vento: 0.7, cintura: l === 'AbaF' ? 1 : 0.02 });
+      if (i > 0) for (const l of ['Left', 'Right']) fio([l + 'Tasset'], { f: [4.2, 4.2], z: 0.3, prumo: 0.12, lim: 54, ponta: 0.2, rumo: [l === 'Left' ? 0.35 : -0.35, -1, 0.3], cintura: 0.8, vento: 0.15 });
+      if (i === 1) fio(['Borla'], { f: [3, 3], z: 0.16, prumo: 0.4, lim: 60, ponta: 0.12, rumo: [-0.65, 0.75, 0], vento: 0.5 });
+      this.porAlma.push(this.fios);
+    }
+    this.fios = this.porAlma[0];
   }
   /** A coroa de fogo arde sempre, como o cabelo do Guerreiro das Chamas: a malha ondula no material (FOGO, em materiais.js), cada fileira tem o seu osso, e das pontas se soltam lascas. */
   criaEclipse(b, no, fio) {
@@ -50,7 +66,7 @@ export class Vivos3 {
     const g = b.acao, bate = g?.cronometrado; if (bate && g.forte) { const [t0, t1] = g.acerto; b.abreBoca = Math.max(b.abreBoca, 22 * (b.tAcao < t0 ? suave(b.tAcao / t0 * 1.2) : 1 - suave((b.tAcao - t0) / Math.max(0.03, (t1 - t0) * 0.8)))); }
     const boca = Math.max(b.abreBoca, (2 + 4 * calor) * (0.5 + 0.5 * Math.sin(this.t * 3.1)) * (1 - menu)), Q = S.queixo; Q.a += (boca - Q.a) * Math.min(1, h * 30); b.abreBoca *= Math.exp(-9 * h); Q.o.quaternion.copy(Q.aberto).multiply(q1.setFromAxisAngle(v.copy(Q.x).multiplyScalar(0.65).addScaledVector(Q.z, -0.76).normalize(), -Q.a * RAD));
   }
-  zera() { for (const f of this.fios) for (const l of f.l) l.livre = true; }
+  zera() { if (this.porAlma) this.fios = this.porAlma[this.b.alma]; for (const f of this.fios) for (const l of f.l) l.livre = true; }
   vive(dt) {
     const b = this.b, h = Math.min(dt, 0.04); this.t += h; b.raiz.updateMatrixWorld(true); const calor = b.cor.pressao.value;
     for (const o of this.ombros) { q1.copy(o.braco.alvo).multiply(q2.copy(o.braco.aberto).invert()); q2.identity().slerp(q1, this.tipo === 'fossil' ? 0.42 : 0.5); o.o.quaternion.copy(q2).multiply(o.aberto); } // a ombreira acompanha parte do braço
