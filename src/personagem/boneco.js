@@ -62,8 +62,9 @@ function meiasJuntas(peles) {
 export function prepara(g, relevo, magma) { // `relevo`: detalhe miúdo (segundo canal da mistura) leva contorno fino; no corpo pintado o contorno é o da folha, e os dentes quase não têm
   const P = g.attributes.position, N = g.attributes.normal, soma = new Map(), k = (i) => `${Math.round(P.getX(i) * 5e3)},${Math.round(P.getY(i) * 5e3)},${Math.round(P.getZ(i) * 5e3)}`;
   for (let i = 0; i < P.count; i++) { const c = k(i); if (!soma.has(c)) soma.set(c, []); const l = soma.get(c), n = new T.Vector3().fromBufferAttribute(N, i); if (!l.some((q) => q.dot(n) > 0.995)) l.push(n); }
+  let quentes = null; if (magma === 'estopa') { quentes = new Set(); for (let i = 0; i < P.count; i++) if (g.attributes._mistura?.getX(i) > 0.12) quentes.add(k(i)); } // olhos e dentes em brasa: a tinta da casca não pode furar o recorte
   const s = new Float32Array(P.count * 3), t = new Float32Array(P.count);
-  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().multiplyScalar(magma && g.attributes._mistura?.getX(i) > 0.75 ? 0 : /* fogo não tem contorno a tinta */ relevo === 'terno' ? Math.max(0, 1 - (g.attributes._mistura?.getY(i) || 0) * 1.2) : relevo && g.attributes._mistura?.getY(i) > 0.5 ? 0.3 : !g.attributes._folhak ? 1 : !g.attributes._folhak.getY(i) ? 0.22 : g.attributes._folhak.getY(i) > 0.99 ? 0.62 : 0 /* rosto que abre a boca: sem risco na emenda */).toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
+  for (let i = 0; i < P.count; i++) { const n = new T.Vector3(); for (const q of soma.get(k(i))) n.add(q); n.normalize().multiplyScalar(magma && (g.attributes._mistura?.getX(i) > 0.75 || quentes?.has(k(i))) ? 0 : /* fogo não tem contorno a tinta */ relevo === 'terno' ? Math.max(0, 1 - (g.attributes._mistura?.getY(i) || 0) * 1.2) : relevo && g.attributes._mistura?.getY(i) > 0.5 ? 0.3 : !g.attributes._folhak ? 1 : !g.attributes._folhak.getY(i) ? 0.22 : g.attributes._folhak.getY(i) > 0.99 ? 0.62 : 0 /* rosto que abre a boca: sem risco na emenda */).toArray(s, i * 3); const h = Math.sin(N.getX(i) * 91.7 + N.getY(i) * 47.3 + N.getZ(i) * 71.1) * 437.5; t[i] = h - Math.floor(h); }
   g.setAttribute('suave', new T.BufferAttribute(s, 3)); g.setAttribute('tom', new T.BufferAttribute(t, 1));
 }
 
@@ -396,9 +397,9 @@ export class Boneco {
   /** Mandíbula do Séptico: respira de boca entreaberta, arreganha no bote e estala fechada quando o golpe entra; escancara, tremendo, quando urra (`uiva`: [de, até]) e geme quando apanha. */
   vivaBoca(dt, ativa) {
     const s = this, q = s.mandibula, h = Math.min(dt, 0.04), t = s.tAcao, corre = s.corre || 0;
-    if (ativa?.cronometrado) { const [t0, t1] = ativa.acerto; s.abreBoca = Math.max(s.abreBoca, (ativa.forte ? 24 : 13) * (t < t0 ? suave(t / t0 * 1.2) : 1 - suave((t - t0) / Math.max(0.03, (t1 - t0) * 0.6)))); }
+    if (ativa?.cronometrado) { const [t0, t1] = ativa.acerto; s.abreBoca = Math.max(s.abreBoca, (ativa.forte ? 24 : s.estopa ? 0 : 13) * (t < t0 ? suave(t / t0 * 1.2) : 1 - suave((t - t0) / Math.max(0.03, (t1 - t0) * 0.6)))); }
     if (ativa?.uiva && [ativa.uiva].flat(2).some((x, i, l) => i % 2 === 0 && t > x && t < l[i + 1])) s.abreBoca = Math.max(s.abreBoca, 27 + 2.5 * Math.sin(s.t * 43));
-    const dor = /^(dano|tombo|voo|queda|atordoado|preso|carregado)/.test(s.nomeAcao || '') && !s.saindo ? 1 : 0, arfa = (2.5 + 2.5 * s.pesoLuta + 3 * corre) * (0.5 + 0.5 * Math.sin(s.t * (corre > 0.4 ? 13.2 : 3.4))) * (1 - (s.pesoFolha || 0));
+    const dor = /^(dano|tombo|voo|queda|atordoado|preso|carregado)/.test(s.nomeAcao || '') && !s.saindo ? 1 : 0, arfa = (2.5 + 2.5 * s.pesoLuta + 3 * corre) * (0.5 + 0.5 * Math.sin(s.t * (corre > 0.4 ? 13.2 : 3.4))) * (1 - (s.pesoFolha || 0)) * (s.estopa ? 0.12 : 1); // o sorriso do Espantalho é entalhado: quase não abre ao respirar, só para rir, gritar ou bater forte
     q.a = (q.a || 0) + (Math.max(arfa, s.abreBoca, 15 * dor) - (q.a || 0)) * Math.min(1, h * 34); s.abreBoca *= Math.exp(-12 * h); q.o.quaternion.copy(q.aberto).multiply(tmp.setFromAxisAngle(q.eixo, q.a * RAD));
   }
   /** Ossos do Lobisomem que se mexem sozinhos: cauda e corrente são cordas; coleira, orelhas, mandíbula e juba giram na própria junta. */

@@ -23,11 +23,12 @@ if quem_ == 'espantalho':
     DIRETO = [('aba', 'C', 1, (832, 172, 1168, 470), 1.288, [[(998, 192), (948, 206), (918, 258), (909, 320), (918, 364), (948, 393), (985, 405), (1020, 405), (1052, 391), (1082, 362), (1090, 310), (1084, 260), (1054, 208)]]),
       ('topo', 'C', 1, (918, 193, 1082, 334), 1.288, [[(930, 250), (962, 250), (966, 335), (918, 335)], [(1040, 250), (1072, 250), (1084, 335), (1050, 335)]]), ('capafora', 'F', 0, (1537, 499, 1597, 595), 1.6, []), ('corda', 'F', 1, (534, 395, 666, 408.6), 1.288, []), ('arma', 'R', 2, (76, 344, 850, 846), .8, []), ('arma', 'L', 2, (900, 344, 1674, 846), .8, []), ('arma', 'C', 2, (1738, 162, 1897, 972), .8, [])] # o revólver, dos três lados
     ESCALA = {'rosto': 3.4, 'queixo': 3.4, 'copa': 1.9}; ACESO = {'capa'}; ESCURECE = {'rosto': .86, 'queixo': .86, 'aba': np.array((.40, .365, .335)), 'topo': np.array((.40, .365, .335)), 'capafora': .8}; CONTRASTE = {'corda': 1.5}; EM_BRASA = ('rosto', 'queixo', 'tronco', 'copa'); SO_ABAIXO = {}; SEM_FOGO = {(p, v): lambda x, y: True for p in ('rosto', 'queixo') for v in 'FTE'} # olhos e dentes são geometria
+    CLAREIA = {'rosto': .29, 'queixo': .29} # tom a mais e brasa a menos: a máscara vive na sombra da aba, e os olhos e os dentes já são geometria
     LISO = {'capafora': (84, 70, 58)} # a vista de cima foi desenhada sob a luz; o ladrilho da capa perde as manchas grandes
     SEM_PALHA = ('saiote', 'capa', 'braco', 'antebraco', 'bracal', 'mao', 'greva', 'joelho', 'ombreira', 'lamela', 'barra', 'nuca', 'rosto', 'copa', 'pe') # a palha é geometria: o que ela tapa na folha não vira mancha amarela
 else:
     from folha_gato import FOLHAS, FORA, DIRETO, ESCALA, ACESO, ESCURECE, LISO, SEM_PALHA, CONTRASTE, EM_BRASA, SO_ABAIXO, SEM_FOGO
-    FOLHAS = FOLHAS(partes)
+    FOLHAS = FOLHAS(partes); CLAREIA = {}
 
 def quem(o, v, fora):
     """De cada pixel da vista, a parte do corpo que está na frente (0 = nada, 255 = o que não é pintado)."""
@@ -94,7 +95,9 @@ for p, v, i, (x0, y0, x1, y1), e, tapado in DIRETO:
 
 W = 1536; H, pecas = prateleiras(lista, W); at = np.zeros((H, W, 4), np.float32) + [0, .5, .3, .5]; ver = np.zeros((H, W, 3), np.float32)
 for h, w, p, v, x0, y0, e, im in lista:
-    _, _, _, u, t, _, _ = pecas[p][v]; m = materia(im[..., :3], (p in EM_BRASA) * (np.arange(h)[:, None] / e + y0 > SO_ABAIXO.get(p, 0))); k = im[..., 3]; m[..., 0] *= k; m[..., 1] = np.minimum(m[..., 1], .5 + k * .5); ver[t:t + h, u:u + w] = ((base(m) * 2 ** ((m[..., 1:2] - .5) * 6) + brasa(m[..., 0])).clip(0, 1)) ** (1 / 2.2); m[..., 3] = .5 + m[..., 3] / 2; at[t:t + h, u:u + w] = m
+    _, _, _, u, t, _, _ = pecas[p][v]; m = materia(im[..., :3], (p in EM_BRASA) * (np.arange(h)[:, None] / e + y0 > SO_ABAIXO.get(p, 0))); k = im[..., 3]
+    if p in CLAREIA: m[..., 0] *= .2; m[..., 1] = np.clip(m[..., 1] + CLAREIA[p], 0, 1)
+    m[..., 0] *= k; m[..., 1] = np.minimum(m[..., 1], .5 + k * .5); ver[t:t + h, u:u + w] = ((base(m) * 2 ** ((m[..., 1:2] - .5) * 6) + brasa(m[..., 0])).clip(0, 1)) ** (1 / 2.2); m[..., 3] = .5 + m[..., 3] / 2; at[t:t + h, u:u + w] = m
 Image.fromarray((at * 255).round().astype(np.uint8), 'RGBA').save(D + quem_ + '.webp', quality=90, alpha_quality=80, method=5, exact=True); json.dump({'tamanho': [W, H], 'pecas': pecas}, open(D + quem_ + '.json', 'w'))
 if len(sys.argv) > 3: Image.fromarray((ver * 255).astype(np.uint8)).save(sys.argv[3])
 print('atlas', W, H, os.path.getsize(D + quem_ + '.webp') // 1024, 'KB', {p: ''.join(q) for p, q in pecas.items()})
