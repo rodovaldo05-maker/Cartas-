@@ -40,7 +40,7 @@ export async function carregarModelo(buffer) {
   const pai = corpo[0].parent, dona = (m) => { let n = m; while (!n.userData.slot) n = n.parent; return n.userData.alma; }; // o Arauto das Sombras traz três corpos no mesmo esqueleto, um por alma
   for (const alma of new Set(pele.map(dona))) { const l = pele.filter((m) => dona(m) === alma), tudo = new T.SkinnedMesh(mergeGeometries(l.map((m) => m.geometry)), l[0].material); tudo.name = 'corpo_inteiro' + (alma || ''); tudo.userData = { slot: 'corpo', opcao: 'inteiro', rotulo: 'Corpo', alma }; pai.add(tudo); tudo.bind(l[0].skeleton, l[0].bindMatrix); } corpo.forEach((n) => n.removeFromParent());
   const peles = []; g.scene.traverse((o) => { if (o.isSkinnedMesh) peles.push(o); }); meiasJuntas(peles);
-  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits, magma, charuto, fogo };
+  return { cena: g.scene, clipe: g.animations[0], catalogo, pose, garra, rodas, bocas, patina, polido, fosco, fio, pelo, imperio, lanca, kits, magma, casca: g.scene.userData.casca, charuto, fogo };
 }
 /** Meias-juntas: um osso a mais em cada dobra do corpo, que gira metade do ângulo (`dobraMeias`). O ponto da malha que se dividia entre os dois ossos da junta passa a seguir o do meio: o cotovelo dobrado não murcha,
  *  a joelheira aponta para onde o joelho aponta e a torção do braço sobe em degraus, do cotovelo à mão. Cada dobra: [de cima, de baixo, para onde o de baixo aponta]. */

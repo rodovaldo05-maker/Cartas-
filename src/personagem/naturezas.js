@@ -702,6 +702,7 @@ NATUREZAS.vael = { // corpo próprio, sem variante: o duelista que nega
     'Cadeado de Ouro': vael({ pele: '#1b191c', rosto: '#e0cfa2', carne: '#f0e3bd', energia: '#ffc65a', acabamento: 'polido', ombreira: ['estrelas', '#c9963c'], topo: ['diadema', '#d8a94e'], colar: ['chave'], costas: ['xis', '#c9963c'], joelheira: ['estrela', '#c9963c'], cinto: ['fecho'] }),
   },
   rival: { ...vael({ pele: '#2a1a1e', rosto: '#bfb4ae', carne: '#c9c2c4', energia: '#ff6a2a' }), contra: QUENTE },
+  fixos: ['cabelo'], sem: { cabelo: 'Careca' }, // no sorteio e nos conjuntos vai sempre com a juba; careca, só se a pessoa escolher
   abas: { pele: 'Casaco', rosto: 'Osso', junta: 'Pele', energia: 'Olho', carne: 'Juba', cabelo: 'Cabelo', brincos: 'Brincos', broche: 'Broche', colar: 'Colar', casaco: 'Barra do casaco', corrente: 'Corrente', aneis: 'Anéis', topo: 'Cabeça', ombreira: 'Ombros', punhos: 'Punhos', cinto: 'Cinto', costas: 'Peito e costas', joelheira: 'Joelhos' },
   paletas: {
     pele: ['#232023', '#1c2036', '#3d1620', '#b9b1a2', '#4c4a50', '#1e2f28', '#1b191c', '#2f2a44'], rosto: ['#cfc8c4', '#c9d0dc', '#d2c4b8', '#dcd4c6', '#bdb8b6', '#e0cfa2', '#8f8a94'], junta: ['#4a342e', '#6b4a36', '#8a6248', '#b98a6a', '#d9b292', '#33262a', '#3a3f52'],

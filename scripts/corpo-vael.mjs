@@ -5,8 +5,14 @@ import * as T from 'three';
 import { V, alisar, esconder, facetar, pincelar, sombrear, tracar } from './kit-blocos.mjs';
 import { criarEsqueleto, criarPinceis, GRAU, lerp, sm, sorteio, vestir } from './kit-folha.mjs';
 import { exportaFaces } from './folha-faces.mjs';
-import { cabecaVael, JUBA, volta } from './vael-cabeca.mjs';
+import { cabecaVael, JUBA } from './vael-cabeca.mjs';
+import { daCabeca, ladoCareca, naCareca } from './vael-rosto.mjs';
 
+/** Os brincos, na folha da cabeça careca: não são da pele que está atrás deles. */
+const aro = (l) => l.map((q) => q.map((x) => x / 0.836)), BRINCO = aro([[1494, 388, 1524, 500]]), BRINCO_D = aro([[810, 382, 840, 500]]), LOBO = aro([[262, 386, 300, 500], [66, 386, 106, 500]]), GOLA = aro([[0, 468, 1672, 941]]), GOLA_F = aro([[0, 464, 118, 941], [118, 473, 135, 941], [135, 483, 150, 941], [150, 493, 164, 941], [252, 464, 340, 941], [237, 473, 252, 941], [223, 483, 237, 941], [209, 493, 223, 941], [0, 512, 340, 941]]);
+const PELE_COR = [78, 64, 61]; // a pele dele, medida na testa do estudo de cabeça
+/** O tronco como o cabelo o sente: ver o fim de corpoVael. */
+export const CASCA = { alto: 190, passo: 10, linhas: 46, voltas: 32, eixo: 1730 };
 export const ESC = 400, MEIO = 296, COSTAS = 1250, PERFIL = 1735, CHAO = 1096; const CX = 0.01, KC = 0.3882;
 /** Ponto do estudo de cabeça ([d, y, X] em pixels daquela folha; X na vista do lado esquerdo) nas coordenadas da folha do corpo: os olhos e a ponta do nariz caem no mesmo lugar. */
 const cq = ([d, y, X]) => [d * KC, 142 + (y - 560) * KC, 1650 + (X - 2072) * KC];
@@ -33,7 +39,7 @@ const CAB_Y = [225, 310, 395, 475];
 const EXTRAS = {
   LeftOmbreira: [PAR.Arm, 'LeftShoulder', 'LeftOmbreira'], RightOmbreira: [[-PAR.Arm[0], PAR.Arm[1], PAR.Arm[2]], 'RightShoulder', 'RightOmbreira'],
   ...Object.fromEntries(CAB_Y.flatMap((y, i) => [['M', 0], ['L', 1], ['R', -1]].map(([l, s]) => { const [a, , , p] = linha(JUBA, y); return [`Cabelo${l}${i + 1}`, [[s * a * 0.72, y, p - 14 - Math.abs(s) * 12], i ? `Cabelo${l}${i}` : 'Head']]; }))),
-  ...Object.fromEntries([['Left', 1], ['Right', -1]].flatMap(([l, s]) => [[`${l}Mecha1`, [[s * 58, 192, 1750], 'Head']], [`${l}Mecha2`, [[s * 72, 256, 1676], `${l}Mecha1`]], [`${l}Brinco`, [cq([s * 137, 622, 2290]), 'Head']], [`${l}AbaF1`, [[s * 58, 500, 1662], 'Hips']], [`${l}AbaF2`, [[s * 104, 700, 1680], `${l}AbaF1`]]])),
+  ...Object.fromEntries([['Left', 1], ['Right', -1]].flatMap(([l, s]) => [[`${l}Mecha1`, [[s * 56, 188, 1750], 'Head']], [`${l}Mecha2`, [[s * 61, 244, 1684], `${l}Mecha1`]], [`${l}Mecha3`, [[s * 70, 292, 1634], `${l}Mecha2`]], [`${l}Cacho1`, [[s * 70, 190, 1760], 'Head']], [`${l}Cacho2`, [[s * 92, 244, 1702], `${l}Cacho1`]], [`${l}Cacho3`, [[s * 102, 286, 1652], `${l}Cacho2`]], [`${l}Franja1`, [cq([s * 98, 478, 2124]), 'Head']], [`${l}Franja2`, [cq([s * 128, 632, 2202]), `${l}Franja1`]], [`${l}Brinco`, [daCabeca([s * 92, 408, 1504]), 'Head']], [`${l}AbaF1`, [[s * 58, 500, 1662], 'Hips']], [`${l}AbaF2`, [[s * 104, 700, 1680], `${l}AbaF1`]]])),
   Colar: [[0, 292, 1660], 'Spine2'], Corrente1: [[16, 510, 1646], 'Hips'], Corrente2: [[40, 556, 1642], 'Corrente1'], Corrente3: [[65, 574, 1646], 'Corrente2'], Gravata: [[0, 268, 1662], 'Spine2'],
   ...Object.fromEntries(CAPA_Y.flatMap((y, i) => ['Meio', 'Left', 'Right'].map((l) => [`${l}Capa${i + 1}`, [naCapa(l, y), i ? `${l}Capa${i}` : 'Hips']]))),
 };
@@ -41,18 +47,20 @@ export const ESQ = criarEsqueleto({ ESC, PERFIL, CHAO, CX, EIXO, PAR, PE: 22, DE
 export const POSE = ESQ.POSE, ajustarOssos = ESQ.ajustarOssos;
 
 // ---------- onde cada ponto cai nas folhas ----------
-const CABECA = /^(face|pescoco|orelha|juba)/, ESTUDO = 0.7764;
+const CABECA = /^(face|osso|orbita|pescoco|orelha|juba)/, ESTUDO = 0.7764;
 const cabeca = (v, P) => (v === 'E' ? (/X$/.test(P) ? ([, y, p]) => [1500 * ESTUDO - (p - 1650) * 2, 434.8 + (y - 142) * 2] : ([, y, p]) => [2072 * ESTUDO + (p - 1650) * 2, 434.8 + (y - 142) * 2]) : v === 'T' ? ([d, y]) => [1787 * ESTUDO - d * 2, 434.8 + (y - 142) * 2] : ([d, y]) => [291.5 * ESTUDO + d * 2, 434.8 + (y - 142) * 2]);
 const doCorpo = (v) => (v === 'E' ? ([, y, p]) => [p, y] : v === 'T' ? ([d, y]) => [COSTAS - d, y] : ([d, y]) => [d + MEIO, y]);
-const vistas = (v, P) => (CABECA.test(P) ? cabeca(v, P) : doCorpo(v));
+/** O que sai da folha da cabeça careca; do estudo com cabelo sai só a juba. */
+const ROSTO = /^(face|osso|orbita|pescoco|orelha)/;
+const vistas = (v, P) => (ROSTO.test(P) ? naCareca(v, P) : CABECA.test(P) ? cabeca(v, P) : doCorpo(v));
 const SO_F = /^(aba|colete|lapela|gravata|camisa)/, SO_T = /^$/;
-const VISTAS = (P) => (/^(face|orelha|pescoco)/.test(P) ? ['F', 'E'] : SO_F.test(P) ? ['F'] : SO_T.test(P) ? ['T'] : ['F', 'T', 'E']).filter((v) => v !== 'E' || !/D$/.test(P));
+const VISTAS = (P) => (/^orbita/.test(P) ? ['F'] : /^osso/.test(P) ? ['F', 'E'] : SO_F.test(P) ? ['F'] : SO_T.test(P) ? ['T'] : ['F', 'T', 'E']).filter((v) => v !== 'E' || !/D$/.test(P));
 /** Só o lado de fora do pano leva o bordado; o forro é liso e escuro. */
 const deFora = (n, t) => { const m = t.reduce((s, v) => s.add(v.f), V()).divideScalar(3); return n.x * (m.x - CX) + n.z * (m.z - (PERFIL - 1745) / ESC) > 0; };
 const escolhe = (P, n, t) => (/^bota/.test(P) && n.y < -0.4 ? null : /^(aba|saia|gola)/.test(P) && !deFora(n, t) ? null : SO_F.test(P) ? (n.z > 0.3 ? [P, 'F'] : null) : SO_T.test(P) ? (n.z < 0.1 ? [P, 'T'] : null) : undefined);
 
-/** Onde a face passa da vista de frente para a de lado, pelo ângulo em volta da cabeça; nos dentes a passagem é antes, porque de frente os do fundo se espremem. */
-const naFace = (P, [d, y, p]) => { if (!/^face/.test(P)) return undefined; const X = 2072 + (p - 1650) / KC, Y = 560 + (y - 142) / KC, g = volta(Math.abs(d) / KC, X), dentes = P === 'faceS' ? sm(Y, 614, 626) * (1 - sm(Y, 690, 700)) : 0; const roda = P === 'faceX' ? sm(Y, 572, 586) : dentes; return sm(g, lerp(46, 26, roda), lerp(56, 33, roda)); };
+/** No rosto, a passagem da vista de frente para a de lado é pelo ângulo em volta da cabeça. */
+const naFace = (P, q) => (/^(face|osso)/.test(P) ? ladoCareca(P, q) : undefined);
 
 export function corpoVael({ J, CX, troca, folha = null }) {
   const naFolha = ESQ.poseFolha(J), k_ = criarPinceis({ J, CX, troca, ESC, PERFIL, CHAO, pose: naFolha, COLUNA: [[556, 'Hips'], [488, 'Spine'], [405, 'Spine1'], [320, 'Spine2']] });
@@ -136,21 +144,27 @@ export function corpoVael({ J, CX, troca, folha = null }) {
   // corrente da calça, do passante até o pingente
   nova(null, () => { prata(0.46, true); const w = (p) => { const [d, y] = px(p); return y > 574 && d > 58 ? pesos({ Corrente3: 1 }) : pesos({ Hips: 1 - sm(d, 14, 34), Corrente1: sm(d, 14, 34) * (1 - sm(d, 34, 58)), Corrente2: sm(d, 34, 58) }); }; corrente('corrente', [[15, 508, 1645], [22, 530, 1641], [38, 556, 1639], [58, 572, 1642], [66, 574, 1645]], w, { r: 4.4, g: 1.4 }); corrente('corrente', [[66, 582, 1645], [66, 600, 1645], [66, 618, 1645]], pw('Corrente3'), { r: 3.2 }); loft('corrente', 'ponta', [[620, 1.6], [624, 4], [630, 4.4], [650, 0.5]].map(([y, r]) => [Array.from({ length: 6 }, (_, i) => { const g = i / 6 * 2 * Math.PI; return dq([66 + Math.cos(g) * r, y, 1645 + Math.sin(g) * r]); }), pw('Corrente3')]), so); });
 
-  cabecaVael({ k: k_, cq, KC, ESC, CX, J, CAB_Y, linha, elipse, elo, prata, SOLTO, CLARO, PELE });
+  cabecaVael({ k: k_, cq, KC, ESC, CX, J, CAB_Y, linha, elo, prata, SOLTO, CLARO, PELE });
+
+  // O contorno do tronco vestido, na pose T: em cada altura, a distância do eixo até a roupa em volta. É nele que o cabelo assenta (src/personagem/cabeleira.js)
+  if (!process.env.FOLHA) { const serve = tris.filter((t) => /^(tronco|colete|gravata|camisa|lapela|gola|saia|aba|quadril|pescoco)/.test(t.parte || '')), z0 = (PERFIL - CASCA.eixo) / ESC, raio = new T.Ray(), hit = V(); CASCA.x = CX; CASCA.z = z0; CASCA.R = [];
+    for (let i = 0; i < CASCA.linhas; i++) { const y = (CHAO - CASCA.alto - i * CASCA.passo) / ESC, perto = serve.filter((t) => Math.min(...t.map((v) => v.p.y)) <= y && Math.max(...t.map((v) => v.p.y)) >= y); CASCA.R.push(Array.from({ length: CASCA.voltas }, (_, k) => { const a = k / CASCA.voltas * 2 * Math.PI; raio.set(V(CX, y, z0), V(Math.sin(a), 0, Math.cos(a))); let m = 0; for (const t of perto) if (raio.intersectTriangle(t[0].p, t[1].p, t[2].p, false, hit)) m = Math.max(m, Math.hypot(hit.x - CX, hit.z - z0)); return Math.round(m * 1e3) / 1e3; })); }
+    CASCA.y = (CHAO - CASCA.alto) / ESC; CASCA.dy = CASCA.passo / ESC; }
 
   // ==================== ACABAMENTO ====================
   const SLOT = /^(cabelo|brincos|broche|colar|casaco|corrente|aneis)$/, semLado = (p) => p.replace(/[ED]$/, ''); for (const t of tris) if (SLOT.test(semLado(t.peca))) t.peca = semLado(t.peca);
   const inteiros = tris.map((t) => Object.assign([...t], { vol: t.vol, zona: t.zona, peca: t.peca, tag: t.tag, parte: t.parte })); naFolha.marca(inteiros);
   if (process.env.FOLHA) return exportaFaces(process.env.FOLHA, inteiros, px, {
-    folhas: [{ nome: 'vael-vistas.webp', vistas: (P) => (CABECA.test(P) ? [] : VISTAS(P)), mapa: (v) => doCorpo(v) }, { nome: 'vael-cabeca.webp', vistas: (P) => (CABECA.test(P) ? VISTAS(P).filter((v) => v !== 'E' || /S$/.test(P)) : []), mapa: cabeca }, { nome: 'vael-cabeca.webp', direito: true, vistas: (P) => (CABECA.test(P) && /X$/.test(P) ? ['E'] : []), mapa: cabeca }],
-    direta: true, paleta: [[40, 38, 40], [222, 214, 200], [92, 66, 56]], energia: [255, 30, 24], acende: { partes: ['faceS', 'faceX'] }, base: 1, calmo: 0.6, fundo: 0.965, tira: { faceX: [0.47, 0], faceS: [0.52, 0], orelhaS: [0.5, 0], orelhaX: [0.5, 0], pescocoS: [0.5, 0], pescocoX: [0.5, 0], tronco: [0.4, 0], gola: [0.4, 0], lapela: [0.74, 0], manga: [0.36, 0], bota: [0.42, 0], saia: [0.66, 0], quadril: [0.34, 0], coxa: [0.34, 0], canela: [0.45, 0], mao: [0.55, 0], camisa: [0.4, 0], gravata: [0.4, 0], colete: [0.62, 0], jubaS: [2, 0.42], jubaX: [2, 0.42], cabeleira: [2, 0.42] }, fora: { saia: { E: [[1676, 486, 1790, 706]] } }, largura: 1600, qualidade: 84,
-    escala: { faceS: 1.29, faceX: 1.29, orelhaS: 1.1, orelhaX: 1.1, pescocoS: 1.1, pescocoX: 1.1, aba: 1.29, lapela: 1.29, colete: 1.2, punho: 1.2, jubaS: 0.72, jubaX: 0.72, cabeleira: 0.8, saia: 0.8, coxa: 0.6, canela: 0.6, quadril: 0.7, manga: 0.75, bota: 0.8, tronco: 0.8, mao: 1 },
+    folhas: [{ nome: 'vael-vistas.webp', vistas: (P) => (CABECA.test(P) ? [] : VISTAS(P)), mapa: (v) => doCorpo(v) }, ...[false, true].map((direito) => ({ nome: 'vael-cabeca.webp', direito, vistas: (P) => (/^juba/.test(P) ? VISTAS(P).filter((v) => (/X$/.test(P) && v === 'E') === direito) : []), mapa: cabeca })),
+      ...[false, true].map((direito) => ({ nome: 'vael-careca.webp', direito, vistas: (P) => (ROSTO.test(P) ? VISTAS(P).filter((v) => (/X$/.test(P) && v === 'E') === direito) : []), mapa: (v, P) => (ROSTO.test(P) ? naCareca(v, P) : () => [-9e3, -9e3]) }))],
+    direta: true, toda: ['ossoS', 'orbitaS', 'orelhaS', 'orelhaX'], irmas: { faceX: 'faceS', pescocoX: 'pescocoS' }, paleta: [[40, 38, 40], [222, 214, 200], [92, 66, 56]], energia: [255, 30, 24], acende: { partes: ['orbitaS', 'faceX'] }, base: 1, calmo: 0.6, fundo: 0.965, tira: { tronco: [0.4, 0], gola: [0.4, 0], lapela: [0.74, 0], manga: [0.36, 0], bota: [0.42, 0], saia: [0.66, 0], quadril: [0.34, 0], coxa: [0.34, 0], canela: [0.45, 0], mao: [0.55, 0], camisa: [0.4, 0], gravata: [0.4, 0], colete: [0.62, 0], jubaS: [2, 0.42], jubaX: [2, 0.42], cabeleira: [2, 0.42] }, resto: { faceS: PELE_COR, faceX: PELE_COR }, fora: { faceS: { E: BRINCO }, faceX: { E: BRINCO_D }, pescocoS: { E: [...BRINCO, ...GOLA], F: GOLA_F, T: GOLA }, pescocoX: { E: [...BRINCO_D, ...GOLA], F: GOLA_F, T: GOLA }, orelhaS: { E: BRINCO, F: LOBO }, orelhaX: { E: BRINCO_D, F: LOBO }, saia: { E: [[1676, 486, 1790, 706]] } }, largura: 1600, qualidade: 84,
+    escala: { faceS: 1.35, faceX: 1.5, ossoS: 1.9, orbitaS: 1.6, orelhaS: 1.1, orelhaX: 1.1, pescocoS: 1, pescocoX: 1, aba: 1.29, lapela: 1.29, colete: 1.2, punho: 1.2, jubaS: 0.72, jubaX: 0.72, cabeleira: 0.8, saia: 0.8, coxa: 0.6, canela: 0.6, quadril: 0.7, manga: 0.75, bota: 0.8, tronco: 0.8, mao: 1 },
   }) || { corpo: [], equipamento: [], tracos: [] };
   const MIUDO = /^(elo|dedo|anel|botao|estrela|fivela|no|olho|sobrancelha|cone|ponta)$/;
   const tracos = process.env.RAPIDO ? [] : tracar(inteiros, { junto: (a, b) => !(CABECA.test(a.parte) && CABECA.test(b.parte)) && !(a.peca === 'cabelo' || b.peca === 'cabelo') && !(a.peca === 'tronco' && b.peca === 'tronco') && (a.parte !== b.parte || a.tag !== b.tag) && !MIUDO.test(a.tag) && !MIUDO.test(b.tag) && !(a.tag === 'mecha' && b.tag === 'mecha') && !(/^(mecha|juba)$/.test(a.tag) && /^(mecha|juba)$/.test(b.tag)), slot: (t) => (SLOT.test(t.peca) ? t.peca : null), largura: () => 0.6, abreDir: naFolha.abreDir });
   esconder(tris, (q) => !SLOT.test(q.peca));
-  facetar(tris, 14); alisar(tris, (t) => (/^face/.test(t.parte) ? 'face' : t.tag === 'mecha' && 'mecha'), 44); for (const t of tris) if (/^face/.test(t.parte) || t.peca === 'cabelo') t.forEach((v, i) => { t[i] = { ...v, uv: [0.5, 0.5] }; }); // sem risco nas quinas do rosto e do cabelo: a folha já traz o desenho
-  if (!process.env.RAPIDO) sombrear(tris); else for (const t of tris) t.forEach((v, i) => { t[i] = { ...v, ao: 1 }; }); pincelar(tris, naFolha); for (const t of tris) if (/^face/.test(t.parte)) t.forEach((v, i) => { t[i] = { ...v, ao: lerp(v.ao, 1, 0.75) }; }); else if (/^(coxa|canela|joelho|quadril|manga|cabeleira|juba)/.test(t.parte) || t.tag === 'mecha') t.forEach((v, i) => { t[i] = { ...v, ao: lerp(v.ao, 1, 0.5) }; });
+  facetar(tris, 14); alisar(tris, (t) => (/^face/.test(t.parte) ? 'face' : /^(osso|orbita)/.test(t.parte) ? t.tag : /^(mecha|juba)$/.test(t.tag) && t.tag), 44); for (const t of tris) if (/^(face|osso|orbita)/.test(t.parte) || t.peca === 'cabelo') t.forEach((v, i) => { t[i] = { ...v, uv: [0.5, 0.5] }; }); // sem risco nas quinas do rosto e do cabelo: a folha já traz o desenho
+  if (!process.env.RAPIDO) sombrear(tris); else for (const t of tris) t.forEach((v, i) => { t[i] = { ...v, ao: 1 }; }); pincelar(tris, naFolha); for (const t of tris) if (/^(face|osso|orbita)/.test(t.parte)) t.forEach((v, i) => { t[i] = { ...v, ao: lerp(v.ao, 1, /^face/.test(t.parte) ? 0.6 : 0.25) }; }); else if (/^(coxa|canela|joelho|quadril|manga|cabeleira|juba)/.test(t.parte) || t.tag === 'mecha') t.forEach((v, i) => { t[i] = { ...v, ao: lerp(v.ao, 1, 0.5) }; });
   if (folha) vestir(tris, { pose: naFolha, folha, vistas, ESC, PERFIL, CHAO, CX, escolhe, limiar: () => [0.5, 0.6], lados: naFace });
   return { corpo: tris.filter((t) => !SLOT.test(t.peca)), equipamento: tris.filter((t) => SLOT.test(t.peca)), tracos };
 }
