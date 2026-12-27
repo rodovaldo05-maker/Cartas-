@@ -63,7 +63,7 @@ export function criarTelas(J) {
   /** Botões para trocar o traje do mesmo corpo. Some quando ele só tem um. */
   function trajes(e, id, f) { const l = trajesDe(id); e.hidden = l.length < 2; e.replaceChildren(...(l.length < 2 ? [] : l.map((x) => el('button', { textContent: NATUREZAS[x].traje, 'aria-pressed': x === id, onclick: toca(() => x !== id && f(x)) })))); }
   function inicio(txt) {
-    if (txt) $('#sub').textContent = txt; const id = lembra(eu()), n = nat(), veste = (x) => { if (x !== eu()) { J.troca('eu', x); inicio(); } J.cutuca(); };
+    if (txt) $('#sub').textContent = txt; const id = lembra(eu()), n = nat(), veste = (x) => J.comCarga(x, () => { if (x !== eu()) { J.troca('eu', x); inicio(); } J.cutuca(); });
     pinta(document.body, id); if (id !== visto) { visto = id; const f = $('#ficha'); f.classList.remove('troca'); void f.offsetWidth; f.classList.add('troca'); }
     $('#nome').textContent = n.nome; $('#nome').classList.toggle('longo', n.nome.length > (trajesDe(id).length > 1 ? 8 : 11)); $('#emblema').setAttribute('href', '#i-' + n.icone); $('#q-torre').textContent = `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`; $('#q-treino').textContent = `${estrelas(id)}/${sequenciasDe(id).length}`; $('#apelido').textContent = n.apelido || ''; $('#tipo').textContent = n.tipo;
     $('#elenco').replaceChildren(...CORPOS.map((x) => cartao(traje(x), x === corpoDe(id), toca(() => veste(traje(x)))))); trajes($('#trajes'), id, veste);
@@ -88,7 +88,7 @@ export function criarTelas(J) {
 
   // ---------- rival ----------
   /** Com dois jogadores, cada lado escolhe o seu: pelo toque, quem estiver marcado (`vez`); pelo controle, o dono dele. */
-  let vez = 1; const prontos = [false, false], dele = (j) => (j ? J.escolha.rival : eu()), poe = (j, id) => { J.troca(j ? 'rival' : 'eu', lembra(id)); prontos[j] = false; rivais(); (j ? J.rival : J.heroi).provocar(); };
+  let vez = 1; const prontos = [false, false], dele = (j) => (j ? J.escolha.rival : eu()), poe = (j, id) => J.comCarga(lembra(id), () => { J.troca(j ? 'rival' : 'eu', lembra(id)); prontos[j] = false; rivais(); (j ? J.rival : J.heroi).provocar(); });
   const nomeVisao = () => 'Visão: ' + J.VISOES.find(([k]) => k === J.visao())[1].toLowerCase(), giraVisao = () => { const l = J.VISOES.map(([k]) => k); J.poeVisao(l[(l.indexOf(J.visao()) + 1) % l.length]); $('#vs-visao').textContent = $('#p-visao').textContent = nomeVisao(); };
   $('#vs-visao').onclick = $('#p-visao').onclick = toca(giraVisao); for (const j of [0, 1]) { const [f, c] = $('#lado' + j).children; f.onclick = toca(() => { vez = j; rivais(); }); c.onclick = toca(() => { J.jogs.troca(j); prontos.fill(false); rivais(); }); }
   function rivais() {
@@ -190,7 +190,7 @@ export function criarTelas(J) {
     pinta(document.body, id); $('#desfazer').disabled = !historia.length; const corpo = [1.35, 1, 0.45, n.gato && 'junto'], paleta = (k) => n.paletas[k] || (k === 'energia' ? ENERGIAS : n.paletas['']);
     if (novo && !/^(pecas|gato)$/.test(grupo)) olha(null);
     if (grupo === 'conjuntos') {
-      const c = cabides(); const tr = el('div', { class: 'seg', role: 'group', 'aria-label': 'Traje' }); trajes(tr, id, (x) => { historia = []; J.troca('eu', lembra(x)); som('abre'); desenha(true); }); enche(a, !tr.hidden && [el('h3', {}, 'Traje'), tr, el('h3', {}, 'Conjuntos')], el('div', { class: 'cartas' }, Object.entries(n.conjuntos).map(([nome, k]) => carta(nome, igual(k, v), () => muda(() => { J.visuais[id] = copia(k); }), limpa(copia(k)), corpo))),
+      const c = cabides(); const tr = el('div', { class: 'seg', role: 'group', 'aria-label': 'Traje' }); trajes(tr, id, (x) => { historia = []; J.comCarga(lembra(x), () => { J.troca('eu', lembra(x)); som('abre'); desenha(true); }); }); enche(a, !tr.hidden && [el('h3', {}, 'Traje'), tr, el('h3', {}, 'Conjuntos')], el('div', { class: 'cartas' }, Object.entries(n.conjuntos).map(([nome, k]) => carta(nome, igual(k, v), () => muda(() => { J.visuais[id] = copia(k); }), limpa(copia(k)), corpo))),
         el('h3', {}, 'Meus visuais'), el('div', { class: 'cartas' }, c.map((k, i) => { const t = 'Visual ' + (i + 1), guardar = () => { c[i] = copia(visual()); J.grava(chaveCabide(), Object.fromEntries(c.map((x, j) => [j, x]))); som('estrela'); desenha(); };
           return el('div', { class: 'cabide' }, carta(k ? t : 'Guardar aqui', !!k && igual(k, v), k ? () => muda(() => { J.visuais[id] = { ...copia(v), ...copia(k) }; }) : guardar, k && limpa(copia(k)), corpo, 'guarda'), k && el('button', { class: 'quadrado', 'aria-label': `Guardar o visual atual no lugar do ${t.toLowerCase()}`, onclick: guardar }, icone('guarda'))); })));
     } else if (grupo === 'pecas') {

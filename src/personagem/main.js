@@ -23,6 +23,7 @@ import { criarSons } from './sons.js';
 import { criarLateral, VISOES, CAMPO, maxEntre } from './visoes.js';
 import { criarJogadores } from './jogadores.js';
 import { desempacota } from './pacote.js';
+import { criarCarga } from './carga.js';
 import glbOriginal from '../../assets/personagem/personagem-blocos.glb';
 import glbBruto from '../../assets/personagem/personagem-bruto.glb';
 import glbSeptico from '../../assets/personagem/personagem-septico.glb';
@@ -44,7 +45,7 @@ import glbChamas from '../../assets/personagem/personagem-chamas.glb';
 import glbTrovao from '../../assets/personagem/personagem-trovao.glb';
 import glbSombra from '../../assets/personagem/personagem-sombra.glb';
 
-const $ = (s) => document.querySelector(s), corpo = document.body;
+const $ = (s) => document.querySelector(s), corpo = document.body, carga = criarCarga(); carga.abre(); await carga.passo('Abrindo os portões…', 0.03);
 
 // ---------- preferências e recordes ----------
 const le = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } }, grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
@@ -330,6 +331,13 @@ const mede = (k, a, b) => a + (b - a) * k, nivelDoAndar = (n) => { const k = n /
 function iniciar(t, n = 0) {
   icone();
   ligaSom(); if (corpo.classList.contains('toque')) { try { document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch { /* sem tela cheia */ } }
+  const id = t === 'torre' ? andares(escolha.eu)[n].id : escolha.rival; if (vistos.has('arena') && vistos.has(id) || window.__arena?.congela) return comeca(t, n); carga.luta(escolha.eu, id, t === 'treino' ? 'Preparando o treino…' : t === 'torre' ? `Andar ${n + 1}…` : 'Abrindo as portas…').then(async () => { comeca(t, n); await carga.respira(); await carga.respira(); vistos.add('arena').add(id); carga.some(); });
+}
+/** Quem já apareceu na tela: o corpo está montado e as tintas dele estão prontas. */
+const vistos = new Set();
+/** Faz `f`, que põe `id` em cena. Se é a primeira vez dele, avisa antes que vai demorar um pouco. */
+function comCarga(id, f) { if (vistos.has(id) || window.__arena?.congela) return f(); carga.mini(id).then(async () => { f(); vistos.add(id); await carga.respira(); await carga.respira(); carga.some(); }); }
+function comeca(t, n) {
   tipo = t; andar = n; dupla = t === 'dupla'; treino = jogo.treino = t === 'treino'; alvoPts = t === 'torre' ? 1 : 2; const a = t === 'torre' ? andares(escolha.eu)[n] : { id: escolha.rival, visual: NATUREZAS[escolha.rival].rival }; rival.vira(a.id, a.visual); rival.apelido = a.nome;
   ia.nivel = t === 'torre' ? nivelDoAndar(n) : NIVEIS[opcoes.nivel]; jogo.dano = dupla ? 1 : ia.nivel.dano * (treino ? 1 : TEMPERAMENTO[a.id][2]); round = 1; heroi.pts = rival.pts = 0; conta = { dano: 0, maior: 0, maior2: 0, aparos: 0, tempo: 0 }; corrida = null; heroi.b.raiz.visible = rival.b.raiz.visible = true; if (treino) { treinoOp.rival = 'parado'; telas.provas(); }
   fx.prepara(); if (treino || !opcoes.entrada) comecarRound(); else abreLuta();
@@ -547,13 +555,15 @@ let antes = performance.now(); const entre = V();
 function quadro(agora) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora; relogio += dt;
-  jogs.passo(dt); if (!window.__arena.congela) avanca(dt); else filmar(dt); luzes(relogio, estado === 'finaliza' ? final.foco() : /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : dupla || estado === 'vs' || visao() !== 'padrao' ? entre.copy(heroi.p).add(rival.p).multiplyScalar(0.5) : heroi.p, dupla || visao() !== 'padrao' ? heroi.p.distanceTo(rival.p) / 2 + 3 : 0); chaoPalco(relogio); noFundo(dt); hud(dt); trilha(); desenha();
+  jogs.passo(dt); if (!window.__arena?.congela) avanca(dt); else filmar(dt); luzes(relogio, estado === 'finaliza' ? final.foco() : /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : dupla || estado === 'vs' || visao() !== 'padrao' ? entre.copy(heroi.p).add(rival.p).multiplyScalar(0.5) : heroi.p, dupla || visao() !== 'padrao' ? heroi.p.distanceTo(rival.p) / 2 + 3 : 0); chaoPalco(relogio); noFundo(dt); hud(dt); trilha(); desenha();
 }
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
 /** Os modelos vêm compactados (scripts/pacote.mjs). Navegador sem DecompressionStream abre pela biblioteca. */
-const abre = async (z, le = carregarModelo) => le(desempacota(typeof DecompressionStream === 'function' ? new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : gunzipSync(z)));
-const modelos = Object.fromEntries(await Promise.all(Object.entries({ original: glbOriginal, espantalho: glbEspantalho, bruto: glbBruto, behemoth: glbBehemoth, septico: glbSeptico, peste: glbPeste, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, cronos: glbCronos, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, anubis: glbAnubis, trovao: glbTrovao, arauto: glbArauto, sombra: glbSombra, chamas: glbChamas, eclipse: glbEclipse }).map(async ([id, g]) => [id, await abre(g)])));
+const bytes = (t) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t); const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i); return b; };
+const abre = async (t, le = carregarModelo) => { const z = bytes(t); return le(desempacota(typeof DecompressionStream === 'function' ? new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : gunzipSync(z))); };
+/** Um de cada vez, para a tela de carregamento andar de verdade entre um e outro. */
+const modelos = {}, GLB = { original: glbOriginal, espantalho: glbEspantalho, bruto: glbBruto, behemoth: glbBehemoth, septico: glbSeptico, peste: glbPeste, vanguarda: glbVanguarda, imperial: glbImperial, automato: glbAutomato, cronos: glbCronos, laminar: glbLaminar, lord: glbLord, lobisomem: glbLobisomem, anubis: glbAnubis, trovao: glbTrovao, arauto: glbArauto, sombra: glbSombra, chamas: glbChamas, eclipse: glbEclipse }, vez = Object.keys(NATUREZAS); for (const [i, id] of vez.entries()) { await carga.passo(`Acordando ${NATUREZAS[id].nome}…`, 0.05 + 0.78 * i / vez.length); modelos[id] = await abre(GLB[id]); carga.pronto(id); }
 for (const id in modelos) { const e = modelos[id].enfeites = ENFEITES[id], c = modelos[id].catalogo; if (NATUREZAS[id].gato) Object.assign(c, catalogoDoGato()); for (const s in e) (c[s] ??= []).push(...e[s].map((d) => ({ slot: s, opcao: d.op, rotulo: d.rotulo }))); }
 /** Visual guardado por uma versão anterior: tira as peças que não existem mais; no corpo base, que era de metal, as cores antigas viram madeira. */
 function atualiza(id, v) {
@@ -562,7 +572,7 @@ function atualiza(id, v) {
   if (antigo) for (const k of ['pele', 'rosto', 'junta']) v[k] = base[k]; return Object.assign(v, { ...copia(base), ...v });
 }
 for (const id in visuais) atualiza(id, visuais[id]);
-const Lutador = criarLutador({ cena, fx, som, jogo, modelos, gato: await abre(glbGato, carregarGato) }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
+await carga.passo('Montando a arena…', 0.86); const Lutador = criarLutador({ cena, fx, som, jogo, modelos, gato: await abre(glbGato, carregarGato) }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
 heroi.rival = rival; rival.rival = heroi; jogo.heroi = heroi;
 /** Golpe que pegou: sobe o combo de quem bateu e treme o controle dos dois, mais o de quem apanhou. */
 function acertou(j, g) {
@@ -578,11 +588,10 @@ heroi.aoTrocar = (i) => { icone(); telas.trocou(i); };
 heroi.aoAparar = () => { conta.aparos = (conta.aparos || 0) + 1; };
 heroi.semEnergia = () => { const e = $('.vida'); e.classList.remove('falta'); void e.offsetWidth; e.classList.add('falta'); };
 telas = criarTelas({
-  get heroi() { return heroi; }, get rival() { return rival; }, get vencedor() { return vencedor; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, atualiza, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, soGato, fotografa, naTela, vetor: () => V(),
+  get heroi() { return heroi; }, get rival() { return rival; }, get vencedor() { return vencedor; }, get estado() { return estado; }, get combo() { return combo; }, escolha, visuais, modelos, atualiza, opcoes, recordes, NIVEIS, ANDARES, palco, le, grava, guarda, som, modo, iniciar, comCarga, abrirMenu, continuar, troca, andares, avisa, ensaia, cutuca, soGato, fotografa, naTela, vetor: () => V(),
   milhar, treino: treinoOp, ensaiando: () => !!ensaio, relogio: relogioDeDano, toque: () => corpo.classList.contains('toque'), salvaOpcoes: () => { grava('arena-personagem-opcoes', opcoes); aplicaOpcoes(); }, salvaRecordes: () => grava('arena-personagem-recordes', recordes),
   jogs, VISOES, get dupla() { return dupla; }, visao, poeVisao(v) { opcoes[dupla ? 'visao2' : 'visao'] = v; grava('arena-personagem-opcoes', opcoes); lado.corta(); modo(estado); if (/luta|pausa/.test(estado)) prendeEm(); },
   duelo: (dois = false) => { dupla = dois; if (dois) jogs.arruma(); modo('vs'); noDuelo(); }, arma: (i) => { if (!heroi.nat.posturas || heroi.postura === i) return false; heroi.assume(i); fx.troca(heroi.b, i); if (estado !== 'luta') heroi.b.fazer('pose'); icone(); return true; }, gesto: (k) => { heroi.b.fazer('gesto_' + k); som('provoca'); }, mostraAndar: (a) => { rival.vira(a.id, a.visual); noPalco(rival); rival.b.fazer(rival.b.acoes.gesto_vitoria ? 'gesto_vitoria' : 'gesto_propria'); },
 });
-aplicaOpcoes(); abrirMenu();
-requestAnimationFrame(quadro);
+aplicaOpcoes(); abrirMenu(); await carga.passo('Acendendo as tochas…', 0.98, 1.8); quadro(performance.now()); vistos.add(escolha.eu); await carga.some(); // o primeiro quadro prepara as tintas e é o mais lento: sai por trás da tela
 window.__arena = { criarSons, get sons() { return sons; }, som, jogs, vistas, lado, camera2, comanda, desenha, visao, abertura, final, abreFinal, festeja, corta, get estado_() { return estado; }, get musica() { return musica; }, get audio() { return audio; }, luzes, enfeites: ENFEITES, fotografa, heroi, rival, jogo, escolha, NATUREZAS, KITS, nomeDe, visuais, ia, passo, avanca, fx, filmar, comando, camera, render, cena, get combo() { return combo; }, get estado() { return estado; }, get ensaio() { return ensaio; }, get conta() { return conta; }, iniciar, abrirMenu, ensaia, opcoes, recordes, palco, telas }; // usado nos testes
