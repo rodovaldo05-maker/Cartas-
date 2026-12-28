@@ -29,6 +29,7 @@ export class Vivos3 {
     if (tipo === 'almas') this.criaAlmas(fio);
     if (tipo === 'vael') this.criaVael(fio);
     if (tipo === 'kaelen') this.criaKaelen(fio);
+    if (tipo === 'colosso') this.criaColosso(fio);
   }
   /** Vael: a juba em três cordas, as mechas da frente, os brincos, o cordão, a gravata e as abas do casaco. O cabelo assenta na roupa (cabeleira.js). A corrente do cinto e a cauda do casaco são da capa (boneco.js). */
   criaVael(fio) {
@@ -48,6 +49,11 @@ export class Vivos3 {
     for (const [l, f] of [['E', 2.5], ['D', 2.25]]) fio(n('Manga' + l), { f: [f + 0.7, f], z: 0.3, prumo: 0.03, lim: 84, ponta: 0.16, vento: 0.5, cintura: 0.7 }); // as mangas caem abertas, uma de cada lado do nó; a coxa que sobe as leva junto
     fio(n('JaqM'), { f: [2.7, 2.1], z: 0.28, prumo: 0.4, lim: 80, ponta: 0.12, vento: 0.9, tras: [E, D] }); for (const [l, P, para] of [['L', E, 1], ['R', D, -1]]) fio(n('Jaq' + l), { para, f: [2.9, 2.3], z: 0.28, prumo: 0.35, lim: 76, ponta: 0.12, vento: 0.8, tras: [P] });
     for (const [l, r, f] of [['A', [-0.4, 1, 0.5], 5], ['B', [0.2, 1, 0], 5.4], ['C', [-1, 0.3, 0.2], 4.8], ['D', [1, -0.2, 0], 5], ['E', [-0.2, -0.2, 1], 5.2], ['F', [0, 0.1, -1], 4.6]]) fio([`Cabelo${l}1`], { f: [f, f], z: 0.3, lim: 9, ponta: 0.16, rumo: r, vento: 0.35 }); // cabelo curto: só um tremor nas pontas
+  }
+  /** Colosso: as duas abas do colete aberto e a alça solta do cinto. */
+  criaColosso(fio) {
+    for (const [l, f] of [['Left', 2.9], ['Right', 2.7]]) fio([l + 'Veste1', l + 'Veste2'], { f: [f + 0.5, f], z: 0.3, prumo: 0.6, lim: 26, ponta: 0.16, vento: 0.5, cintura: 0.4 });
+    fio(['Alca1', 'Alca2'], { f: [3.2, 2.8], z: 0.24, prumo: 0.2, lim: 60, ponta: 0.12, vento: 0.2, cintura: 0.3 });
   }
   /** Arauto das Sombras: cada alma tem o seu capuz, as suas tiras e o seu cordão (F, I e U no nome do osso). Só as molas da alma à mostra trabalham. */
   criaAlmas(fio) {

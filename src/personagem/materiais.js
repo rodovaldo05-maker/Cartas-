@@ -105,8 +105,15 @@ TRES.kaelen = {
     diffuseColor.rgb=mix(mix(alvo,vec3(.0066,.0046,.0038),kBr),pint,cobre)*tm;`,
   luz: `\nvec3 rz=outgoingLight/max(diffuseColor.rgb,vec3(.003));outgoingLight=diffuseColor.rgb*mix(rz,vec3(dot(rz,vec3(.3,.59,.11))),.78);float vi=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),pl=smoothstep(-.75,-.35,normal.y)*(1.-smoothstep(.25,.7,normal.y))*(1.-step(.1,calor))*kBr;outgoingLight+=pl*(vec3(.05,.0225,.0135)*smoothstep(.4,.5,vi)+vec3(.085,.036,.021)*smoothstep(.62,.72,vi)); /* o rosto preto do Kaelen: o plano que vira para o lado pega o marrom do estudo, em dois degraus */ float qc=calor*(1.+.1*uPressao+.035*sin(uChama.x*2.3+vRep.y*6.+vRep.x*4.)),kq=smoothstep(.2,.5,calor);outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.62+.5*dot(rz,vec3(.3,.59,.11)))+vec3(.16,.36,.5)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4),kGe); /* gelo: a luz atravessa, então a sombra é clara, e a beira pega o frio */ vec3 lume=mix(mix(brasa(qc),vec3(1.,.97,.88),.85*smoothstep(.93,1.,calor)),vec3(.93,.98,1.),kGe)*(1.+.2*uPressao*uPressao*(.5+.5*sin(uChama.x*7.)));outgoingLight=mix(outgoingLight*mix(vec3(.94,.95,1.),vec3(.5),kBr),lume,kq);`,
 };
+/** Colosso: a cor da folha inteira, sem nada para tingir; só a brasa segue a cor da energia. O segundo canal da mistura diz como a luz pega: 0 pano e couro, 0,2 ferro, 0,6 pele (`M`, em scripts/corpo-colosso.mjs). */
+TRES.colosso = {
+  folha: TRES.kaelen.folha, nua: TRES.kaelen.nua,
+  base: `float mt=clamp(vMix.y,0.,1.),eJunta=step(.5,mt),kFe=step(.1,mt)*(1.-eJunta),calor=max(vMix.x,cobre*clamp(fo.a*2.-1.,0.,1.)),tm=exp2((vMix.z-.5)*4.);vec3 cf=pow(fo.rgb,vec3(2.2));
+    float mx=max(cf.r,max(cf.g,cf.b)),mn=min(cf.r,min(cf.g,cf.b)),clarao=smoothstep(.45,.75,(mx-mn)/max(mx,.004))*kFe*cobre;cf=mix(cf,vec3(mn)+(mx-mn)*uEnergia/max(.05,max(uEnergia.r,max(uEnergia.g,uEnergia.b))),clarao);diffuseColor.rgb=mix(diffuseColor.rgb,cf,cobre)*tm;`,
+  luz: `\nvec3 rz=outgoingLight/max(diffuseColor.rgb,vec3(.003));outgoingLight=diffuseColor.rgb*mix(rz,vec3(dot(rz,vec3(.3,.59,.11))),.7);float qc=calor*(1.+.1*uPressao+.035*sin(uChama.x*2.3+vRep.y*6.+vRep.x*4.)),kq=smoothstep(.2,.5,calor);vec3 lume=mix(brasa(qc),vec3(1.,.97,.88),.85*smoothstep(.93,1.,calor))*(1.+.25*uPressao*uPressao*(.5+.5*sin(uChama.x*7.)));outgoingLight=mix(outgoingLight*vec3(.96,.96,1.),lume,kq);`,
+};
 /** Corpos pintados da folha com luz própria por cima (a mistura do vértice é [calor, matéria, tom, brasa]). */
-export const PINTADA = /^(magma|estopa|fossil|peste|tempestade|eclipse|almas|vael|kaelen)$/;
+export const PINTADA = /^(magma|estopa|fossil|peste|tempestade|eclipse|almas|vael|kaelen|colosso)$/;
 /** Mapa da pátina (Autômato de Vapor): manchas pintadas, com a borda esfarrapada. Vermelho = azinhavre, verde = cobre, azul = pinceladas claras e escuras. Repete sem emenda.
  *  Cada canal guarda a posição do ponto na fila: a mistura do vértice vira a área coberta. */
 let retalhos;
@@ -284,6 +291,7 @@ const LUZ = {
   tempestade: { baixo: '.66,.68,.76', cima: '1.4,1.5,1.62', borda: '.2*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   almas: { baixo: '.68,.66,.76', cima: '1.46,1.44,1.54', borda: '.22*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   kaelen: { baixo: '.72,.71,.75', cima: '1.3,1.29,1.28', borda: '.16*topo*(1.-.5*eJunta)*(1.-.9*kBr)*(1.-smoothstep(.1,.5,calor))' },
+  colosso: { baixo: '.7,.68,.74', cima: '1.34,1.32,1.28', borda: '.18*topo*(1.-smoothstep(.1,.5,calor))' },
   vael: { baixo: '.72,.71,.76', cima: '1.44,1.42,1.42', borda: '.16*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   eclipse: { baixo: '.68,.66,.72', cima: '1.5,1.46,1.42', borda: '.2*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   aco: { baixo: '.5,.495,.54', cima: '1.62,1.59,1.53', borda: '.26*topo*(1.-.7*vMix.y)' },
@@ -294,7 +302,7 @@ const LUZ = {
   pelo: { baixo: '.5,.44,.55', cima: '1.46,1.42,1.5', borda: '.26*topo*(1.-.55*vMix.y)*(1.-smoothstep(.4,.6,vMix.x))' },
 };
 /** Mistura fixa das peças soltas feitas da matéria do corpo. */
-const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,0.,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.', eclipse: '0.,0.,.5,0.', almas: '0.,0.,.5,0.', kaelen: '0.,0.,.5,0.', vael: '0.,.5,.5,0.' };
+const SOLTA = { madeira: '0.,0.,.5,0.', casca: '1.,0.,.5,0.', cerne: '0.,1.,.5,0.', pedra: '0.,0.,.5,0.', quitina: '0.,0.,.5,0.', aco: '0.,0.,.5,0.', latao: '.36,0.,.5,.3', lamina: '0.,0.,.5,0.', imperio: '0.,0.,.5,0.', terno: '0.,0.,.5,0.', pelo: '0.,0.,.5,0.', magma: '0.,0.,.5,0.', estopa: '0.,.5,.5,0.', fossil: '0.,0.,.5,0.', peste: '0.,0.,.5,0.', tempestade: '0.,0.,.5,0.', eclipse: '0.,0.,.5,0.', almas: '0.,0.,.5,0.', kaelen: '0.,0.,.5,0.', colosso: '0.,0.,.5,0.', vael: '0.,.5,.5,0.' };
 /** Material de um lutador. `c.corpo`: matéria do corpo dele. `materia`: numa peça solta, do que ela é feita ('corpo' = igual ao corpo). */
 export function tinta(m, zona, c, materia = null) {
   const a = m.material, solta = !!materia, r = new T.MeshToonMaterial({ color: a.color, map: a.map, vertexColors: !!m.geometry.attributes.color, gradientMap: TONS, side: a.map || solta && !/folha|pano|membrana|papel/.test(materia) ? T.FrontSide : T.DoubleSide });

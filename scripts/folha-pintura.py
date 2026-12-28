@@ -70,13 +70,15 @@ def quem(k):
 lista = []
 def guarda(o, p, v, c, vis, X0, Y0, e):
     K = o.K; meio = np.array(RESTO[p], np.float32) / 255 if p in RESTO else np.median(c[vis], axis=0); c = tapa(c.copy(), vis)
-    if CALMO: c = np.where(cresce(vis, 3)[..., None], c, c * (1 - CALMO) + meio * CALMO) # longe do desenho, a cor média da parte: um risco claro da borda não vira mancha
+    if CALMO: k = (cresce(vis, 3) if not DESFAZ else np.minimum(1, 2 * borra(cresce(vis, 3)[..., None].astype(np.float32), DESFAZ)))
+    if CALMO: k = k.reshape(vis.shape + (1,)); c = c * k + (c * (1 - CALMO) + meio * CALMO) * (1 - k) # longe do desenho, a cor média da parte: um risco claro da borda não vira mancha
     w, h = round(c.shape[1] / K * e), round(c.shape[0] / K * e)
     n = np.asarray(Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 50, 0))).astype(np.float32) / 255; lista.append((h, w, p, v, X0 / K, Y0 / K, e, n))
 abertas = [Folha(f['nome'], None, None, dado.get('fundo', .6)) for f in dado['folhas']]
 partes = sorted({f[0] for fo in dado['folhas'] for l in fo['V'].values() for f in l if f[2]} - {'-'}); num = {p: i + 1 for i, p in enumerate(partes)}; num.update({a: num[b] for a, b in dado.get('irmas', {}).items()}); vez = [(i, v) for i in range(len(abertas)) for v in 'FTE' if any(f[2] for f in dado['folhas'][i]['V'][v])]
 with Pool(4) as pool: QUEM = dict(zip(vez, pool.map(quem, vez, 1)))
-TIRA = dado.get('tira', {}); CALMO = dado.get('calmo', 0); RESTO = dado.get('resto', {}) # `resto`: a cor do que nenhuma vista mostra, quando não é a do meio da parte
+TIRA = dado.get('tira', {}); CALMO = dado.get('calmo', 0); DESFAZ = dado.get('desfaz', 0) # em quantos pixels o desenho se desfaz na cor média
+RESTO = dado.get('resto', {}) # `resto`: a cor do que nenhuma vista mostra, quando não é a do meio da parte
 FORA = dado.get('fora', {}) # `fora`: { parte: { vista: [[x0, y0, x1, y1], …] } }, pedaços da folha que não são daquela parte
 COME = dado.get('come', {}) # quantos pixels da beira ficam de fora: na ponta fina do cabelo ela é meio contorno, meio papel
 FRIA, MORNA = set(dado.get('fria', [])), set(dado.get('morna', []))
