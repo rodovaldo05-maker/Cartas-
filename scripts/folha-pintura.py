@@ -106,7 +106,8 @@ for i, v in vez:
         if so is not None and (vis & so).sum() > 120: vis &= so
         if corte(vis).sum() < 120: continue
         guarda(o, p, v, corte(o.F), corte(vis), x0, y0, ESCALA.get(p, ESCALA.get(p.rstrip('ED'), BASE)))
-for n_, c_ in dado.get('cores', {}).items(): lista.append((12, 12, n_, 'F', 0, 0, 1, np.zeros((12, 12, 3), np.float32) + np.array(c_, np.float32) / 255)) # cores lisas, para peças que são só geometria (a borracha creme do tênis do Kaelen)
+for n_, c_ in dado.get('cores', {}).items(): # cores para peças que são só geometria: uma lisa (a borracha creme do tênis do Kaelen) ou uma escala, de cima para baixo (o gelo e o grafite do Zero)
+    c_ = np.array(c_, np.float32).reshape(-1, 3) / 255; h = 12 if len(c_) == 1 else 160; y = np.linspace(0, len(c_) - 1, h); lista.append((h, 12, n_, 'F', 0, 0, 1, np.stack([np.interp(y, np.arange(len(c_)), c_[:, k]) for k in range(3)], -1)[:, None].repeat(12, 1).astype(np.float32)))
 W = dado.get('largura', 1536); H, pecas = prateleiras(lista, W); at = np.zeros((H, W, 4), np.float32) + [0, .5, 0, .5]; ver = np.zeros((H, W, 3), np.float32)
 for h, w, p, v, x0, y0, e, im in lista:
     _, _, _, u, t, _, _ = pecas[p][v]; g, piso = GAMA.get(p, (1, 0)); im = im ** g; k = im.max(-1, keepdims=True); im = im * np.where(k < piso, (piso - (piso - k) * .2) / np.maximum(k, .02), 1); m = materia(im, p); limita(m, p); macia = dado.get('macia', {}).get(p.rstrip('ED'), 1); m[..., 1] = m[..., 1] if DIRETA else np.where(m[..., 1] > .5, .5 + (m[..., 1] - .5) * macia, m[..., 1]); ver[t:t + h, u:u + w] = m[..., :3] if DIRETA else ((base(m) * 2 ** ((m[..., 1:2] - .5) * 6) + brasa(m[..., 0])).clip(0, 1)) ** (1 / 2.2); m[..., 3] = .5 + m[..., 3] / 2; at[t:t + h, u:u + w] = m

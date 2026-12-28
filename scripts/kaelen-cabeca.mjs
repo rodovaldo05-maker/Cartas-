@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { V } from './kit-blocos.mjs';
 import { GRAU, lerp, sm } from './kit-folha.mjs';
-import { CAIXA, naPele, naTinta, OLHO, TINTA, tudo } from './kaelen-forma.mjs';
+import { CAIXA, MAXILAR, naPele, naTinta, OLHO, TINTA, tudo } from './kaelen-forma.mjs';
 
 const KC = 0.3245; // pixels da folha do corpo por pixel do estudo
 /** Do estudo para a folha do corpo. */
@@ -12,7 +12,7 @@ export const daCabeca = ([d, y, X]) => [d * KC, 141 + (y - 660) * KC, 934 + (247
 export const MECHAS = { CabeloA1: [30, 384, 2200], CabeloB1: [97, 420, 2150], CabeloC1: [-120, 440, 2300], CabeloD1: [150, 500, 2280], CabeloE1: [0, 500, 2470], CabeloF1: [0, 470, 2100] };
 
 /** Grava onde cada ponto da pintura cai na forma, para kaelen-tinta.py. */
-export const cartas = (arquivo) => { const o = { olho: OLHO }; for (const m of tudo()) if (/^(pele|pescoco|orelha|nuca|casco)$/.test(m.nome)) o[m.nome] = { P: m.P.map((p) => [p.x, -p.y, p.z].map((x) => +x.toFixed(2))), UV: m.UV.map((u) => u.slice(0, 2).map((x) => +x.toFixed(5))), F: m.F }; writeFileSync(arquivo, JSON.stringify(o)); };
+export const cartas = (arquivo) => { const o = { olho: OLHO, osso: Array.from({ length: 25 }, (_, i) => [1, 2, 3].map((k) => +MAXILAR(1 - i / 24 * 0.98, k).toFixed(2))) }; for (const m of tudo()) if (/^(pele|pescoco|orelha|nuca|casco)$/.test(m.nome)) o[m.nome] = { P: m.P.map((p) => [p.x, -p.y, p.z].map((x) => +x.toFixed(2))), UV: m.UV.map((u) => u.slice(0, 2).map((x) => +x.toFixed(5))), F: m.F }; writeFileSync(arquivo, JSON.stringify(o)); };
 
 /** Põe a cabeça em `k.tris`. Devolve a função que devolve a ela as normais da escultura, para depois do acabamento do corpo. */
 export function cabecaKaelen({ k, CX, M, pose }) {

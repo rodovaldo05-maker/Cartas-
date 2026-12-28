@@ -41,17 +41,19 @@ def risco(im, X, Y, l, g, c, onde=True, forca=1):
 # ---- rosto
 M = mapa('pele'); a, y, X = np.abs(M[..., 0]), M[..., 1], M[..., 2]; vazio = np.isnan(a); a, y, X = [np.where(vazio, 0, q) for q in (a, y, X)]; D0 = np.where(vazio, 0, M[..., 0]); im = np.zeros(a.shape + (3,), np.float32) + PRETO; frente = X > 2262
 # a beira da mandíbula: faixa marrom que segue o osso da orelha ao queixo, com hachura para dentro
-JAW = [(116, 728, 2254), (113, 757, 2258), (108, 776, 2268), (97, 795, 2288), (82, 811, 2316), (64, 825, 2346), (45, 838, 2378), (29, 847, 2396)]; J = np.array(JAW, np.float32); s_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(J, axis=0), axis=1))]); T = s_[-1]
+JAW = d['osso']; J = np.array(JAW, np.float32); s_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(J, axis=0), axis=1))]); T = s_[-1]
 Dj = np.full(a.shape, 1e9, np.float32); Sj = np.zeros(a.shape, np.float32)
 for i in range(len(J) - 1):
     u = J[i + 1] - J[i]; t = np.clip(((a - J[i][0]) * u[0] + (y - J[i][1]) * u[1] + (X - J[i][2]) * u[2]) / (u @ u), 0, 1); e = np.sqrt((a - J[i][0] - t * u[0]) ** 2 + (y - J[i][1] - t * u[1]) ** 2 + (X - J[i][2] - t * u[2]) ** 2); m = e < Dj; Dj[m] = e[m]; Sj[m] = (s_[i] + t[m] * (s_[i + 1] - s_[i])) / T
-cima = y < np.interp(a, [29, 45, 64, 82, 97, 108, 113, 116], [849, 840, 827, 813, 797, 778, 759, 737]) + 1
-w = np.interp(Sj, [0, .12, .35, .7, 1], [2, 6, 8, 5, 0]); h = np.interp((Sj * 90) % 1, [0, .5, 1], [0, 1, 0]); dentes = R.uniform(.2, 1, 92)[(Sj * 90).astype(int)]
-im = mist(im, MARROM, sm(w * .75 + w * .75 * dentes * h - Dj, -.6, .6) * cima * frente); im = mist(im, CLARO, sm(w * .3 - np.abs(Dj - 2.2), -.6, .6) * cima * frente * .8)
+cima = y < np.interp(a, J[::-1, 0], J[::-1, 1]) + 2
+w = np.interp(Sj, [0, .12, .35, .7, .92, 1], [4, 8, 10, 8, 5, 4]); h = np.interp((Sj * 90) % 1, [0, .5, 1], [0, 1, 0]); dentes = R.uniform(.2, 1, 92)[(Sj * 90).astype(int)]
+im = mist(im, MARROM * .5, sm(Dj, 46, 6) ** 1.3 * cima * frente * sm(y, 722, 762)); im = mist(im, MARROM, sm(w * .95 + w * .3 * dentes * h - Dj, -.6, .6) * cima * frente); im = mist(im, CLARO, sm(w * .3 - np.abs(Dj - 2.2), -.6, .6) * cima * frente * .8)
+# os planos do rosto: a quina da maçã, da asa do nariz à orelha, com a sombra riscada embaixo, e o queixo
+osso = np.interp(a, [50, 116], [722, 690]); q = osso - y; faixa = sm(a, 44, 74) * sm(a, 126, 108) * frente; g = np.interp(a, [44, 90, 120], [2, 9, 14]); dq = R.uniform(.25, 1, 60)[np.clip((a / 2.4).astype(int), 0, 59)]
+im = mist(im, MARROM * .62, faixa * sm(q, -2, 1) * sm(q, g * (.8 + 1.1 * dq), g * .5)); im = mist(im, MARROM * .5, sm(a, 40, 70) * sm(a, 122, 100) * frente * sm(q, -20, -2) * sm(q, 1, 0)); im = mist(im, CLARO * .8, faixa * sm(np.abs(q - 1.5), 1.7, .8) * sm(a, 58, 84))
+for s in (-1, 1): im = risco(im, D0 * s, y, [(30, 826), (25, 839), (13, 847)], 2.2, MARROM, X > 2330)
 # o lado do rosto, da têmpora à orelha: um plano fino que pega luz
 im = risco(im, X, y, [(2272, 700), (2266, 722), (2264, 745)], 4, MARROM, a > 60)
-# por baixo do queixo: hachura deitada
-baixo = ~cima | (y > 850); k = (np.sin(y * 2.1 + a * .06) > .1) * sm(a, 70, 20) * baixo; im = mist(im, MARROM * .62, k * .8 * frente)
 # nariz (vista de cima do estudo): o plano que pega luz de um lado e a asa do outro
 F = X > 2330; im = mist(im, MARROM * .8, sm(.5 - dist(D0, y, [(-3, 692), (-19, 735), (-13, 744), (-3, 750), (-1, 735)], True)[0] * np.where(dentro(D0, y, [(-3, 692), (-19, 735), (-13, 744), (-3, 750), (-1, 735)]), -1, 1), -.4, .4) * F)
 im = risco(im, D0, y, [(-3, 690), (-10, 714), (-20, 737)], 1.1, CLARO, F, .8); im = risco(im, D0, y, [(-19, 738), (-10, 750), (0, 757), (10, 750), (20, 738)], 1.8, MARROM, F); im = risco(im, D0, y, [(22, 726), (25, 738), (18, 748)], 1.5, MARROM, F)

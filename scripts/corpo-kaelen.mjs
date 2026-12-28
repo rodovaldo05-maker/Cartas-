@@ -10,13 +10,13 @@ import { emblemaKaelen, ferroKaelen } from './kaelen-ferro.mjs';
 import { tenisKaelen } from './kaelen-tenis.mjs';
 
 export const ESC = 400, MEIO = 424, COSTAS = 1578, PERFIL = 1012, CHAO = 1079; const CX = 0.01;
-/** Matérias do segundo canal da mistura (materiais.js, TRES.kaelen): cada uma segue uma cor do visual. */
-export const M = { camiseta: 0, cabelo: 0.1, ferro: 0.2, breu: 0.3, jaqueta: 0.4, pele: 0.6, calca: 0.8, tenis: 1 };
+/** Matérias do segundo canal da mistura (materiais.js, TRES.kaelen): cada uma segue uma cor do visual. O gelo é da forma Zero (corpo-zero.mjs) e não segue nenhuma. */
+export const M = { camiseta: 0, cabelo: 0.1, ferro: 0.2, breu: 0.3, jaqueta: 0.4, gelo: 0.5, pele: 0.6, calca: 0.8, tenis: 1 };
 export const tabela = (l, y) => { let i = 0; while (i < l.length - 2 && y > l[i + 1][0]) i++; const t = T.MathUtils.clamp((y - l[i][0]) / (l[i + 1][0] - l[i][0]), 0, 1); return l[i].slice(1).map((x, k) => lerp(x, l[i + 1][k + 1], t)); };
 
 const EIXO = { Hips: [0, 556, 1014], Spine: [0, 484, 1006], Spine1: [0, 407, 1008], Spine2: [0, 323, 1017], Neck: [0, 226, 1026], Head: [0, 188, 1016], HeadTop_End: [0, 46, 1008] };
 const PAR = { Shoulder: [38, 250, 1036], Arm: [134, 281, 1052], ForeArm: [176, 423, 1060], Hand: [213, 563, 1014], UpLeg: [53, 562, 1014], Leg: [96, 786, 1028], Foot: [128, 1004, 1048] };
-const DEDO = { Index: [[232, 614, 966], [234, 636, 963], [218, 651, 962], [192, 646, 961]], Middle: [[235, 617, 983], [235, 640, 980], [217, 654, 979], [191, 650, 978]], Ring: [[233, 616, 1000], [232, 638, 997], [215, 651, 996], [192, 646, 995]], Pinky: [[229, 612, 1016], [227, 632, 1013], [212, 644, 1012], [192, 640, 1011]], Thumb: [[196, 578, 982], [182, 591, 968], [171, 608, 957], [168, 628, 951]] };
+export const DEDO = { Index: [[232, 614, 966], [234, 636, 963], [218, 651, 962], [192, 646, 961]], Middle: [[235, 617, 983], [235, 640, 980], [217, 654, 979], [191, 650, 978]], Ring: [[233, 616, 1000], [232, 638, 997], [215, 651, 996], [192, 646, 995]], Pinky: [[229, 612, 1016], [227, 632, 1013], [212, 644, 1012], [192, 640, 1011]], Thumb: [[196, 578, 982], [182, 591, 968], [171, 608, 957], [168, 628, 951]] };
 const FECHA = { Index: [40, 52, 34], Middle: [42, 54, 36], Ring: [44, 54, 36], Pinky: [46, 52, 36], Thumb: [8, 20, 24] };
 /** Saia da jaqueta, meia volta: cada coluna é [y, d, p] de cima até a barra. 0: a beira da frente; 6: o meio das costas. */
 export const SAIA = [
@@ -45,15 +45,27 @@ const EIXO_D = [[240, -106, 1044, 34, 38], [262, -126, 1048, 48, 50], [312, -134
 const vistas = (v, P) => (/^(pele|manga)D$/.test(P) ? (q) => doCorpo(v)(dentro(q)) : P === 'faixa' ? ([d, y, p]) => doCorpo(v)([d * 0.92, y, p]) : P === 'manga' ? ([d, y, p]) => { const [c] = tabela((d > 0 ? MANGA_E : MANGA_D).map(([a, b]) => [b, a]), y); return doCorpo(v)([c + (d - c) * 0.62, y, p]); } : doCorpo(v));
 const VISTAS = (P) => (P === 'tinta' ? [] : P === 'manga' ? ['F'] : P === 'faixa' ? ['F', 'T'] : ['F', 'T', 'E']).filter((v) => v !== 'E' || !/D$/.test(P));
 
-export function corpoKaelen({ J, CX, troca, folha = null }) {
+/** Anel de `n` lados em volta de (d, y, p). `dy(u, v)`: u para fora do corpo, v para a frente. */
+export const criarAro = (dq) => (d, y, p, a, b, w, { n = 12, e = 0.9, dy = () => 0 } = {}) => [Array.from({ length: n }, (_, i) => { const g = (i + 0.5) / n * 2 * Math.PI, s = Math.sin(g), c = Math.cos(g), u = Math.sign(s) * Math.abs(s) ** e, v = Math.sign(c) * Math.abs(c) ** e; return dq([d + u * a, y + dy(u, v), p - v * b]); }), w];
+/** A mão direita, dedo a dedo: a mesma nas duas formas (corpo-zero.mjs), só muda a matéria. */
+export function maoDireita(k, materia) {
+  const { loft, casco, dq, tinta, pesos, so, pw, OITO } = k, aro = criarAro(dq), s = -1;
+  k.nova(null, () => { tinta(materia, 0.5); const E = (l) => l.map(([d, y, p]) => [s * d, y, p]);
+    loft('maoD', 'palma', [[210, 556, 1016, 17, 22], [212, 566, 1012, 18, 24], [215, 578, 1005, 18, 28], [220, 592, 997, 18, 32], [225, 606, 991, 16, 33], [227, 616, 990, 13, 31], [227, 622, 990, 7, 26]].map(([d, y, p, a, b]) => aro(s * d, y, p, a, b, pw('*Hand'), { n: 12, e: 0.85 })), so);
+    casco('maoD', 'base', E([[200, 574, 1002], [204, 570, 986], [212, 576, 978], [190, 590, 972], [186, 586, 980], [194, 580, 990], [200, 598, 974], [210, 592, 974], [206, 596, 988]]), pw('*Hand'), so);
+    const dedo = (n, r) => { const pts = DEDO[n].map(([d, y, p]) => [s * d, y, p]), S = (s > 0 ? 'Left' : 'Right') + 'Hand', w = (i, k) => () => pesos(i < 0 ? { [S]: 1 - k, [S + n + 1]: k } : { [S + n + (i + 1)]: 1 - k, [S + n + (i + 2)]: k }), m = (a, b, t) => a.map((x, i) => lerp(x, b[i], t)), [a, b, c, e] = pts, L2 = [[m(a, b, -0.5), 0.88, w(-1, 0.1)], [a, 1.06, w(-1, 0.6)], [m(a, b, 0.5), 0.96, w(0, 0)], [b, 1.06, w(0, 0.5)], [m(b, c, 0.5), 0.94, w(1, 0)], [c, 1, w(1, 0.5)], [m(c, e, 0.6), 0.86, w(2, 0)], [e, 0.52, w(2, 0)]], P = L2.map(([q]) => dq(q));
+      loft('maoD', 'dedo', L2.map(([, k, x], i) => { const t = P[Math.min(i + 1, P.length - 1)].clone().sub(P[Math.max(i - 1, 0)]).normalize(), U = n === 'Thumb' ? V(0.5 * s, 0.3, 0.8) : V(0, 0, 1); U.addScaledVector(t, -U.dot(t)).normalize(); const W = t.clone().cross(U); return [OITO(0.55).filter((_, j) => j % 4 !== 3).map(([u, v]) => P[i].clone().addScaledVector(U, u * r * k / ESC).addScaledVector(W, v * r * k / ESC)), x]; }), so); };
+    dedo('Index', 8.6); dedo('Middle', 8.9); dedo('Ring', 8.6); dedo('Pinky', 7.6); dedo('Thumb', 9); });
+}
+
+export function corpoKaelen({ J, CX, troca, folha = null, faces = process.env.FOLHA }) {
   const naFolha = ESQ.poseFolha(J), k_ = criarPinceis({ J, CX, troca, ESC, PERFIL, CHAO, pose: naFolha, COLUNA: [[556, 'Hips'], [484, 'Spine'], [407, 'Spine1'], [323, 'Spine2']] });
   const { tris, loft, px, dq, tinta, nova, pesos, lado, so, par, pw, porAltura, coluna, casco, anel, oito, malha } = k_;
   const LADOS = { lados: true }, CABE = pw('Head'), PEITO = pw('Spine2'), QUADRIL = pw('Hips');
   const BRACO = porAltura([0, '*Arm'], [423, '*ForeArm', 22]), ANTE = porAltura([0, '*ForeArm'], [563, '*Hand', 9]), PERNA = porAltura([0, 'Hips'], [574, '*UpLeg', 30], [788, '*Leg', 24], [1004, '*Foot', 10]);
   const elipse = (y, a, f, t, w, n = 16, dy, e = 0.8) => anel(y, Array.from({ length: n / 2 + 1 }, (_, i) => { const g = i / (n / 2) * Math.PI, m = lerp(f, t, 0.48), s = Math.sin(g), c = Math.cos(g); return [i === 0 || i === n / 2 ? 0 : a * s ** e, m - c * (c > 0 ? m - f : t - m)]; }), w, dy);
 
-  /** Anel de `n` lados em volta de (d, y, p). `dy(u, v)`: u para fora do corpo, v para a frente. */
-  const aro = (d, y, p, a, b, w, { n = 12, e = 0.9, dy = () => 0 } = {}) => [Array.from({ length: n }, (_, i) => { const g = (i + 0.5) / n * 2 * Math.PI, s = Math.sin(g), c = Math.cos(g), u = Math.sign(s) * Math.abs(s) ** e, v = Math.sign(c) * Math.abs(c) ** e; return dq([d + u * a, y + dy(u, v), p - v * b]); }), w];
+  const aro = criarAro(dq);
   const esculpida = cabecaKaelen({ k: k_, CX, M, pose: naFolha });
 
   // ==================== CAMISETA ====================
@@ -70,12 +82,7 @@ export function corpoKaelen({ J, CX, troca, folha = null }) {
   emblemaKaelen({ k: k_, MEIO, CX, peito }); ferroKaelen({ k: k_, M, CX, ESC, DEDO });
 
   // ==================== MÃOS ====================
-  nova(null, () => { { const s = -1, L = 'D'; tinta(M.pele, 0.5); const E = (l) => l.map(([d, y, p]) => [s * d, y, p]);
-    loft('mao' + L, 'palma', [[210, 556, 1016, 17, 22], [212, 566, 1012, 18, 24], [215, 578, 1005, 18, 28], [220, 592, 997, 18, 32], [225, 606, 991, 16, 33], [227, 616, 990, 13, 31], [227, 622, 990, 7, 26]].map(([d, y, p, a, b]) => aro(s * d, y, p, a, b, pw('*Hand'), { n: 12, e: 0.85 })), so);
-    casco('mao' + L, 'base', E([[200, 574, 1002], [204, 570, 986], [212, 576, 978], [190, 590, 972], [186, 586, 980], [194, 580, 990], [200, 598, 974], [210, 592, 974], [206, 596, 988]]), pw('*Hand'), so);
-    const dedo = (n, r) => { const pts = DEDO[n].map(([d, y, p]) => [s * d, y, p]), S = (s > 0 ? 'Left' : 'Right') + 'Hand', w = (i, k) => () => pesos(i < 0 ? { [S]: 1 - k, [S + n + 1]: k } : { [S + n + (i + 1)]: 1 - k, [S + n + (i + 2)]: k }), m = (a, b, t) => a.map((x, i) => lerp(x, b[i], t)), [a, b, c, e] = pts, L2 = [[m(a, b, -0.5), 0.88, w(-1, 0.1)], [a, 1.06, w(-1, 0.6)], [m(a, b, 0.5), 0.96, w(0, 0)], [b, 1.06, w(0, 0.5)], [m(b, c, 0.5), 0.94, w(1, 0)], [c, 1, w(1, 0.5)], [m(c, e, 0.6), 0.86, w(2, 0)], [e, 0.52, w(2, 0)]], P = L2.map(([q]) => dq(q));
-      loft('mao' + L, 'dedo', L2.map(([, k, x], i) => { const t = P[Math.min(i + 1, P.length - 1)].clone().sub(P[Math.max(i - 1, 0)]).normalize(), U = n === 'Thumb' ? V(0.5 * s, 0.3, 0.8) : V(0, 0, 1); U.addScaledVector(t, -U.dot(t)).normalize(); const W = t.clone().cross(U); return [k_.OITO(0.55).filter((_, j) => j % 4 !== 3).map(([u, v]) => P[i].clone().addScaledVector(U, u * r * k / ESC).addScaledVector(W, v * r * k / ESC)), x]; }), so); };
-    dedo('Index', 8.6); dedo('Middle', 8.9); dedo('Ring', 8.6); dedo('Pinky', 7.6); dedo('Thumb', 9); } });
+  maoDireita(k_, M.pele);
 
   // ==================== CALÇA ====================
   nova('quadril', () => { tinta(M.calca, 0.5); loft('quadril', 'quadril', [elipse(490, 92, 930, 1088, QUADRIL), elipse(520, 98, 930, 1090, QUADRIL), elipse(560, 104, 934, 1094, QUADRIL), elipse(600, 98, 944, 1090, QUADRIL), elipse(630, 60, 966, 1070, QUADRIL), elipse(648, 18, 990, 1040, QUADRIL)], so); });
@@ -104,8 +111,8 @@ export function corpoKaelen({ J, CX, troca, folha = null }) {
   // ==================== ACABAMENTO ====================
   const SLOT = /^(cabelo|jaqueta)$/, SEMTRACO = /^(faisca|dedo|emblema|bolso|k_.*|kc_.*)$/, CHAPA = /^k_/; // `k_`: as chapas do braço e do tênis, que já trazem o vão escuro em volta
   const inteiros = tris.map((t) => Object.assign([...t], { vol: t.vol, zona: t.zona, peca: t.peca, tag: t.tag, parte: t.parte })); naFolha.marca(inteiros);
-  if (process.env.FOLHA) cartas(process.env.FOLHA + '.cabeca.json');
-  if (process.env.FOLHA) return exportaFaces(process.env.FOLHA, inteiros.filter((t) => t.tag !== 'kc_pescoco'), px, { folhas: [{ nome: 'kaelen-vistas.webp', vistas: VISTAS, mapa: vistas }], direta: true, cola: ['kaelen-tinta.py', 'tinta'], cores: { creme: [226, 217, 198] }, paleta: [[40, 38, 40], [222, 214, 200], [92, 66, 56]], energia: [255, 154, 42], acende: { partes: ['tronco'], laranja: true }, base: 1, calmo: 0.6, fundo: 0.965, largura: 1600, qualidade: 84, fora: { tronco: { E: [[890, 255, 990, 400]], T: [[1420, 474, 1740, 520]], F: [[300, 478, 550, 520], [506, 230, 572, 350]] }, perna: { F: [[180, 982, 340, 1030], [510, 982, 670, 1030]], E: [[880, 984, 1010, 1030]] } }, fria: ['perna', 'quadril'], morna: ['saia', 'faixa', 'manga'], come: { peleD: 2, mangaD: 6, saia: 2, faixa: 2 }, 
+  if (faces) cartas(faces + '.cabeca.json');
+  if (faces) return exportaFaces(faces, inteiros.filter((t) => t.tag !== 'kc_pescoco'), px, { folhas: [{ nome: 'kaelen-vistas.webp', vistas: VISTAS, mapa: vistas }], direta: true, cola: ['kaelen-tinta.py', 'tinta'], cores: { creme: [226, 217, 198] }, paleta: [[40, 38, 40], [222, 214, 200], [92, 66, 56]], energia: [255, 154, 42], acende: { partes: ['tronco'], laranja: true }, base: 1, calmo: 0.6, fundo: 0.965, largura: 1600, qualidade: 84, fora: { tronco: { E: [[890, 255, 990, 400]], T: [[1420, 474, 1740, 520]], F: [[300, 478, 550, 520], [506, 230, 572, 350]] }, perna: { F: [[180, 982, 340, 1030], [510, 982, 670, 1030]], E: [[880, 984, 1010, 1030]] } }, fria: ['perna', 'quadril'], morna: ['saia', 'faixa', 'manga'], come: { peleD: 2, mangaD: 6, saia: 2, faixa: 2 }, 
     escala: { tronco: 0.8, manga: 0.8, mangaD: 0.6, saia: 0.7, faixa: 0.8, perna: 0.62, quadril: 0.6, peleD: 0.8 } }) || { corpo: [], equipamento: [], tracos: [] };
   const tracos = process.env.RAPIDO ? [] : tracar(inteiros, { junto: (a, b) => !((/^(palma|dedo|base)$/.test(a.tag) || /^(palma|dedo|base)$/.test(b.tag)) && a[0].p.x < 0) && !(/^(saia|faixa)$/.test(a.tag) && /^(saia|faixa)$/.test(b.tag) && a.tag !== b.tag) && !SEMTRACO.test(a.tag) && !SEMTRACO.test(b.tag), slot: (t) => (SLOT.test(t.peca) ? t.peca : null), largura: () => 0.6, abreDir: naFolha.abreDir });
   esconder(tris, (q) => !SLOT.test(q.peca) && !q.casca && !/^kc_/.test(q.tag)); facetar(tris, 14); alisar(tris, (t) => CHAPA.test(t.tag) && t.tag + (t.faixa || ''), 34); alisar(tris, (t) => (/^(tronco|manga|braco|perna|saia|faixa)$/.test(t.tag) ? t.tag : /^mao/.test(t.peca) && /^(palma|base|dedo)$/.test(t.tag) && t.parte === null && t[0].p.x < 0 && t.tag), 44); esculpida();

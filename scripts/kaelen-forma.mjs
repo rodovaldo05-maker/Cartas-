@@ -11,12 +11,12 @@ export const v3 = ([d, y, X]) => V(d, -y, X); // eixos do mundo: x para o lado e
 const MEIO = 2258, TOPO = 444;
 // tirados do contorno da folha, por dentro da tinta: meia largura (frente), e frente e costas (lado, já na altura da vista de frente)
 const LARGO = tab([[TOPO, 6], [445, 15], [447, 27], [451, 42], [456, 56], [464, 74], [472, 87], [480, 98], [488, 106], [496, 113], [512, 124], [528, 130], [544, 135], [560, 138], [592, 138], [608, 136], [624, 133], [648, 130], [672, 127], [696, 123], [716, 119], [733, 116]]);
-const FRENTE = tab([[TOPO, 2288], [445, 2300], [447, 2318], [451, 2336], [456, 2349], [464, 2363], [472, 2376], [480, 2386], [488, 2394], [504, 2408], [520, 2418], [536, 2426], [560, 2434], [592, 2440], [620, 2441], [645, 2440], [665, 2434], [682, 2429], [705, 2427], [733, 2425], [757, 2424], [782, 2421], [804, 2416], [826, 2413], [846, 2411], [852, 2406]]);
+const FRENTE = tab([[TOPO, 2288], [445, 2300], [447, 2318], [451, 2336], [456, 2349], [464, 2363], [472, 2376], [480, 2386], [488, 2394], [504, 2408], [520, 2418], [536, 2426], [560, 2434], [592, 2440], [620, 2441], [645, 2440], [665, 2434], [682, 2429], [705, 2427], [733, 2425], [757, 2424], [782, 2421], [804, 2416], [826, 2415], [840, 2416], [851, 2413], [858, 2406]]);
 const COSTAS = tab([[TOPO, 2272], [445, 2258], [447, 2237], [451, 2222], [456, 2210], [464, 2196], [472, 2184], [480, 2175], [496, 2160], [512, 2149], [528, 2140], [560, 2128], [592, 2122], [624, 2122], [648, 2126], [672, 2133], [700, 2144], [724, 2154], [745, 2158]]);
 const CURVA = tab([[TOPO, 2], [500, 2.1], [580, 2.15], [640, 2.08], [700, 2.12], [733, 2.1]]);
-/** A mandíbula, do queixo à orelha: [quanto da meia largura, d, y, X]. */
-const MAXILAR = tab([[0, 0, 851, 2403], [0.1, 16, 850, 2402], [0.19, 29, 847, 2396], [0.3, 45, 838, 2378], [0.45, 64, 825, 2346], [0.6, 82, 811, 2316], [0.74, 97, 795, 2288], [0.86, 108, 776, 2268], [0.94, 113, 757, 2258], [1, 116, 735, 2254]]);
-const Y0 = 733, dJaw = (y) => { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (MAXILAR(m, 2) > y) a = m; else b = m; } return a; };
+/** A mandíbula, do queixo à orelha: [quanto da meia largura, d, y, X]. O queixo é chato, a linha sobe reta e dobra de uma vez no canto, embaixo da orelha. */
+export const MAXILAR = tab([[0, 0, 855, 2409], [0.1, 17, 854.5, 2408], [0.19, 31, 850, 2399], [0.3, 46, 837, 2378], [0.45, 65, 819, 2344], [0.6, 83, 802, 2312], [0.74, 99, 787, 2284], [0.86, 111, 773, 2263], [0.94, 116, 757, 2255], [1, 117.5, 735, 2252]]);
+const Y0 = 733, yJaw = (d) => { let a = 0, b = 1; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (MAXILAR(m, 1) < d) a = m; else b = m; } return MAXILAR(a, 2); }, dJaw = (y) => { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (MAXILAR(m, 2) > y) a = m; else b = m; } return a; };
 /** O rosto sem feições: superfície X(d, y) da metade da frente. */
 export const lisa = (d, y) => { const a = LARGO(y), f = FRENTE(y), p = CURVA(y), k = Math.min(1, Math.abs(d) / a), alto = MEIO + (f - MEIO) * (1 - k ** p) ** (1 / p); if (y < 700) return alto;
   const q = dJaw(Math.max(y, 736)), dj = MAXILAR(q, 1), baixo = f + (MAXILAR(q, 3) - f) * Math.min(1, Math.abs(d) / Math.max(dj, 1)) ** 2.05; return lerp(alto, baixo, sm(y, 700, 738)); };
@@ -30,8 +30,11 @@ export const feicao = (d, y) => { const a = Math.abs(d); let h = 0;
   const s = y - SOBRE(a) + 6, dentro = sm(a, 10, 26) * (1 - sm(a, 104, 130)); // a quina avança e a órbita entra logo embaixo dela
   h += sm(a, 4, 20) * (1 - sm(a, 100, 134)) * 7 * (s < 0 ? Math.exp(-((s / 20) ** 2)) : Math.max(0, 1 - s / 5)); h -= dentro * 15 * sm(s, 1, 9) * (1 - sm(s, 30, 58));
   h += 9 * onda(y, 652, 13) * (1 - sm(a, 5, 22)); h -= 5 * bolha(a, y, 16, 646, 4.5, 16); // o franzido entre as sobrancelhas
-  h += 4 * bolha(a, y, 80, 708, 54, 46) + 4 * bolha(a, y, 72, 764, 50, 48); // a maçã do rosto e a bochecha cheia embaixo dela
-  const boca = Math.max(0, 1 - (a / 44) ** 2) ** 0.7; h += boca * (8 * onda(y, 773, 7) - 5 * onda(y, 782, 3.4) + 7 * onda(y, 793, 6.5) - 4 * onda(y, 808, 7)) + 5 * bolha(a, y, 0, 836, 30, 22);
+  const osso = lerp(722, 690, clamp((a - 50) / 66, 0, 1)); // a maçã do rosto: uma quina que sobe do lado do nariz até a orelha, com a bochecha cheia embaixo dela
+  h += sm(a, 34, 58) * (1 - sm(a, 112, 134)) * (y < osso ? 9 * onda(y, osso, 17) : 9 * onda(y, osso, 13) + 2.5 * onda(y, osso + 48, 26));
+  if (y > 730) { const j = yJaw(a) - y; h += 8 * Math.exp(-(((j - 9) / 11) ** 2)) * sm(a, 26, 44) * (1 - sm(a, 98, 114)); } // a beira do osso avança: é ela que separa o rosto do pescoço
+  h += 9 * bolha(a, y, 0, 836, 25, 21) + 6 * bolha(a, y, 17, 841, 15, 15) - 4 * bolha(a, y, 40, 820, 13, 20); // o queixo: a almofada, os dois cantos e o vinco de cada lado
+  const boca = Math.max(0, 1 - (a / 44) ** 2) ** 0.7; h += boca * (8 * onda(y, 773, 7) - 5 * onda(y, 782, 3.4) + 7 * onda(y, 793, 6.5) - 4 * onda(y, 808, 7));
   return h; };
 export const naPele = (d, y, h = 0) => [d, y, lisa(d, y) + feicao(d, y) + h];
 
@@ -50,19 +53,19 @@ export function cabeca() {
   const M = new Malha('pele', '#e9b080'), n = COL.length - 1, nA = ATRAS.length, N = n + nA, linhas = ALT.length + BX.length, id = {};
   const ponto = (c, j) => { const v = Math.abs(c), l = Math.sign(c) || 1, alto = j < ALT.length, y0 = alto ? ALT[j] : Y0, s = alto ? 0 : BX[j - ALT.length];
     if (v <= n) { const q = COL[v]; let d = LARGO(y0) * q, y = y0; if (!alto) { y = lerp(Y0, Math.max(Y0 + s, MAXILAR(q, 2)), s); d = lerp(d, MAXILAR(q, 1), s); } const X = v === n ? (alto ? MEIO : lerp(MEIO, MAXILAR(1, 3), s)) : s === 1 ? MAXILAR(q, 3) : lisa(d, y) + feicao(d, y); return [l * d, y, X]; }
-    const g = ATRAS[v - n - 1] * Math.PI / 180, y = lerp(y0, 746, s * Math.min(1, (v - n) / 2 + 0.3)), a = LARGO(y); return [l * a * (v === N ? 0 : Math.cos(g) ** 0.92), y, MEIO + (COSTAS(y) - MEIO) * Math.sin(g) ** 0.96]; };
+    const g = ATRAS[v - n - 1] * Math.PI / 180, y = lerp(y0, 746, s * Math.min(1, (v - n) / 2 + 0.3)), a = lerp(LARGO(y), 97, sm(y, 690, 744) * sm(v - n, 0, 3)); return [l * a * (v === N ? 0 : Math.cos(g) ** 0.92), y, MEIO + (COSTAS(y) - MEIO) * Math.sin(g) ** 0.96]; };
   /** Onde cada ponto cai na carta do rosto: o ângulo em volta, com mais espaço para a frente, e a altura. */
   const carta = (p, extra = 0, seg = 0) => { const a = seg || Math.atan2(p[0], p[2] - 2215) / Math.PI, u = Math.abs(a) < 0.34 ? a / 0.34 * 0.64 : Math.sign(a) * (0.64 + (Math.abs(a) - 0.34) / 0.66 * 0.36); return [0.5 + 0.5 * u, (p[1] - 440 + extra) / 450]; };
   const cols = Array.from({ length: 2 * N }, (_, i) => i - N + 1), at = (c, j) => id[c + '_' + j];
   for (const c of [-N, ...cols]) for (let j = 0; j < linhas; j++) { const p = ponto(c === -N ? N : c, j); id[c + '_' + j] = M.v(p, carta(p, 0, Math.abs(c) === N ? Math.sign(c) : 0)); }
   for (const c of cols) { const a = c - 1; M.t(M.v([0, TOPO - 0.2, 2280], [(M.UV[at(a, 0)][0] + M.UV[at(c, 0)][0]) / 2, 0]), at(a, 0), at(c, 0)); for (let j = 0; j + 1 < linhas; j++) M.q(at(a, j), at(a, j + 1), at(c, j + 1), at(c, j)); }
-  // por baixo do queixo, até dentro do pescoço
-  const cs = cols.filter((c) => Math.abs(c) <= n), r1 = cs.map((c) => { const p = ponto(c, linhas - 1); return M.v([p[0] * 0.86, p[1] + 3, lerp(p[2], 2262, 0.3)], carta(p, 15)); }), r2 = cs.map((c) => { const p = ponto(c, linhas - 1); return M.v([p[0] * 0.6, p[1] + 1, lerp(p[2], 2262, 0.72)], carta(p, 38)); });
+  // por baixo do queixo: a pele sobe esticada do osso até dentro do pescoço, sem papada
+  const cs = cols.filter((c) => Math.abs(c) <= n), r1 = cs.map((c) => { const p = ponto(c, linhas - 1); return M.v([p[0] * 0.86, p[1] - 7, lerp(p[2], 2262, 0.24)], carta(p, 15)); }), r2 = cs.map((c) => { const p = ponto(c, linhas - 1); return M.v([p[0] * 0.6, p[1] - 30, lerp(p[2], 2262, 0.78)], carta(p, 38)); });
   cs.slice(1).forEach((c, i) => { M.q(at(cs[i], linhas - 1), r1[i], r1[i + 1], at(c, linhas - 1)); M.q(r1[i], r2[i], r2[i + 1], r1[i + 1]); });
   return M.normais(48);
 }
 // ==================== PESCOÇO ====================
-const PESC = [[690, 88, 2300, 2150], [735, 102, 2316, 2158], [775, 103, 2322, 2158], [805, 103, 2326, 2154], [832, 104, 2324, 2146], [856, 108, 2314, 2132], [880, 132, 2300, 2110], [905, 162, 2286, 2070], [945, 192, 2280, 2036], [990, 212, 2280, 2014]];
+const PESC = [[690, 84, 2290, 2150], [735, 95, 2298, 2158], [775, 95, 2300, 2158], [805, 95, 2302, 2154], [832, 97, 2302, 2146], [856, 104, 2300, 2132], [880, 132, 2300, 2110], [905, 162, 2286, 2070], [945, 192, 2280, 2036], [990, 212, 2280, 2014]];
 export function pescoco() { const M = new Malha('pescoco', '#e9b080'), n = 36, R = PESC.map(([y, a, f, b]) => Array.from({ length: n + 1 }, (_, i) => { const g = (i / n * 2 - 1) * Math.PI, c = Math.cos(g), s = i % n ? Math.sin(g) : 0, m = (f + b) / 2, d = a * Math.sign(s) * Math.abs(s) ** 0.9, q = Math.abs(d), vale = c > 0 && y > 790 ? (1 - sm(y, 858, 882)) * (-9 * onda(q, 0, 16) * sm(y, 790, 850) + 7 * onda(q, lerp(74, 26, sm(y, 770, 890)), 13)) : 0; return M.v([d, y, m + (f - m) * c + vale], [i / n, (y - 690) / 215]); }));
   for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i < n; i++) M.q(R[j][i], R[j + 1][i], R[j + 1][i + 1], R[j][i + 1]); return M.normais(60); }
 // ==================== ORELHAS ====================
@@ -116,7 +119,7 @@ function gomos(M) {
 
 /** A nuca raspada: rente à pele, das orelhas ao bico no meio, com dentes. */
 export function nuca() { const M = new Malha('nuca', '#1f120e'); const B = [[0, 851], [14, 826], [28, 799], [33, 824], [50, 803], [66, 776], [79, 801], [90, 768], [101, 734], [112, 708], [122, 690], [131, 668]], C = [...B.slice(1).reverse().map(([d, y]) => [-d, y]), ...B], nv = 9;
-  const pele = (d, y, h) => { const r = sm(y, 712, 760), a = lerp(LARGO(y), 103, r), b = lerp(COSTAS(y), y < 805 ? 2158 : lerp(2154, 2132, sm(y, 805, 856)), r), m = lerp(MEIO, 2240, r), x = Math.min(0.985, Math.abs(d) / a), z = Math.sqrt(1 - x * x), D = Math.sign(d); return [d + h * x * D, y, m - (m - b) * z - h * z]; };
+  const pele = (d, y, h) => { const r = sm(y, 692, 746), a = lerp(LARGO(y), 97, r), b = lerp(COSTAS(y), y < 805 ? 2158 : lerp(2154, 2132, sm(y, 805, 856)), r), m = lerp(MEIO, 2229, r), x = Math.min(0.985, Math.abs(d) / a), z = Math.sqrt(1 - x * x), D = Math.sign(d); return [d + h * x * D, y, m - (m - b) * z - h * z]; };
   const G = C.map(([d, y1]) => Array.from({ length: nv + 1 }, (_, j) => { const t = j / nv, y = lerp(596, y1, t), dd = lerp(Math.sign(d) * Math.min(Math.abs(d) * 1.12, 133), d, sm(t, 0, 0.8)); return M.v(pele(dd, y, lerp(9, 4, t)), [0.5 + dd / 270, (y - 590) / 265]); }));
   for (let i = 0; i + 1 < C.length; i++) for (let j = 0; j < nv; j++) M.q(G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]); return M.normais(80); }
 
