@@ -43,6 +43,7 @@ export const QUADROS = {
   arauto: { palco: { cam: 0.5, topo: 2.8, larg: 1.9, lente: 54 }, duelo: { a: 0.6, cam: 1.25, mira: 1.86, alto: 1.5, lente: 48 }, luta: { D: 4.6, lado: 1.26, sobe: 0.78, abre: 0.09 }, vitoria: { a: 0.5, cam: 0.4, topo: 2.85, larg: 2, lente: 56 } },
   trovao: { palco: { cam: 0.5, topo: 2.85, larg: 1.8, lente: 54 }, duelo: { a: 0.6, cam: 1.25, mira: 1.86, alto: 1.5, lente: 48 }, luta: { D: 4.6, lado: 1.24, sobe: 0.76, abre: 0.08 }, vitoria: { a: 0.6, cam: 0.4, topo: 3.35, larg: 1.9, lente: 56 } },
   // senhor: de baixo, com a juba e o sobretudo inteiros
+  kaelen: { palco: { cam: 0.6, topo: 2.8, larg: 1.75, lente: 42 }, duelo: { a: 0.12, cam: 1.65, mira: 1.9, alto: 1.42, lente: 38 }, luta: { D: 4.7, lado: 1.22, sobe: 0.8, abre: 0.1 }, vitoria: { a: 0.25, cam: 0.6, topo: 2.9, larg: 1.9, lente: 44 } },
   vael: { palco: { cam: 0.6, topo: 2.95, larg: 1.75, lente: 42 }, duelo: { a: 0.6, cam: 1.45, mira: 1.98, alto: 1.42, lente: 38 }, luta: { D: 4.6, lado: 1.2, sobe: 0.78, abre: 0.08 }, vitoria: { a: 0.12, cam: 0.6, topo: 3.0, larg: 1.9, lente: 44 } },
   // aparição: de longe, com lente fechada
   eclipse: { palco: { cam: 0.5, topo: 2.98, larg: 2, lente: 48 }, duelo: { a: 0.6, cam: 1.3, mira: 1.86, alto: 1.5, lente: 44 }, luta: { D: 4.7, lado: 1.26, sobe: 0.78, abre: 0.09 }, vitoria: { a: 0.3, cam: 0.4, topo: 3.05, larg: 2.1, lente: 50 } },

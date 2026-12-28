@@ -28,6 +28,7 @@ export class Vivos3 {
     if (tipo === 'eclipse') this.criaEclipse(b, no, fio);
     if (tipo === 'almas') this.criaAlmas(fio);
     if (tipo === 'vael') this.criaVael(fio);
+    if (tipo === 'kaelen') this.criaKaelen(fio);
   }
   /** Vael: a juba em três cordas, as mechas da frente, os brincos, o cordão, a gravata e as abas do casaco. O cabelo assenta na roupa (cabeleira.js). A corrente do cinto e a cauda do casaco são da capa (boneco.js). */
   criaVael(fio) {
@@ -40,6 +41,13 @@ export class Vivos3 {
     }
     for (const [l] of lados) { fio([l + 'Brinco'], { f: [3.4, 3.4], z: 0.12, prumo: 1, lim: 50, ponta: 0.12, vento: 0.2 }); fio([l + 'AbaF1', l + 'AbaF2'], { f: [2.8, 2.2], z: 0.26, prumo: 0.45, lim: 100, ponta: 0.22, vento: 0.6, cintura: 0.12, perna: ['UpLeg', 'Leg', 'Foot'].map((n) => this.b.ossos[l + n].o), para: l === 'Left' ? 1 : -1 }); }
     fio(['Colar'], { f: [3.6, 3.6], z: 0.18, prumo: 0.7, lim: 16, ponta: 0.16, vento: 0.1 }); fio(['Gravata'], { f: [3.4, 3.4], z: 0.24, prumo: 0.4, lim: 14, ponta: 0.2, vento: 0.15 });
+  }
+  /** Kaelen: o cabelo e a jaqueta amarrada na cintura. */
+  criaKaelen(fio) {
+    const n = (nome) => [1, 2, 3].map((i) => nome + i), coxa = (l) => ['UpLeg', 'Leg'].map((q) => this.b.ossos[l + q].o), E = coxa('Left'), D = coxa('Right');
+    for (const [l, f] of [['E', 2.5], ['D', 2.25]]) fio(n('Manga' + l), { f: [f + 0.7, f], z: 0.3, prumo: 0.03, lim: 84, ponta: 0.16, vento: 0.5, cintura: 0.7 }); // as mangas caem abertas, uma de cada lado do nó; a coxa que sobe as leva junto
+    fio(n('JaqM'), { f: [2.7, 2.1], z: 0.28, prumo: 0.4, lim: 80, ponta: 0.12, vento: 0.9, tras: [E, D] }); for (const [l, P, para] of [['L', E, 1], ['R', D, -1]]) fio(n('Jaq' + l), { para, f: [2.9, 2.3], z: 0.28, prumo: 0.35, lim: 76, ponta: 0.12, vento: 0.8, tras: [P] });
+    for (const [l, r, f] of [['A', [-0.4, 1, 0.5], 5], ['B', [0.2, 1, 0], 5.4], ['C', [-1, 0.3, 0.2], 4.8], ['D', [1, -0.2, 0], 5], ['E', [-0.2, -0.2, 1], 5.2], ['F', [0, 0.1, -1], 4.6]]) fio([`Cabelo${l}1`], { f: [f, f], z: 0.3, lim: 9, ponta: 0.16, rumo: r, vento: 0.35 }); // cabelo curto: só um tremor nas pontas
   }
   /** Arauto das Sombras: cada alma tem o seu capuz, as suas tiras e o seu cordão (F, I e U no nome do osso). Só as molas da alma à mostra trabalham. */
   criaAlmas(fio) {

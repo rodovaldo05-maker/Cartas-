@@ -8,6 +8,7 @@ import path from 'node:path';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), { chromium } = createRequire(import.meta.url)('playwright'), LOTES = 4, grava = process.argv.includes('--grava'), so = process.argv.find((a) => a.startsWith('--so='))?.slice(5), quais = new RegExp(so || '');
 /** Alvo em dB: quanto mais perto de zero, mais alto. O primeiro que casar vale. */
 const ALVO = [
+  [/^voz_fortekaelen$/, -18], [/^voz_dorkaelen$/, -19.5], [/^voz_caikaelen$/, -16], [/^passokaelen$/, -32.5], [/^nucleo_liga$/, -18], [/^nucleo_carga$/, -19], [/^nucleo_descarga$/, -11.5], [/^servo$/, -23], [/^faisca$/, -20], [/^punhoFerro$/, -21.5],
   [/^tiro$/, -10.5], [/^(sacaArma|guardaArma|corda|foice|range|gatoBufa)$/, -19], [/^(pavor|corvos|gatoMia)$/, -20], [/^(palha|lareira|gatilho|brasaSobe)$/, -21.5], [/^(gatoRonrona|gatoSino)$/, -24],
   [/^passo(bruto|behemoth|automato|cronos|chamas|anubis)/, -28], [/^passo(laminar|lord|sombra)/, -34], [/^passo/, -31], [/^voz_golpe/, -20], [/^voz_forte/, -16], [/^voz_dor/, -18], [/^voz_cai/, -14.5], [/^voz_grito/, -14], [/^materia/, -16.5], [/^arma/, -15.5],
   [/^(soco|chute|punhoVeu)$/, -24], [/^(haste|lamina|garra|katana|espada|lancaVeu|corte)$/, -21], [/^(machado|chicote)$/, -18], [/^agarrar$/, -21],

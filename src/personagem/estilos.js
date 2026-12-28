@@ -1,6 +1,8 @@
 // O estilo de luta de cada um e o nome das técnicas de verdade, para a ficha, a lista de golpes e a apresentação na arena.
 // As chaves são as dos kits (./golpes.js): quem troca de arma tem um estilo por arma. Em `golpes`, cada chave é a animação que o kit usa; o que falta aparece sem nome.
+import { ESTILO_KAELEN } from './golpes-kaelen.js';
 export const ESTILOS = {
+  kaelen: ESTILO_KAELEN,
   vael: { nome: 'Savate de salão', texto: 'O boxe francês dos cavalheiros: tronco para trás, passo curto, o sapato chega antes da mão. Uma das mãos nem sai do bolso.', golpes: {
     dorso: 'dorso da mão', palma: 'palma no queixo', dedo: 'dedo na testa', fouette: 'fouetté baixo', alto: 'fouetté alto', chasse: 'chassé frontal', lateral: 'chassé lateral', revers: 'revers', varre: 'coup de pied bas', nega: 'palma do vazio', duas: 'duas mãos', gira: 'revers em giro', passo: 'chassé em deslize', voadora: 'voadora', calcanhar: 'calcanhar em queda' } },
   original: { nome: 'Karatê Shotokan', texto: 'Base funda e comprida, quadril que gira antes do punho e a outra mão puxando para a cintura.', golpes: {

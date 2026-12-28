@@ -52,7 +52,7 @@ export function naPerna(c, p) {
 function face({ o, n }) { const u = V(1, 0, 0).addScaledVector(n, -n.x).normalize(), v = u.clone().cross(n), c = o.clone().addScaledVector(n, 0.05); return { o: c, n, u, v, p: (a, b, d) => c.clone().addScaledVector(u, a).addScaledVector(v, b).addScaledVector(n, d) }; }
 
 /** Primeiro ponto do corpo que um raio encontra: `o` origem, `d` sentido, `serve(osso)` limita a certas partes. Devolve { t, p, n } ou null. */
-function raio(m, o, d, serve) {
+export function raio(m, o, d, serve) {
   const F = m.faces, D = m.dono, ok = m.nomes.map((n) => !serve || serve.test(n)); let t = Infinity, q = -1;
   for (let i = 0, k = 0; i < F.length; i += 9, k++) {
     if (!ok[D[k]]) continue; const ax = F[i], ay = F[i + 1], az = F[i + 2], e1x = F[i + 3] - ax, e1y = F[i + 4] - ay, e1z = F[i + 5] - az, e2x = F[i + 6] - ax, e2y = F[i + 7] - ay, e2z = F[i + 8] - az;
@@ -123,6 +123,8 @@ export function construir(def, m) {
     },
     /** Capa colada ao corpo: cópia das faces que `serve(p, n, osso)` aceita, `esp` para fora. Dobra junto com ele. `esp` pode ser função do ponto. */
     casca(zona, serve, esp = 0.02) { (cascas[zona] ??= []).push(copiaPele(m, serve, esp)); },
+    /** Malha que já vem com os pesos: { P, C, J, W }, três pontos por face. */
+    pronta(zona, q) { (cascas[zona] ??= []).push(q); },
     /** Quanto uma peça pendurada em `p`, virada para `e`, precisa abrir (tangente) para passar por fora do que há embaixo dela até `L`. */
     rampa(p, e, L, serve = /^(Hips|Spine)/, folga = 0.012) { let r = 0; for (let i = 1; i <= 6; i++) { const y = L * i / 6, h = raio(m, V(p.x + e.x * 0.7, p.y - y, p.z + e.z * 0.7), e.clone().negate(), serve); if (h) r = Math.max(r, (h.p.clone().sub(p).setY(0).dot(e) + folga) / y); } return Math.min(0.7, r); },
     /** Triângulos do corpo (de quem passa em `serve`), para `pinta` desenhar direto na pele. */

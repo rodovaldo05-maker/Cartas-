@@ -1,0 +1,58 @@
+// KAELEN — as poses das três cenas dele: a chegada (../chegadas/kaelen.js), a provocação (../provocacoes/sincronia.js) e a finalização (../provocacoes/sobrecarga.js). Ficam juntas porque repetem o mesmo gesto: a mão direita no núcleo do ombro esquerdo.
+// O braço de ferro pesa: o ombro esquerdo anda sempre um pouco mais baixo, e a mão de ferro se mexe em estalos, um dedo por vez.
+
+/** A mão direita atravessa o peito e a palma assenta no núcleo do ombro de ferro: a pose chega perto e `toca` (boneco.js) leva o punho ao ponto exato, seja qual for a inclinação do tronco. `QUASE`: ainda a caminho. */
+export const NO_NUCLEO = { R: [-62, 4, 0.8, 60, -60, 0, 0], dR: 'concha', sR: 8 }, QUASE = { R: [-40, -14, 0.7, 54, -40, 0, -10], dR: 'aberta', sR: 4 };
+const aperta = (...v) => v.map(([de, ate]) => [de, ate, 'Right', 'LeftShoulder', [0.2, 0.03, 0.165]]);
+/** Formas da mão só destas cenas: os dedos de ferro fechando um a um, a mão que segura o núcleo e a que espalma no peito do outro. */
+const F = [82, 94, 58, 0], A = (l) => [2, 8, 6, l], POL = [2, 8, 6, 4];
+export const FORMAS_CENAS = {
+  agarra: { Index: [30, 34, 20, 7], Middle: [32, 36, 22, 2], Ring: [34, 38, 22, -3], Pinky: [36, 38, 22, -8], Thumb: [4, 18, 14, 4] },
+  ferro0: { Index: A(12), Middle: A(3), Ring: A(-6), Pinky: A(-16), Thumb: POL }, ferro1: { Index: A(12), Middle: A(3), Ring: A(-6), Pinky: F, Thumb: POL }, ferro2: { Index: A(10), Middle: A(2), Ring: F, Pinky: F, Thumb: POL }, ferro3: { Index: A(6), Middle: F, Ring: F, Pinky: F, Thumb: POL }, ferro4: { Index: F, Middle: F, Ring: F, Pinky: F, Thumb: POL }, ferro5: { Index: F, Middle: F, Ring: F, Pinky: F, Thumb: [24, 40, 36, -44] },
+  trava: { Index: [10, 62, 20, 8], Middle: [48, 30, 40, 0], Ring: [22, 70, 12, -5], Pinky: [54, 22, 30, -12], Thumb: [4, 34, 8, -6] }, // cada dedo de ferro parou num ponto
+  espalma: { Index: [-4, 10, 8, 11], Middle: [-6, 10, 8, 3], Ring: [-4, 12, 10, -6], Pinky: [0, 14, 12, -15], Thumb: [-8, 12, 10, 22] },
+};
+/** O que os dedos fazem sozinhos em cada forma: a mão presa treme em vez de ondular. */
+export const VIDA_CENAS = { trava: (t, f, o) => 5 * Math.sin(t * 47 + f * 20) * (Math.sin(t * 7 + f * 9) > 0.2 ? 1 : 0.1), agarra: (t, f) => 2 * Math.sin(t * 3 - f * 5), espalma: (t, f) => 1.5 * Math.sin(t * 5 - f * 6), ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => ['ferro' + i, (t, f) => 1.2 * Math.sin(t * 9 - f * 7)])) };
+
+const PE = { pE: [0.11, 0.09, 14, 0, 6], pD: [0.12, -0.07, 24, 0, 7] }, BASE = { pE: [0.15, 0.12, 14, 0, 9], pD: [0.16, -0.12, 26, 0, 10] }, SOLTOS = { L: [18, -72, 0.93, 40, 24], dL: 'solta', R: [15, -73, 0.93, 40, 24], dR: 'solta', sL: -3, sR: 0 }, em = (q, qr, t, c, op) => ({ q: Array.isArray(q) ? q : [0, q, 0], qr, t, c, ...SOLTOS, fL: 0, fR: 0, ...PE, ...op }), cena = (dur, op, ...quadros) => ({ dur, ...op, quadros });
+/** O braço de ferro morto: pende e puxa o ombro para baixo. */
+const PESO = { L: [10, -82, 0.96, 24, 10], dL: 'trava', sL: -11 };
+
+export const CHEGADA = {
+  passeio: { dur: Infinity, anda: true, ginga: 1, quadros: [[0, { q: [0, 0.965, 0], qr: [-1, 0, 0], t: [1, 0, 2], c: [9, 0, 0], olho: 0.6, ...SOLTOS, ...PE }]] },
+  entrada: cena(5.9, { rapido: 14, toca: aperta([1.82, 2.44]) },
+    [0, em(0.965, [-1, 0, 0], [2, 0, 2], [8, 0, 0], { olho: 0.5 })], [0.6, em([0.01, 0.963, 0], [-1, -3, 0], [1, 2, 3], [3, 0, 3], { olho: 0.8 })],
+    // o braço pesa e trava; ele olha para o próprio ombro, sem susto
+    [0.86, em([0.03, 0.94, 0.01], [2, 6, 3], [8, 10, 12], [14, 14, 8], { olho: 0, ...PESO }), 1], [1.2, em([0.03, 0.945, 0.01], [2, 6, 3], [7, 9, 10], [16, 24, 6], { olho: 0, ...PESO })], [1.62, em([0.025, 0.948, 0], [1, 6, 2], [6, 8, 8], [13, 30, 2], { olho: 0, ...PESO, ...QUASE })],
+    [1.92, em([0.02, 0.95, 0], [1, 6, 2], [6, 10, 6], [12, 30, 2], { olho: 0, ...PESO, ...NO_NUCLEO })], [2.12, em([0.015, 0.935, 0.01], [3, 6, 1], [11, 12, 3], [15, 28, 4], { olho: 0, ...PESO, ...NO_NUCLEO, sR: 10, sL: -2 }), 1], [2.36, em([0.01, 0.955, 0], [0, 4, 0], [3, 8, 1], [8, 20, 0], { olho: 0, ...NO_NUCLEO, L: [16, -74, 0.92, 40, 20], dL: 'ferro0', sL: 4 })],
+    // a mão de ferro sobe na frente dos olhos e fecha, do mínimo ao polegar
+    [2.72, em([0, 0.96, 0], [-1, 0, 0], [2, 2, 0], [10, 6, 0], { olho: 0, L: [2, -10, 0.62, 40, -62, 0, 6], dL: 'ferro0', sL: 5, R: [4, -50, 0.74, 48, 40], dR: 'solta' })], [2.88, em([0, 0.96, 0], [-1, 0, 0], [2, 2, 0], [10, 6, 0], { olho: 0, L: [0, -6, 0.6, 40, -64, 0, 8], dL: 'ferro1', sL: 5 })], [3.06, em([0, 0.96, 0], [-1, 0, 0], [2, 2, 0], [10, 6, 1], { olho: 0, L: [0, -5, 0.6, 40, -64, 0, 9], dL: 'ferro2', sL: 5 })], [3.24, em([0, 0.96, 0], [-1, 0, 0], [2, 2, 0], [9, 6, 1], { olho: 0.2, L: [-1, -4, 0.59, 40, -64, 0, 10], dL: 'ferro3', sL: 6 })], [3.42, em([0, 0.96, 0], [-1, 0, 0], [2, 2, 0], [8, 4, 1], { olho: 0.4, L: [-1, -4, 0.58, 40, -64, 0, 12], dL: 'ferro4', sL: 6 })],
+    [3.56, em([0, 0.935, 0.01], [3, 0, 0], [8, 0, 0], [6, 0, 0], { olho: 0.9, L: [-4, -8, 0.52, 46, -40, 0, 14], dL: 'ferro5', sL: 10, ...BASE }), 1], [4.02, em([0, 0.938, 0.01], [3, 0, 0], [8, 0, 0], [4, 0, 0], { olho: 1, L: [-4, -7, 0.52, 46, -40, 0, 14], dL: 'ferro5', sL: 12, ...BASE })],
+    // abre a mão e a arena acende
+    [4.18, em([0, 0.965, -0.01], [-3, -4, 0], [-9, -8, 0], [-10, 4, 0], { olho: 0.9, L: [38, -30, 0.93, 56, 60, 0, -24], dL: 'ferro0', sL: 8, R: [34, -58, 0.88, 54, 30], dR: 'aberta', ...BASE }), 1], [4.9, em([0, 0.968, -0.01], [-3, -4, 0], [-9, -6, 0], [-9, 2, 0], { olho: 1, L: [40, -36, 0.93, 56, 56, 0, -18], dL: 'ferro0', sL: 7, R: [32, -60, 0.89, 54, 30], dR: 'solta', ...BASE })], [5.9, em([0, 0.962, 0], [-2, -4, 0], [-5, -2, 1], [-3, 0, 2], { olho: 1, L: [26, -62, 0.91, 50, 34], dL: 'solta', sL: 2, R: [24, -66, 0.91, 48, 28], dR: 'solta', ...BASE })]),
+};
+
+/** PROVOCAÇÃO, Sincronia Total: aperta o núcleo, estende o ferro sobre a trama, vira a palma e o chão sobe; fecha o punho e tudo cai. */
+export const GESTO = cena(4.6, { aura: true, rapido: 14, toca: aperta([0.36, 0.96]) },
+  [0, em(0.965, [0, 0, 0], [2, 2, 0], [4, 0, 0])], [0.26, em([0, 0.96, 0], [0, 6, 1], [4, 8, 4], [10, 24, 2], { olho: 0.2, ...QUASE, L: [16, -74, 0.92, 40, 20] })], [0.42, em([0, 0.955, 0], [1, 6, 1], [7, 10, 5], [12, 28, 2], { olho: 0.2, ...NO_NUCLEO, L: [14, -72, 0.9, 40, 20], dL: 'ferro0' })], [0.5, em([0, 0.935, 0.01], [3, 6, 1], [11, 12, 2], [12, 26, 2], { olho: 0.4, ...NO_NUCLEO, sR: 10, L: [18, -66, 0.88, 44, 24], dL: 'ferro5', sL: 4 }), 1], [0.86, em([0, 0.94, 0], [2, 6, 0], [8, 10, 0], [4, 10, 0], { olho: 0.8, ...NO_NUCLEO, sR: 8, L: [20, -64, 0.88, 44, 24], dL: 'ferro4', sL: 5 })],
+  // a palma desce sobre a trama
+  [1.16, em([0, 0.9, 0.02], [6, -8, 0], [14, -10, 2], [8, 6, 0], { olho: 0.9, L: [24, -34, 0.9, 50, -10, 0, 40], dL: 'espalma', sL: 0, R: [24, -60, 0.86, 50, 30], dR: 'aberta', ...BASE })], [1.42, em([0, 0.87, 0.03], [8, -8, 0], [18, -10, 3], [10, 6, 0], { olho: 0.9, L: [22, -40, 0.91, 50, -10, 0, 44], dL: 'espalma', sL: -4, R: [26, -58, 0.86, 50, 30], dR: 'aberta', ...BASE })],
+  // vira e ergue
+  [1.62, em([0, 0.95, 0], [-2, -4, 0], [-4, -6, 0], [-4, 6, 0], { olho: 1, L: [30, 2, 0.82, 54, 92, 0, -14], dL: 'ferro0', sL: 8, R: [34, -52, 0.88, 50, 30], dR: 'aberta', ...BASE }), 1], [2.1, em([0, 0.965, -0.01], [-4, -4, 0], [-9, -6, -1], [-9, 6, 2], { olho: 1, L: [28, 16, 0.8, 54, 96, 0, -18], dL: 'ferro0', sL: 12, R: [36, -48, 0.89, 50, 30], dR: 'aberta', ...BASE })], [2.55, em([0, 0.967, -0.01], [-4, -2, 0], [-9, -4, 0], [-10, 2, -2], { olho: 1, L: [26, 20, 0.78, 54, 96, 0, -16], dL: 'agarra', sL: 13, R: [34, -52, 0.89, 50, 30], dR: 'solta', ...BASE })], [2.84, em([0, 0.968, -0.01], [-4, -2, 0], [-9, -4, 0], [-8, 0, -2], { olho: 1, L: [26, 20, 0.78, 54, 96, 0, -14], dL: 'ferro0', sL: 13, R: [34, -52, 0.89, 50, 30], dR: 'solta', ...BASE })],
+  // fecha
+  [2.95, em([0, 0.94, 0], [0, -4, 0], [0, -6, 0], [0, 0, 0], { olho: 1, L: [18, 6, 0.64, 56, 80, 0, 6], dL: 'ferro5', sL: 12, R: [28, -58, 0.87, 50, 30], dR: 'solta', ...BASE }), 1], [3.1, em([0, 0.94, 0], [0, -4, 0], [0, -6, 0], [0, 0, 0], { olho: 1, L: [17, 5, 0.63, 56, 78, 0, 6], dL: 'ferro5', sL: 13, R: [28, -58, 0.87, 50, 30], dR: 'solta', ...BASE })], [3.22, em([0, 0.9, 0.02], [6, -4, 0], [12, -4, 0], [2, 0, 0], { olho: 1, L: [20, -46, 0.82, 50, 30, 0, 8], dL: 'ferro5', sL: 0, R: [26, -62, 0.87, 50, 30], dR: 'solta', ...BASE }), 1],
+  // o ferro ainda formiga: ele sacode a mão e encara
+  [3.62, em([0, 0.955, 0], [0, -2, 0], [2, -4, 1], [0, 4, 2], { olho: 0.8, L: [20, -40, 0.72, 50, 40, 0, -20], dL: 'ferro0' })], [3.72, em([0, 0.952, 0], [0, -2, 0], [3, -4, 1], [1, 4, 2], { olho: 0.8, L: [22, -52, 0.76, 50, 40, 0, 30], dL: 'solta' }), 1], [3.82, em([0, 0.955, 0], [0, -2, 0], [2, -4, 1], [0, 4, 2], { olho: 0.9, L: [20, -42, 0.72, 50, 40, 0, -20], dL: 'ferro0' })], [3.94, em([0, 0.955, 0], [0, -2, 0], [2, -4, 1], [-2, 2, 2], { olho: 1, L: [20, -64, 0.86, 48, 34, 0, 10], dL: 'solta' })], [4.3, em([0, 0.962, 0], [-1, -4, 0], [-3, -4, 1], [-5, 2, 3], { olho: 1 })], [4.6, {}]);
+
+/** FINALIZAÇÃO, Sobrecarga (os tempos casam com SOBRECARGA, em ../provocacoes/sobrecarga.js). */
+const PALMA = { L: [2, -42, 0.9, 72, 0, 0, -85], dL: 'espalma', sL: 6 };
+export const REMATE = { de: 0, dur: 6.9, anda: true, aura: true, rapido: 12, toca: aperta([2.6, 3.84]), quadros: [
+  [0, em(0.965, [-1, 0, 0], [3, 0, 2], [6, 0, 0])], [1.5, em(0.965, [-1, 0, 0], [3, 0, 2], [6, 0, 0])], [1.84, em(0.96, [0, 8, 0], [2, 10, 1], [6, -4, 0], { olho: 0.6, L: [14, -52, 0.62, 56, 20, 0, -30], dL: 'espalma', sL: -2 })],
+  [2.06, em([0, 0.88, 0.03], [10, -10, 0], [21, -10, 0], [2, 6, 0], { olho: 0.8, ...PALMA, sL: 10 }), 1], [2.4, em([0, 0.885, 0.03], [9, -8, 0], [20, -8, 0], [6, 10, 2], { olho: 0.6, ...PALMA, ...QUASE })], [2.7, em([0, 0.885, 0.03], [9, -6, 0], [19, -4, 0], [10, 20, 3], { olho: 0.3, ...PALMA, ...NO_NUCLEO })],
+  [2.78, em([0, 0.865, 0.03], [11, -6, 0], [23, -4, 0], [10, 14, 2], { olho: 0.5, ...PALMA, ...NO_NUCLEO, sR: 11 }), 1], [3.0, em([0, 0.87, 0.03], [10, -6, 0], [22, -5, 0], [4, 4, 0], { olho: 1, ...PALMA, ...NO_NUCLEO, sR: 9 })], [3.42, em([0, 0.865, 0.03], [11, -7, 0], [23, -6, 0], [2, 4, 0], { olho: 1, ...PALMA, ...NO_NUCLEO, sR: 10 })], [3.7, em([0, 0.86, 0.04], [11, -8, 0], [24, -8, 0], [0, 4, 0], { olho: 1, ...PALMA, ...NO_NUCLEO, sR: 8 })],
+  [4.0, em([0, 0.945, 0.01], [2, -6, 0], [3, -6, 0], [2, 6, 0], { olho: 0.9, ...PALMA, R: [20, -56, 0.84, 50, 34] })], [4.42, em(0.96, [0, -2, 0], [2, -2, 1], [8, 8, 2], { olho: 0.5, L: [12, -26, 0.72, 50, 40, 0, -16], dL: 'ferro0', sL: 2 })],
+  [4.62, em(0.96, [0, -2, 0], [4, 0, 1], [14, 12, 3], { olho: 0.3, L: [16, -34, 0.68, 50, 40, 0, -28], dL: 'ferro0' })], [4.72, em(0.957, [0, -2, 0], [5, 0, 1], [15, 12, 3], { olho: 0.3, L: [18, -50, 0.74, 50, 40, 0, 30], dL: 'solta' }), 1], [4.84, em(0.96, [0, -2, 0], [4, 0, 1], [14, 12, 3], { olho: 0.3, L: [16, -36, 0.68, 50, 40, 0, -26], dL: 'ferro0' })], [4.94, em(0.957, [0, -2, 0], [5, 0, 1], [15, 12, 3], { olho: 0.3, L: [18, -52, 0.76, 50, 40, 0, 28], dL: 'solta' }), 1],
+  // o nó da jaqueta
+  [5.22, em(0.96, [0, 0, 0], [6, 0, 0], [24, 0, 0], { olho: 0, L: [-24, -62, 0.62, 50, 50], R: [-24, -62, 0.62, 50, 50], fL: 1, fR: 1, dL: 'agarra', dR: 'agarra' })], [5.4, em(0.955, [0, 0, 0], [7, 0, 0], [24, 0, 0], { olho: 0, L: [-22, -66, 0.64, 50, 50], R: [-22, -66, 0.64, 50, 50], fL: 1, fR: 1, dL: 'ferro5', dR: 'agarra' }), 1], [5.56, em(0.963, [0, 0, 0], [2, 0, 0], [16, 0, 0], { olho: 0.2, L: [-6, -66, 0.68, 54, 40], R: [-6, -66, 0.68, 54, 40], fL: 1, fR: 1, dL: 'ferro5', dR: 'agarra', sL: 6, sR: 6 }), 1],
+  [5.86, em(0.963, [0, 6, 0], [0, 10, 0], [4, 24, 0], { olho: 0.8 })], [6.5, em(0.966, [-1, 0, 0], [0, 0, 1], [6, 6, 0], { olho: 0.8 })]] };

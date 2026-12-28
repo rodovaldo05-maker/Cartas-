@@ -22,7 +22,7 @@ export async function monta({ id, nome, ajustarOssos, POSE, corpo: esculpe, EQUI
   const COR = { principal: cor, tinta: '#0b0c13' }, zonas = (tris) => Object.fromEntries(Object.keys(COR).map((z) => [z, { tris: tris.filter((t) => t.zona === z), cor: COR[z] }]).filter(([, z]) => z.tris.length)), todas = [['cabeca', 'Cabeça'], ['tronco', 'Tronco'], ['quadril', 'Quadril'], ...pecas, ...MEMBROS];
   for (const [p, r] of todas) { const l = corpo.filter((t) => t.peca === p); if (l.length) grava('corpo', p, r, zonas(l)); }
   const linhas = tracos.filter((t) => t.peca === 'tracos'); if (linhas.length) grava('tracos', 'corpo', 'Traço', zonas(linhas)); // linhas de tinta entre os blocos do corpo
-  for (const [slot, opcao, rotulo, pele = true] of EQUIPA) grava(slot, opcao, rotulo, zonas([...equipamento, ...tracos].filter((t) => t.peca === slot)), { pele }); // `pele`: qual cor do visual a peça segue quando não tem a sua
+  for (const [slot, opcao, rotulo, pele = true, propria = null] of EQUIPA) { const z = zonas([...equipamento, ...tracos].filter((t) => t.peca === slot)); if (propria && z.principal) z.principal.cor = propria; grava(slot, opcao, rotulo, z, { pele }); } // `pele`: qual cor do visual a peça segue quando não tem a sua; `propria`: a de fábrica, para a que não segue nenhuma
   const nomes = new Set(todas.map((p) => p[0])), soltas = [...new Set(corpo.map((t) => t.peca))].filter((p) => !nomes.has(p)); if (soltas.length) throw new Error('peças sem dono: ' + soltas);
   scene.setExtras({ pose: POSE, ...extras }); // `pose`: parado no menu, como na folha
   limparDados(root); root.listAnimations()[0].setName('Guarda');

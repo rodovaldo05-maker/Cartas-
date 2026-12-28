@@ -28,6 +28,7 @@ import sombra_ from './animacoes/sombra.js';
 import sombraEspada_ from './animacoes/sombra-espada.js';
 import sombraMachado_ from './animacoes/sombra-machado.js';
 import vael_ from './animacoes/vael.js';
+import { kaelen } from './natureza-kaelen.js';
 import { KITS } from './golpes.js';
 import { COR } from './efeitos.js';
 import { BRASA } from './brasa.js';
@@ -680,6 +681,7 @@ export const NATUREZAS = {
   },
 };
 // Quem luta com mais de uma arma: cada postura é a natureza inteira com o que ela muda por cima
+NATUREZAS.kaelen = kaelen({ vis, QUENTE }); // natureza-kaelen.js
 NATUREZAS.vael = { // corpo próprio, sem variante: o duelista que nega
   nome: 'Vael', apelido: 'Senhor do Vazio', tipo: 'Vazio · Nega vida, bônus e habilidades',
   passiva: ['Negação Parcial', 'aperte a defesa no instante em que há algo para negar: ele se livra de um efeito ruim, tira um bônus do rival ou cancela a habilidade que o rival está começando. A janela é de 0,16 segundo; acertou, espera 5 segundos. Errou, espera 1,4, mas a defesa vale igual. Às vezes, a cada segundo, ele nega sozinho.'],

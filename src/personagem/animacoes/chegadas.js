@@ -1,5 +1,7 @@
 // As poses das chegadas: `passeio`, os braços e o tronco enquanto ele anda (quem não tem anda à vontade, com o passo da própria `passada`), e `entrada`, do instante em que ele para até o fim. O tempo de cada uma casa com o roteiro em ../chegadas/.
 // Nada aqui é golpe: são poses de quem espera o outro lado olhar. Os braços trabalham abaixo do ombro, o peso fica nas duas pernas e as mudanças são lentas; só o que toca o chão é seco.
+import { CHEGADA } from './kaelen-cenas.js';
+
 const juntas = (az, el, r, c = 40, g = 40, p) => ({ L: [az, el, r, c, g, p], R: [az, el, r, c, g, p] }), firme = (x = 0.13, z = 0.08, j = 9) => ({ pE: [x, z, 14, 0, j], pD: [x + 0.01, -z, 24, 0, j] });
 const corpo = (q, qr, t, c, op) => ({ q: Array.isArray(q) ? q : [0, q, 0], qr, t, c, ...op }), anda = (p) => ({ dur: Infinity, anda: true, ginga: 1, quadros: [[0, p]] }), cena = (dur, ...quadros) => ({ dur, quadros });
 const CINTO = { boca: 1, c: 66 }, MURO = [-22, -44, 0.72, 140, 0], GARRA = { mL: 0.24, mR: 0.24 }, SAQUE = { L: CINTO, mL: 0.7, pD: [0.05, 0.17, 4, 0, 5], pE: [0.08, -0.13, 40, 0, 7] }, CRUZADOS = { L: [-50, -16, 0.47, 56, 84], R: [-46, -25, 0.45, 50, 84], mL: 0.5, mR: 0.5 }, SOLTOS = { pE: { ar: [10, -84, 0.97], ponta: 44 }, pD: { ar: [150, -84, 0.95], ponta: 50 } };
@@ -121,3 +123,6 @@ CHEGA.almas = { passeio: anda(corpo(0.97, [2, 0, 0], [3, 0, 0], [8, 0, 0], { olh
   CHEGA.vael = { passeio: anda(em(0.965, [-4, 0, 0], [7, 0, 0], { olho: 0.5 })), entrada: cena(5.4,
     [0, em(0.965, [-3, 0, 0], [12, 0, 0], { olho: 0.2 })], [1, em(0.962, [-3, 0, 0], [14, 0, 0], { olho: 0 })], [1.6, em(0.965, [-4, 4, 0], [2, 2, 4], { olho: 0.7, ...NO(-10, 30, 14) })], [1.95, em(0.966, [-4, 4, 0], [-3, 6, 5], { olho: 0.7, ...NO(3, 46, 4) })], [2.25, em(0.966, [-4, 3, 0], [-5, -2, -3], { olho: 0.8, ...NO(4, 14, 22) })], [2.6, em(0.967, [-5, 4, 0], [-6, 6, 0], { olho: 0.7, R: [10, -4, 0.6, 44, 50, 0, -30], dR: 'leque' })],
     [3, em(0.968, [-5, 4, 0], [-6, 16, 0], { olho: 0.6 })], [3.7, em(0.968, [-5, -4, 0], [-6, -14, 0], { olho: 0.6 })], [4.2, em(0.964, [-2, 0, 0], [14, 0, 0], { olho: 0, R: [8, -20, 0.68, 40, -70, 0, -8], dR: 'leque', sR: 2 })], [4.44, em(0.962, [-1, 0, 0], [16, 0, 0], { olho: 0, R: [6, -14, 0.64, 40, -64, 0, 4], dR: 'cascata', sR: 4 })], [4.66, em(0.972, [-6, 0, 0], [-9, 0, 0], { olho: 1, R: [4, -18, 0.6, 44, -20, 0, 14], dR: 'punho', sR: 4 }), 1], [5.05, em(0.972, [-6, 0, 0], [-8, 0, 2], { olho: 1, R: [12, -34, 0.76, 44, 70, 0, -20], dR: 'leque' })], [5.4, em(0.972, [-6, 0, 0], [-8, 0, 2], { olho: 1 })]) }; }
+
+// Kaelen: as poses dele estão em ./kaelen-cenas.js
+CHEGA.kaelen = CHEGADA;

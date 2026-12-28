@@ -21,9 +21,10 @@ import { pararaios } from './pararaios.js';
 import { coroacao } from './coroacao.js';
 import { vozes } from './vozes.js';
 import { teto } from './teto.js';
+import { sincronia } from './sincronia.js';
 import { desfaz } from './desfaz.js';
 import { fecha, FINAIS, MIOLO } from './finais.js';
-export const CENAS = { vulto, tempestade, pantano, falange, lancas, rochedo, floresta, cortes, higanbana, alcateia, expresso, vulcao, relogio, balanca, milharal, era, laboratorio, pararaios, coroacao, vozes, teto };
+export const CENAS = { vulto, tempestade, pantano, falange, lancas, rochedo, floresta, cortes, higanbana, alcateia, expresso, vulcao, relogio, balanca, milharal, era, laboratorio, pararaios, coroacao, vozes, teto, sincronia };
 /** `so` numa finalização: ela não começa pela provocação; traz o clima e os planos de câmera desde o primeiro segundo. */
 /** A provocação que não para no susto: a mesma cena, com o rival pronto para se desfazer e o fim que cabe a ela (finais.js). `avisa`: recebe o nome e os planos de câmera. */
 export const remate = (nome, avisa) => (P) => {

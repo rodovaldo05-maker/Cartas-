@@ -4,11 +4,11 @@ const ACOES = ['soco', 'chute', 'forte', 'defesa', 'agarrar', 'esquiva', 'pulo']
 /** Endereço da imagem de uma ação, ou do raio, em 'habilidade'. */
 export const botaoDe = (acao) => imagem(acao);
 /** Endereço da imagem da habilidade de um lutador. */
-export const habilidadeDe = (id) => imagem('hab-' + id);
+export const habilidadeDe = (id) => imagem(id === 'kaelen' ? 'habilidade' : 'hab-' + id); // o Kaelen ainda não tem o botão dele: usa o raio, que é o da habilidade
 /** O que o botão da habilidade mostra agora: com uma alma da Sombra em campo, apertar de novo troca de lugar com ela. */
 export const habilidadeAgora = (h) => (h.coro?.par ? imagem('hab-almas-lugar') : habilidadeDe(h.id));
 /** Quem tem a passiva colorida. Dos outros só veio a versão apagada, que serve para os dois casos. */
-const COLORIDA = new Set(['original', 'vael', 'almas', 'bruto', 'septico', 'vanguarda', 'automato', 'laminar', 'lobisomem', 'trovao', 'chamas', 'sombra']);
+const COLORIDA = new Set(['original', 'vael', 'kaelen', 'almas', 'bruto', 'septico', 'vanguarda', 'automato', 'laminar', 'lobisomem', 'trovao', 'chamas', 'sombra']);
 /** Endereço do símbolo da passiva de um lutador. */
 export const passivaDe = (id) => imagem('passiva-' + id + (COLORIDA.has(id) ? '' : '-off'));
 /** O símbolo da passiva de uma das três almas: Cadência Lunar, Peso da Sombra, Rastro Espectral. */
@@ -20,6 +20,6 @@ export const armaDe = (i, alma) => imagem((alma ? 'alma-' : 'arma-') + i);
 
 /** Põe as imagens nos botões da tela, com a habilidade de `h` (lutador). */
 export function vesteBotoes(raiz, h) {
-  const poe = (a, s) => { const i = raiz.querySelector(`[data-a=${a}] img`); if (i.src !== s) i.src = s; };
+  const poe = (a, s) => { const i = raiz.querySelector(`[data-a=${a}] img`); if (i && i.src !== s) i.src = s; }; // o pulo não tem botão na tela: a arte dele só aparece nas listas de combos
   for (const a of ACOES) poe(a, botaoDe(a)); poe('habilidade', habilidadeAgora(h));
 }

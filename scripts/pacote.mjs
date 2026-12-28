@@ -1,11 +1,22 @@
-// Compacta um GLB para a página: separa os números por atributo, guarda a diferença entre vizinhos em planos de bytes e só então passa o gzip.
+// Compacta um GLB para a página: separa os números por atributo, guarda a diferença entre vizinhos em planos de bytes e só então passa o LZMA (módulo lzma do Python). As texturas, que já vêm comprimidas, vão cruas.
 // O inverso é src/personagem/pacote.js, que devolve um GLB com a mesma estrutura. Posição arredondada a 0,02 mm, direção a 1/1000; o resto volta igual, byte a byte.
-import { gzipSync } from 'node:zlib';
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const GUARDA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../node_modules/.cache/pacote'); // o LZMA leva uns segundos por modelo: o que não mudou não é refeito
+const PY = `import sys,lzma
+d=sys.stdin.buffer.read()
+sys.stdout.buffer.write(min((lzma.compress(d,format=lzma.FORMAT_RAW,filters=[dict(id=lzma.FILTER_LZMA1,preset=9|lzma.PRESET_EXTREME,dict_size=1<<24,lc=0,lp=0,pb=0,nice_len=n)]) for n in (64,273)),key=len))`;
+/** @returns {Promise<Buffer>} */
+const lzma = (dados) => new Promise((ok, erro) => { const p = spawn('python3', ['-I', '-c', PY], { stdio: ['pipe', 'pipe', 'inherit'] }), s = []; p.stdout.on('data', (x) => s.push(x)); p.on('error', erro); p.on('close', (c) => (c ? erro(new Error('o LZMA do Python falhou')) : ok(Buffer.concat(s)))); p.stdin.end(dados); });
+let vagas = 3; const espera = []; const vaga = async () => { if (vagas) vagas--; else await new Promise((ok) => espera.push(ok)); }, larga = () => { if (espera.length) espera.shift()(); else vagas++; };
 const BYTES = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 const FINO = { POSITION: 5e4, NORMAL: 1e3, TEXCOORD_1: 2e4, _VEIO: 2e4 };
 
-/** @returns {Buffer} gzip de: u32 do cabeçalho, cabeçalho JSON { j, n, a: [[início, passo, quantos, componentes, bytes, escala]], r: [[início, tamanho]] }, planos dos atributos e os trechos crus (texturas). */
-export function empacota(glb) {
+/** @returns {Promise<Buffer>} u32 do tamanho aberto, u32 do tamanho do LZMA, o LZMA de { u32 do cabeçalho, cabeçalho JSON { j, n, a: [[início, passo, quantos, componentes, bytes, escala]], r: [[início, tamanho]] }, planos dos atributos } e, depois dele, os trechos crus (texturas). */
+export async function empacota(glb) {
   const nj = glb.readUInt32LE(12), j = JSON.parse(glb.subarray(20, 20 + nj)), bin = glb.subarray(28 + nj), nb = j.buffers[0].byteLength, usado = new Uint8Array(nb), a = [], planos = [], nome = new Map();
   for (const m of j.meshes || []) for (const p of m.primitives) for (const [k, i] of Object.entries(p.attributes)) nome.set(i, k);
   j.accessors.forEach((ac, i) => {
@@ -20,5 +31,7 @@ export function empacota(glb) {
   });
   const r = [], crus = []; for (let i = 0; i < nb;) { if (usado[i]) { i++; continue; } let f = i, z = false; while (f < nb && !usado[f]) z = !!bin[f++] || z; if (z) { r.push([i, f - i]); crus.push(bin.subarray(i, f)); } i = f; }
   const cab = Buffer.from(JSON.stringify({ j, n: nb, a, r })), t = Buffer.alloc(4); t.writeUInt32LE(cab.length);
-  return gzipSync(Buffer.concat([t, cab, ...planos, ...crus]), { level: 9 });
+  const aberto = Buffer.concat([t, cab, ...planos]), arq = path.join(GUARDA, createHash('sha256').update(PY).update(aberto).digest('hex').slice(0, 32)); let z;
+  if (existsSync(arq)) z = readFileSync(arq); else { await vaga(); try { z = await lzma(aberto); } finally { larga(); } mkdirSync(GUARDA, { recursive: true }); const novo = arq + '.' + process.pid; writeFileSync(novo, z); renameSync(novo, arq); }
+  const c = Buffer.alloc(8); c.writeUInt32LE(aberto.length); c.writeUInt32LE(z.length, 4); return Buffer.concat([c, z, ...crus]);
 }

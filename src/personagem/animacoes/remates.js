@@ -1,5 +1,6 @@
 // O fim da luta de cada um: a provocação inteira e, no lugar do gesto final, o golpe que a cena usa para destruir o rival.
 // `de`: em que segundo da provocação o remate assume; os quadros seguem no mesmo relógio. O que a cena faz com o rival está em ../provocacoes/finais.js.
+import { REMATE } from './kaelen-cenas.js';
 const juntas = (az, el, r, c = 40, g = 40, p) => ({ L: [az, el, r, c, g, p], R: [az, el, r, c, g, p] });
 const abertos = (x = 0.14, z = 0.1, j = 10) => ({ pE: [x, z, 14, 0, j], pD: [x + 0.01, -z, 24, 0, j] });
 const base = { pE: [0.12, 0.26, 6, 0, 12], pD: [0.14, -0.24, 30, 14, 12] };
@@ -171,3 +172,5 @@ REMATES.almas = POSSESSO; // o do Arauto das Sombras é uma cena inteira, sem a 
     [2.32, em(0.93, [9, -14, 0], [10, 6, 0], { L: [-2, -14, 0.9, 50, 20], ...NECK })], [2.72, em(0.97, [-5, -10, 0], [-8, 4, 0], { L: [0, 26, 0.94, 50, 0], ...NECK, sL: 14 })], [3.4, em(0.972, [-6, -9, 0], [-9, 4, 4], { olho: 1, L: [0, 27, 0.94, 50, 0], ...NECK, sL: 14 })], [4.18, em(0.97, [-5, -9, 0], [-6, 4, 6], { olho: 1, L: [0, 26, 0.94, 50, 0], ...NECK, sL: 14 })],
     [4.36, em(0.96, [-3, -4, 0], [2, 0, 2], { L: [10, -20, 0.7, 50, 30], dL: 'leque', sL: 4 })], [4.5, em(0.962, [-2, 0, 0], [20, 14, 0], { olho: 0.2, L: [-16, -20, 0.52, 40, 60], dL: 'leque', sL: 4 })], [4.68, em(0.962, [-2, 0, 0], [22, 14, 0], { olho: 0.2, L: [0, -48, 0.6, 46, 60], dL: 'leque', sL: 0 }), 1], [4.78, em(0.962, [-2, 0, 0], [20, 14, 0], { olho: 0.2, L: [-14, -22, 0.52, 40, 60], dL: 'leque', sL: 4 })], [4.92, em(0.962, [-2, 0, 0], [16, 10, 0], { olho: 0.4, L: [4, -50, 0.62, 46, 60], dL: 'leque', sL: 0 }), 1],
     [5.1, em(0.968, [-4, -2, 0], [-2, 0, 0])]] }; }
+
+REMATES.kaelen = REMATE; // as poses do Kaelen estão em ./kaelen-cenas.js

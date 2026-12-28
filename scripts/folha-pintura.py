@@ -25,6 +25,9 @@ ACENDE = dado.get('acende') # partes em que a cor da energia, saturada e clara, 
 DIRETA = dado.get('direta') # a cor da folha vai inteira para o atlas (Vael): vermelho, verde e azul em sRGB, e no alfa a luz própria, tirada do vermelho vivo das partes que acendem
 def materia(c, p):
     c = np.clip(c, 0, 1)
+    if DIRETA and ACENDE.get('laranja'): # Kaelen: o que acende vai do laranja escuro ao branco; o calor sai de quanto o verde chega perto do vermelho, e a brasa do jogo refaz a cor
+        if p.rstrip('ED') not in ACENDE['partes']: return np.concatenate([c, np.zeros(c.shape[:2] + (1,), np.float32)], -1).astype(np.float32)
+        r = np.maximum(c[..., 0], .02); b_ = c[..., 2] / r; aceso = np.maximum(suave(r, .36, .66) * suave(.48 - b_, 0, .1), suave(r, .92, .97) * suave(c[..., 1], .62, .74)); h = np.interp(c[..., 1] / r, [.3, .45, .6, .8, .95], [.42, .55, .68, .86, 1]) * (.5 + .5 * suave(r, .4, .92)) * aceso; return np.concatenate([c, h[..., None]], -1).astype(np.float32)
     if DIRETA:
         h = .8 * suave(c[..., 0] - np.maximum(c[..., 1], c[..., 2]) * .9, .3, .6) * suave(c[..., 0], .45, .8) if p in ACENDE['partes'] else np.zeros(c.shape[:2], np.float32)
         if h.any(): k = Image.fromarray((h * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15)); k = np.asarray(k, np.float32) / 255; h = np.maximum(h, k + .16 * k * suave(c[..., 1], .35, .7)) # o miolo da brasa é quase branco: também acende
@@ -76,6 +79,7 @@ with Pool(4) as pool: QUEM = dict(zip(vez, pool.map(quem, vez, 1)))
 TIRA = dado.get('tira', {}); CALMO = dado.get('calmo', 0); RESTO = dado.get('resto', {}) # `resto`: a cor do que nenhuma vista mostra, quando não é a do meio da parte
 FORA = dado.get('fora', {}) # `fora`: { parte: { vista: [[x0, y0, x1, y1], …] } }, pedaços da folha que não são daquela parte
 COME = dado.get('come', {}) # quantos pixels da beira ficam de fora: na ponta fina do cabelo ela é meio contorno, meio papel
+FRIA, MORNA = set(dado.get('fria', [])), set(dado.get('morna', []))
 GAMA = dado.get('gama', {}) # [expoente, piso]: acima de 1 separa mais os planos claros, que a luz do jogo juntaria; abaixo do piso o risco a tinta clareia
 TODA = set(dado.get('toda', [])) # partes tiradas inteiras da folha, sem recorte pela malha (discos, placas)
 for i, v in vez:
@@ -95,14 +99,19 @@ for i, v in vez:
         for a, b, c, d in FORA.get(p, FORA.get(p.rstrip('ED'), {})).get(v, []): vis[int(b * K):int(d * K), int(a * K):int(c * K)] = False
         if p.rstrip('ED') in TIRA: # o que passa na frente dela na folha: cabelo claro sobre a pele, roupa escura sobre o cabelo
             a, b = TIRA[p.rstrip('ED')]; luz = o.F.max(-1); vis &= ~cresce(cresce((luz > a) & (o.F.max(-1) - o.F.min(-1) < .1) | (luz < b), 1) & (borra(((luz > a) & (o.F.max(-1) - o.F.min(-1) < .1) | (luz < b))[..., None].astype(np.float32), 2)[..., 0] > .4), 2)
+        if p.rstrip('ED') in FRIA: vis &= ~cresce(o.F[..., 0] - o.F[..., 2] > .1, 7) # parte fria (calça azul): o laranja da jaqueta que passa na frente fica de fora
+        if p.rstrip('ED') in MORNA: vis &= ~cresce(o.F[..., 2] - o.F[..., 0] > .03, 3) # e a parte quente (a jaqueta) não leva o azul da calça
         if p in COME: m_ = ~cresce(~vis, COME[p]); vis = m_ if m_.sum() > 120 else vis
         so = dela(o, p)
         if so is not None and (vis & so).sum() > 120: vis &= so
         if corte(vis).sum() < 120: continue
         guarda(o, p, v, corte(o.F), corte(vis), x0, y0, ESCALA.get(p, ESCALA.get(p.rstrip('ED'), BASE)))
+for n_, c_ in dado.get('cores', {}).items(): lista.append((12, 12, n_, 'F', 0, 0, 1, np.zeros((12, 12, 3), np.float32) + np.array(c_, np.float32) / 255)) # cores lisas, para peças que são só geometria (a borracha creme do tênis do Kaelen)
 W = dado.get('largura', 1536); H, pecas = prateleiras(lista, W); at = np.zeros((H, W, 4), np.float32) + [0, .5, 0, .5]; ver = np.zeros((H, W, 3), np.float32)
 for h, w, p, v, x0, y0, e, im in lista:
     _, _, _, u, t, _, _ = pecas[p][v]; g, piso = GAMA.get(p, (1, 0)); im = im ** g; k = im.max(-1, keepdims=True); im = im * np.where(k < piso, (piso - (piso - k) * .2) / np.maximum(k, .02), 1); m = materia(im, p); limita(m, p); macia = dado.get('macia', {}).get(p.rstrip('ED'), 1); m[..., 1] = m[..., 1] if DIRETA else np.where(m[..., 1] > .5, .5 + (m[..., 1] - .5) * macia, m[..., 1]); ver[t:t + h, u:u + w] = m[..., :3] if DIRETA else ((base(m) * 2 ** ((m[..., 1:2] - .5) * 6) + brasa(m[..., 0])).clip(0, 1)) ** (1 / 2.2); m[..., 3] = .5 + m[..., 3] / 2; at[t:t + h, u:u + w] = m
+if dado.get('cola'): # uma pintura desenhada à parte entra inteira embaixo das que saem da folha: [script que a desenha, nome da parte]
+    import subprocess; png = sys.argv[2] + '.cola.png'; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), dado['cola'][0]), sys.argv[2] + '.cabeca.json', png], check=True); c = np.asarray(Image.open(png), np.float32) / 255; h, w = c.shape[:2]; q = np.zeros((H + h, W, 4), np.float32) + [0, 0, 0, .5]; q[:H] = at; q[H:, :w] = c; at = q; v_ = np.zeros((H + h, W, 3), np.float32); v_[:H] = ver; v_[H:, :w] = c[..., :3]; ver = v_; pecas[dado['cola'][1]] = {'F': [0, 0, 1, 0, H, w, h]}; H += h
 Image.fromarray((at * 255).round().astype(np.uint8), 'RGBA').save(D + id_ + '.webp', quality=dado.get('qualidade', 88), alpha_quality=80, method=5, exact=True); json.dump({'tamanho': [W, H], 'pecas': pecas}, open(D + id_ + '.json', 'w'))
 if len(sys.argv) > 3: Image.fromarray((ver * 255).astype(np.uint8)).save(sys.argv[3])
 print('atlas', W, H, os.path.getsize(D + id_ + '.webp') // 1024, 'KB', {p: ''.join(q) for p, q in pecas.items()})
