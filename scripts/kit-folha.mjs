@@ -7,8 +7,8 @@ import { V, porDedos, criarKit, criarPose } from './kit-blocos.mjs';
 export const GRAU = Math.PI / 180, lerp = T.MathUtils.lerp, sm = (x, a, b) => { const t = T.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const sorteio = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
-/** Juntas na pose da folha e na pose T, giro de cada osso entre as duas e os ossos a mais. `extras`: nome → [ponto, osso pai, osso de que herda o giro]. */
-export function criarEsqueleto({ ESC, PERFIL, CHAO, CX = 0.01, EIXO, PAR, PE = 20, DEDO, FECHA, extras, mao, meio = [], giroMao = 4, giroAnte = 4 }) {
+/** Juntas na pose da folha e na pose T, giro de cada osso entre as duas e os ossos a mais. `extras`: nome → [ponto, osso pai, osso de que herda o giro]. `SOLA`: quantos graus o bico do pé aponta para baixo na folha. */
+export function criarEsqueleto({ ESC, PERFIL, CHAO, CX = 0.01, EIXO, PAR, PE = 20, SOLA = 0, DEDO, FECHA, extras, mao, meio = [], giroMao = 4, giroAnte = 4 }) {
   const fy = (y) => (CHAO - y) / ESC, pz = (p) => (PERFIL - p) / ESC, dq = ([d, y, p]) => V(d / ESC, fy(y), pz(p));
   const S = Object.fromEntries([...Object.entries(EIXO), ...Object.entries(PAR).flatMap(([n, [d, y, p]]) => [['Left' + n, [d, y, p]], ['Right' + n, [-d, y, p]]])].map(([n, p]) => [n, dq(p)])), entre = (a, b) => S[b].clone().sub(S[a]);
   /** Giro que leva o braço da pose T para a direção `d`, com as costas da mão viradas para fora e `giro` graus para a frente. `l` = 1 esquerdo, −1 direito. */
@@ -17,7 +17,7 @@ export function criarEsqueleto({ ESC, PERFIL, CHAO, CX = 0.01, EIXO, PAR, PE = 2
   const giroPerna = (d, giro, l) => { const y = d.clone().normalize().negate(), z = V(l * Math.sin(giro * GRAU), 0, Math.cos(giro * GRAU)); z.addScaledVector(y, -z.dot(y)).normalize(); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z), y, z)); };
   const GIRO = Object.fromEntries([['Left', 1], ['Right', -1]].flatMap(([s, l]) => Object.entries({
     Arm: giroBraco(entre(s + 'Arm', s + 'ForeArm'), 0, l), ForeArm: giroBraco(entre(s + 'ForeArm', s + 'Hand'), giroAnte, l), Hand: giroBraco(V(l * mao[0], mao[1], mao[2]), giroMao, l),
-    UpLeg: giroPerna(entre(s + 'UpLeg', s + 'Leg'), 6, l), Leg: giroPerna(entre(s + 'Leg', s + 'Foot'), 12, l), Foot: giroPerna(V(0, -1, 0), PE, l),
+    UpLeg: giroPerna(entre(s + 'UpLeg', s + 'Leg'), 6, l), Leg: giroPerna(entre(s + 'Leg', s + 'Foot'), 12, l), Foot: giroPerna(V(0, -Math.cos(SOLA * GRAU), -Math.sin(SOLA * GRAU)), PE, l),
   }).map(([n, g]) => [s + n, g])));
   for (const s of ['Left', 'Right']) for (const n of meio) GIRO[s + n] = new T.Quaternion().slerp(GIRO[s + 'Arm'], 0.5); // peças do ombro: giram metade do que o braço gira (no jogo também: boneco.js)
   const DE = (s) => DEDO.Left ? DEDO[s] : DEDO, FE = (s) => FECHA.Left ? FECHA[s] : FECHA; // mãos diferentes: { Left, Right }, as duas com d positivo

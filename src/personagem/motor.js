@@ -296,6 +296,17 @@ export function passada(c, sk, e, { passo, ang, fase, corre, guarda, luta = 1, q
   return { g, sw, ph, onda, voo, luta };
 }
 
+/** Quem flutua não dá passos. O corpo se deita para onde vai e as pernas ficam para trás, juntas e soltas, uma um pouco mais alta que a outra, balançando devagar. Escreve em `c`, como `passada`.
+ *  e = { deita (inclinação à frente, em graus), pende (para o lado), atras (quanto os pés ficam para trás, em pernas), solta (altura a mais do pé de trás), ritmo (balanço por segundo) } */
+export function planeio(c, e, { ang, corre, guarda, agacha = 0.92, t }) {
+  const TAU = Math.PI * 2, fr = Math.cos(ang), la = Math.sin(ang), k = mistura(0.42, 1, corre), o = Math.sin(t * e.ritmo * TAU), o2 = Math.sin(t * e.ritmo * TAU - 1.1), G = (n) => guarda[I[n]], vai = Math.max(0, fr), volta = Math.max(0, -fr), poe = (n, v) => { c[I[n]] = v; };
+  poe('qy', mistura(G('qy'), agacha, k) + 0.012 * o); poe('qi', G('qi') + e.deita * k * (vai - 0.45 * volta)); poe('ti', G('ti') + e.deita * 0.3 * k * (vai - 0.3 * volta) + 1.2 * o); poe('hi', G('hi') - e.deita * 0.9 * k * (vai - 0.4 * volta)); poe('qt', G('qt') - la * e.pende * k); poe('tt', G('tt') - la * e.pende * 0.5 * k); poe('ht', G('ht') + la * e.pende * 0.9 * k); poe('qg', G('qg') * (1 - 0.75 * corre * vai)); poe('tg', G('tg') * (1 - 0.6 * corre * vai));
+  for (const [l, s, f, y] of [['E', 1, 0.35, 0], ['D', -1, 1, 1]]) {
+    const z = -e.atras * k * fr * (0.7 + 0.5 * f), x = -e.atras * 0.8 * k * la; poe(l + 'w', 0); poe(l + 'z', G(l + 'z') * (1 - 0.75 * k) + z + 0.03 * (y ? o2 : o)); poe(l + 'x', G(l + 'x') + s * x); poe(l + 'y', G(l + 'y') + (e.solta * (0.4 + y) + 0.12 * vai * corre * (0.4 + y)) * k + 0.014 * (y ? o : o2)); poe(l + 'p', mistura(G(l + 'p'), (vai ? 22 + 30 * corre : 8) + 14 * y, k)); poe(l + 'a', G(l + 'a') * (1 - 0.6 * k)); poe(l + 'j', G(l + 'j'));
+  }
+  return { g: 0, sw: 0, ph: t * e.ritmo, onda: 0, voo: 0, luta: 0 };
+}
+
 // ---------- molas ----------
 /** Molas somadas aos canais: tranco de quem apanha, peso da aterrissagem, sobra do golpe pesado. */
 export class Molas {

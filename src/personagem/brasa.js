@@ -23,5 +23,5 @@ export function paleta(energia) {
   const p = { id, tom, q, fumo: igual ? FUMO : fumo, vida: VIDA.map(([h, t]) => [troca(new T.Color(h)), t]), ...Object.fromEntries(Object.entries(BRASA).map(([k, h]) => [k, q(h)])) }; feitas.set(id, p); return p;
 }
 /** De quem é o fogo que está sendo solto: do próprio lutador ou, se ele não tem fogo, do rival. */
-const temFogo = (l) => !!(l?.nat.calor || l?.nat.pavor || l?.nat.brasaLatente || l?.nat.sincronia || l?.nat.blindagem);
+const temFogo = (l) => !!(l?.nat.calor || l?.nat.pavor || l?.nat.brasaLatente || l?.nat.sincronia || l?.nat.blindagem || l?.nat.fase);
 export const donoDoFogo = (l) => (temFogo(l) ? l : temFogo(l?.rival) ? l.rival : null);

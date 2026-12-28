@@ -112,8 +112,10 @@ TRES.colosso = {
     float mx=max(cf.r,max(cf.g,cf.b)),mn=min(cf.r,min(cf.g,cf.b)),clarao=smoothstep(.45,.75,(mx-mn)/max(mx,.004))*kFe*cobre;cf=mix(cf,vec3(mn)+(mx-mn)*uEnergia/max(.05,max(uEnergia.r,max(uEnergia.g,uEnergia.b))),clarao);diffuseColor.rgb=mix(diffuseColor.rgb,cf,cobre)*tm;`,
   luz: `\nvec3 rz=outgoingLight/max(diffuseColor.rgb,vec3(.003));outgoingLight=diffuseColor.rgb*mix(rz,vec3(dot(rz,vec3(.3,.59,.11))),.7);float qc=calor*(1.+.1*uPressao+.035*sin(uChama.x*2.3+vRep.y*6.+vRep.x*4.)),kq=smoothstep(.2,.5,calor);vec3 lume=mix(brasa(qc),vec3(1.,.97,.88),.85*smoothstep(.93,1.,calor))*(1.+.25*uPressao*uPressao*(.5+.5*sin(uChama.x*7.)));outgoingLight=mix(outgoingLight*vec3(.96,.96,1.),lume,kq);`,
 };
+/** Espectro: as mesmas contas do Colosso, com o pano frio na sombra e um fio de luz violeta na beira. */
+TRES.espectro = { ...TRES.colosso, luz: TRES.colosso.luz.replace('vec3(.96,.96,1.)', 'vec3(.97,.95,1.04)') };
 /** Corpos pintados da folha com luz própria por cima (a mistura do vértice é [calor, matéria, tom, brasa]). */
-export const PINTADA = /^(magma|estopa|fossil|peste|tempestade|eclipse|almas|vael|kaelen|colosso)$/;
+export const PINTADA = /^(magma|estopa|fossil|peste|tempestade|eclipse|almas|vael|kaelen|colosso|espectro)$/;
 /** Mapa da pátina (Autômato de Vapor): manchas pintadas, com a borda esfarrapada. Vermelho = azinhavre, verde = cobre, azul = pinceladas claras e escuras. Repete sem emenda.
  *  Cada canal guarda a posição do ponto na fila: a mistura do vértice vira a área coberta. */
 let retalhos;
@@ -292,6 +294,7 @@ const LUZ = {
   almas: { baixo: '.68,.66,.76', cima: '1.46,1.44,1.54', borda: '.22*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   kaelen: { baixo: '.72,.71,.75', cima: '1.3,1.29,1.28', borda: '.16*topo*(1.-.5*eJunta)*(1.-.9*kBr)*(1.-smoothstep(.1,.5,calor))' },
   colosso: { baixo: '.7,.68,.74', cima: '1.34,1.32,1.28', borda: '.18*topo*(1.-smoothstep(.1,.5,calor))' },
+  espectro: { baixo: '.86,.82,.96', cima: '1.72,1.66,1.74', borda: 'vec3(.2,.17,.27)*topo*(1.-smoothstep(.1,.5,calor))' },
   vael: { baixo: '.72,.71,.76', cima: '1.44,1.42,1.42', borda: '.16*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   eclipse: { baixo: '.68,.66,.72', cima: '1.5,1.46,1.42', borda: '.2*topo*(1.-.5*eJunta)*(1.-smoothstep(.1,.5,calor))' },
   aco: { baixo: '.5,.495,.54', cima: '1.62,1.59,1.53', borda: '.26*topo*(1.-.7*vMix.y)' },

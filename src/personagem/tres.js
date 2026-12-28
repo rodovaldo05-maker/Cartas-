@@ -30,6 +30,7 @@ export class Vivos3 {
     if (tipo === 'vael') this.criaVael(fio);
     if (tipo === 'kaelen') this.criaKaelen(fio);
     if (tipo === 'colosso') this.criaColosso(fio);
+    if (tipo === 'espectro') this.criaEspectro(fio);
   }
   /** Vael: a juba em três cordas, as mechas da frente, os brincos, o cordão, a gravata e as abas do casaco. O cabelo assenta na roupa (cabeleira.js). A corrente do cinto e a cauda do casaco são da capa (boneco.js). */
   criaVael(fio) {
@@ -54,6 +55,14 @@ export class Vivos3 {
   criaColosso(fio) {
     for (const [l, f] of [['Left', 2.9], ['Right', 2.7]]) fio([l + 'Veste1', l + 'Veste2'], { f: [f + 0.5, f], z: 0.3, prumo: 0.6, lim: 26, ponta: 0.16, vento: 0.5, cintura: 0.4 });
     fio(['Alca1', 'Alca2'], { f: [3.2, 2.8], z: 0.24, prumo: 0.2, lim: 60, ponta: 0.12, vento: 0.2, cintura: 0.3 });
+  }
+  /** Espectro: o saiote rasgado em quatro cordas, o pano da frente, as pontas do xale, o bico do capuz, a tira do ombro e o losango do quadril. Ele não pisa: o pano fica sempre no ar. */
+  criaEspectro(fio) {
+    const coxa = (l) => ['UpLeg', 'Leg'].map((q) => this.b.ossos[l + q].o), E = coxa('Left'), D = coxa('Right');
+    for (const [n, f, para, tras] of [['E', 2.2, 1, [E]], ['F', 1.85, 1, [E]], ['G', 1.95, -1, [D]], ['D', 2.3, -1, [D]]]) fio([1, 2, 3].map((i) => 'Saia' + n + i), { para, tras, f: [f + 0.6, f], z: 0.24, lim: 64, ponta: 0.3, vento: 2.2 });
+    fio(['Tab1', 'Tab2'], { f: [2.7, 2.2], z: 0.24, prumo: 0.4, lim: 70, ponta: 0.34, vento: 0.9, cintura: 0.8 });
+    fio(['XaleF'], { f: [3.6, 3.6], z: 0.3, lim: 10, ponta: 0.18, vento: 0.3 }); fio(['XaleT'], { f: [3.2, 3.2], z: 0.28, lim: 16, ponta: 0.24, vento: 0.8 }); fio(['Capuz'], { f: [4, 4], z: 0.3, lim: 8, ponta: 0.12, rumo: [0, 0.2, -1], vento: 0.4 });
+    fio(['AbaD'], { f: [3.3, 3.3], z: 0.26, lim: 26, ponta: 0.2, vento: 0.8 }); fio(['Losango'], { f: [3, 3], z: 0.18, prumo: 0.6, lim: 36, ponta: 0.18, vento: 0.2, cintura: 0.6 });
   }
   /** Arauto das Sombras: cada alma tem o seu capuz, as suas tiras e o seu cordão (F, I e U no nome do osso). Só as molas da alma à mostra trabalham. */
   criaAlmas(fio) {

@@ -257,7 +257,7 @@ export function criarAcoes(e, kit) {
   kit.H.forEach((m, i) => { a['habilidade' + (i ? i + 1 : '')] = faz(m, { etapa: i }); }); a.agarrar = pronta(cronometra(lib.agarrar, kit.A));
   const vet = (p) => vetor({ ...G, ...pose(p) }); a.vet = vet; a.guarda = vetor(G); a.maos = [G.dedosL ?? null, G.dedosR ?? null]; { const q = pose(e.parado); a.maosSoltas = [q.dedosL ?? null, q.dedosR ?? null]; } a.parado = vet(e.parado); a.sobe = vet({ ...AR.sobe, ...e.sobe }); a.desce = vet({ ...AR.desce, ...e.desce });
   a.pose ??= { dur: Infinity, curva: curvas([[0, pose(e.pose || e.parado)]], G) };
-  a.estilo = { escudo: e.escudo, armada: e.armada, garrao: e.garrao, palma: e.palma, ponta: e.ponta, passada: { curta: 1.4, longa: 3, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1, formas: e.formas, desdobra: e.desdobra, vida: e.vida };
+  a.estilo = { escudo: e.escudo, armada: e.armada, garrao: e.garrao, palma: e.palma, ponta: e.ponta, passada: { curta: 1.4, longa: 3, bracos: bracosDeCorrida(), ...e.passada }, respira: e.respira || respiro(1.3), mola: e.mola, sobra: e.sobra, fixo: e.fixo, paira: e.paira, passoT: e.passoT, passoAlto: e.passoAlto, massa: e.massa || 1, formas: e.formas, desdobra: e.desdobra, vida: e.vida };
   return a;
 }
 export { CANAIS };
