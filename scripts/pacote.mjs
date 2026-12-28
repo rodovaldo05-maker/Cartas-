@@ -1,5 +1,5 @@
 // Compacta um GLB para a página: separa os números por atributo, guarda a diferença entre vizinhos em planos de bytes e só então passa o LZMA (módulo lzma do Python). As texturas, que já vêm comprimidas, vão cruas.
-// O inverso é src/personagem/pacote.js, que devolve um GLB com a mesma estrutura. Posição arredondada a 0,02 mm, direção a 1/1000; o resto volta igual, byte a byte.
+// O inverso é src/personagem/pacote.js, que devolve um GLB com a mesma estrutura. Posição arredondada a 0,1 mm, direção a 1/1000; o resto volta igual, byte a byte.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ sys.stdout.buffer.write(min((lzma.compress(d,format=lzma.FORMAT_RAW,filters=[dic
 const lzma = (dados) => new Promise((ok, erro) => { const p = spawn('python3', ['-I', '-c', PY], { stdio: ['pipe', 'pipe', 'inherit'] }), s = []; p.stdout.on('data', (x) => s.push(x)); p.on('error', erro); p.on('close', (c) => (c ? erro(new Error('o LZMA do Python falhou')) : ok(Buffer.concat(s)))); p.stdin.end(dados); });
 let vagas = 3; const espera = []; const vaga = async () => { if (vagas) vagas--; else await new Promise((ok) => espera.push(ok)); }, larga = () => { if (espera.length) espera.shift()(); else vagas++; };
 const BYTES = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
-const FINO = { POSITION: 5e4, NORMAL: 1e3, TEXCOORD_1: 2e4, _VEIO: 2e4 };
+const FINO = { POSITION: 1e4, NORMAL: 1e3, TEXCOORD_1: 2e4, _VEIO: 2e4 };
 
 /** @returns {Promise<Buffer>} u32 do tamanho aberto, u32 do tamanho do LZMA, o LZMA de { u32 do cabeçalho, cabeçalho JSON { j, n, a: [[início, passo, quantos, componentes, bytes, escala]], r: [[início, tamanho]] }, planos dos atributos } e, depois dele, os trechos crus (texturas). */
 export async function empacota(glb) {

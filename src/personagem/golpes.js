@@ -5,9 +5,9 @@
  *  Efeitos: derruba, lanca (impulso para cima), parede (quica na borda), quebra (rompe a guarda), tonteia (segundos), empurra, recua, vapor, desequilibra. */
 const g = (anim, saq, dano, hs, mais, menos, op = {}) => ({ anim, saq, dano, hs, mais, menos, ...op });
 /** Sequências: S = soco, C = chute. Cada chave é o caminho até o golpe. H = habilidade em cadeia, A = agarrão. */
-import { KIT_KAELEN, KIT_ZERO, SEQUENCIAS_KAELEN, SEQUENCIAS_ZERO } from './golpes-kaelen.js';
+import { KIT_KAELEN, KIT_ZERO, KIT_COLOSSO, SEQUENCIAS_KAELEN, SEQUENCIAS_ZERO, SEQUENCIAS_COLOSSO } from './golpes-kaelen.js';
 export const KITS = {
-  kaelen: KIT_KAELEN, kaelen_zero: KIT_ZERO,
+  kaelen: KIT_KAELEN, kaelen_zero: KIT_ZERO, kaelen_colosso: KIT_COLOSSO,
   original: {
     S: g('jab', [5, 5, 12], 205, 3, 4, -2), SS: g('cruzado', [6, 6, 16], 285, 4, 3, -3), SSS: g('cutelo', [10, 7, 23], 490, 6, 0, -8, { derruba: true }),
     SC: g('circular', [10, 7, 20], 410, 4, 3, -4), SSC: g('circular', [10, 7, 20], 410, 4, 3, -4), SCC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }), SSCC: g('frontal', [10, 7, 22], 535, 6, 0, -8, { derruba: true }),
@@ -345,7 +345,7 @@ export const KITS = {
 };
 /** Sequências com nome, na ordem em que aparecem na lista de golpes e nas provas de combo. H = habilidade; T = troca de arma: o golpe seguinte já sai da próxima. */
 export const SEQUENCIAS = {
-  kaelen: SEQUENCIAS_KAELEN, kaelen_zero: SEQUENCIAS_ZERO,
+  kaelen: SEQUENCIAS_KAELEN, kaelen_zero: SEQUENCIAS_ZERO, kaelen_colosso: SEQUENCIAS_COLOSSO,
   vael: [['SSS', 'Tese, Antítese, Síntese'], ['SSC', 'Fora de Questão'], ['CSS', 'As Duas Mãos'], ['SCS', 'Réplica'], ['H', 'Ruptura de Teto'], ['SF', 'Silêncio'], ['SSF', 'Nada a Declarar'], ['CF', 'Porta de Saída'], ['CSF', 'Ponto Final'], ['F', 'Palma do Vazio'], ['DF', 'Passo de Salão'], ['EF', 'Pé de Página'], ['PF', 'Veto']],
   original: [['SSS', 'Três Machadadas'], ['CC', 'Corta-Raiz'], ['CS', 'Broto Alto'], ['SCC', 'Galho Partido'], ['SSCC', 'Quatro Estações'], ['H', 'Raízes Vivas'], ['SF', 'Nó de Madeira'], ['SSF', 'Três Raízes'], ['CF', 'Tronco Rolante'], ['SCF', 'Galho Quebrado'], ['F', 'Machado do Cerne'], ['FF', 'Machado e Tronco'], ['DF', 'Cervo em Disparada'], ['EF', 'Raiz Traiçoeira'], ['PF', 'Queda do Carvalho'], ['PCF', 'Folha e Trovão']],
   bruto: [['SSS', 'Avalanche de Pedra'], ['SSC', 'Quebra-Costelas'], ['CC', 'Fissura Baixa'], ['SCS', 'Britadeira'], ['HHH', 'Impacto Terrestre'], ['SF', 'Testa de Pedra'], ['SSF', 'Trovão Seco'], ['CF', 'Moinho de Rocha'], ['SCF', 'Pedra Arrancada'], ['F', 'Desenterro'], ['DF', 'Estouro da Manada'], ['EF', 'Eco da Montanha'], ['PF', 'Cometa']],

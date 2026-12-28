@@ -264,6 +264,13 @@ if(corte<.035)o=.95;o=floor(o*7.+.5)/7.;vec3 c=mix(vec3(.72,.07,.006),vec3(1.,.3
       apara(P, dir) { const c = ponto(0.7).addScaledVector(dir, -0.06), s = V(-dir.z, 0.35, dir.x); b.acender(Q('#ffc65a'), 1.6); fx.clarao(c, Q('#fff0d0'), 0.95); fx.centelhas(c, 22, [...fogo(), '#ffffff'], { f: 12, t: 0.12, dir: s.addScaledVector(fora(dir), 0.5).normalize(), firme: 0.8, d: 0.36, g: 6, alonga: 2.4, raio: 0.08 }); }, // sai toda para um lado: o ferro desviou o golpe
       quebra(P, dir) { const c = ponto(0.5); fx.estilhaca(c, 16, LASCA, { f: 7, t: 0.12, dir, d: 0.7, g: 11, raio: 0.25 }); fx.centelhas(c, 24, [...fogo(), '#ffffff'], { f: 9, t: 0.13, dir, d: 0.55, g: 10, alonga: 1.2, firme: 0.3 }); corre(6, { f: 4 }); },
     }; },
+    /** Colosso: o braço de ferro inteiro atravessado na frente do corpo, com os pés cravados. A pancada morre no ferro e desce para o chão: o piso solta poeira debaixo dele. */
+    muro: (b) => { const D = TIPOS.ferro(b), chao = (n, f) => { for (const l of ['Left', 'Right']) { b.osso(l + 'Foot', q); fx.poeira(q, n, f); } }, crava = arma(() => chao(4, 2.2)); return {
+      passo(liga, dt) { D.passo(liga, dt); crava(liga, dt); },
+      bate(P, dir, d, forte) { D.bate(P, dir, d, forte); chao(forte ? 5 : 2, forte ? 3 : 1.8); if (forte) fx.pedras(nosBracos(b, dir), 5, ['#8d8582', '#5d5753', '#a59a90'], { f: 4, t: 0.09, dir: fora(dir), d: 0.55, g: 14, raio: 0.3 }); },
+      apara(P, dir) { D.apara(P, dir); chao(6, 3.4); fx.racha(b.raiz.position.clone().setY(0.02), 1.1, b.visual.energia); },
+      quebra(P, dir) { D.quebra(P, dir); chao(8, 4); },
+    }; },
     /** Zero: lâminas de gelo se abrem em leque na frente do antebraço. A pancada tira lascas delas; rompida a guarda, o escudo inteiro se parte. */
     geada: (b) => { const E = fx.escudoDeGelo(), m = E.m; let treme = 0, fechado = 0; const poe = () => { const f = frente(b); m.position.copy(nosBracos(b, f.clone().negate(), 0.9)).addScaledVector(f, 0.16 - 0.1 * treme); m.rotation.set(0.1 * treme, Math.atan2(f.x, f.z), 0.05 * treme * Math.sin(b.t * 70), 'YXZ'); }, pronto = arma(() => { poe(); fx.nevoaFria(m.position, frente(b), 3, { f: 0.8, r: 0.16, raio: 0.3 }); fx.poDeGelo(m.position, 8, { f: 2 }); }), onde = (dir) => (m.visible ? m.position : nosBracos(b, dir, 0.9)).clone(); return {
       passo(liga, dt) { fechado = Math.max(0, fechado - dt); const quer = liga && !fechado && b.raiz.visible ? 1 : 0; E.k += (quer - E.k) * Math.min(1, dt * (quer ? 24 : 14)); treme *= Math.exp(-11 * dt); m.visible = E.k > 0.03; if (m.visible) { poe(); E.u.uCresce.value = 1.25 * E.k; E.u.uBanho.value = 0.45 + 0.6 * treme; } pronto(liga, dt); },

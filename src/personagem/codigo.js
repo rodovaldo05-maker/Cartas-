@@ -1,18 +1,34 @@
-// KAELEN transformado. HABILIDADE, na base, vira o ZERO; DEFESA, DEFESA, HABILIDADE desfaz; e o tempo da forma também acaba. Aqui moram a troca de corpo, o frio que os golpes do Zero juntam no rival, a Lança de Geada e a Chave de Gelo.
-// Os números estão em ./natureza-kaelen.js, os golpes em ./golpes-kaelen.js, as animações em ./animacoes/kaelen-zero.js e os efeitos em ./gelo.js.
+// KAELEN transformado. HABILIDADE, na base, vira a última forma usada (a primeira é o ZERO); DEFESA + AGARRAR passa para a outra forma, na base ou já transformado; DEFESA, DEFESA, HABILIDADE desfaz; e o tempo da forma também acaba.
+// Aqui moram a troca de corpo; o frio, a Lança de Geada e a Chave de Gelo do ZERO; o Impacto Sísmico e a Prensa Tectônica do COLOSSO.
+// O Zero é o mesmo boneco com outra casca. O Colosso tem corpo e esqueleto próprios: um segundo Boneco, que divide com o primeiro o lugar e a direção, e só um dos dois aparece.
+// Os números estão em ./natureza-kaelen.js, os golpes em ./golpes-kaelen.js, as animações em ./animacoes/kaelen-{zero,colosso}.js e os efeitos em ./gelo.js e ./sismo.js.
 import * as T from 'three';
 import { paleta } from './brasa.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), dirDe = (a) => V(Math.sin(a), 0, Math.cos(a)), limita = (x) => Math.min(1, Math.max(0, x)), suave = (x) => { x = limita(x); return x * x * (3 - 2 * x); };
-const TOQUE = 0.55, JUNTA = 0.9; // segundos entre os dois toques na defesa; e do segundo até a habilidade
+const CINZA = ['#8f8a88', '#a9a4a0', '#77726f']; // o vapor dos escapes do ombro de ferro
+const TOQUE = 0.55, JUNTA = 0.9, PAR = 0.45; // segundos entre os dois toques na defesa; do segundo até a habilidade; e entre a defesa e o agarrar
+export const ZERO = 1, COLOSSO = 2;
 
-/** Uma por corpo do Kaelen. `kit`: { fx, som, jogo, para, treme }, de lutador.js. */
+/** Uma por corpo do Kaelen. `gigante`: o Boneco do Colosso. `kit`: { fx, som, jogo, para, treme, muro (até onde vai a arena) }, de lutador.js. */
 export class Codigo {
-  constructor(lut, b, C, kit) { Object.assign(this, { lut, b, C, ...kit }); this.guardas = [kit.fx.defesa(b, 'ferro'), kit.fx.defesa(b, 'geada')]; this.zera(); }
-  zera() { this.relogio = 0; this.toques = 0; this.tToque = -9; this.t = this.dura = 0; this.muda = null; this.trilha = null; }
-  /** Base na hora, sem cena: começo de round, fim de luta. */
-  limpa() { this.zera(); this.b.medida(1); if (this.lut.b === this.b && this.lut.postura) { this.lut.assume(0, true); return true; } return false; }
-  /** 0 = base; 1 = Zero. */
+  constructor(lut, b, gigante, C, kit) {
+    const { fx } = kit; Object.assign(this, { lut, b, gigante, C, ...kit }); this.corpos = [b, b, gigante]; this.guardas = [fx.defesa(b, 'ferro'), fx.defesa(b, 'geada'), fx.defesa(gigante, 'muro')]; const s = fx.sombra(b); this.sombras = [s, s, fx.sombra(gigante)];
+    for (const n of ['position', 'rotation', 'quaternion']) Object.defineProperty(gigante.raiz, n, { value: b.raiz[n], configurable: true, enumerable: true }); // um lugar só para os dois
+    gigante.raiz.visible = false; this.ultima = ZERO; this.zera();
+  }
+  zera() { this.relogio = 0; this.toques = 0; this.tToque = -9; this.t = this.dura = this.extra = this.tTroca = this.quer = 0; this.muda = null; this.trilha = null; }
+  /** Base na hora, sem cena: começo de round, fim de luta. Devolve a forma em que ele estava. */
+  limpa() { const l = this.lut, era = l.codigo === this ? this.forma : 0; this.zera(); for (const b of [this.b, this.gigante]) b.medida(1); if (era) l.assume(0, true); return era; }
+  /** Outro lutador tomou a vez deste corpo: some tudo o que é dele. */
+  esconde() { for (const g of this.guardas) g.passo(false, 1); for (const s of this.sombras) s(false); this.gigante.raiz.visible = false; }
+  /** Põe no lutador o corpo da forma `i`, no mesmo lugar e na mesma direção. */
+  encarna(i, ja) {
+    const l = this.lut, b = this.corpos[i], era = l.b; this.guardas.forEach((g, j) => j !== i && g.passo(false, 1)); l.protege = this.guardas[i]; l.sombra = this.sombras[i];
+    if (b !== era) { if (b === this.gigante && b.visual.energia !== this.b.visual.energia) b.vestir({ ...b.visual, energia: this.b.visual.energia }); b.zera(); b.luta = era.luta; b.pesoLuta = era.pesoLuta; b.raiz.visible = era.raiz.visible; era.raiz.visible = false; for (const s of this.sombras) if (s !== l.sombra) s(false); l.b = b; }
+    if (b === this.b) b.empunhar(i, ja);
+  }
+  /** 0 = base; 1 = Zero; 2 = Colosso. */
   get forma() { return this.lut.postura || 0; }
   get cores() { const q = paleta(this.b.roupa.energia).q; return ['#fff0d0', '#ffc65a', '#ff7a1a'].map(q); }
 
@@ -24,29 +40,45 @@ export class Codigo {
     if (this.muda) return false; if (!this.forma || this.toques < 2 || this.relogio - this.tToque > JUNTA) return undefined;
     if (!this.podeVoltar) return false; this.volte(true); return true;
   }
+  /** O botão de agarrar. Junto com a defesa (segura, ou tocada há pouco) passa para a outra forma; sozinho, `undefined`: é o agarrão. */
+  agarrar() {
+    const l = this.lut; if (!(l.defende || this.relogio - this.tToque < PAR)) return undefined; if (this.muda) return false;
+    if (!this.forma) { this.quer = 3 - this.ultima; const foi = l.habilidade(); if (foi === true) this.toques = 0; else this.quer = 0; return foi; }
+    if (!this.podeVoltar) return false; if (this.tTroca > 0) return null; this.mude(3 - this.forma); return true;
+  }
+  /** Direto para a forma `i`, sem os botões: a demonstração dos golpes e o rival do computador. */
+  vaPara(i) { const l = this.lut; if (this.muda || this.forma === i) return false; if (this.forma) { if (!this.podeVoltar || this.tTroca > 0) return false; this.mude(i); return true; } this.quer = i; const foi = l.habilidade() === true; if (!foi) this.quer = 0; return foi; }
+  /** Manda para a placa de vídeo, antes da luta, o corpo que só aparece na transformação: senão o jogo trava por um instante na primeira vez. */
+  aquece(render, camera, cena) { if (this.quente) return; this.quente = true; const g = this.gigante.raiz, v = g.visible; g.visible = true; render.compile(g, camera, cena); g.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const x of Object.values(m)) if (x?.isTexture) render.initTexture(x); }); g.visible = v; }
   get podeVoltar() { const l = this.lut; return this.forma > 0 && !this.muda && l.solto && l.noChao && !l.pego; }
 
   // ---------- mudança ----------
   /** O fim da ação `habilidade` da base: a carcaça racha e o corpo vira. */
-  vire() { const C = this.C, S = this.lut.nat.sincronia, cheio = this.lut.sinc >= S.max; this.muda = { para: 1, t: 0, dur: C.blend, dura: C.dura + (cheio ? C.cheio : 0) }; this.lut.sinc = this.lut.tSinc = 0; this.som('gelo_racha', this.lut); this.lut.aoVirar?.(); }
+  vire() { const l = this.lut, C = this.C, para = this.quer || this.ultima; this.quer = 0; this.extra = l.sinc >= l.nat.sincronia.max ? C.cheio : 0; this.muda = { de: 0, para, t: 0, dur: C.blend }; l.sinc = l.tSinc = 0; this.som(para === ZERO ? 'gelo_racha' : 'colosso_cresce', l); l.aoVirar?.(); }
+  /** De uma forma direto para a outra. O tempo que resta continua na mesma proporção. */
+  mude(para) { const l = this.lut; this.toques = 0; this.tToque = -9; this.tTroca = this.C.espera; this.muda = { de: this.forma, para, t: 0, dur: this.C.troca, resta: this.t / this.dura }; l.pedido = null; l.defende = false; l.tVia = 0; l.b.fazer('desliga'); this.som(para === ZERO ? 'gelo_racha' : 'colosso_cresce', l); }
   /** De volta à base. `pedido`: foi ele que mandou, e a recarga é curta; senão, o tempo acabou. */
-  volte(pedido) { const l = this.lut; this.toques = 0; this.muda = { para: 0, t: 0, dur: this.C.volta, pedido }; l.pedido = null; l.defende = false; l.tVia = 0; l.b.fazer('desliga'); this.som('nucleo_liga', l); }
+  volte(pedido) { const l = this.lut; this.toques = 0; this.muda = { de: this.forma, para: 0, t: 0, dur: this.C.volta, pedido }; l.pedido = null; l.defende = false; l.tVia = 0; l.b.fazer('desliga'); this.som('nucleo_liga', l); }
   troca() {
-    const l = this.lut, m = this.muda, b = this.b; m.trocou = true;
-    if (m.para) {
-      l.assume(1); if (/^habilidade/.test(l.acao || '')) b.fazer('surge'); this.t = this.dura = m.dura; l.tEsperaH = 0.25; l.invuln = Math.max(l.invuln, 0.12); this.fx.surgeOZero(b, this.C.onda.raio); this.som('gelo_surge', l); this.para(6.6); this.treme(0.2); b.brilho = 1; b.corBrilho = new T.Color('#c9effb'); this.jogo.abalado = null; this.onda();
-    } else { l.assume(0); this.t = 0; l.tEsperaH = m.pedido ? this.C.recarga.pedido : this.C.recarga.tempo; const c = this.cores; this.fx.desfazOZero(b, c); b.acender(c[2], 1.3, true); b.carga = 0.9; this.som('gelo_quebra', l, { forca: 0.7 }); }
-    l.aoTrocar?.(m.para);
+    const l = this.lut, m = this.muda, { fx, C } = this, P = m.para, age = /^(habilidade|desliga)/.test(l.acao || ''); m.trocou = true; if (m.de) this.desfaz(m.de);
+    l.assume(P); const b = l.b;
+    if (P) {
+      const F = C.formas[P], cheia = F.dura + this.extra, gelo = P === ZERO; if (age) b.fazer('surge'); this.ultima = P; this.dura = cheia; this.t = m.de ? Math.max(1.5, cheia * m.resta) : cheia; l.tEsperaH = 0.25; l.invuln = Math.max(l.invuln, 0.12);
+      if (gelo) fx.surgeOZero(b, F.raio); else fx.surgeOColosso(b, F.raio); this.som(gelo ? 'gelo_surge' : 'colosso_surge', l); this.para(6.6); this.treme(gelo ? 0.2 : 0.3); b.brilho = 1; b.corBrilho = new T.Color(gelo ? '#c9effb' : this.cores[0]); this.jogo.abalado = null; this.onda(F);
+    } else { this.t = 0; l.tEsperaH = m.pedido ? C.recarga.pedido : C.recarga.tempo; b.acender(this.cores[2], 1.3, true); b.carga = 0.9; }
+    l.aoTrocar?.(P);
   }
-  /** O frio que sai dele quando vira: empurra e gela quem está colado, sem ferir. */
-  onda() { const l = this.lut, r = l.rival, O = this.C.onda; if (!r || r.fora || r.morto || r.invuln > 0 || l.distancia() > O.raio + l.folga) return; const d = r.p.clone().sub(l.p).setY(0).normalize(); r.emp.addScaledVector(d, O.empurra); this.esfria(r); }
+  /** O corpo da forma `i` se desfazendo. */
+  desfaz(i) { const { fx, lut: l } = this; if (i === ZERO) { fx.desfazOZero(this.b, this.cores); this.som('gelo_quebra', l, { forca: 0.7 }); } else { fx.desfazOColosso(this.gigante, this.cores); this.som('colosso_apaga', l); } }
+  /** O que a chegada dele faz com quem está colado: empurra, sem ferir. A do Zero ainda gela. */
+  onda(F) { const l = this.lut, r = l.rival; if (!r || r.fora || r.morto || r.invuln > 0 || l.distancia() > F.raio + l.folga) return; const d = r.p.clone().sub(l.p).setY(0).normalize(); r.emp.addScaledVector(d, F.empurra); if (this.forma === ZERO) this.esfria(r); }
 
   // ---------- Zero Absoluto ----------
   /** Mais um grau: até três, e cada um deixa o rival mais lento. */
   esfria(r) { const F = this.C.frio; if (r.morto) return; r.frio = Math.min(F.max, r.frio + 1); r.tFrio = F.dura; r.b.acender('#8fd8f5', 0.35 + 0.3 * r.frio); this.fx.nevoaFria(r.p.clone().setY(r.p.y + 1), V(0, 1, 0), 2, { f: 0.5, r: 0.16, raio: 0.4 }); if (r.frio >= F.max) this.som('gelo_estala', r, { forca: 0.7 }); }
   /** Um golpe do Zero pegou. Com o rival nos três graus, o golpe forte seguinte o congela em pé. */
   acertou(g) {
-    if (!this.forma) return; const r = this.lut.rival, F = this.C.frio; if (!r || r.morto) return;
+    if (this.forma !== ZERO) return; const r = this.lut.rival, F = this.C.frio; if (!r || r.morto) return;
     if (r.frio >= F.max && g.forte && r.noChao && !r.voa && !(r.tDegelo > 0)) r.congela(F.congela); else this.esfria(r);
   }
 
@@ -76,16 +108,45 @@ export class Codigo {
     if (vez(s, 5)) { G.gelo = 2; solta(); if (o.ferir(A * 0.7, f, true, o.p.clone().setY(0.5), false, { hs: 7, empurra: 1.5, derruba: true, alvo: 'perna', estilo: 'geada', final: true }) === 'acertou') { if (o.acao === 'tombo') o.b.deita(); this.fx.pancada(o.p.clone(), 1.5, 'geada'); this.treme(0.2); if (!o.morto) o.congela(this.C.frio.chao, true); } }
   }
 
+  // ---------- Impacto Sísmico ----------
+  /** O punho de ferro cravado no chão: a onda corre em volta e pega quem está pisando nela. Rompe a guarda; quem não se defendeu sobe um pouco. No ar, passa por baixo. */
+  sismo(g) {
+    const l = this.lut, S = this.C.sismo, r = l.rival, c = l.b.osso('LeftHand', V()).setY(0), resta = (g.dur - g.acerto[0]) * 60; this.som('sismo', l); this.treme(0.3); this.para(4);
+    this.fx.impactoSismico(c, S.raio, S.veloc, (frente) => {
+      if (!r || r.fora || r.morto) return true; const d = r.p.clone().sub(c).setY(0), L = d.length(); if (L - r.nat.raio > frente) return false; if (r.p.y > 0.5 || L - r.nat.raio > S.raio) return frente >= S.raio;
+      if (r.invuln > 0) { if (r.tEsquiva > 0) r.escapou(); return true; } if (L < 0.05) d.copy(dirDe(l.dir)); if (r.ferir(g.dano, d.normalize(), true, r.p.clone().setY(r.p.y + 0.4), false, { ...g, resto: Math.max(8, resta - frente / S.veloc * 60), alvo: 'perna', estilo: 'titan' }) === 'acertou') l.conectou(g); return true;
+    });
+  }
+
+  // ---------- Prensa Tectônica ----------
+  /** A mão de ferro fecha no colarinho e tira o rival do chão; as duas o levam para cima da cabeça; e ele desce de costas no piso. Com a parede logo ali, é nela que ele vai parar. */
+  prensa(o, t, dt, { vez, solta, A, G, f, perto }) {
+    const l = this.lut, b = l.b, s = b.acoes.arremessar.solta, mao = b.osso('LeftHand', V()), alto = suave((t - 0.5) / 0.16), vai = limita((t - (s - 0.13)) / 0.13); o.dir = Math.atan2(-f.x, -f.z); o.b.raiz.rotation.y = o.dir;
+    if (vez(0.02, 1)) { this.som('servo', l); this.som('agarrar', l); G.muro = this.muro() - Math.hypot(l.p.x + f.x, l.p.z + f.z) < 3.4; }
+    const preso = o.b.osso('Neck', V()).sub(o.p), a = V().copy(l.p).addScaledVector(f, perto), colar = mao.clone().sub(preso).addScaledVector(f, 0.16).setY(Math.max(0, mao.y - preso.y - 0.04)); a.lerp(colar, suave((t - 0.03) / 0.16));
+    if (vez(0.24, 2)) { o.b.medo = 1; this.som('servo', l, { tom: 0.9 }); }
+    if (vez(0.46, 3)) { o.b.fazer('carregado'); l.fala('forte'); }
+    if (alto > 0) { const q = b.osso('RightHand', V()).add(mao).multiplyScalar(0.5), h = o.b.osso('Hips', V()).sub(o.p); a.lerp(q.sub(h).setY(q.y + 0.22 * o.b.nLargo), alto); }
+    const chao = V().copy(l.p).addScaledVector(f, 1.7 + l.folga * 0.4).setY(0); if (vai > 0) { G.de ??= o.p.clone(); if (G.muro) a.copy(G.de).addScaledVector(f, 2 * vai).setY(G.de.y * (1 - 0.58 * vai * vai)); else a.lerpVectors(G.de, chao, vai).setY(G.de.y * (1 - vai * vai)); }
+    if (t < s) o.p.copy(a);
+    if (vez(s, 4)) {
+      const y = o.p.y; solta(); this.som('pisao', l);
+      if (G.muro) { o.p.y = Math.max(0.9, y); o.noChao = false; this.fx.poeira(l.p, 14, 4); this.treme(0.2); o.ferir(A * 0.8, f, true, o.p.clone().setY(o.p.y + 0.8), false, { hs: 6, lanca: 3.4, empurra: 23, parede: true, final: true, estilo: 'titan' }); }
+      else { o.p.copy(chao); o.prende(); o.ferir(A, f, true, o.p.clone().setY(0.45), false, { hs: 9, derruba: true, final: true, estilo: 'titan' }); if (o.acao === 'tombo') o.b.deita(); o.emp.multiplyScalar(0.5); this.fx.pancada(o.p, 2.2, 'titan'); this.fx.cratera(o.p, 1.7, this.cores[1]); this.treme(0.3); }
+    }
+  }
+
   // ---------- cada quadro ----------
   passo(dt) {
-    if (!dt) return; this.relogio += dt; const l = this.lut, b = this.b, m = this.muda, z = b.formas[1].tamanho;
-    if (m) { m.t += dt; const k = limita(m.t / m.dur); if (!m.trocou && k >= 0.5) this.troca(); b.medida(m.para ? 1 + (z - 1) * suave(k) : z + (1 - z) * suave(k)); if (k >= 1) this.muda = null; }
+    if (!dt) return; this.relogio += dt; this.tTroca = Math.max(0, this.tTroca - dt); const l = this.lut, m = this.muda, H = this.C.altura;
+    if (m) { m.t += dt; const k = limita(m.t / m.dur), alvo = H[m.de] + (H[m.para] - H[m.de]) * suave(k); if (!m.trocou && k >= 0.5) this.troca(); l.b.medida(alvo / (l.b === this.b ? H[0] : H[COLOSSO])); if (k >= 1) this.muda = null; } // cresce ou encolhe sem degrau: os dois corpos têm a mesma altura no instante da troca
     else if (this.forma && !l.guiado) { this.t = Math.max(0, this.t - dt); if ((!this.t || l.rival?.morto) && this.podeVoltar && !l.defende) this.volte(false); } // o golpe em andamento termina antes
-    if (!this.forma || !b.raiz.visible || l.morto) return; const v = Math.hypot(l.v.x, l.v.z), fim = this.t < 2 ? 0.45 + 0.55 * Math.abs(Math.sin(this.t * 9)) : 1; this.fx.respiraFrio(b, dt, (0.7 + 0.12 * v) * fim);
+    const b = l.b; if (!this.forma || !b.raiz.visible || l.morto) return; const v = Math.hypot(l.v.x, l.v.z), fim = this.t < 2 ? 0.45 + 0.55 * Math.abs(Math.sin(this.t * 9)) : 1;
+    if (this.forma === ZERO) this.fx.respiraFrio(b, dt, (0.7 + 0.12 * v) * fim); else if (Math.random() < dt * (0.7 + 0.5 * v)) this.fx.vapor(b.osso('LeftArm', V()).add(V(0, 0.34, 0)), V(0, 1, 0), 2, { f: 1.1, r: 0.05, d: 0.5, raio: 0.1, cor: CINZA }); // os escapes do ombro de ferro
     if (this.t < 2 && Math.random() < dt * 7) this.fx.centelhas(b.osso('LeftHand', V()), 2, this.cores, { f: 2.4, t: 0.06, d: 0.3, g: 6, raio: 0.08 }); // no fim do tempo o botão do pulso volta a faiscar
   }
 
   // ---------- placar ----------
-  /** Os três hexágonos da passiva no Zero: os graus de frio do rival, e a barra fina, o tempo que falta. */
-  cargas() { const n = this.lut.rival?.frio || 0; return [n, this.dura ? this.t / this.dura : 0, n >= this.C.frio.max]; }
+  /** Os três hexágonos da passiva: no Zero, os graus de frio do rival; no Colosso, acesos, e cheios enquanto a blindagem segura um golpe. A barra fina é o tempo que falta. */
+  cargas() { if (this.forma === COLOSSO) return [3, this.t / this.dura, !!this.lut.blindado]; const n = this.lut.rival?.frio || 0; return [n, this.dura ? this.t / this.dura : 0, n >= this.C.frio.max]; }
 }

@@ -17,12 +17,14 @@ import peste from '../../assets/personagem/retratos/peste.webp';
 import eclipse from '../../assets/personagem/retratos/eclipse.webp';
 import vael from '../../assets/personagem/retratos/vael.webp';
 import kaelen from '../../assets/personagem/retratos/kaelen.webp';
+import zero from '../../assets/personagem/retratos/zero.webp';
+import colosso from '../../assets/personagem/retratos/colosso.webp';
 import almas from '../../assets/personagem/retratos/almas.webp';
 import arauto from '../../assets/personagem/retratos/arauto.webp';
 import espantalho from '../../assets/personagem/retratos/espantalho.webp';
 import sombra from '../../assets/personagem/retratos/sombra.webp';
 
-const FOTO = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, arauto, sombra, almas, chamas, eclipse, vael, kaelen };
+const FOTO = { original, espantalho, bruto, behemoth, septico, peste, vanguarda, imperial, automato, cronos, laminar, lord, lobisomem, anubis, trovao, arauto, sombra, almas, chamas, eclipse, vael, kaelen, zero, colosso }; // `zero` e `colosso`: o Kaelen transformado, só no placar
 /** As cores de cada um nos menus: fundo (claro e escuro) e detalhe. */
 export const CORES = {
   original: ['#58ab63', '#123a30', '#a6e08a'], espantalho: ['#d9762c', '#241a1c', '#ffb14a'], bruto: ['#e8843a', '#5a2212', '#ffb36b'], behemoth: ['#d99a3c', '#35201c', '#ffcf6b'], septico: ['#d3e04c', '#4d5c12', '#e9f27a'], peste: ['#c22a30', '#17141a', '#efe0c4'], vanguarda: ['#b8e0f7', '#3f74a8', '#c8e4f6'],
@@ -31,7 +33,7 @@ export const CORES = {
 };
 /** Cor da barra de energia: a do poder de cada um. */
 export const PODER = {
-  original: '#4fd873', almas: '#c06cff', kaelen: '#ff7a1a', vael: '#e6ecf6', eclipse: '#ff8f1f', espantalho: '#ff8a1c', bruto: '#ff6a1f', behemoth: '#ffb52a', septico: '#c4f21c', peste: '#ff2438', vanguarda: '#a6e6ff', imperial: '#ffe04a', automato: '#ffab33', cronos: '#ffc44d', laminar: '#ff3547', lord: '#ff74ad', lobisomem: '#2fe6cf', anubis: '#1fd6c4', trovao: '#3f97ff', arauto: '#7a6cff', sombra: '#a452ff', chamas: '#ff8c0a',
+  original: '#4fd873', almas: '#c06cff', kaelen: '#ff7a1a', zero: '#7fdcff', colosso: '#ff3d24', vael: '#e6ecf6', eclipse: '#ff8f1f', espantalho: '#ff8a1c', bruto: '#ff6a1f', behemoth: '#ffb52a', septico: '#c4f21c', peste: '#ff2438', vanguarda: '#a6e6ff', imperial: '#ffe04a', automato: '#ffab33', cronos: '#ffc44d', laminar: '#ff3547', lord: '#ff74ad', lobisomem: '#2fe6cf', anubis: '#1fd6c4', trovao: '#3f97ff', arauto: '#7a6cff', sombra: '#a452ff', chamas: '#ff8c0a',
 }; // seiva, lava, ácido, aço, ouro, vapor quente, tempo (âmbar dourado), corte, pétalas, espírito, turquesa sagrado, raio, sombra e fogo
 /** A foto. `sombra`: só o vulto (o último andar da torre). */
 export function perfil(id, sombra) {

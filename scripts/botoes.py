@@ -17,6 +17,7 @@ AVULSAS = { # arquivo de `avulsas` -> nome no jogo; estas tomam o lugar do que a
     'Arauto_das_Sombras_Convocacao_de_Almas': 'hab-almas', 'Arauto_das_Sombras_Troca_de_lugar': 'hab-almas-lugar', 'Arauto_das_Sombras_Fluxo': 'alma-0', 'Arauto_das_Sombras_Impacto': 'alma-1', 'Arauto_das_Sombras_Sombra': 'alma-2',
 }
 PASSIVAS = { # as duas versões de cada uma: `coloridas` (valendo) e `apagadas` (esperando, com -off no nome)
+    'Kaelen_Sincronia_do_Nucleo': 'passiva-kaelen', 'Zero_Zero_Absoluto': 'passiva-zero', # o Zero é a segunda forma do Kaelen; a do Colosso ainda não veio
     'Cerne_Aneis_de_Carvalho': 'passiva-original', 'Vael_Negacao_Parcial': 'passiva-vael', 'Arauto_das_Sombras_Tres_Almas': 'passiva-almas',
     'Arauto_das_Sombras_Cadencia_Lunar': 'passiva-alma-0', 'Arauto_das_Sombras_Peso_da_Sombra': 'passiva-alma-1', 'Arauto_das_Sombras_Rastro_Espectral': 'passiva-alma-2',
 }
@@ -26,7 +27,7 @@ APAGADAS = { # as que só vieram apagadas; nas nove primeiras, a colorida está 
 }
 PERFIS = {
     'Cerne': 'original', 'Bruto': 'bruto', 'Septico': 'septico', 'Vanguarda': 'vanguarda', 'Automato': 'automato', 'Laminar': 'laminar', 'Lobisomem': 'lobisomem', 'Trovao': 'trovao', 'Chamas': 'chamas', 'Sombra': 'sombra', 'Espantalho': 'espantalho', 'Behemoth': 'behemoth', 'Doutor': 'peste', 'Vanguarda_Imperial': 'imperial',
-    'Don_Cronos': 'cronos', 'Laminar_Lord': 'lord', 'Anubis': 'anubis', 'Arauto_da_Tempestade': 'arauto', 'Arauto_do_Eclipse': 'eclipse', 'Arauto_das_Sombras': 'almas', 'Vael': 'vael',
+    'Don_Cronos': 'cronos', 'Laminar_Lord': 'lord', 'Anubis': 'anubis', 'Arauto_da_Tempestade': 'arauto', 'Arauto_do_Eclipse': 'eclipse', 'Arauto_das_Sombras': 'almas', 'Vael': 'vael', 'Kaelen': 'kaelen', 'Zero': 'zero',
 }
 LARGURA, ALTURA, LADO = 240, 277, 160 # px do arquivo; o hexágono de pé enche a imagem; a passiva cabe num quadrado
 

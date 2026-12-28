@@ -13,8 +13,8 @@ const COLORIDA = new Set(['original', 'vael', 'kaelen', 'almas', 'bruto', 'septi
 export const passivaDe = (id) => imagem('passiva-' + id + (COLORIDA.has(id) ? '' : '-off'));
 /** O símbolo da passiva de uma das três almas: Cadência Lunar, Peso da Sombra, Rastro Espectral. */
 export const passivaDaAlma = (i) => imagem('passiva-alma-' + i);
-/** O símbolo que o placar mostra: colorido enquanto a passiva está valendo (`acesa`), só o contorno enquanto espera. O Arauto das Sombras mostra a da alma no controle. */
-export const passivaAgora = (h, acesa) => imagem('passiva-' + (h.coro ? 'alma-' + h.postura : h.id) + (acesa && (h.coro || COLORIDA.has(h.id)) ? '' : '-off'));
+/** O símbolo que o placar mostra: colorido enquanto a passiva está valendo (`acesa`), só o contorno enquanto espera. O Arauto das Sombras mostra a da alma no controle; o Kaelen, a da forma. */
+export const passivaAgora = (h, acesa) => imagem('passiva-' + (h.coro ? 'alma-' + h.postura : h.nat.simbolo || h.id) + (acesa && (h.coro || COLORIDA.has(h.id)) ? '' : '-off'));
 /** Endereço da imagem do que o botão da troca chama: uma arma da Sombra (punhos, espada e escudo, machado) ou uma alma do Arauto (Fluxo, Impacto, Sombra). */
 export const armaDe = (i, alma) => imagem((alma ? 'alma-' : 'arma-') + i);
 
