@@ -154,19 +154,19 @@ export default {
 
     // ---------- Ativação do Código ----------
     // 0 a 0,10 s: a direita aperta o núcleo do ombro. 0,10 a 0,24: desce e segura o antebraço, que treme. Depois larga, e o ferro sai. `toca`: a mão acompanha de verdade o ponto do outro braço (../boneco.js)
-    habilidade: fases({ membro: 'Left', alvo: 'peito', forte: true, reto: true, ferro: true, treme: true, rapido: 58,
-      toca: [[0, 0.105, 'Right', 'LeftShoulder', NUCLEO], [0.115, 0.262, 'Right', 'LeftForeArm', ...ANTEBRACO]],
-      jeito: (c, t) => { const k = t < 0.09 ? 0 : t < 0.25 ? 0.35 + 0.65 * liso((t - 0.09) / 0.14) : Math.max(0, 1 - (t - 0.25) / 0.05); if (!k) return; const a = Math.sin(t * 173) * k, b = Math.sin(t * 131 + 1) * k; soma(c, 1, { Lel: 2.4 * a, Laz: 1.9 * b, Lg: 5 * a, Rel: 1.2 * a, tt: 0.9 * b, tg: 0.8 * a, ht: 1.8 * a, hi: 5 * k + 1.2 * b, Ls: 7 * k + 2 * a, Rs: 7 * k, qy: 0.004 * a }); } },
+    // aperta o núcleo do ombro, segura o próprio antebraço, que treme, e solta: o corpo se abre e já é o outro (../codigo.js)
+    habilidade: fases({ membro: 'Left', alvo: 'peito', treme: true, mira: false, rapido: 58,
+      toca: [[0, 0.1, 'Right', 'LeftShoulder', NUCLEO], [0.11, 0.238, 'Right', 'LeftForeArm', ...ANTEBRACO]],
+      jeito: (c, t) => { const k = t < 0.09 ? 0 : t < 0.24 ? 0.35 + 0.65 * liso((t - 0.09) / 0.12) : Math.max(0, 1 - (t - 0.24) / 0.05); if (!k) return; const a = Math.sin(t * 173) * k, b = Math.sin(t * 131 + 1) * k; soma(c, 1, { Lel: 2.4 * a, Laz: 1.9 * b, Lg: 5 * a, Rel: 1.2 * a, tt: 0.9 * b, tg: 0.8 * a, ht: 1.8 * a, hi: 5 * k + 1.2 * b, Ls: 7 * k + 2 * a, Rs: 7 * k, qy: 0.004 * a }); } },
       [0, { q: [0, 0.885, -0.02], qr: [3, 10, 0], t: [8, -4, -2], c: [10, 16, 4], olho: 0.6, L: [2, -48, 0.6, 34, 30], dL: 'fecho', sL: 6, ...NO_OMBRO }],
-      [0.2, { q: [0, 0.86, -0.03], qr: [4, 8, 0], t: [13, 2, -3], c: [14, 20, 6], olho: 0.4, L: [0, -50, 0.58, 34, 30], mL: 1, sL: 12, ...NO_OMBRO, pD: [0.1, 0.24, 6, 0, 12], pE: [0.13, -0.24, 34, 6, 12] }, 1],
-      [0.36, { q: [0, 0.82, -0.04], qr: [6, 10, 0], t: [20, 4, -3], c: [8, 10, 4], olho: 0.8, L: [-2, -46, 0.56, 36, 26], mL: 1, sL: 12, ...NO_FERRO, pD: [0.1, 0.26, 6, 0, 16], pE: [0.13, -0.27, 36, 6, 16] }],
-      [0.66, { q: [0.01, 0.79, -0.06], qr: [7, 18, 0], t: [22, 10, -4], c: [2, 0, 2], olho: 1, L: [4, -42, 0.53, 40, 24], mL: 1, sL: 14, ...NO_FERRO, pD: [0.1, 0.28, 4, 0, 18], pE: [0.13, -0.3, 40, 8, 18] }],
-      [0.84, { q: [0.02, 0.78, -0.07], qr: [6, 40, 0], t: [16, 22, -4], c: [0, -14, 0], olho: 1, L: [44, -6, 0.52, 70, 30], mL: 1, sL: 16, R: [-8, 6, 0.8, 34, -70], dR: 'leque', sR: 8, pD: [0.09, 0.32, 2, 0, 16], pE: [0.12, -0.32, 44, 10, 16] }],
-      [1, { q: [-0.04, 0.76, 0.27], qr: [12, -40, -3], t: [14, -34, -5], c: [-6, 14, -4], olho: 1, L: [-20, -3, 0.985, 50, 90], mL: 1, sL: 22, R: [34, -30, 0.5, 60, 0], dR: 'fecho', pD: [0.09, 0.48, 0, 0, 18], pE: [0.06, -0.34, 0, 60, -4] }, 1],
-      [1.5, { q: [-0.03, 0.8, 0.17], qr: [4, -34, -3], t: [4, -26, -5], c: [-2, 10, -4], olho: 1, L: [-14, 9, 0.93, 50, 90], mL: 1, sL: 26, R: [44, -26, 0.56, 60, 40], dR: 'leque', pD: [0.09, 0.46, 0, 6, 14], pE: [0.07, -0.33, 6, 52, 0] }], // o coice da rajada empurra o ombro para trás
-      [2, { q: [-0.03, 0.8, 0.18], qr: [7, -36, -3], t: [9, -28, -5], c: [-4, 12, -4], olho: 1, L: [-18, 1, 0.93, 50, 90], mL: 1, sL: 18, R: [44, -30, 0.58, 60, 40], dR: 'frouxa', pD: [0.09, 0.46, 0, 0, 15], pE: [0.07, -0.33, 6, 54, 0] }],
-      [2.4, { q: [0, 0.83, 0.08], qr: [7, 0, -2], t: [14, -10, -6], c: [6, 6, 4], olho: 0.8, L: [8, -44, 0.76, 40, 40], dL: 'pistao', sL: -4, R: [4, 4, 0.58, 24, 34], dR: 'frouxa', pD: [0.09, 0.36, 2, 0, 12], pE: [0.1, -0.28, 28, 30, 8] }], // esfria: o braço cai, os dedos abrem
+      [0.22, { q: [0, 0.86, -0.03], qr: [4, 8, 0], t: [13, 2, -3], c: [14, 20, 6], olho: 0.4, L: [0, -50, 0.58, 34, 30], mL: 1, sL: 12, ...NO_OMBRO, pD: [0.1, 0.24, 6, 0, 12], pE: [0.13, -0.24, 34, 6, 12] }, 1],
+      [0.42, { q: [0, 0.82, -0.04], qr: [6, 10, 0], t: [20, 4, -3], c: [8, 10, 4], olho: 0.8, L: [-2, -46, 0.56, 36, 26], mL: 1, sL: 12, ...NO_FERRO, pD: [0.1, 0.26, 6, 0, 16], pE: [0.13, -0.27, 36, 6, 16] }],
+      [0.9, { q: [0.01, 0.78, -0.05], qr: [8, 14, 0], t: [25, 8, -4], c: [14, 4, 2], olho: 0.6, L: [4, -42, 0.53, 40, 24], mL: 1, sL: 15, ...NO_FERRO, pD: [0.1, 0.28, 4, 0, 18], pE: [0.13, -0.3, 40, 8, 18] }],
+      [1, { q: [0, 0.79, -0.04], qr: [6, 6, 0], t: [18, 2, -2], c: [8, 2, 0], olho: 1, L: [20, -40, 0.62, 50, 30], mL: 1, sL: 14, R: [20, -30, 0.6, 50, 0], dR: 'leque', sR: 10, pD: [0.12, 0.28, 4, 0, 16], pE: [0.14, -0.3, 38, 10, 16] }, 1],
+      [2, { q: [0, 0.87, 0], qr: [-4, 8, 0], t: [-10, 0, 0], c: [-8, 0, 0], olho: 1, L: [66, -36, 0.94, 60, 0], dL: 'leque', sL: 6, R: [70, -34, 0.94, 60, 0], dR: 'leque', sR: 8, pD: [0.12, 0.28, 4, 0, 12], pE: [0.14, -0.28, 34, 12, 12] }],
       [3, {}]),
+    // o fim da volta: a mão larga o botão do pulso, já no corpo de sempre
+    desliga: cena(0.24, { rapido: 50 }, [0, { q: [0, 0.87, -0.02], qr: [4, 10, 0], t: [10, 0, 0], c: [12, 6, 0], olho: 0.5, L: [-8, -10, 0.52, 40, 10], mL: 1, sL: 6, R: [-26, -8, 0.56, 40, 30], dR: 'fecho', sR: 6 }], [0.24, {}]),
 
     // ---------- defesa ----------
     // o antebraço de ferro em pé na frente do rosto, e a palma da outra mão calçando por trás

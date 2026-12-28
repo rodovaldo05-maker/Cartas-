@@ -1,19 +1,28 @@
-// KAELEN, PORTADOR DO CÓDIGO: tudo o que é número dele está aqui e em ./golpes-kaelen.js. Por enquanto só a forma base, sem as transformações da ficha.
+// KAELEN, PORTADOR DO CÓDIGO: tudo o que é número dele está aqui e em ./golpes-kaelen.js, na base e transformado no ZERO.
 import { criarAcoes } from './animacoes/comum.js';
 import kaelen_ from './animacoes/kaelen.js';
-import { KIT_KAELEN } from './golpes-kaelen.js';
+import zero_ from './animacoes/kaelen-zero.js';
+import { KIT_KAELEN, KIT_ZERO } from './golpes-kaelen.js';
 
 export const kaelen = ({ vis, QUENTE }) => {
   const kl = vis({ cabelo: 'curto', jaqueta: 'cintura', topo: null, pescoco: null, costas: null, braco: null, punho: null }, { pele: '#1d1c1f', rosto: '#464749', junta: '#c4561c', energia: '#ff9a2a', pano: '#49586a', carne: '#dba57e' });
   return {
     nome: 'Kaelen', apelido: 'Portador do Código', tipo: 'Versátil · Código',
-    passiva: ['Sincronia do Núcleo', 'cada golpe que pega acende um dos três pontos do núcleo e adianta a recarga da habilidade. Com os três acesos, a próxima Ativação sai maior e vai mais longe. A guarda apertada na hora certa apara o golpe, e também acende um ponto.'],
-    ativa: ['Ativação do Código', 'a mão direita aperta o núcleo do ombro, o braço de ferro treme de tanta carga e descarrega tudo num soco só.'],
-    efeitos: ['ativacao'], carga: ['#ff7a1a', '#ffc65a'], brilho: ['#ff7a1a', '#ffc65a', '#fff0d0'], vida: 10300, mitiga: 0.12, custoH: 30, esperaH: 4, escala: [1, 0.86, 0.73, 0.61, 0.49, 0.33], cancela: { SS: 'habilidade' }, armadura: false, raio: 0.66,
-    sincronia: { max: 3, dura: 5, corta: 0.5 }, ativacao: { alcance: 3.5, cheio: { dano: 1.12, alcance: 1.25, fura: 0.42 } }, // `sincronia`: pontos, segundos até apagar, segundos que cada acerto tira da recarga · `ativacao`: metros à frente; `cheio`: o que muda com os três pontos acesos (`fura`: a parte do dano que passa pela guarda)
+    passiva: ['Sincronia do Núcleo', 'cada golpe que pega acende um dos três pontos do núcleo e adianta a recarga da habilidade. Com os três acesos, a transformação dura mais. No Zero ela vira Zero Absoluto: cada golpe esfria o rival, que fica mais lento; no terceiro grau, um golpe forte o congela em pé.'],
+    ativa: ['Ativação do Código', 'HABILIDADE transforma o Kaelen no ZERO: ele desliza, bate com o braço de gelo e, com HABILIDADE de novo, solta a Lança de Geada, que deixa o chão congelado. Para voltar antes do tempo: DEFESA, DEFESA, HABILIDADE.'],
+    efeitos: ['transforma'], carga: ['#ff7a1a', '#ffc65a'], brilho: ['#ff7a1a', '#ffc65a', '#fff0d0'], vida: 10300, mitiga: 0.12, custoH: 30, esperaH: 4, escala: [1, 0.86, 0.73, 0.61, 0.49, 0.33], cancela: { SS: 'habilidade' }, armadura: false, raio: 0.66,
+    sincronia: { max: 3, dura: 5, corta: 0.5 }, // pontos, segundos até apagar, segundos que cada acerto tira da recarga
+    // A transformação. `blend` e `volta`: segundos da troca de corpo, na ida e na volta · `dura`: segundos de Zero; `cheio`: quantos a mais com os três pontos acesos · `recarga`: segundos até poder virar de novo, se ele mesmo voltou ou se o tempo acabou
+    // `onda`: o que a chegada do Zero empurra · `frio`: graus, quanto duram, quanto cada um tira do passo, da esquiva e do retorno dos golpes do rival; `congela` e `chao`: segundos de gelo em pé e caído; `degelo`: até poder congelar outra vez · `lanca`: metros, m/s, segundos da trilha, meia largura dela, e o passo do rival em cima
+    codigo: { blend: 0.11, volta: 0.18, dura: 12, cheio: 3, recarga: { pedido: 2, tempo: 4.5 }, onda: { raio: 2.2, empurra: 9 }, frio: { max: 3, dura: 2.5, passo: 0.09, esquiva: 0.1, retorno: 0.09, congela: 0.7, chao: 0.75, degelo: 5 }, lanca: { alcance: 8, veloc: 17, dura: 5, larga: 0.95, passo: 0.62, desliza: 1.22 } },
+    // O que está em cada forma passa por cima do que vale para o lutador inteiro. `desliza`: quanto o chão o segura (os outros: 13) e quanto do empurrão dos golpes leves ele sente
+    posturas: [
+      { postura: 'Base', kit: 'kaelen' },
+      { postura: 'Zero', kit: 'kaelen_zero', estilo: 'geada', sincronia: null, velocidade: 1.18, custoH: 26, esperaH: 2, efeitos: ['geada'], cancela: { SS: 'habilidade', CC: 'habilidade' }, raio: 0.68, agarra: 'chaveGelo', carga: ['#8fd8f5', '#eafaff'], brilho: ['#8fd8f5', '#dff6fd', '#ffffff'], desliza: { chao: 5.2, empurra: 0.65 }, guarda: { com: 'geada', cor: '#8fd8f5' }, esquiva: { quadros: 20, dist: 4.9, livre: 12, efeito: 'patina' } },
+    ],
     terror: { nome: 'Sincronia Total', cena: 'sincronia', cam: { r: 7.9, y: 1.35, mira: 1.55 }, crava: 0.45, cresce: 0.3, abre: 1.5, solta: 3.75, energia: 34, raio: 9, dura: 4.5, lento: 0.72, fraco: 0.85 },
     estilo: 'codigo', velocidade: 1.08, alcance: 0, guarda: { com: 'ferro', reduz: 0.74, sobe: 6, aparo: 6, folga: 10, para: 4, recua: 1.5, choca: 0, cor: '#ff9a2a' }, esquiva: { quadros: 18, dist: 4.1, livre: 11, efeito: 'codigo' }, agarra: 'pulso', braco: 0.1,
-    acoes: () => criarAcoes(kaelen_, KIT_KAELEN),
+    acoes: () => Object.assign(criarAcoes(kaelen_, KIT_KAELEN), { posturas: [null, criarAcoes(zero_, KIT_ZERO)], formas: [null, { tamanho: 1.045, cores: { pele: '#1d1c1f', rosto: '#464749', junta: '#c4561c', pano: '#49586a', carne: '#dba57e', acabamento: 'fosco' } }] }), // `formas`: o Zero tem as cores da folha dele, seja qual for a roupa; só a energia acompanha
     conjuntos: {
       Código: kl(),
       'Turno da Noite': kl({ pele: '#2b3346', junta: '#b8641e', pano: '#33343c', topo: ['gorro'], pescoco: ['fone'], jaqueta: ['colete'], costas: ['mochila', '#4a4e58'], punho: ['luva'] }),

@@ -122,7 +122,7 @@ export class Boneco {
       peca.nos.push(no); peca.zonas[zona] = { mat: m.material, padrao };
     }
     const folha = modelo.pose && { dur: Infinity, folha: Object.fromEntries(Object.entries(modelo.pose).map(([n, q]) => [n, new T.Quaternion(...q)])) }; // parado no menu: a pose da folha de referência
-    this.posturas = (acoes.posturas || [acoes]).map((a) => (folha && !a.pose?.propria ? { ...a, pose: folha } : a)); this.postura = this.armado = 0; this.acoes = this.posturas[0]; // quem troca de arma no meio da luta tem um conjunto de ações por postura
+    this.formas = acoes.formas || null; this.posturas = (acoes.posturas || [acoes]).map((a) => (folha && !a.pose?.propria ? { ...a, pose: folha } : a)); this.postura = this.armado = 0; this.acoes = this.posturas[0]; // quem troca de arma no meio da luta tem um conjunto de ações por postura
     // ossos: guarda a pose T e as conversões para girar cada osso nos eixos do personagem
     this.ossos = {}; this.corpo.updateMatrixWorld(true);
     this.corpo.traverse((o) => {
@@ -183,6 +183,7 @@ export class Boneco {
 
   /** visual = { slot: { op: id|null, cor: '#hex'|null }, metal, pele, rosto, energia: '#hex' } */
   vestir(visual) {
+    this.roupa = visual; const F = this.formas?.[this.alma]; if (F) visual = { ...visual, ...F.cores }; // transformado, as cores são as da forma; só a energia continua a que a pessoa escolheu
     this.visual = visual; const c = this.cor; for (const slot in this.modelo.enfeites || {}) if (visual[slot]?.op) this.enfeita(slot, visual[slot].op);
     c.padrao.value = Math.max(0, PINTURAS.findIndex((p) => p[0] === visual.pintura?.op) + 1); c.tinta2.value.set(visual.pintura?.cor || COR_PINTURA); c.acabado.value = Math.max(0, ACABAMENTOS.findIndex((p) => p[0] === visual.acabamento));
     c.rosto.value.set(visual.rosto || visual.pele); if (visual.energia) c.energia.value.set(visual.energia); if (visual.junta) c.junta.value.set(visual.junta); if (visual.pano) c.pano.value.set(visual.pano); if (visual.carne) c.carne.value.set(visual.carne);
@@ -208,9 +209,10 @@ export class Boneco {
   enfeita(slot, op) {
     const M = this.modelo, def = M.enfeites[slot].find((d) => d.op === op); if (!def || this.pecas[slot]?.[op]) return;
     const almas = (this.pecas.corpo?.inteiro?.nos || []).filter((n) => n.userData.alma !== undefined).sort((a, b) => a.userData.alma - b.userData.alma), nos = [], zonas = {}, vivos = [];
-    if (almas.length < 2) this.monta(def, slot + '|' + op, M.medidas, this.corpoInteiro, { nos, zonas, vivos });
+    if (almas.length < 2 || this.formas) this.monta(def, slot + '|' + op, M.medidas, this.corpoInteiro, { nos, zonas, vivos });
     else for (const c of almas) { const a = c.userData.alma, m = (M.medidasDe ??= [])[a] ??= medir(c.isSkinnedMesh ? c : c.children[0], this.esqueleto, this.sk); this.monta(def, slot + '|' + op + '|' + a, m, this.corpoInteiro, { nos, zonas, vivos }, a); } // três corpos: a peça é medida em cada um e aparece com a alma dela
     if (def.corte) { const de = Object.values(this.pecas[slot])[0]; for (const no of de.nos) no.traverse((o) => { if (!o.isSkinnedMesh || o.parent.isSkinnedMesh) return; const g = (M.prontos[slot + '|' + op + '|corte'] ??= def.corte(o.userData.solto || o.geometry, M.medidas, this.esqueleto.bones)), veste = (mat, ordem) => { const q = new T.SkinnedMesh(g, mat); q.frustumCulled = false; q.renderOrder = ordem; q.bind(this.esqueleto, o.bindMatrix); return q; }, m = veste(o.material, 0); m.castShadow = m.receiveShadow = true; for (const f of o.children) m.add(veste(f.material, f.renderOrder)); o.parent.add(m); nos.push(m); }); zonas.principal ??= de.zonas.principal; } // outro corte: a malha pintada do cabelo de fábrica, refeita
+    if (this.formas) for (const n of nos) { n.userData.alma = 0; n.visible = false; } // os acessórios são do corpo de base: a forma não os usa
     const peca = (this.pecas[slot] ??= {})[op] = { nos, zonas, def, info: { slot, opcao: op, rotulo: def.rotulo, tapa: def.tapa } }; for (const v of vivos) this.vivos.push({ ...v, peca });
   }
   monta(def, chave, medidas, corpo, { nos, zonas, vivos }, alma) {
@@ -233,6 +235,8 @@ export class Boneco {
     this.vez = (this.vez || 0) + 1; this.acao = a; this.nomeAcao = nome; this.tAcao = a.comeca || 0; this.ritmo = ritmo; this.saindo = false; this.freou = false; this.salpico = false; this.apoio = null;
     this.trocou = a.rapido || (a.cronometrado ? limita(3 / a.acerto[0], 15, 55) : 22);
   }
+  /** Tinge o corpo inteiro de uma vez, para quando ele fica parado sem `passo`. O próximo `passo` desfaz. */
+  banha(cor, k) { this.aceso = true; for (const ops of Object.values(this.pecas)) for (const p of Object.values(ops)) if (p.mostra) for (const m of Object.values(p.zonas)) m.mat.emissive?.set(cor).multiplyScalar(k); }
   soltar() { if (!this.saindo) this.trocou = 12; this.saindo = true; }
   /** Gesto curto somado ao que ele estiver fazendo. */
   gesto(nome) { this.tique = { ...GESTOS[nome], t: 0 }; }
@@ -547,8 +551,10 @@ export class Boneco {
   encarna(i, ja = false) {
     this.firma(this.estilo); if (!ja) this.trocou = Math.max(this.trocou, 24); if (i === this.alma) return; this.alma = i;
     for (const ops of Object.values(this.pecas)) for (const p of Object.values(ops)) for (const n of p.nos) if (n.userData.alma !== undefined) { n.visible = p.mostra && n.userData.alma === i; if (n.userData.slot === 'corpo') this.corpoInteiro = n.isSkinnedMesh ? n : n.children[0]; }
-    this.tres?.zera();
+    if (this.formas) { this.vestir(this.roupa); this.medida(this.formas[i]?.tamanho || 1); } this.tres?.zera();
   }
+  /** O corpo inteiro maior ou menor, a partir dos pés. */
+  medida(k) { this.raiz.scale.setScalar(k); }
   /** Arma que a ação do momento pede: `arma` fixa ou `armas` [[fase, arma]…]; sem nada, a da postura. */
   armaDaVez() { const a = this.acao && !this.saindo ? this.acao : null; if (a?.armas) { const [t0, t1] = a.acerto, t = this.tAcao, f = t < t0 ? t / t0 : t < t1 ? 1 + (t - t0) / (t1 - t0) : 2 + (t - t1) / (a.dur - t1); let i = this.postura; for (const [q, x] of a.armas) if (f >= q) i = x < 0 ? this.postura : x; return i; } return a?.arma ?? this.postura; }
 

@@ -71,7 +71,7 @@ export function criarJogadores(J) {
       controles.passo();
       for (const p of controles.lista) {
         if (p.novos.length || Math.hypot(p.x, p.y) > 0.5) J.usou(p); const j = dono(p), n = p.novos;
-        if (J.jogando()) { if (j < 0) continue; for (const a in mapa) if (n.includes(mapa[a])) { if (a === 'pausa') J.pausar(j); else if (a !== 'defesa') J.comanda(j, a); } continue; }
+        if (J.jogando()) { if (j < 0) continue; for (const a in mapa) if (n.includes(mapa[a])) { if (a === 'pausa') J.pausar(j); else J.comanda(j, a); } continue; }
         if (J.pula(n.some((i) => i < 4 || i === mapa.pausa))) continue; // cenas: qualquer botão da frente pula
         if (!camada()) continue; const d = passos(p, dt); if (J.estado === 'vs' && J.dupla && $('#ajustes').hidden && J.escolhe(p, d, n)) continue;
         if (d) anda(...d); if (n.includes(0)) clica(); if (n.includes(1)) volta(); if (n.includes(mapa.pausa) && J.estado === 'pausa' && $('#ajustes').hidden) J.continuar();
