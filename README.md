@@ -141,6 +141,7 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ```bash
 npm run personagem:modelo   # refaz os modelos a partir do esqueleto base
+npm run personagem:plateia  # refaz as miniaturas da arquibancada (rode quando o visual de um lutador mudar; precisa do playwright)
 npm run personagem          # gera ArenaPersonagem.html
 python3 scripts/botoes.py   # recorta de novo botões, passivas e fotos de perfil (precisa de Pillow e numpy)
 ```
@@ -328,6 +329,7 @@ Quadros do Lobisomem a 60 por segundo: primeiro soco 5/4/12 (preparo, acerto e v
 - **Visões da luta** (em Opções, uma para a luta normal e outra para dois jogadores): **Padrão**, das costas, que com dois jogadores divide a tela; **Panorâmica**, de lado e um pouco do alto, que gira com os dois; e **Lateral**, fixa como num jogo de luta, em que para cima pula e para baixo defende.
 - **Abertura:** antes de cada luta e de cada andar da torre, as duas portas se abrem e cada lutador faz a entrada dele, de uns 14 segundos: aparece como silhueta no fundo do túnel, anda devagar até o lugar e fica em presença enquanto a arena responde (tabela abaixo). Ninguém dá golpe. Não há textos nem cortes: a câmera é uma tomada só, da primeira porta até a luta, quase sempre de baixo para cima, e atravessa a arena para ir de um lutador ao outro. Depois os dois se encontram no meio e, na contagem de três segundos, a câmera vai para o lugar da visão escolhida, as portas se fecham e as barras, o analógico e os botões aparecem um a um. Um toque ou qualquer tecla pula para a contagem; em Opções, **Entrada dos lutadores** desliga a cena.
 - **Música:** um tema para as telas e um para cada lutador; na luta toca o de quem está do outro lado e, no treino, o seu. Entra mais percussão quando alguém fica com menos de 35% da vida e no round que decide; abafa na pausa, no golpe final e durante uma provocação. Em Opções, **Música** e **Efeitos** têm volumes separados.
+- **Torcida:** quem assiste são os próprios lutadores, em miniatura, com o gato ao pé do Espantalho. Cada um torce do jeito dele (o Vael mal se mexe, o Bruto ergue os dois punhos), acompanha a luta com a cabeça e se agita nos grandes momentos. Quem está no ringue não aparece sentado.
 - **Sons:** golpes, defesas, passos, pousos, quedas e voz são gravações: uma pancada limpa por golpe e, no máximo, mais uma camada (o ar do golpe ou a matéria de quem apanha: madeira, pedra, carne, metal, vapor…), sem mudar muito o tom. Golpe leve não tem voz. Cada lutador tem voz e passo próprios, e o som vem do lado em que ele está. A arquibancada só se mexe: não faz barulho.
 - **Visual:** sete a quatorze conjuntos prontos por corpo e três espaços para guardar os seus, peças, cores, oito pinturas, acabamentos, seis auras, provocação e comemoração; sortear, desfazer e testar no treino.
 - **Arrogância do Don Cronos:** no meio da luta ele espana a lapela depois de levar um golpe, derruba a cinza do charuto ou chama com dois dedos quando o rival cai, e confere as horas no pulso se ninguém ataca. São gestos do tronco: não mudam nenhum número e qualquer comando os corta. A regra está em `desdem`, em `naturezas.js`.
@@ -436,7 +438,8 @@ Vale para tudo o que for criado neste jogo:
 | `src/personagem/defesas.js` | a defesa de cada lutador: o que aparece ao erguer, segurar um golpe, aparar e quebrar |
 | `src/personagem/auras.js` | auras |
 | `src/personagem/arena.js` | céu, chão, ruínas, névoa, luz e horas do dia; mistura os climas quando dois provocam juntos |
-| `src/personagem/coliseu.js` | a arquibancada, a torcida, os dois portões e a luz que sai deles |
+| `src/personagem/coliseu.js` | a arquibancada, os lugares, os dois portões e a luz que sai deles |
+| `src/personagem/plateia.js`, `scripts/montar-plateia.mjs` | a torcida: uma miniatura de cada lutador, quem senta onde e como cada um torce; o script tira as miniaturas do próprio jogo |
 | `src/personagem/trilho.js` | o trilho da câmera das cinemáticas: mistura um plano no outro sem corte nem tranco, em volta do lutador |
 | `src/personagem/abertura.js` | a cinemática de antes da luta: roteiro, planos de câmera e contagem |
 | `src/personagem/chegadas/` | a entrada de cada lutador: tempos, planos de câmera e o que a arena faz em volta dele (`base.js` tem os enquadramentos) |

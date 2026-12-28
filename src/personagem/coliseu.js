@@ -1,7 +1,7 @@
 // O coliseu em ruínas em volta do ringue: dois lances de arquibancada com torcida e, nas pontas, os portões de onde saem os lutadores.
 // As pedras entram nas malhas da arena (nada a mais para desenhar); só as folhas das portas, a luz do túnel e a torcida (plateia.js) são vivas.
 import * as T from 'three';
-import { criarPlateia } from './plateia.js';
+import { criarFila, criarPlateia } from './plateia.js';
 
 export const PORTAO = 16.9; // do centro até o vão de cada portão
 const DEGRAUS = 5, R0 = 17.3, FUNDO = 1.25, PASSO = 0.62, BASE = 1.45, GOMOS = 9, GOMO = 0.19, W = 4.4, H = 4.9, PI = Math.PI;
@@ -11,13 +11,13 @@ const inteiros = (j) => Math.min(DEGRAUS, [2, 4, 5, 5, 5, 5, 5, 4, 3][j]);
 
 /** Pedras paradas. `kit`: as ferramentas de arena.js. */
 export function pedrasDoColiseu({ poe, bloco, prisma, coluna, pedra, entre, rnd }) {
-  const lugares = [];
+  const lugares = [], senta = criarFila(rnd);
   for (const s of [-1, 1]) for (let j = 0; j < GOMOS; j++) {
     const a = s * PI / 2 + (j - (GOMOS - 1) / 2) * GOMO, n = inteiros(s > 0 ? j : GOMOS - 1 - j), cx = Math.cos(a), sx = -Math.sin(a), no = (u, y, r, g, cor = pedra(), ry = 0, rz = 0) => { const [x, z] = em(a, r); poe(g, cor, x + cx * u, y, z + sx * u, a + ry, 0, rz); };
     for (let i = 0; i < n; i++) {
       const r = R0 + i * FUNDO + FUNDO / 2, w = 2 * (r + FUNDO / 2) * Math.tan(GOMO / 2), h = topo(i), quebra = i === n - 1 && n < DEGRAUS ? entre(0.2, 0.5) : 0;
       no(-w / 4, 0, r, bloco(w / 2 - 0.04, h - (rnd() < 0.5 ? quebra : 0), FUNDO + 0.04, 0.035)); no(w / 4, 0, r, bloco(w / 2 - 0.04, h - (rnd() < 0.5 ? quebra : 0), FUNDO + 0.04, 0.035));
-      if (!quebra) for (let u = -w / 2 + 0.75; u < w / 2 - 0.5; u += 0.84) if (rnd() < 0.7) { const v = u + entre(-0.14, 0.14), [x, z] = em(a, r + entre(-0.12, 0.2)); lugares.push([x + cx * v, h, z + sx * v, a + PI + entre(-0.25, 0.25), entre(0.92, 1.12), rnd()]); }
+      if (!quebra) for (const [u, quem] of senta(w - 0.1)) if (rnd() < 0.93) { const poeEm = (v, d, q) => { const [x, z] = em(a, r + d); lugares.push([x + cx * v, h, z + sx * v, a + PI + entre(-0.2, 0.2), q, rnd()]); }, d = entre(-0.08, 0.16); poeEm(u, d, quem); if (quem === 'espantalho') poeEm(u - 0.62, d - 0.3, 'gato'); }
     }
     const w0 = 2 * R0 * Math.tan(GOMO / 2); no(0, BASE - 0.02, R0 + 0.12, bloco(w0 + 0.1, 0.24, 0.6, 0.03), '#a09c94'); no(0, 0, R0 - 0.02, bloco(w0 + 0.1, 0.34, 0.3, 0.03), '#6d6f76'); // cornija e rodapé
     if (n === DEGRAUS) { const r = R0 + DEGRAUS * FUNDO + 0.45, w = 2 * (r + 0.4) * Math.tan(GOMO / 2); for (const l of [-1, 1]) if (rnd() < 0.86) no(l * w / 4, 0, r, bloco(w / 2 - 0.05, topo(DEGRAUS) + entre(0.35, 1.5), 0.9, 0.06)); } // muro de trás, com falhas
@@ -65,7 +65,7 @@ export function vidaDoColiseu({ cena, poe, junta, bloco, prisma, tons, mr, mt, n
 
   const plateia = criarPlateia(cena, lugares, { tons, neutro });
   return {
-    portas, vibra: plateia.vibra, leve: plateia.leve,
+    portas, plateia, vibra: plateia.vibra, leve: plateia.leve,
     passo(dt, t, foco) { plateia.passo(dt, t, foco); for (const p of portas) p.passo(dt, t); },
   };
 }

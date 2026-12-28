@@ -11,6 +11,7 @@ import { criarArena, RAIO } from './arena.js';
 import { LADO, QUADROS, cabe, inteiro, trecho } from './quadros.js';
 import { PODER, CORES, perfilNoPlacar } from './perfil.js';
 import { criarFundo } from './fundo.js';
+import { carregarPlateia } from './plateia.js';
 import { criarAbertura } from './abertura.js';
 import { criarFinal } from './final.js';
 import { vesteBotoes, armaDe, habilidadeAgora, passivaAgora } from './botoes.js';
@@ -42,6 +43,7 @@ import glbColosso from '../../assets/personagem/personagem-colosso.glb';
 import glbEspectro from '../../assets/personagem/personagem-espectro.glb';
 import glbArauto from '../../assets/personagem/personagem-arauto.glb';
 import glbEspantalho from '../../assets/personagem/personagem-espantalho.glb';
+import glbPlateia from '../../assets/personagem/personagem-plateia.glb';
 import glbGato from '../../assets/personagem/personagem-gato.glb';
 import glbCronos from '../../assets/personagem/personagem-cronos.glb';
 import glbLaminar from '../../assets/personagem/personagem-laminar.glb';
@@ -569,7 +571,7 @@ let antes = performance.now(); const entre = V();
 function quadro(agora) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora; relogio += dt;
-  jogs.passo(dt); if (!window.__arena?.congela) avanca(dt); else filmar(dt); luzes(relogio, estado === 'finaliza' ? final.foco() : /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : dupla || estado === 'vs' || visao() !== 'padrao' ? entre.copy(heroi.p).add(rival.p).multiplyScalar(0.5) : heroi.p, dupla || visao() !== 'padrao' ? heroi.p.distanceTo(rival.p) / 2 + 3 : 0); chaoPalco(relogio); noFundo(dt); hud(dt); trilha(); desenha();
+  jogs.passo(dt); if (!window.__arena?.congela) avanca(dt); else filmar(dt); luzes.plateia.lutam(heroi.id, rival.id); luzes(relogio, estado === 'finaliza' ? final.foco() : /entrada|contagem/.test(estado) ? abertura.foco() : estado in PALCOS && !ensaio && estado !== 'vs' ? ator().p : dupla || estado === 'vs' || visao() !== 'padrao' ? entre.copy(heroi.p).add(rival.p).multiplyScalar(0.5) : heroi.p, dupla || visao() !== 'padrao' ? heroi.p.distanceTo(rival.p) / 2 + 3 : 0); chaoPalco(relogio); noFundo(dt); hud(dt); trilha(); desenha();
 }
 addEventListener('visibilitychange', () => { if (document.hidden && estado === 'luta') pausar(); if (document.hidden) audio?.suspend().catch(() => {}); else if (audio) ligaSom(); });
 
@@ -587,7 +589,7 @@ function atualiza(id, v) {
   for (const k of Object.keys(v)) { if (!(k in base)) { delete v[k]; continue; } const p = v[k]; if (!p || typeof p !== 'object') continue; if (k === 'aura' || k === 'pintura') continue; if (antigo) p.cor = null; if (p.op && !c[k]?.some((o) => o.opcao === p.op)) Object.assign(p, copia(base[k])); }
   if (antigo) for (const k of ['pele', 'rosto', 'junta']) v[k] = base[k]; return Object.assign(v, { ...copia(base), ...v });
 }
-await carga.passo('Montando a arena…', 0.86); const Lutador = criarLutador({ cena, fx, som, jogo, modelos, gato: await abre(glbGato, carregarGato) }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
+await carga.passo('Montando a arena…', 0.86); luzes.plateia.monta(await abre(glbPlateia, carregarPlateia)); const Lutador = criarLutador({ cena, fx, som, jogo, modelos, gato: await abre(glbGato, carregarGato) }); heroi = new Lutador(escolha.eu, visuais[escolha.eu]); rival = new Lutador(escolha.rival, NATUREZAS[escolha.rival].rival); icone();
 heroi.rival = rival; rival.rival = heroi; jogo.heroi = heroi;
 /** Golpe que pegou: sobe o combo de quem bateu, que só aparece no resultado, e treme o controle dos dois, mais o de quem apanhou. */
 function acertou(j, g) {

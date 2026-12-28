@@ -167,7 +167,7 @@ export function criarArena(cena) {
     if (astros) { astros.visible = !!c.estrelas; astros.material.opacity = 0.9 * k; }
   };
   /** Sombra mais simples, para celulares fracos. */
-  anda.portas = vivo.portas; anda.vibra = vivo.vibra;
+  anda.portas = vivo.portas; anda.plateia = vivo.plateia; anda.vibra = vivo.vibra;
   anda.leve = (sim) => { vivo.leve(sim); const n = sim ? 512 : 1024; if (luz.shadow.mapSize.x === n) return; luz.shadow.mapSize.set(n, n); luz.shadow.map?.dispose(); luz.shadow.map = null; };
   return anda;
 }
