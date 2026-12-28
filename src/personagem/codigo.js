@@ -9,11 +9,9 @@ const TOQUE = 0.55, JUNTA = 0.9; // segundos entre os dois toques na defesa; e d
 /** Uma por corpo do Kaelen. `kit`: { fx, som, jogo, para, treme }, de lutador.js. */
 export class Codigo {
   constructor(lut, b, C, kit) { Object.assign(this, { lut, b, C, ...kit }); this.guardas = [kit.fx.defesa(b, 'ferro'), kit.fx.defesa(b, 'geada')]; this.zera(); }
-  zera() { this.relogio = 0; this.toques = 0; this.tToque = -9; this.t = this.dura = 0; this.muda = null; this.trilha = null; this.parado = false; }
+  zera() { this.relogio = 0; this.toques = 0; this.tToque = -9; this.t = this.dura = 0; this.muda = null; this.trilha = null; }
   /** Base na hora, sem cena: começo de round, fim de luta. */
   limpa() { this.zera(); this.b.medida(1); if (this.lut.b === this.b && this.lut.postura) { this.lut.assume(0, true); return true; } return false; }
-  /** Põe uma forma sem cena, para as listas de golpes e as provas do treino. O tempo do Zero fica parado. */
-  poe(i) { this.zera(); this.lut.assume(i, true); this.b.medida(i ? this.b.formas[1].tamanho : 1); if (i) { this.t = this.dura = this.C.dura; this.parado = true; } }
   /** 0 = base; 1 = Zero. */
   get forma() { return this.lut.postura || 0; }
   get cores() { const q = paleta(this.b.roupa.energia).q; return ['#fff0d0', '#ffc65a', '#ff7a1a'].map(q); }
@@ -34,7 +32,7 @@ export class Codigo {
   /** De volta à base. `pedido`: foi ele que mandou, e a recarga é curta; senão, o tempo acabou. */
   volte(pedido) { const l = this.lut; this.toques = 0; this.muda = { para: 0, t: 0, dur: this.C.volta, pedido }; l.pedido = null; l.defende = false; l.tVia = 0; l.b.fazer('desliga'); this.som('nucleo_liga', l); }
   troca() {
-    const l = this.lut, m = this.muda, b = this.b; m.trocou = true; this.parado = false;
+    const l = this.lut, m = this.muda, b = this.b; m.trocou = true;
     if (m.para) {
       l.assume(1); if (/^habilidade/.test(l.acao || '')) b.fazer('surge'); this.t = this.dura = m.dura; l.tEsperaH = 0.25; l.invuln = Math.max(l.invuln, 0.12); this.fx.surgeOZero(b, this.C.onda.raio); this.som('gelo_surge', l); this.para(6.6); this.treme(0.2); b.brilho = 1; b.corBrilho = new T.Color('#c9effb'); this.jogo.abalado = null; this.onda();
     } else { l.assume(0); this.t = 0; l.tEsperaH = m.pedido ? this.C.recarga.pedido : this.C.recarga.tempo; const c = this.cores; this.fx.desfazOZero(b, c); b.acender(c[2], 1.3, true); b.carga = 0.9; this.som('gelo_quebra', l, { forca: 0.7 }); }
@@ -82,7 +80,7 @@ export class Codigo {
   passo(dt) {
     if (!dt) return; this.relogio += dt; const l = this.lut, b = this.b, m = this.muda, z = b.formas[1].tamanho;
     if (m) { m.t += dt; const k = limita(m.t / m.dur); if (!m.trocou && k >= 0.5) this.troca(); b.medida(m.para ? 1 + (z - 1) * suave(k) : z + (1 - z) * suave(k)); if (k >= 1) this.muda = null; }
-    else if (this.forma && !l.guiado) { if (!this.parado) this.t = Math.max(0, this.t - dt); if ((!this.t || l.rival?.morto) && this.podeVoltar && !l.defende) this.volte(false); } // o golpe em andamento termina antes
+    else if (this.forma && !l.guiado) { this.t = Math.max(0, this.t - dt); if ((!this.t || l.rival?.morto) && this.podeVoltar && !l.defende) this.volte(false); } // o golpe em andamento termina antes
     if (!this.forma || !b.raiz.visible || l.morto) return; const v = Math.hypot(l.v.x, l.v.z), fim = this.t < 2 ? 0.45 + 0.55 * Math.abs(Math.sin(this.t * 9)) : 1; this.fx.respiraFrio(b, dt, (0.7 + 0.12 * v) * fim);
     if (this.t < 2 && Math.random() < dt * 7) this.fx.centelhas(b.osso('LeftHand', V()), 2, this.cores, { f: 2.4, t: 0.06, d: 0.3, g: 6, raio: 0.08 }); // no fim do tempo o botão do pulso volta a faiscar
   }

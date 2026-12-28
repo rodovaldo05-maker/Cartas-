@@ -99,7 +99,7 @@ body.fim #aviso{top:auto;bottom:9%}#hud>button,#botoes,#stick{transition:opacity
 /* em pé */
 @media(max-aspect-ratio:1/1){
 :root{--s:2.05vw}
-.fita{top:calc(var(--h)*11)}.fita+.fita{top:calc(var(--h)*20);left:50%;translate:-50% 0}
+.fita{top:calc(var(--h)*11)}.fita+.fita{top:calc(var(--h)*11 + 102px);left:50%;translate:-50% 0}
 .placar:not(.treino) :is(#pausa,#provoca){top:calc(var(--h)*7.4)}.placar:not(.treino) .quem{top:calc(var(--h)*8.3)!important}.placar:not(.treino) :is(#pr0,#pr1b,#ac0,#ac1b){top:calc(var(--h)*11.2)}.placar:not(.treino) :is(#pas0,#pas1){top:calc(var(--h)*10.55);left:calc(var(--h)*3 + var(--esq))}.placar:not(.treino) :is(#pr0,#pr1b){left:calc(var(--h)*3 + max(var(--h)*4,27px) + 5px + var(--esq))}.placar:not(.treino) :is(#ac0,#ac1b){left:calc(var(--h)*3 + max(var(--h)*4,27px) + max(var(--h)*4.2,44px) + 12px + var(--esq))}.placar.treino :is(#pausa,#provoca){top:calc(var(--h)*20)}.dividida #divisa{inset:50% 0 auto;width:auto;height:4px;translate:0 -50%;border:0;border-block:1px solid #d5dbe680}
 }
 @media(max-width:760px) and (min-aspect-ratio:1/1){.fita:not(.fita+.fita){left:55%}.alvo-prova{min-width:158px;padding-inline:8px}}

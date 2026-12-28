@@ -80,11 +80,13 @@ export function criarTelas(J) {
     ), ...[dom('Estilo de luta', [estiloDe(id).nome, estiloDe(id).texto], 'soco'), comAlmas(dom('Passiva', n.passiva, ''), n), dom('Habilidade', n.ativa, '', habilidadeDe(id))].filter(Boolean),
       el('dl', { class: 'feitos' }, [['Torre', `${Math.min(subiu(id), J.ANDARES)}/${J.ANDARES}`], ['Combos', `${estrelas(id)}/${sequenciasDe(id).length}`], ['30 s', J.milhar(recordes.relogio[id] || 0)]].map(([t, v]) => el('div', {}, el('dt', {}, t), el('dd', {}, String(v))))));
   }
-  /** A lista de golpes com nome. Quem troca de arma tem uma lista por arma, atrás de três botões. */
-  function listaDeGolpes(id, f) {
+  /** A lista de golpes com nome. Quem troca de arma tem uma lista por arma, atrás de três botões. Quem se transforma tem tudo numa lista só, com a forma `vez` em cima: forma não se escolhe, só se alcança pela transformação. */
+  function listaDeGolpes(id, f, vez = 0) {
     const listas = listasDe(id), caixa = el('div', { class: 'golpeario' }); if (arma >= listas.length) arma = 0;
-    const lista = () => el('ul', { class: 'golpes' }, sequenciasDe(id).filter((x) => x.i === arma).map(({ v, nome, kit, i }) => { const feito = recordes.provas[kit]?.includes(v), dano = J.milhar(danoDe(kit, v)), tec = tecnicasDe(kit, v), dentro = [el('span', { class: 'gn' }, nome, feito && icone('estrela', 'est')), tec && el('span', { class: 'gt' }, tec), el('span', { class: 'gf' }, fichas(v)), danoDe(kit, v) > 0 && el('span', { class: 'gd' }, dano)]; return el('li', {}, f ? el('button', { 'aria-label': `${nome}: ${[...v].map((c) => TOQUES[c].toLowerCase()).join(', ')}.${tec ? ` Técnicas: ${tec.replaceAll(' · ', ', ')}.` : ''} ${danoDe(kit, v) > 0 ? ` Dano ${dano}` : ''}`, onclick: toca(() => f(v, i)) }, dentro) : el('div', {}, dentro)); }));
-    const poe = () => enche(caixa, listas.length > 1 && el('div', { class: 'seg armas', role: 'group', 'aria-label': NATUREZAS[id].codigo ? 'Forma' : 'Arma' }, listas.map((l, i) => el('button', { textContent: l.nome, 'aria-pressed': i === arma, onclick: toca(() => { arma = i; poe(); if (f) J.arma(i); }) }))), el('p', { class: 'escola' }, el('b', {}, ESTILOS[listas[arma].kit].nome), el('span', {}, ESTILOS[listas[arma].kit].texto)), NATUREZAS[id].codigo && el('p', { class: 'como' }, ...(arma ? [desenho('defesa'), desenho('defesa'), desenho('habilidade'), el('span', {}, 'volta à base')] : [desenho('habilidade'), el('span', {}, 'transforma no Zero')])), lista()); poe(); return caixa;
+    const lista = (qual) => el('ul', { class: 'golpes' }, sequenciasDe(id).filter((x) => x.i === qual).map(({ v, nome, kit, i }) => { const feito = recordes.provas[kit]?.includes(v), dano = J.milhar(danoDe(kit, v)), tec = tecnicasDe(kit, v), dentro = [el('span', { class: 'gn' }, nome, feito && icone('estrela', 'est')), tec && el('span', { class: 'gt' }, tec), el('span', { class: 'gf' }, fichas(v)), danoDe(kit, v) > 0 && el('span', { class: 'gd' }, dano)]; return el('li', {}, f ? el('button', { 'aria-label': `${nome}: ${[...v].map((c) => TOQUES[c].toLowerCase()).join(', ')}.${tec ? ` Técnicas: ${tec.replaceAll(' · ', ', ')}.` : ''} ${danoDe(kit, v) > 0 ? ` Dano ${dano}` : ''}`, onclick: toca(() => f(v, i)) }, dentro) : el('div', {}, dentro)); }));
+    const escola = (kit) => el('p', { class: 'escola' }, el('b', {}, ESTILOS[kit].nome), el('span', {}, ESTILOS[kit].texto));
+    if (NATUREZAS[id].codigo) { enche(caixa, ...[vez, 1 - vez].flatMap((i) => [el('h3', { class: 'forma' }, i ? 'Transformado no Zero' : 'Na base'), el('p', { class: 'como' }, ...(i ? ['defesa', 'defesa', 'habilidade'] : ['habilidade']).map((b) => desenho(b)), el('span', {}, i ? 'volta à base' : 'transforma no Zero')), escola(listas[i].kit), lista(i)])); return caixa; }
+    const poe = () => enche(caixa, listas.length > 1 && el('div', { class: 'seg armas', role: 'group', 'aria-label': 'Arma' }, listas.map((l, i) => el('button', { textContent: l.nome, 'aria-pressed': i === arma, onclick: toca(() => { arma = i; poe(); if (f) J.arma(i); }) }))), escola(listas[arma].kit), lista(arma)); poe(); return caixa;
   }
   $('#lutar').onclick = toca(() => { J.duelo(); vez = 1; rivais(); }, 'abre'); $('#dupla-b').onclick = toca(() => { J.duelo(true); prontos.fill(false); vez = /^pad/.test(J.jogs.fontes[0] || '') ? 1 : 0; rivais(); }, 'abre');
   $('#torre-b').onclick = toca(() => { J.modo('torre'); torre(); }, 'abre');
@@ -136,7 +138,7 @@ export function criarTelas(J) {
 
   // ---------- pausa ----------
   /** `j`: quem pausou; a lista de golpes é a dele. */
-  function pausa(j = 0) { const l = j ? J.rival : J.heroi; arma = l.postura; $('#p-de').textContent = J.dupla ? `Golpes do jogador ${j + 1}: ${l.nat.nome}` : 'Golpes'; $('#p-visual').hidden = J.dupla; $('#p-visao').textContent = nomeVisao(); $('#p-golpes').replaceChildren(listaDeGolpes(l.id)); $('#p-golpes').scrollTop = 0; }
+  function pausa(j = 0) { const l = j ? J.rival : J.heroi; arma = l.postura; $('#p-de').textContent = J.dupla ? `Golpes do jogador ${j + 1}: ${l.nat.nome}` : 'Golpes'; $('#p-visual').hidden = J.dupla; $('#p-visao').textContent = nomeVisao(); $('#p-golpes').replaceChildren(listaDeGolpes(l.id, null, l.postura)); $('#p-golpes').scrollTop = 0; }
   $('#continuar').onclick = () => J.continuar(); $('#p-sair').onclick = toca(() => J.abrirMenu()); $('#p-visual').onclick = toca(() => abreRoupas('pausa'), 'abre'); $('#p-ajustes').onclick = $('#ajustar').onclick = toca(() => ajustes(true), 'abre');
 
   // ---------- opções ----------
@@ -241,7 +243,7 @@ export function criarTelas(J) {
   // ---------- provas de combo, no treino ----------
   const prova = { n: 0, feitos: 0, tempo: null }, atual = () => { const l = sequenciasDe(eu()); return l[prova.n % l.length]; };
   function provas() {
-    const { v, nome, kit, i } = atual(), feito = recordes.provas[kit]?.includes(v), armas = nat().posturas; $('#pv-nome').replaceChildren(nome, ...(feito ? [icone('estrela', 'est')] : [])); const nota = [armas && 'Começa com: ' + armas[i].postura, v[0] === 'P' && opcoes.visao !== 'lateral' && 'Só na visão Lateral fixa'].filter(Boolean).join(' · '); $('#pv-arma').textContent = nota; $('#pv-arma').hidden = !nota;
+    const { v, nome, kit, i } = atual(), feito = recordes.provas[kit]?.includes(v), armas = nat().posturas; $('#pv-nome').replaceChildren(nome, ...(feito ? [icone('estrela', 'est')] : [])); const nota = [nat().codigo ? J.heroi.postura !== i && (i ? 'Transforme-se: Habilidade' : 'Volte à base: Defesa, Defesa, Habilidade') : armas && 'Começa com: ' + armas[i].postura, v[0] === 'P' && opcoes.visao !== 'lateral' && 'Só na visão Lateral fixa'].filter(Boolean).join(' · '); $('#pv-arma').textContent = nota; $('#pv-arma').hidden = !nota;
     $('#pv-fichas').replaceChildren(...fichas(v, prova.feitos)); $('#pv-rival').textContent = 'Rival: ' + { parado: 'parado', defende: 'defende', luta: 'luta' }[J.treino.rival];
   }
   const passa = (d) => { const n = sequenciasDe(eu()).length; prova.n = (prova.n + d + n) % n; prova.feitos = 0; J.arma(atual().i); provas(); };
@@ -253,8 +255,8 @@ export function criarTelas(J) {
     if (n === prova.feitos) return; prova.feitos = n; provas(); if (n < v.length || J.ensaiando()) return;
     const l = recordes.provas[kit] ??= [], novo = !l.includes(v); if (novo) { l.push(v); J.salvaRecordes(); } som('estrela'); prova.tempo = 1.2;
   }
-  /** O herói trocou de arma: marca a troca, se a prova pedia uma; se não, mostra a primeira sequência da arma nova. */
-  function trocou(i) { if (!J.treino.on || J.estado !== 'luta' || J.ensaiando()) return; const { v } = atual(); if (v[prova.feitos] === 'T') prova.feitos++; else if (!prova.tempo) { prova.n = sequenciasDe(eu()).findIndex((x) => x.i === i); prova.feitos = 0; } provas(); }
+  /** O herói trocou de arma: marca a troca, se a prova pedia uma; se não, mostra a primeira sequência da arma nova. Quando a transformação acaba, a prova do Zero continua à espera dele. */
+  function trocou(i) { if (!J.treino.on || J.estado !== 'luta' || J.ensaiando()) return; const { v } = atual(); if (v[prova.feitos] === 'T') prova.feitos++; else if (!prova.tempo && atual().i !== i && !(nat().codigo && !i)) { prova.n = sequenciasDe(eu()).findIndex((x) => x.i === i); prova.feitos = 0; } provas(); }
   $('#provoca').onclick = () => J.heroi.provocar();
 
   // ---------- a cada quadro ----------
