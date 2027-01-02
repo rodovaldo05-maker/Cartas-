@@ -6,7 +6,7 @@ def plano(nome, caixa, n=F, come=2, **k): return Vista(nome, caixa, f2, n, come=
 KA = .309
 def katana():
     """No molde: origem no meio da empunhadura, +x para a ponta, fio para −y. Em pixels do corpo."""
-    k = dict(slot='katana', opcao='tigre', pose='osso:Katana'); W = {'Katana': 1.}; it = plano('itens', (0, 20, 2000, 260), come=1)
+    k = dict(slot='katana', opcao='tigre', pose='osso:Lanca'); W = {'Lanca': 1.}; it = plano('itens', (0, 20, 2000, 260), come=1)
     def le(P, N, U, V): return it.le(np.stack([1590 - P[..., 0] / KA, 132 - P[..., 1] / KA, P[..., 2]], -1))
     X = np.array([1352, 1250, 1100, 950, 800, 650, 500, 350, 230, 150, 95, 55, 30, 18]); top = tab([[18, 96], [30, 99], [95, 107], [230, 120], [500, 134], [760, 140], [1000, 135], [1200, 125], [1352, 115]], X); fio = tab([[18, 99], [30, 110], [55, 127], [95, 148], [150, 163], [230, 172], [500, 188], [800, 193], [1100, 187], [1352, 177]], X); R = []
     for x, a, b in zip(X, top, fio): q = (b - a) / 55; R.append([[(1590 - x) * KA, (132 - (a + (b - a) * v)) * KA, z * q] for v, z in [(0, 0), (.08, 1.5), (.34, 2.5), (.97, .5), (1, 0), (.97, -.5), (.34, -2.5), (.08, -1.5)]])

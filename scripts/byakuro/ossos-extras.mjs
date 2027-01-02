@@ -5,7 +5,8 @@ export function maisOssos(E, fio, lados) {
   fio('Rabo', 'Head', [[0, 74, 980], [0, 66, 1004], [0, 84, 1034]]);
   const YM = [300, 500, 730, 970];
   fio('MantoM', 'Spine2', [[0, 300, 1052], [0, 500, 1103], [0, 730, 1141], [0, 970, 1180]]);
-  E.Katana = [[0, 150, 905], 'Hips']; E.Bainha = [[116, 522, 838], 'Hips']; E.Trono = [[0, 1297, 905], 'Hips'];
+  E.Lanca = [[-254, 571, 1003], 'RightHand']; // o motor chama de Lanca a arma comprida que vai na mão; montar-byakuro.mjs a põe no meio do punho
+  E.Bainha = [[116, 522, 838], 'Hips']; E.Trono = [[0, 1297, 905], 'Hips'];
   fio('PendA', 'Hips', [[44, 592, 826], [44, 648, 826], [44, 702, 826]]); fio('PendB', 'Hips', [[86, 590, 834], [86, 634, 834], [86, 678, 834]]);
   lados((s, l) => {
     fio(s + 'MantoF', 'Spine2', YM.map((y, i) => [l * [74, 108, 133, 146][i], y, [931, 942, 949, 950][i]]));
