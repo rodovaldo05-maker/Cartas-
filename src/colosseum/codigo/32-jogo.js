@@ -767,7 +767,14 @@ function build13(){
  blob(Math.sin(a)*r,.008,Math.cos(a)*r,.04,.007,.024,i%2?'#f98ea4':'#ffbfac')
  }
  })
- mesh(landscape,new it({vertexColors:true}))
+ // Com a tela em pé a câmera recua para trás da cerca: o que fica entre ela e o lutador não é desenhado.
+ const recuo={value:0},paisagem=mesh(landscape,new it({vertexColors:true}))
+ paisagem.material.onBeforeCompile=s=>{
+ s.uniforms.uRecuo=recuo
+ s.vertexShader='varying float vFundo;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvFundo=-mvPosition.z;')
+ s.fragmentShader='varying float vFundo;uniform float uRecuo;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','if(vFundo<uRecuo)discard;\n#include <clipping_planes_fragment>')
+ }
+ paisagem.onBeforeRender=(r,s,cam)=>{let d=Math.hypot(cam.position.x-root.position.x,cam.position.z-root.position.z);recuo.value=d>5.6?d-2.2:0}
  const ground=mesh(new _o(15,15).rotateX(-Math.PI/2),new JA({map:floor11.material.map,color:0xffc3ac}))
  ground.geometry.attributes.uv.array.forEach((x,i,v)=>v[i]=x*2.45)
  ground.position.y=-.014;ground.receiveShadow=true

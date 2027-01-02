@@ -38,4 +38,4 @@ body[data-tint="3"] #cara0{filter:drop-shadow(0 0 7px #ffd232)}
 #lounge .view11{background-position:center 32%}
 
 #torre .stage11{top:19vh;left:1.8vw;right:auto}
-@media(max-aspect-ratio:1/1){.tela .stage11{top:9.5vh;height:5vh;padding:0 2vh;font-size:2vh}}
+@media(max-aspect-ratio:1/1){.tela .stage11{top:9.5vh;height:5vh;padding:0 2vh;font-size:2vh}#torre .stage11{top:2.8vh;left:auto;right:3vw}}
