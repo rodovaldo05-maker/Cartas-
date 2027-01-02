@@ -259,7 +259,7 @@ const bkArquivos = (() => {
       [1, { q: [0, 0.875, 0], qr: [3, 18, 0], t: [10, 14, 0], c: [20, -6, 0], R: { cabo: 0, c: 52 }, ...CINTO, saya: 4, pD: [0.05, 0.2, 6, 0, 7], pE: [0.07, -0.16, 28, 6, 7] }, 1],
       [1.26, { q: [0, 0.89, 0], qr: [2, 18, 0], t: [6, 12, 0], c: [10, -8, 0], R: { cabo: 0, c: 52 }, ...CINTO, pD: [0.05, 0.2, 6, 0, 7], pE: [0.07, -0.16, 28, 6, 7] }], [1.5, { bainha: 1, R: [10, -50, 0.7, 50, 10], ...CINTO }]),
   };
-  const sacar = UP.acoes.sacar, guardar = UP.acoes.guardar, TR = { ...parado, q: [0, 0.965, 0] };
+  const sacar = UP.acoes.sacar, guardar = UP.acoes.guardar;
   const vitoria = F0(1 / 0, { laco: [1.5, 5.1] }, [0, { ...parado }], [0.5, { ...parado, qr: [-2, 16, 0], t: [-2, -4, 0], c: [2, -12, 0] }], ...[1.5, 3.3, 5.1].map((t, i) => [t, { ...parado, q: [0, 0.965 + 0.004 * (i % 2), 0], qr: [-2, 20, 0], t: [-3 - (i % 2), -8, 0], c: [-3, -16 + 2 * (i % 2), 0], olho: 0.2 }]));
   const pose = F0(1 / 0, { propria: true, laco: [0, 4] }, ...[0, 2, 4].map((t, i) => [t, { q: [0, 0.95 + 0.004 * (i % 2), 0], qr: [1, 16, 0], t: [-1 + 1.4 * (i % 2), -10, 0], c: [3, -8, 0], olho: 0.1, R: [24, -62, 0.96, 34, 6], lan: [18, -24 + i % 2], L: [34, -66, 0.92, 32, 30], dL: "tigre", sR: 1 + i % 2, sL: 1 + i % 2, pD: [0.07, 0.16, 6, 0, 6], pE: [0.1, -0.14, 34, 2, 8] }]));
   const vivo = (sinal) => kt((c, e, k) => { const o = e / 2.1 * Math.PI * 2, r = Math.sin(o), n = Math.cos(o); c[T0.ti] -= 0.9 * r * k; c[T0.hi] += 0.8 * r * k; c[T0.Ls] += 1.3 * r * k; c[T0.Rs] += 1.3 * r * k; c[T0.qy] += 6e-3 * r * k; c[T0.qz] += 8e-3 * n * k; }, (c, e, k) => {
@@ -270,10 +270,10 @@ const bkArquivos = (() => {
     if (c[T0.lR] > 0.5) { c[T0.le] += 3 * r * k; c[T0.la] += 2.6 * d * k * sinal; }
   });
   const passo = (lado, baixo) => ({ ...UP.passada, agacha: baixo ? 0.8 : 0.85, bracos: jt({ lados: lado, anda: [{ a: -16, f: 10, o: 12, i: 6, m: 0.4 }, { a: 20, f: 26, o: 8, i: 14, m: 0.4 }], corre: [{ a: -24, f: 10, o: 12, i: 6, m: 0.4 }, { a: 30, f: 30, o: 8, i: 14, m: 0.4 }] }) });
-  const comum = (G) => ({ ...H, sacar, guardar, pose, vitoria, gesto_propria: TR.nada || F0(4.6, { laco: null, aura: false }, [0, { ...parado }], [0.8, { ...parado, c: [-4, 0, 0], t: [-4, -8, 0] }], [4.2, { ...parado, c: [-4, 0, 0], t: [-4, -8, 0] }], [4.6, { ...parado }]),
+  const comum = (G) => ({ ...H, sacar, guardar, pose, vitoria, gesto_propria: bkGestoTrono,
     gesto_reverencia: F0(2, {}, [0, { ...parado }], [0.5, { ...parado, q: [0, 0.95, -0.02], qr: [6, 0, 0], t: [26, 0, 0], c: [12, 0, 0], ...BAINHA }], [1.3, { ...parado, q: [0, 0.95, -0.02], qr: [6, 0, 0], t: [27, 0, 0], c: [12, 0, 0], ...BAINHA }], [2, { ...parado }]) });
-  const branco = { katana: true, canhoto: true, massa: 0.82, sobra: 0.55, mola: [4.8, 0.34], passoT: 0.11, passoAlto: 0.1, guarda: guardaB, parado, respira: vivo(1), passada: passo("L", false), acoes: { ...comum(), ...B } };
-  const negro = { katana: false, lanca: true, canhoto: true, massa: 1.12, sobra: 0.8, mola: [3.7, 0.3], passoT: 0.14, passoAlto: 0.09, guarda: bkEsp(guardaN), parado: bkEsp({ ...guardaN, q: [0, 0.94, 0], qr: [0, -10, 0], t: [0, 4, 0] }), respira: vivo(-1), passada: passo("R", true), acoes: { ...comum(), ...Object.fromEntries(Object.entries(N).map(([n, q]) => [n, bkVira(q)])) } };
+  const branco = { chegada: bkChegada, remate: bkRemate, katana: true, canhoto: true, massa: 0.82, sobra: 0.55, mola: [4.8, 0.34], passoT: 0.11, passoAlto: 0.1, guarda: guardaB, parado, respira: vivo(1), passada: passo("L", false), acoes: { ...comum(), ...B } };
+  const negro = { chegada: bkChegada, remate: bkRemate, katana: false, lanca: true, canhoto: true, massa: 1.12, sobra: 0.8, mola: [3.7, 0.3], passoT: 0.14, passoAlto: 0.09, guarda: bkEsp(guardaN), parado: bkEsp({ ...guardaN, q: [0, 0.94, 0], qr: [0, -10, 0], t: [0, 4, 0] }), respira: vivo(-1), passada: passo("R", true), acoes: { ...comum(), ...Object.fromEntries(Object.entries(N).map(([n, q]) => [n, bkVira(q)])) } };
   return { branco, negro, parado, pos };
 })();
 

@@ -228,7 +228,7 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
     provocar(m = this.b.visual.provoca) {if(this.buf?.locked)return false;
       if (!this.solto || !this.noChao || this.defende || this.acao) return false;
       let b = "gesto_" + (m || "propria");
-      return this.rival && !this.rival.morto && this.encara(99), this.b.fazer(this.b.acoes[b] ? b : "gesto_propria"), this.vaidade = true, extra11.taunt(this), t("provoca", this), this.fala("grito"), true;
+      return this.tigre?.negro && this.assume(0), this.rival && !this.rival.morto && this.encara(99), this.b.fazer(this.b.acoes[b] ? b : "gesto_propria"), this.vaidade = true, extra11.taunt(this), t("provoca", this), this.fala("grito"), true;
     }
     rematar(m) {
       this.codigo?.limpa(), this.final = this.cena = this.guiado = null, this.porta = m, this.vaidade = false, this.b.fazer("remate"), t("provoca");if(this.buf)this.final=lenteCorte18();
