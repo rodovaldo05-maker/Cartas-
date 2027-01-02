@@ -1,0 +1,10 @@
+
+#hud :is(.passiva.extraCorte,.passiva.sinalCorte){--tam:max(calc(var(--h)*3.45),18px);width:var(--tam);min-width:0;height:var(--tam);object-fit:contain;translate:calc(var(--ind,0)*(var(--tam) + 2px)) 0}
+#hud :is(.passiva.extraCorte,.passiva.sinalCorte).acesa{filter:brightness(1.88) drop-shadow(0 0 1px #030112) drop-shadow(0 0 3px #a80018)}
+#hud #pas1~.extraCorte{left:calc(var(--h)*11.8 + var(--dir))}
+#hud .sinalCorte~:is(#pr0,#pr1b),#hud .bufDesloca{translate:max(calc(var(--h)*6.95),42px) 0}
+#hud .pts.bufDesloca{translate:max(calc(var(--h)*7.1),80px) 0}
+@media(max-aspect-ratio:1/1){#hud.placar:not(.treino) .pts.bufDesloca{translate:0 0}}
+@media(max-aspect-ratio:1/1){#hud.placar:not(.treino) .extraCorte{top:calc(var(--h)*10.55);left:calc(var(--h)*3 + var(--esq))!important}}
+#hud #placarb .extraCorte{transform:scaleX(-1)}
+#botoes .batCorte img{filter:brightness(1.95) drop-shadow(0 1px 1px black)}

@@ -1,0 +1,25 @@
+#lounge .table11{position:relative;align-items:end;justify-content:space-between;isolation:isolate;overflow:hidden;min-height:0}
+.table11 canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#lounge nav button{font-size:4.2vh;padding:0 2.8vh}
+#lounge nav b{padding:0 1vw;font-size:4vh}
+#lounge .list11{overflow:auto;min-height:0;justify-content:flex-start;touch-action:pan-y}
+#lounge .list11>div{min-height:10vh}
+#lounge .list11 button{height:8vh}
+#lounge .journal{background:#0c0a20f7;min-height:0;align-items:stretch;padding:3vh;gap:4vw}
+#lounge .journal>div{flex:1;overflow:auto;touch-action:pan-y}
+#lounge .journal strong{color:#ffc83b;font-size:5vh}
+#lounge .journal p{margin:2vh 0;padding-bottom:1.4vh;border-bottom:1px solid #ffffff38;font-size:3.9vh}
+#lounge progress{accent-color:#ffc83b;width:90%}
+#lounge .journal button{font-size:4vh;margin:1vh 0;padding:0 3vh;height:9vh}
+#hud .barra.at{fill:#ff5641!important;opacity:1}
+#hud .barra.hp{stroke:#ffe8a3;stroke-width:1.5}
+#botoes button:active img{filter:brightness(1.75) drop-shadow(0 0 4px #fff);transform:scale(.91)}
+#botoes button img{transition:transform .07s,filter .08s}
+#botoes .dial12:not([hidden]){display:block;position:absolute;inset:-4%;border-radius:50%;background:conic-gradient(#ffe881 var(--arc),#16142c77 0);mask:radial-gradient(transparent 61%,black 63%);pointer-events:none}
+#lounge .list11{height:75vh;box-sizing:border-box}
+#lounge .list11>div{box-sizing:border-box;min-height:10.1vh}
+#lounge .list11 img{height:8vh}
+#lounge .list11 strong{font-size:4.4vh}
+#lounge .list11 span{font-size:3.7vh}
+#lounge .journal button{height:8vh}
+#lounge .journal{height:74vh;box-sizing:border-box}

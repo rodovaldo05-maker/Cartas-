@@ -1,0 +1,45 @@
+#folha .dom[role]{position:relative;cursor:pointer;align-items:center;padding-right:23px;flex:none}
+#folha .dom[role]:after{content:"+";position:absolute;right:8px;top:10px;color:var(--gold);font:700 19px/1 sans-serif}
+#folha .dom[aria-expanded=true]:after{content:"−"}
+#folha .dom[aria-expanded=true]{border-left-color:var(--gold);background:linear-gradient(115deg,#39354d,#171830)}
+#folha .dom[aria-expanded=false] :is(p,ul){display:none}
+#folha .dom[role] p{margin:5px -12px 4px 2px;font-size:clamp(14px,3.5vh,19px);color:#f4efe9;line-height:1.3}
+#folha .dom[role] em{text-transform:uppercase;font:italic bold 11px/1 var(--tit);letter-spacing:.09em}
+#folha .dom[role]:focus-visible{outline:2px solid var(--gold)}
+#hud .meterPct{display:none}
+#hud .vida.danger .hp:not(.corroi){fill:#ff5346}
+#hud .passiva{background:radial-gradient(closest-side,#09081ccf 50%,transparent)}
+#hud .vida .q2{fill:#eeb849}
+@media(min-aspect-ratio:1.4){
+#menu #folha{gap:1.35vh;padding:1.55vh 1vw 3vh}
+#ficha #folha .barras{grid-template-columns:1fr 1fr;gap:1.4vh 1.6vw;margin-bottom:.35vh}
+#ficha #folha .barras div{grid-template-columns:1fr auto;gap:.65vh 3px}
+#ficha .barras b{font-size:clamp(15px,4vh,23px);color:#ffda64}
+#ficha .barras dt{font-size:clamp(13px,3.25vh,20px)}
+#ficha .barras dd{grid-area:2/1/3/3;gap:2px}
+#ficha .barras i{height:clamp(6px,1.75vh,13px)}
+#menu #folha .dom[role]{padding-block:1.1vh;gap:2px 5px;grid-template-columns:10vh 1fr}
+#menu #folha .dom[role] :is(.solta,.arte,svg){width:9.5vh;height:10vh;object-fit:contain;justify-self:center}
+#menu #folha .dom[role] h3{line-height:1.04}
+#menu #elenco .retrato {min-width:0;grid-template-columns:minmax(0,1fr);gap:1vh;flex-basis:7vw}
+#menu #elenco .retrato .perfil{width:min(5.8vw,10.65vh)}
+#menu #elenco .retrato span{display:block;letter-spacing:.025em;font-size:min(1.34vw,2.9vh);white-space:nowrap;color:#efe9dc}
+#menu #elenco .retrato[aria-pressed=true] span{color:#ffce37}
+#vs .base{gap:1.4vw}
+#vs .base button{min-height:clamp(36px,10.6vh,60px);padding-inline:1.8vw;font-size:min(2vw,4.4vh);--k:1.15vw}
+#vs .base #comecar{padding-inline:3.4vw;font-size:min(3vw,6vh)}
+#vs .base .seg{gap:3px}
+#vs>header{min-height:0;height:10vh}
+#vs>header h2{font-size:min(3.3vw,6.7vh)}
+#vs .ficha-l b{font-size:min(4.5vw,10vh)}
+body.placar:not(.treino) #hud .meterPct{display:block;position:absolute;top:.8vh;font:italic 900 min(2vw,4vh)/1.15 var(--tit);color:var(--milk);text-shadow:0 1px 2px #05020c,1px 0 3px #05020c}
+body.placar #hud .meterPct.critical{color:#ffcc41;background:#981825;padding:0 .4em}
+.meterPct.side0{left:calc(var(--h)*23.1 + var(--esq))}
+.meterPct.side1{right:calc(var(--h)*23.1 + var(--dir))}
+body.placar:not(.treino) #hud .quem{max-width:calc(14.5*var(--h));overflow:hidden;text-overflow:ellipsis}
+}
+#folha .dom:has(>.solta){order:0}
+#folha .dom:not(.ativa):not(:has(>.solta)){order:1}
+#menu #folha .dom[role]>img:not(.arte):not(.solta){grid-row:1/3;width:9vh;height:10vh;object-fit:contain}
+#menu #folha .dom[role]>p{grid-column:1/-1}
+#menu #folha .dom[role]>h3{overflow-wrap:anywhere}

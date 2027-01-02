@@ -1,0 +1,76 @@
+#hud .pts.bufDesloca{translate:none}
+#hud .pts i{box-shadow:0 0 0 1px #100e23;background:#161225cc;border-color:#fff3ce}
+#hud .pts i.v{background:#fc3;border-color:#ffe79d}
+#ajustes,#pausado{background:linear-gradient(115deg,#080716ed,#121023ac)}
+#ajustes .painel,#pausado .painel,#resultado .painel,#torre>.painel{background:radial-gradient(#fffbfd0a 1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(120deg,#252238,#0b0a19 72%);border-top:3px solid var(--gold)}
+#ajustes .painel{--pod:var(--gold)}
+#ajustes #aj-fecha{width:40px;height:38px;background:#39354d;color:var(--milk)}
+#aj-corpo,.tela .rola,#andares{scrollbar-color:#ffc74799 #100d20}
+#aj-corpo .opcao{padding:5px 10px;min-height:46px;border:0;background:#29283eaa;gap:5px 8px}
+#aj-corpo .opcao>span{font-size:clamp(14px,3.9vh,18px);font-weight:600}
+#aj-corpo .opcao .seg{flex-wrap:wrap;row-gap:4px}
+#aj-corpo .opcao button{min-height:36px;font-size:clamp(14px,3.9vh,19px);padding-inline:13px}
+#aj-corpo .opcao input[type=range]{height:36px;width:52%}
+#aj-corpo .opcao input::-webkit-slider-runnable-track{height:10px;outline:0;border:0}
+#aj-corpo .opcao input::-webkit-slider-thumb{width:18px;height:22px;margin-top:-6px}
+#aj-corpo .opcao input:checked{background:#ffca21}
+#aj-corpo .creditos{font-size:13px;line-height:1.45;color:#bfbad4}
+#aj-corpo h3{color:#ffdb69;font-size:18px;margin:10px 0 2px}
+#aj-corpo .level{color:var(--gold);font:italic 900 18px/1 var(--tit);min-width:40px;text-align:right}
+#ajustes #aj-guias button[aria-pressed=true] svg{color:var(--ink)}
+#pausado #p-t,#aj-t{font-size:clamp(26px,8vh,52px);color:var(--milk)}
+#pausado #p-de{display:flex;align-items:center;gap:10px;font-size:clamp(17px,4.8vh,30px);color:#ffe3a0}
+#p-de .perfil,#r-winner .perfil{width:clamp(28px,8.7vh,52px);flex:none}
+#p-golpes .golpes li>*,#folha .golpes li>*{background:linear-gradient(105deg,#2a2840,#181729);border-left:3px solid var(--pod,#ffca21);padding:7px 9px;gap:4px}
+#pausado #p-sair{color:#ffaaa0;--ca:#422233;--ba:#2c192a}
+#pausado .acoes button,#resultado .acoes button{padding-inline:13px;min-height:clamp(36px,10.6vh,54px);font-size:clamp(15px,4.55vh,22px)}
+#p-golpes{padding-right:5px}
+#pausado .acoes button svg{width:1.15em;height:1.15em;flex:none}
+#pausado .acoes button{display:flex;align-items:center;justify-content:flex-start;gap:10px}
+#pausado .acoes button[hidden]{display:none}
+#pausado button.forte::before,#resultado button.forte::before,#subir::before{background:radial-gradient(#6b3b0029 1px,transparent 1px) 0 0/5px 5px,linear-gradient(110deg,#ffe77d,#ffbc04)}
+#r-winner{display:flex;align-items:center;gap:10px;font:italic 900 clamp(16px,4.8vh,26px)/1 var(--tit);text-transform:uppercase;color:var(--milk)}
+#r-winner:after{content:"";height:5px;flex:1;background:repeating-linear-gradient(115deg,#ffcd45 0 5px,transparent 5px 8px);opacity:.55}
+#resultado #r-titulo{font-size:clamp(34px,11.5vh,87px);line-height:1}
+#resultado #r-titulo.long{font-size:clamp(24px,7vh,48px)}
+#resultado #r-dados div{background:linear-gradient(115deg,#302b47,#1b192e);border-color:#716990;padding:5px 9px}
+#resultado #r-dados .marca{border-color:var(--gold)}
+#resultado #r-dados .marca dd{color:var(--gold)}
+#resultado #r-sub{font-size:clamp(13px,3.7vh,18px)}
+#resultado .painel{max-height:100%;overflow-y:auto;touch-action:pan-y}
+#resultado .painel>*{flex:none}
+#torre .painel:before{display:none}
+#torre>.painel{max-height:100%;height:100%;margin:0}
+#torre>header{align-self:start;background:#0e0b1fed;border-top:3px solid var(--gold);padding-right:27px;justify-self:start;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+#tower-progress{display:flex;align-items:center;gap:12px;font:italic 900 clamp(17px,5vh,25px)/1 var(--tit);color:#ffdb6b;text-transform:uppercase}
+#tower-progress div{display:flex;gap:3px;flex:1;transform:skewX(-15deg)}
+#tower-progress i{height:9px;flex:1;background:#494360}
+#tower-progress i.done{background:var(--gold)}
+#tower-progress i.next{outline:1px solid #ffe49e}
+#torre #andares li{padding:0}
+#torre #andares button{background:#25243b;box-shadow:none;border-left:3px solid #70698b;font-size:clamp(16px,4.8vh,22px);min-height:42px;gap:6px;grid-template-columns:1.5em 34px minmax(0,1fr) 19px}
+#andares button .perfil{width:32px}
+#torre #andares .feito{border-color:#ffcb31}
+#torre #andares button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(105deg,#51412b,#282138);color:#fff0c5}
+#andares button[aria-pressed=true] b{color:var(--gold)}
+#torre #andares .fechado{background:#1d1b2d;color:#bab4cb;border-color:#3d3952}
+#torre #torre-txt{font-size:clamp(13px,3.7vh,17px)}
+#roupas>.painel{background:linear-gradient(90deg,transparent calc(var(--rail) - 3px),#ffc52e 0 var(--rail),#101022f7 0)}
+#roupas .ferramentas button{background:#100f22ed;color:#fff5de;border-bottom:2px solid #756c8a}
+#roupas .ferramentas button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+@media(min-aspect-ratio:1.35){
+#pausado .painel,#ajustes .painel{width:min(94vw,930px);height:min(92vh,560px);display:grid;grid-template-columns:clamp(156px,24vw,225px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:2vh 2vw;padding:3vh 2vw}
+#pausado .acoes{grid-area:2/1;display:flex;flex-direction:column;flex-wrap:nowrap;overflow-y:auto;gap:1.7vh;touch-action:pan-y}
+#pausado .acoes button{flex:none;font-size:min(2.45vw,5vh,22px);min-height:clamp(36px,11.5vh,57px);padding-inline:1.6vw}
+#pausado #p-golpes{grid-area:2/2}
+#pausado #p-de{grid-area:1/2}
+#ajustes header{grid-column:1/-1}
+#ajustes #aj-guias{flex-direction:column;gap:1.7vh;overflow:auto;border:0;touch-action:pan-y}
+#ajustes #aj-guias button{margin:0;flex:none;min-height:clamp(39px,12vh,60px);justify-content:start;gap:9px;padding-left:2vw;font-size:clamp(16px,4.8vh,22px)}
+#ajustes #aj-corpo{min-width:0;gap:7px}
+#resultado{grid-template-columns:1fr clamp(304px,44vw,550px);grid-template-rows:minmax(0,1fr)}
+#resultado .painel{gap:1.6vh;padding:2.4vh 1.65vw}
+#resultado #r-dados dd{font-size:clamp(20px,6.1vh,34px)}
+#resultado #r-dados dt{font-size:clamp(13px,3.4vh,16px)}
+#resultado .acoes button{font-size:clamp(14px,4vh,21px)}
+}

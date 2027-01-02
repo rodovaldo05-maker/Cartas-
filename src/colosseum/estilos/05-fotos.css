@@ -1,0 +1,5 @@
+
+.perfil img,#emblema,#botoes button img,#hud img.passiva,#menu #folha .dom[role] img{object-fit:contain;object-position:center}
+#botoes button.batCorte img{filter:drop-shadow(0 2px 4px #0b0a1c99)}
+#hud :is(.passiva.extraCorte,.passiva.sinalCorte).acesa{filter:drop-shadow(0 0 1px #0b0a1c) drop-shadow(0 0 4px #ee1647)}
+#menu #folha .dom[role] img.solta{margin:0;filter:none}

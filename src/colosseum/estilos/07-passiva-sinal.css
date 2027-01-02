@@ -1,0 +1,5 @@
+
+#hud img.passiva,#hud img.passiva:is(.sinalCorte,.extraCorte){
+ --tam:calc(var(--h)*2.45);width:var(--tam);height:var(--tam);min-width:0;object-fit:contain;
+}
+#hud img.passiva:is(.sinalCorte,.extraCorte){translate:calc(var(--ind,0)*(var(--tam) + var(--h)*.4)) 0}

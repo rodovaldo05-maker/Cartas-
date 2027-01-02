@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Colosseum: Afternoon Coffee</title>
+<meta name="claude:search" content="Jogo de combate 3D em terceira pessoa, com câmera de costas, para testar um personagem em blocos. Soco, chute, golpe forte, defesa, habilidade, agarrar, pulo e esquiva contra um adversário, ou treino livre. Estilo low poly com cel-shading, contornos a tinta, ruínas ao pôr do sol e HUD hexagonal, para toque ou teclado. Dez lutadores (e nove trajes de luta, um deles com um gato de brasa que luta junto e um revólver) com passiva, ativa e estilo próprios, torre de dez andares, provas de combo e guarda-roupa com peças, pinturas e auras.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>@@estilos/01-base.css@@</style>
+<style>@@estilos/02-passivas.css@@</style><style>@@estilos/03-tema.css@@</style><style>@@estilos/04-ficha-e-placar.css@@</style><style>@@estilos/05-fotos.css@@</style><style>@@estilos/06-opcoes-e-treino.css@@</style><style>@@estilos/07-passiva-sinal.css@@</style><style>@@estilos/08-carregamento.css@@</style><style>@@estilos/09-barras-e-combo.css@@</style><style>@@estilos/10-carreira.css@@</style><style>@@estilos/11-tabela.css@@</style><style>@@estilos/12-vazio.css@@</style></head>
+<body class="menu">
+<div id="carrega" role="status" aria-label="Carregando"><img class="vista9" alt="" src="@@arte/003.webp@@"><div class="cg-marca" aria-hidden="true"><img class="brand9" alt="" src="@@arte/004.webp@@"></div><div id="cg-fila" aria-hidden="true"></div><div class="cg-pe"><p id="cg-diz">Abrindo os portões…</p><div class="cg-trilho" aria-hidden="true"><i id="cg-barra"></i><em></em></div><p id="cg-dica"></p></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-torre" viewBox="0 0 64 64"><path fill="currentColor" d="M14 6H23V13H28V6H36V13H41V6H50V22L45 27V58H37V46Q32 38 27 46V58H19V27L14 22Z"/><path d="M19 30H45" stroke="#1a1626" stroke-width="2.4"/></symbol>
+  <symbol id="i-alvo" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4.5" d="M32 6 55 19V45L32 58 9 45V19Z"/><path fill="currentColor" d="M32 20 43 26V38L32 44 21 38V26Z"/></symbol>
+  <symbol id="i-soco" viewBox="0 0 64 64"><g transform="rotate(32 32 32)" fill="currentColor"><rect x="12" y="13" width="9" height="21" rx="4"/><rect x="22" y="10" width="9" height="24" rx="4"/><rect x="32" y="10" width="9" height="24" rx="4"/><rect x="42" y="13" width="9" height="21" rx="4"/><path d="M12 30H51V38Q51 46 45 50V59H22V50Q12 45 12 36Z"/><path d="M10 31H33Q39 31 39 36.500T33 42H25Q24 48 20 49" stroke="#1a1626" stroke-width="2.4" stroke-linejoin="round"/></g></symbol>
+  <symbol id="i-controle" viewBox="0 0 64 64"><path fill="currentColor" d="M18 15H46L56 20 62 44 56 53 48 50 42 42H22L16 50 8 53 2 44 8 20Z"/><path d="M20 23V35M14 29H26" stroke="#1a1626" stroke-width="4" fill="none"/><path fill="#1a1626" d="M44 21 47.500 24.500 44 28 40.500 24.500ZM44 30 47.500 33.500 44 37 40.500 33.500Z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 64 64"><path fill="currentColor" d="M5 17H42V47H5ZM45 27 60 18V46L45 37Z"/><path d="M12 24H24" stroke="#1a1626" stroke-width="4" fill="none"/></symbol>
+  <symbol id="i-gato" viewBox="0 0 64 64"><path fill="currentColor" d="M9 5 23 16Q32 13 41 16L55 5 57 34Q57 52 32 60 7 52 7 34Z"/><path fill="#1a1626" d="M15 30 28 36 26 41Q18 40 15 30ZM49 30 36 36 38 41Q46 40 49 30ZM28 45H36L32 49Z"/></symbol>
+  <symbol id="i-roupa" viewBox="0 0 64 64"><path fill="currentColor" d="M22 7Q32 16 42 7L59 17 52 31 45 28V57H19V28L12 31 5 17Z"/><path d="M19 28V22M45 28V22" stroke="#1a1626" stroke-width="2.4"/></symbol>
+  <symbol id="i-ajuste" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M8 17H56M8 32H56M8 47H56"/></g><g fill="currentColor" stroke="#1a1626" stroke-width="2.6"><path d="M42 8 50 12.500V21.500L42 26 34 21.500V12.500Z"/><path d="M21 23 29 27.500V36.500L21 41 13 36.500V27.500Z"/><path d="M38 38 46 42.500V51.500L38 56 30 51.500V42.500Z"/></g></symbol>
+  <symbol id="i-som" viewBox="0 0 64 64"><path fill="currentColor" d="M6 23H18L33 9V55L18 41H6Z"/><path class="onda" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" d="M41 22Q48 32 41 42M49 14Q61 32 49 50"/><path class="mudo" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" d="M42 24 58 40M58 24 42 40"/></symbol>
+  <symbol id="i-dado" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M32 5 56 18V46L32 59 8 46V18ZM8 18 32 31 56 18M32 31V59"/><g fill="currentColor"><circle cx="32" cy="18" r="3.500"/><circle cx="16" cy="32" r="3.200"/><circle cx="24" cy="44" r="3.200"/><circle cx="44" cy="38" r="3.600"/></g></symbol>
+  <symbol id="i-desfaz" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round" d="M22 10 9 23 22 36M10 23H38Q54 24 54 39T38 54H22"/></symbol>
+  <symbol id="i-gira" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M13 26Q32 14 51 26 60 34 50 41M13 26Q4 33 14 41 22 45 30 46"/><path fill="currentColor" d="M28 36 42 46 28 57Z"/></symbol>
+  <symbol id="i-volta" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M39 12 19 32 39 52"/></symbol>
+  <symbol id="i-vai" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M25 12 45 32 25 52"/></symbol>
+  <symbol id="i-fecha" viewBox="0 0 64 64"><path stroke="currentColor" stroke-width="7" stroke-linecap="round" d="M15 15 49 49M49 15 15 49"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 64 64"><path fill="currentColor" d="M32 4 40 23 60 25 45 39 49 60 32 49 15 60 19 39 4 25 24 23Z"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="6" d="M20 30V20Q20 8 32 8T44 20V30"/><path fill="currentColor" d="M12 29H52V56H12Z"/></symbol>
+  <symbol id="i-guarda" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round" d="M32 8V38M20 28 32 41 44 28M10 42V56H54V42"/></symbol>
+  <symbol id="i-fala" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4.500" stroke-linejoin="round" d="M12 9H52L58 16V38L52 45H33L20 57V45H12L6 38V16Z"/><path fill="currentColor" d="M29 16H35V30H29ZM29 34H35V39H29Z"/></symbol>
+  <symbol id="i-nada" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" d="M32 7 54 19.500V44.500L32 57 10 44.500V19.500ZM17 47 47 17"/></symbol>
+  <symbol id="i-perfil" viewBox="0 0 64 64"><path fill="currentColor" d="M32 4 43 10V22L32 29 21 22V10ZM8 60 11 42 22 34H42L53 42 56 60Z"/></symbol>
+  <symbol id="i-peca" viewBox="0 0 64 64"><path fill="currentColor" d="M10 33 14 15 25 6H39L50 15 54 33V49L41 59V41L36 36H28L23 41V59L10 49Z"/><path d="M32 6V27M14 33H50" stroke="#1a1626" stroke-width="2.6" fill="none"/></symbol>
+  <symbol id="i-cor" viewBox="0 0 64 64"><path fill="currentColor" d="M32 3 47 25 53 40 46 54 32 61 18 54 11 40 17 25Z"/><path d="M20 40 24 50 32 54" stroke="#1a1626" stroke-width="3.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pincel" viewBox="0 0 64 64"><path fill="currentColor" d="M55 3 61 9 36 41 24 29ZM21 32 33 44 30 55 19 61 3 60 11 53 12 41Z"/></symbol>
+  <symbol id="i-aura" viewBox="0 0 64 64"><path fill="currentColor" d="M27 8 34 28 54 35 34 42 27 62 20 42 0 35 20 28ZM51 2 55 12 64 16 55 20 51 30 47 20 38 16 47 12Z"/></symbol>
+</defs></svg>
+<canvas id="jogo" aria-label="Arena 3D"></canvas>
+<canvas id="funde" aria-hidden="true"></canvas>
+<div id="fita" aria-hidden="true"><i></i><b></b></div>
+<div id="hud">
+  <svg class="vida" viewBox="0 0 660 150" role="img" aria-label="Vida e energia do herói">
+    <defs><clipPath id="c1"><path d="M132 41H604L631 68H159Z"/></clipPath><clipPath id="c2"><path d="M152 91H446L428 108H134Z"/></clipPath></defs>
+    <g class="risco"><path d="M98 9H160L171 20H109Z"/><path d="M176 16H234L238 20H180Z"/><path d="M106 124H172L163 133H97Z"/></g>
+    <path class="q" d="M121 33H609L652 76H164Z"/><g clip-path="url(#c1)"><rect class="barra at" id="at0" x="130" y="40" width="502" height="30"/><rect class="barra hp" id="hp0" x="130" y="40" width="502" height="30"/><path class="luz" d="M120 40H640V52H120Z"/><path class="pips10" d="M255 40h5l-5 30h-5z M380 40h5l-5 30h-5z M505 40h5l-5 30h-5z"/></g>
+    <path class="q" d="M146 84H463L433 115H115Z"/><g clip-path="url(#c2)"><rect class="barra en" id="en0" x="132" y="90" width="316" height="19"/><path class="luz" d="M120 90H460V97H120Z"/><path class="spark10" d="M130 90H450V94H130Z"/></g><rect class="barra fi" id="fi0" x="114" y="119" width="316" height="4"/>
+    <path class="q" d="M75 5 135.6 40V110L75 145 14.4 110V40Z"/><path class="q2" d="M75 17 125.2 46V104L75 133 24.8 104V46Z"/><g class="cara" id="cara0"></g>
+  </svg>
+  <span class="pts" id="pts0"></span><span id="ac0" class="acido n0" role="img" aria-label="Marcas de ácido em você"><svg viewBox="0 0 66 26" aria-hidden="true"><path d="M11 1 19 13 16 22 6 22 3 13Z"/><path d="M33 1 41 13 38 22 28 22 25 13Z"/><path d="M55 1 63 13 60 22 50 22 47 13Z"/></svg></span>
+  <img class="passiva" id="pas0" alt="" hidden><span id="pr0" class="pressao n0" role="img" aria-label="Carga da sua passiva"><svg viewBox="0 0 66 30" aria-hidden="true"><path class="h" d="M11 1 20 6V16L11 21 2 16V6Z"/><path class="h" d="M33 1 42 6V16L33 21 24 16V6Z"/><path class="h" d="M55 1 64 6V16L55 21 46 16V6Z"/><path class="f" d="M2 25H64V28H2Z"/><rect class="t" id="pt0" x="2" y="25" width="62" height="3"/></svg></span>
+  <div id="placarb" aria-hidden="true">
+  <svg class="vida" id="vidab" viewBox="0 0 660 150" role="img" aria-label="Vida e energia do adversário">
+    <defs><clipPath id="c1b"><path d="M132 41H604L631 68H159Z"/></clipPath><clipPath id="c2b"><path d="M152 91H446L428 108H134Z"/></clipPath></defs>
+    <g class="risco"><path d="M98 9H160L171 20H109Z"/><path d="M176 16H234L238 20H180Z"/><path d="M106 124H172L163 133H97Z"/></g>
+    <path class="q" d="M121 33H609L652 76H164Z"/><g clip-path="url(#c1b)"><rect class="barra at" id="at1b" x="130" y="40" width="502" height="30"/><rect class="barra hp" id="hp1b" x="130" y="40" width="502" height="30"/><path class="luz" d="M120 40H640V52H120Z"/><path class="pips10" d="M255 40h5l-5 30h-5z M380 40h5l-5 30h-5z M505 40h5l-5 30h-5z"/></g>
+    <path class="q" d="M146 84H463L433 115H115Z"/><g clip-path="url(#c2b)"><rect class="barra en" id="en1b" x="132" y="90" width="316" height="19"/><path class="luz" d="M120 90H460V97H120Z"/><path class="spark10" d="M130 90H450V94H130Z"/></g><rect class="barra fi" id="fi1b" x="114" y="119" width="316" height="4"/>
+    <path class="q" d="M75 5 135.6 40V110L75 145 14.4 110V40Z"/><path class="q2" d="M75 17 125.2 46V104L75 133 24.8 104V46Z"/><g class="cara" id="cara1"></g>
+  </svg>
+  <span class="pts" id="pts2"></span><span id="ac1b" class="acido n0" role="img" aria-label="Marcas de ácido no adversário"><svg viewBox="0 0 66 26" aria-hidden="true"><path d="M11 1 19 13 16 22 6 22 3 13Z"/><path d="M33 1 41 13 38 22 28 22 25 13Z"/><path d="M55 1 63 13 60 22 50 22 47 13Z"/></svg></span>
+  <img class="passiva" id="pas1" alt="" hidden><span id="pr1b" class="pressao n0" role="img" aria-label="Carga da passiva do adversário"><svg viewBox="0 0 66 30" aria-hidden="true"><path class="h" d="M11 1 20 6V16L11 21 2 16V6Z"/><path class="h" d="M33 1 42 6V16L33 21 24 16V6Z"/><path class="h" d="M55 1 64 6V16L55 21 46 16V6Z"/><path class="f" d="M2 25H64V28H2Z"/><rect class="t" id="pt1b" x="2" y="25" width="62" height="3"/></svg></span>
+  </div>
+  <span class="quem" id="quem0"></span><span class="quem" id="quem1"></span>
+  <button id="pausa" aria-label="Pausar"><svg viewBox="0 0 120 138" aria-hidden="true"><path d="M60 5 115 37V101L60 133 5 101V37Z"/><path class="p" d="M44 46V92M76 46V92"/></svg></button>
+  <button id="provoca" aria-label="Provocar"><svg viewBox="0 0 120 138" aria-hidden="true"><path d="M60 5 115 37V101L60 133 5 101V37Z"/></svg><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-fala"/></svg></button>
+  <div id="provas"><div class="fita"><button id="pv-ant" aria-label="Combo anterior"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-volta"/></svg></button><div class="alvo-prova"><b id="pv-nome"></b><span id="pv-fichas"></span><small id="pv-arma" hidden></small></div><button id="pv-prox" aria-label="Próximo combo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-vai"/></svg></button></div>
+    <div class="fita"><button id="pv-ver">Ver</button><button id="pv-rival">Rival parado</button><button id="pv-tempo">30 s</button></div></div>
+  <div id="alvo"><svg viewBox="0 0 220 22" role="img" aria-label="Vida do adversário"><defs><clipPath id="c4"><path d="M10 5H214L205 13H1Z"/></clipPath></defs><path class="q" d="M8 2H219L207 16H-4Z"/><g clip-path="url(#c4)"><rect class="barra at" id="at1" x="0" y="4" width="216" height="10"/><rect class="barra hp" id="hp1" x="0" y="4" width="216" height="10"/></g><rect class="barra en" id="en1" x="0" y="18" width="130" height="3.5"/><rect class="barra fi" id="fi1" x="134" y="18.5" width="76" height="2.5"/></svg><span class="pts" id="pts1"></span><span id="pr1" class="pressao n0" role="img" aria-label="Carga da passiva do adversário"><svg viewBox="0 0 66 30" aria-hidden="true"><path class="h" d="M11 1 20 6V16L11 21 2 16V6Z"/><path class="h" d="M33 1 42 6V16L33 21 24 16V6Z"/><path class="h" d="M55 1 64 6V16L55 21 46 16V6Z"/><path class="f" d="M2 25H64V28H2Z"/><rect class="t" id="pt1" x="2" y="25" width="62" height="3"/></svg></span><span id="ac1" class="acido n0" role="img" aria-label="Marcas de ácido no adversário"><svg viewBox="0 0 66 26" aria-hidden="true"><path d="M11 1 19 13 16 22 6 22 3 13Z"/><path d="M33 1 41 13 38 22 28 22 25 13Z"/><path d="M55 1 63 13 60 22 50 22 47 13Z"/></svg></span></div>
+  <div id="stick"><svg viewBox="0 0 260 260" aria-hidden="true"><circle class="a" cx="130" cy="130" r="127"/><circle class="b" cx="130" cy="130" r="117"/><path d="M130 24 146 42H114ZM130 236 146 218H114ZM24 130 42 114V146ZM236 130 218 114V146Z"/></svg><i><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><path d="M60 16 71 27H49ZM60 104 71 93H49ZM16 60 27 49V71ZM104 60 93 49V71Z"/></svg></i></div>
+  <div id="botoes">
+    <button data-a="chute"><img alt="" draggable="false"><span>Chute</span><kbd>K</kbd></button>
+    <button data-a="habilidade"><img alt="" draggable="false"><span>Habilidade</span><kbd>L</kbd></button>
+    <button data-a="defesa"><img alt="" draggable="false"><span>Defesa</span><kbd>Q</kbd></button>
+    <button data-a="forte"><img alt="" draggable="false"><span>Forte</span><kbd>I</kbd></button>
+    <button data-a="soco"><img alt="" draggable="false"><span>Soco</span><kbd>J</kbd></button>
+    <button data-a="troca" hidden><img alt="" draggable="false"><span>Trocar</span><kbd>E</kbd></button>
+    <button data-a="agarrar"><img alt="" draggable="false"><span>Agarrar</span><kbd>U</kbd></button>
+    <button data-a="esquiva"><img alt="" draggable="false"><span>Esquiva</span><kbd>Shift</kbd></button>
+  </div>
+</div>
+<div id="divisa" aria-hidden="true"></div>
+<div id="nocaute" aria-hidden="true"></div>
+<div id="aviso" role="status"></div>
+<div id="entrada" role="button" aria-label="Pular a cena"></div>
+<div id="conta" role="status"><b></b></div>
+<div id="pontos" aria-hidden="true"></div>
+<main id="menu" class="tela">
+  <header class="marca"><h1><img alt="Colosseum: Afternoon Coffee" class="brand9" id="title9"></h1><p id="sub">Carregando…</p></header>
+  <nav class="acoes" aria-label="Jogar">
+    <button id="lutar" class="forte"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-soco"/></svg>Lutar</button>
+    <button id="dupla-b"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-controle"/></svg>2 jogadores</button>
+    <button id="torre-b"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-torre"/></svg>Torre<small id="q-torre"></small></button>
+    <button id="treino"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-alvo"/></svg>Treino<small id="q-treino"></small></button>
+    <button id="visual"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-roupa"/></svg>Visual</button>
+  </nav>
+  <div class="palco"><div class="petals9" aria-hidden="true"><i style="--seed:10%;--dur:6s;--delay:-0s"></i><i style="--seed:37%;--dur:7s;--delay:-1.63s"></i><i style="--seed:64%;--dur:8s;--delay:-3.26s"></i><i style="--seed:91%;--dur:9s;--delay:-4.89s"></i><i style="--seed:21%;--dur:10s;--delay:-6.52s"></i><i style="--seed:48%;--dur:6s;--delay:-8.149999999999999s"></i><i style="--seed:75%;--dur:7s;--delay:-9.78s"></i><i style="--seed:102%;--dur:8s;--delay:-11.41s"></i><i style="--seed:32%;--dur:9s;--delay:-13.04s"></i><i style="--seed:59%;--dur:10s;--delay:-14.669999999999998s"></i></div><span id="dica">Toque no lutador ou arraste para girar</span></div>
+  <section id="ficha" class="painel"><header class="placa"><div><h2 id="nome"></h2><p id="apelido"></p><p id="tipo"></p></div><img class="emblema" id="emblema" alt=""><div class="seg" id="trajes" role="group" aria-label="Traje" hidden></div></header><div class="guias" id="guias"></div><div id="folha" class="rola"></div></section>
+  <div id="elenco" class="elenco" role="group" aria-label="Escolha o seu lutador"></div>
+</main>
+<section id="vs" class="tela" aria-labelledby="vs-t">
+  <header class="topo"><button class="volta" aria-label="Voltar"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-volta"/></svg></button><h2 id="vs-t">Escolha o rival</h2></header>
+  <div class="palco"></div>
+  <div class="duelo"><div id="lado0"><button class="ficha-l" disabled><b id="vs-eu"></b><span id="vs-eu-t"></span></button><button class="fonte" hidden></button></div><i>VS</i><div id="lado1"><button class="ficha-l" disabled><b id="vs-ou"></b><span id="vs-ou-t"></span></button><button class="fonte" hidden></button></div></div>
+  <div class="elenco" id="rivais" role="group" aria-label="Rival"></div>
+  <div class="base"><div class="seg" id="vs-trajes" role="group" aria-label="Traje do rival" hidden></div><div class="seg" id="niveis" role="group" aria-label="Dificuldade"></div><p id="vs-nota" hidden></p><button id="vs-visao" class="alterna"></button><button id="comecar" class="corte forte">Começar</button></div>
+</section>
+<section id="torre" class="tela" aria-labelledby="torre-t">
+  <header class="topo"><button class="volta" aria-label="Voltar"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-volta"/></svg></button><h2 id="torre-t">Torre</h2></header>
+  <div class="palco"></div>
+  <div class="painel"><div id="tower-progress"></div><p id="torre-txt"></p><ol id="andares"></ol><button id="subir" class="corte forte">Subir</button></div>
+</section>
+<section id="roupas" class="tela" aria-labelledby="roupas-t">
+  <div class="palco"></div>
+  <div class="ferramentas"><button id="sortear"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-dado"/></svg><span>Sortear</span></button><button id="desfazer"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-desfaz"/></svg><span>Desfazer</span></button><button id="girar" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-gira"/></svg><span>Girar</span></button><button id="testar"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-alvo"/></svg><span>Testar</span></button></div>
+  <div class="painel"><header><h2 id="roupas-t">Visual</h2><button id="pronto" class="corte forte">Pronto</button></header><div class="guias" id="grupos"></div><div id="armario" class="rola"></div></div>
+</section>
+<section id="resultado" class="tela" aria-labelledby="r-titulo">
+  <div class="palco"></div>
+  <div class="painel"><div id="r-winner"></div><h2 id="r-titulo"></h2><p id="r-sub"></p><dl id="r-dados"></dl><div class="acoes" id="r-acoes"></div></div>
+</section>
+<section id="pausado" class="tela" aria-labelledby="p-t">
+  <div class="painel"><h2 id="p-t">Pausa</h2><div class="acoes"><button id="continuar" class="forte">Continuar</button><button id="p-ajustes">Opções</button><button id="p-visual">Visual</button><button id="p-visao"></button><button id="p-sair">Sair</button></div><h3 id="p-de">Golpes</h3><div id="p-golpes" class="rola"></div></div>
+</section>
+<div id="cantos"><button id="career15">Carreira</button><button id="mudo" aria-label="Som"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-som"/></svg></button><button id="ajustar" aria-label="Opções"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ajuste"/></svg></button></div>
+<section id="ajustes" role="dialog" aria-modal="true" aria-labelledby="aj-t" hidden>
+  <div class="painel"><header><h2 id="aj-t">Opções</h2><button id="aj-fecha" class="quadrado" aria-label="Fechar"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-fecha"/></svg></button></header><div class="guias" id="aj-guias"></div><div class="rola" id="aj-corpo"></div></div>
+</section>
+<script>@@falha.js@@</script>
+<script type="text/plain" id="m-personagem-sombra">@@modelo/personagem-sombra@@</script>
+<script type="text/plain" id="m-personagem-kaelen">@@modelo/personagem-kaelen@@</script>
+<script type="text/plain" id="m-personagem-colosso">@@modelo/personagem-colosso@@</script>
+<script type="text/plain" id="m-personagem-espectro">@@modelo/personagem-espectro@@</script>
+<script type="text/plain" id="m-personagem-arauto">@@modelo/personagem-arauto@@</script>
+<script type="text/plain" id="m-personagem-espantalho">@@modelo/personagem-espantalho@@</script>
+<script type="text/plain" id="m-personagem-gato">@@modelo/personagem-gato@@</script>
+<script type="text/plain" id="m-personagem-cronos">@@modelo/personagem-cronos@@</script>
+<script type="text/plain" id="m-personagem-laminar">@@modelo/personagem-laminar@@</script>
+<script type="text/plain" id="m-personagem-lobisomem">@@modelo/personagem-lobisomem@@</script>
+<script type="text/plain" id="m-personagem-chamas">@@modelo/personagem-chamas@@</script>
+<script type="text/plain" id="m-personagem-trovao">@@modelo/personagem-trovao@@</script>
+<script type="text/plain" id="m-personagem-blocos">@@modelo/personagem-blocos@@</script>
+<script type="text/plain" id="m-personagem-bruto">@@modelo/personagem-bruto@@</script>
+<script type="text/plain" id="m-personagem-septico">@@modelo/personagem-septico@@</script>
+<script type="text/plain" id="m-personagem-vanguarda">@@modelo/personagem-vanguarda@@</script>
+<script type="text/plain" id="m-personagem-anubis">@@modelo/personagem-anubis@@</script>
+<script type="text/plain" id="m-personagem-behemoth">@@modelo/personagem-behemoth@@</script>
+<script type="text/plain" id="m-personagem-peste">@@modelo/personagem-peste@@</script>
+<script type="text/plain" id="m-personagem-almas">@@modelo/personagem-almas@@</script>
+<script type="text/plain" id="m-personagem-automato">@@modelo/personagem-automato@@</script>
+<script type="text/plain" id="m-personagem-vael">@@modelo/personagem-vael@@</script>
+<script type="text/plain" id="m-personagem-eclipse">@@modelo/personagem-eclipse@@</script>
+<script type="text/plain" id="m-personagem-lord">@@modelo/personagem-lord@@</script>
+<script type="text/plain" id="m-personagem-imperial">@@modelo/personagem-imperial@@</script>
+<script type="text/plain" id="m-personagem-detona">@@modelo/personagem-detona@@</script>
+<script type="text/plain" id="m-personagem-polar">@@modelo/personagem-polar@@</script>
+<script type="text/plain" id="m-personagem-bufo">@@modelo/personagem-bufo@@</script>
+<script type="module">@@codigo@@</script>
+</body>
+</html>

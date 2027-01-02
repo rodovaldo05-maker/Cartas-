@@ -135,9 +135,25 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 **O que não deu para verificar aqui:** a taxa de quadros real em celulares Android e em placas de vídeo de verdade (o teste usou renderização por software), o toque físico na tela e o som. Se ficar pesado no celular, use **Configurações → Gráficos → Baixo**. Os bots e o equilíbrio de dano foram ajustados por simulação e ainda merecem partidas reais para afinar.
 
+## Colosseum: Afternoon Coffee (versão oficial)
+
+`Colosseum.html` é o jogo de luta oficial, num único arquivo que abre direto do disco; `Colosseum.apk` é o mesmo jogo como aplicativo Android. Nasceu da versão V21, feita em cima da Arena do Personagem (abaixo), e traz o Arlequim, as formas Detona e Polar do Kaelen, três arenas (Jardim de Akari, Ruínas do Sol e Santuário Lunar), a Carreira e menus novos.
+
+```bash
+npm run colosseum           # gera Colosseum.html
+npm run apk                 # gera a página e monta Colosseum.apk
+```
+
+- `src/colosseum/index.html` é a casca da página. Cada `@@caminho@@` vira, na montagem, o conteúdo daquele arquivo.
+- `src/colosseum/codigo/` é um módulo só, cortado em pedaços e colado na ordem dos números. Como a V21 chegou já montada, os nomes das variáveis são curtos; os equivalentes com nome por extenso estão em `src/personagem/`.
+- `src/colosseum/estilos/`, `arte/` e `sons/`: folhas de estilo, imagens e o banco de sons.
+- `assets/colosseum/`: modelos que mudaram ou nasceram nesta versão. Os demais são os de `assets/personagem/`.
+
+No Kaelen, HABILIDADE transforma; DEFESA + AGARRAR passa para a forma seguinte (Zero, Colosso, Espectro, Detona, Polar); DEFESA, DEFESA, HABILIDADE volta ao normal.
+
 ## Arena do Personagem (combate 3D em terceira pessoa)
 
-`ArenaPersonagem.html` é um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, dez lutadores (nove deles com um segundo traje, que luta de outro jeito; um deles traz um gato que luta junto), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
+`ArenaPersonagem.html` é a versão anterior, guardada como estava: um jogo separado, num único arquivo que abre direto do disco: combate corpo a corpo com câmera de costas, dez lutadores (nove deles com um segundo traje, que luta de outro jeito; um deles traz um gato que luta junto), luta contra um rival, dois jogadores no mesmo aparelho, controle de PS4, torre, treino e guarda-roupa.
 
 ```bash
 npm run personagem:modelo   # refaz os modelos a partir do esqueleto base
@@ -152,7 +168,7 @@ python3 scripts/botoes.py   # recorta de novo botões, passivas e fotos de perfi
 
 ```bash
 apt install aapt apksigner zipalign dalvik-exchange   # uma vez, no Ubuntu; precisa também de Java 11+
-npm run apk                 # gera a página e monta ArenaPersonagem.apk
+# o APK desta versão antiga não é mais montado: npm run apk agora gera o Colosseum
 ```
 
 - **A chave de assinatura** fica em `android/chave/`, fora do git. Sem a mesma chave, o Android recusa um APK novo por cima do instalado: é preciso desinstalar antes, e isso apaga recordes e visuais. Se a pasta não existir, o montador cria uma chave nova.
