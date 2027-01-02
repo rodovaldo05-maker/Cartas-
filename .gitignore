@@ -3,3 +3,4 @@ dist
 *.log
 android/obra
 android/chave
+__pycache__/
