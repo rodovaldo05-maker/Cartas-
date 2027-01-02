@@ -159,7 +159,15 @@ var Zs0 = Math.PI / 180, j2 = Aa.clamp, zy = (a46) => (a46 = j2(a46, 0, 1), a46 
     return e.copy(this.brasa).applyMatrix4(o), t?.set(0, 1, 0).transformDirection(o), e;
   }
 };
-var Vv = Math.PI / 180, i5 = Aa.clamp, nn = () => new s0(), wc = new Re(), rc = new Re(), Rd = new Re(), Fy = new Re(), E1 = nn(), fp = nn(), k2 = nn(), $o = nn(), as = nn(), Bv = nn(), wQ = new s0(0, 1, 0), VD = new qe(), UD = new qe(), CQ = nn(), HD = nn(), ur = nn(), GD = Math.cos(22 * Vv), WD = Math.sin(22 * Vv), Md = { cano: [0, -GD, -WD], mira: [0, -WD, GD], lado: [1, 0, 0] }, ND = { palma: [-0.104, -0.052, 0.012], cano: [-1, 0, 0], mira: [0, 0, 1], lado: [0, -1, 0] }, jD = (a46) => new qe().makeBasis(...[a46.cano, a46.mira, a46.lado].map((e) => new s0(...e))), Vn = class {
+/** Profundidade do manto: o forro recua um pouco (numa dobra funda não fura o lado de fora) e o pano das costas, da cintura para baixo, avança (a bainha e as pernas não o atravessam). */
+var fundoManto = (m, recuo) => {
+  let a = m.onBeforeCompile, k = m.customProgramCacheKey();
+  m.onBeforeCompile = function (s, r) {
+    a?.call(this, s, r), s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+vec4 fundo=projectionMatrix*vec4(mvPosition.xyz+vec3(0.,0.,${recuo}),1.);gl_Position.z=fundo.z/fundo.w*gl_Position.w;`);
+  }, m.customProgramCacheKey = () => k + "fundoManto" + recuo;
+};
+var sayaA = new s0(), sayaB = new s0(), Vv = Math.PI / 180, i5 = Aa.clamp, nn = () => new s0(), wc = new Re(), rc = new Re(), Rd = new Re(), Fy = new Re(), E1 = nn(), fp = nn(), k2 = nn(), $o = nn(), as = nn(), Bv = nn(), wQ = new s0(0, 1, 0), VD = new qe(), UD = new qe(), CQ = nn(), HD = nn(), ur = nn(), GD = Math.cos(22 * Vv), WD = Math.sin(22 * Vv), Md = { cano: [0, -GD, -WD], mira: [0, -WD, GD], lado: [1, 0, 0] }, ND = { palma: [-0.104, -0.052, 0.012], cano: [-1, 0, 0], mira: [0, 0, 1], lado: [0, -1, 0] }, jD = (a46) => new qe().makeBasis(...[a46.cano, a46.mira, a46.lado].map((e) => new s0(...e))), Vn = class {
   constructor(e, t) {
     Object.assign(this, { z: 0.32, prumo: 0, lim: 40, vento: 1, ponta: 0.12, cintura: 0, rumo: null }, t);
     let o = e.map((r) => r.getWorldPosition(nn()));
@@ -209,6 +217,16 @@ var Vv = Math.PI / 180, i5 = Aa.clamp, nn = () => new s0(), wc = new Re(), rc = 
           M > 0 && $o.addScaledVector(n, -M), this.para && (M = ur.dot(fp) + 0.02 - $o.dot(fp), M > 0 && $o.addScaledVector(fp, M));
         }
         $o.normalize();
+      }
+      if (this.saya) {
+        // o pano passa por fora da bainha: mede o meio e a ponta do gomo contra o eixo dela
+        let [d, f] = this.saya, x = d.getWorldPosition(sayaA), M = f.getWorldPosition(sayaB).sub(x), c = M.lengthSq(), l = this.abre || 0.17;
+        fp.set(n.z, 0, -n.x).multiplyScalar(0.3 * (this.para || 0)).sub(n).normalize();
+        for (let v of [0.5, 1]) {
+          as.copy($o).multiplyScalar(s.L * v).add(E1).sub(x), ur.copy(M).multiplyScalar(i5(as.dot(M) / c, 0, 1)), as.sub(ur);
+          let g = as.dot(fp), T = l - g, b = as.addScaledVector(fp, -g).length();
+          T > 0 && b < 0.42 && $o.addScaledVector(fp, T * (1 - Un(Math.max(0, b - 0.14) / 0.28)) / (s.L * v)).normalize();
+        }
       }
       let p = k2.angleTo($o), u = this.lim * Vv;
       if (rc.setFromUnitVectors(k2, $o), p > u && (rc.slerp(Rd.identity(), 1 - u / p), s.X.copy(k2).applyQuaternion(rc).multiplyScalar(s.L).add(E1)), this.casca) {
@@ -413,11 +431,24 @@ var XD = new s0(0, 1, 0), $D = (a46) => (a46 = Math.min(1, Math.max(0, a46)), a4
     e(["Tab1", "Tab2"], { f: [2.7, 2.2], z: 0.24, prumo: 0.4, lim: 70, ponta: 0.34, vento: 0.9, cintura: 0.8 }), e(["XaleF"], { f: [3.6, 3.6], z: 0.3, lim: 10, ponta: 0.18, vento: 0.3 }), e(["XaleT"], { f: [3.2, 3.2], z: 0.28, lim: 16, ponta: 0.24, vento: 0.8 }), e(["Capuz"], { f: [4, 4], z: 0.3, lim: 8, ponta: 0.12, rumo: [0, 0.2, -1], vento: 0.4 }), e(["AbaD"], { f: [3.3, 3.3], z: 0.26, lim: 26, ponta: 0.2, vento: 0.8 }), e(["Losango"], { f: [3, 3], z: 0.18, prumo: 0.6, lim: 36, ponta: 0.18, vento: 0.2, cintura: 0.6 });
   }
   /** Manto bipartido de dez panos, cabelo comprido, mangas largas, abas do quimono, brincos e os dois pingentes do cinto. O manto pesa na ponta e arrasta no chão. */
+  /** Dois pontos presos ao osso da bainha: a boca e a ponteira. Saem da malha em repouso, para valer em qualquer escala. */
+  sayaPontas() {
+    let o = this.b.ossos.Bainha.o, c = [], v = new s0();
+    o.updateWorldMatrix(true, false);
+    this.b.corpo.traverse((m) => {
+      if (!m.isSkinnedMesh) return;
+      let k = m.skeleton.bones.indexOf(o), { position: P, skinIndex: I, skinWeight: W } = m.geometry.attributes;
+      if (k >= 0) for (let i = 0; i < P.count; i++) for (let j = 0; j < 4; j++) if (W.getComponent(i, j) > 0.9 && I.getComponent(i, j) === k) { c.push(o.worldToLocal(m.localToWorld(m.getVertexPosition(i, v))).clone()); break; }
+    });
+    if (!c.length) return null;
+    let longe = (p) => c.reduce((a, q) => q.distanceToSquared(p) > a.distanceToSquared(p) ? q : a), a = longe(c[0]), b = longe(a), h = o.worldToLocal(this.b.ossos.Hips.o.getWorldPosition(v)), f = a.distanceToSquared(h) < b.distanceToSquared(h) ? [a, b] : [b, a];
+    return f.map((p) => { let q = new o.constructor(); q.position.copy(p), o.add(q); return q; });
+  }
   criaByakuro(e) {
-    let t = (r) => ["UpLeg", "Leg"].map((n) => this.b.ossos[r + n].o), o = { Left: t("Left"), Right: t("Right") }, n = (r, q) => Array.from({ length: q }, (s, i) => r + (i + 1));
+    let t = (r) => ["UpLeg", "Leg"].map((n) => this.b.ossos[r + n].o), o = { Left: t("Left"), Right: t("Right") }, n = (r, q) => Array.from({ length: q }, (s, i) => r + (i + 1)), saya = this.sayaPontas();
     for (let [r, s, i] of [["Left", 1, 0], ["Right", -1, 0.12]]) {
-      e(n(r + "MantoT", 4), { para: s, tras: [o[r]], f: [2.3 + i, 1.7 + i], z: 0.34, prumo: 0.34, lim: 62, ponta: 0.34, vento: 1.5 });
-      e(n(r + "MantoS", 4), { para: s, tras: [o[r]], f: [2.2 + i, 1.65 + i], z: 0.34, prumo: 0.3, lim: 62, ponta: 0.34, vento: 1.6 });
+      e(n(r + "MantoT", 4), { saya, para: s, tras: [o[r]], f: [2.3 + i, 1.7 + i], z: 0.34, prumo: 0.34, lim: 62, ponta: 0.34, vento: 1.5 });
+      e(n(r + "MantoS", 4), { saya, para: s, tras: [o[r]], f: [2.2 + i, 1.65 + i], z: 0.34, prumo: 0.3, lim: 62, ponta: 0.34, vento: 1.6 });
       e(n(r + "MantoF", 4), { para: s, f: [2.4 + i, 1.8 + i], z: 0.34, prumo: 0.34, lim: 58, ponta: 0.34, vento: 1.3 });
       e(n(r + "Manga", 2), { f: [3.1 + i, 2.5 + i], z: 0.3, prumo: 0.5, lim: 44, ponta: 0.2, vento: 0.6 });
       e(n(r + "SaiaF", 3), { para: s, f: [2.9 + i, 2.2 + i], z: 0.26, prumo: 0.5, lim: 86, ponta: 0.24, vento: 0.7, cintura: 0.5, perna: ["UpLeg", "Leg", "Foot"].map((q) => this.b.ossos[r + q].o) });
@@ -428,7 +459,7 @@ var XD = new s0(0, 1, 0), $D = (a46) => (a46 = Math.min(1, Math.max(0, a46)), a4
       e(n(r + "Franja", 2), { f: [3.8 + i, 3 + i], z: 0.3, prumo: 0.5, lim: 20, ponta: 0.12, vento: 0.4 });
       e([r + "Brinco1"], { f: [3.3, 3.3], z: 0.12, prumo: 1, lim: 50, ponta: 0.1, vento: 0.2 });
     }
-    e(n("MantoM", 4), { tras: [o.Left, o.Right], f: [2.25, 1.65], z: 0.34, prumo: 0.34, lim: 62, ponta: 0.34, vento: 1.5 });
+    e(n("MantoM", 4), { saya, tras: [o.Left, o.Right], f: [2.25, 1.65], z: 0.34, prumo: 0.34, lim: 62, ponta: 0.34, vento: 1.5 });
     e(n("CabeloM", 4), { f: [3, 1.75], z: 0.34, prumo: 0.6, lim: 34, ponta: 0.22, vento: 0.7 });
     e(n("Rabo", 3), { f: [3, 2.1], z: 0.3, prumo: 0.3, lim: 40, ponta: 0.2, vento: 0.7 });
     e(n("PendA", 3), { f: [2.9, 2.3], z: 0.15, prumo: 0.9, lim: 60, ponta: 0.16, vento: 0.3, cintura: 1 });
@@ -702,7 +733,7 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
        if(e.magma==="bufo")pano21(this,A.material,f);
        let zone=((this.pecas[u]??={})[d]??={nos:[],zonas:{},info:p.userData});
        if(A.material.emissive)zone.zonas.tinta={mat:A.material};
-       if(e.magma==="byakuro"&&f==="Lamina"){A.material.roughness=.3;A.material.metalness=.25;A.material.emissive.setScalar(.5);M(nf)}else if(f==="Forro"){A.material.roughness=.8;A.material.metalness=0}else if(f!=="Energia"){A.material.roughness=.69;A.material.metalness=.06;M(e.magma==="byakuro"&&u==="manto"&&f==="Pintura"?panoBk:nf);M(Y3)}
+       if(e.magma==="byakuro"&&f==="Lamina"){A.material.roughness=.3;A.material.metalness=.25;A.material.emissive.setScalar(.5);M(nf)}else if(f==="Forro"){A.material.roughness=.8;A.material.metalness=0;e.magma==="byakuro"&&u==="manto"&&fundoManto(A.material,"-.075")}else if(f!=="Energia"){A.material.roughness=.69;A.material.metalness=.06;e.magma==="byakuro"&&u==="manto"&&f==="Pintura"&&fundoManto(A.material,".3*smoothstep(-.06,-.16,position.z)*smoothstep(.3,.45,position.y)*(1.-smoothstep(1.06,1.2,position.y))");M(e.magma==="byakuro"&&u==="manto"&&f==="Pintura"?panoBk:nf);M(Y3)}
        ((this.pecas[u]??={})[d]??={nos:[],zonas:{},info:p.userData}).nos.push(p);continue
       }
       u === "fendas" ? (A.material = new it({ fog: false }), M(by(this.cor, e.lanca?.mao || e.kits ? ".0035" : e.patina || e.imperio ? ".009" : ".02"), 2)) : f === "tinta" ? A.material = X3 : (A.material = this.pecas[u]?.[d]?.zonas[f]?.mat || $3(A, f, this.cor), A.geometry.attributes.chama || (A.castShadow = A.receiveShadow = true, M(u === "cabelo" && { vael: mD, kaelen: gD }[e.magma] || nf), M(Y3)));
