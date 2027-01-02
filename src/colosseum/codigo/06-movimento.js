@@ -387,7 +387,7 @@ var XD = new s0(0, 1, 0), $D = (a46) => (a46 = Math.min(1, Math.max(0, a46)), a4
       for (let [c, l] of [["Left", 2.1], ["Right", 1.85]]) s([1, 2, 3, 4].map((A) => c + "Cachecol" + A), { f: [l + 0.7, l], z: 0.24, prumo: 0.42, lim: 74, ponta: 0.22, vento: 2.1, evita: i });
       for (let [c, l] of [["FaixaA", 2.5], ["FaixaB", 2.2]]) s([1, 2, 3].map((A) => c + A), { f: [l + 0.5, l], z: 0.2, prumo: 0.72, lim: 80, ponta: 0.18, vento: 1.2, cintura: 1 });
     }
-    t === "eclipse" && this.criaEclipse(e, o, s), t === "almas" && this.criaAlmas(s), t === "vael" && this.criaVael(s), t === "kaelen" && this.criaKaelen(s), t === "colosso" && this.criaColosso(s), /^(espectro|detona|polar|bufo)$/.test(t) && this.criaEspectro(s);
+    t === "eclipse" && this.criaEclipse(e, o, s), t === "almas" && this.criaAlmas(s), t === "vael" && this.criaVael(s), t === "kaelen" && this.criaKaelen(s), t === "colosso" && this.criaColosso(s), /^(espectro|detona|polar|bufo)$/.test(t) && this.criaEspectro(s), t === "byakuro" && this.criaByakuro(s);
   }
   criaVael(e) {
     let t = this.casca = this.b.modelo.casca && new Gv(this.b, this.b.modelo.casca), o = [["Left", 1, 2.5], ["Right", -1, 2.65]];
@@ -411,6 +411,28 @@ var XD = new s0(0, 1, 0), $D = (a46) => (a46 = Math.min(1, Math.max(0, a46)), a4
     let t = (n) => ["UpLeg", "Leg"].map((s) => this.b.ossos[n + s].o), o = t("Left"), r = t("Right");
     for (let [n, s, i, c] of [["E", 2.2, 1, [o]], ["F", 1.85, 1, [o]], ["G", 1.95, -1, [r]], ["D", 2.3, -1, [r]]]) e([1, 2, 3].map((l) => "Saia" + n + l), { para: i, tras: c, f: [s + 0.6, s], z: 0.24, lim: 64, ponta: 0.3, vento: 2.2 });
     e(["Tab1", "Tab2"], { f: [2.7, 2.2], z: 0.24, prumo: 0.4, lim: 70, ponta: 0.34, vento: 0.9, cintura: 0.8 }), e(["XaleF"], { f: [3.6, 3.6], z: 0.3, lim: 10, ponta: 0.18, vento: 0.3 }), e(["XaleT"], { f: [3.2, 3.2], z: 0.28, lim: 16, ponta: 0.24, vento: 0.8 }), e(["Capuz"], { f: [4, 4], z: 0.3, lim: 8, ponta: 0.12, rumo: [0, 0.2, -1], vento: 0.4 }), e(["AbaD"], { f: [3.3, 3.3], z: 0.26, lim: 26, ponta: 0.2, vento: 0.8 }), e(["Losango"], { f: [3, 3], z: 0.18, prumo: 0.6, lim: 36, ponta: 0.18, vento: 0.2, cintura: 0.6 });
+  }
+  /** Manto bipartido de dez panos, cabelo comprido, mangas largas, abas do quimono, brincos e os dois pingentes do cinto. O manto pesa na ponta e arrasta no chão. */
+  criaByakuro(e) {
+    let t = (r) => ["UpLeg", "Leg"].map((n) => this.b.ossos[r + n].o), o = { Left: t("Left"), Right: t("Right") }, n = (r, q) => Array.from({ length: q }, (s, i) => r + (i + 1));
+    for (let [r, s, i] of [["Left", 1, 0], ["Right", -1, 0.12]]) {
+      e(n(r + "MantoT", 4), { para: s, tras: [o[r]], f: [2.3 + i, 1.7 + i], z: 0.34, prumo: 0.34, lim: 62, ponta: 0.34, vento: 1.5 });
+      e(n(r + "MantoS", 4), { para: s, tras: [o[r]], f: [2.2 + i, 1.65 + i], z: 0.34, prumo: 0.3, lim: 62, ponta: 0.34, vento: 1.6 });
+      e(n(r + "MantoF", 4), { para: s, f: [2.4 + i, 1.8 + i], z: 0.34, prumo: 0.34, lim: 58, ponta: 0.34, vento: 1.3 });
+      e(n(r + "Manga", 2), { f: [3.1 + i, 2.5 + i], z: 0.3, prumo: 0.5, lim: 44, ponta: 0.2, vento: 0.6 });
+      e(n(r + "SaiaF", 3), { para: s, f: [2.9 + i, 2.2 + i], z: 0.26, prumo: 0.5, lim: 86, ponta: 0.24, vento: 0.7, cintura: 0.5, perna: ["UpLeg", "Leg", "Foot"].map((q) => this.b.ossos[r + q].o) });
+      e(n(r + "SaiaS", 3), { para: s, tras: [o[r]], f: [2.7 + i, 2.1 + i], z: 0.28, prumo: 0.4, lim: 66, ponta: 0.24, vento: 0.9, cintura: 0.4 });
+      e(n(r + "SaiaT", 3), { para: s, tras: [o[r]], f: [2.6 + i, 2 + i], z: 0.28, prumo: 0.4, lim: 66, ponta: 0.24, vento: 0.9, cintura: 0.4 });
+      e(n(r + "Cabelo", 4), { f: [3.1 + i, 1.8 + i], z: 0.34, prumo: 0.6, lim: 34, ponta: 0.22, vento: 0.7 });
+      e(n(r + "Mecha", 3), { f: [3 + i, 2 + i], z: 0.32, prumo: 0.68, lim: 32, ponta: 0.16, vento: 0.5 });
+      e(n(r + "Franja", 2), { f: [3.8 + i, 3 + i], z: 0.3, prumo: 0.5, lim: 20, ponta: 0.12, vento: 0.4 });
+      e([r + "Brinco1"], { f: [3.3, 3.3], z: 0.12, prumo: 1, lim: 50, ponta: 0.1, vento: 0.2 });
+    }
+    e(n("MantoM", 4), { tras: [o.Left, o.Right], f: [2.25, 1.65], z: 0.34, prumo: 0.34, lim: 62, ponta: 0.34, vento: 1.5 });
+    e(n("CabeloM", 4), { f: [3, 1.75], z: 0.34, prumo: 0.6, lim: 34, ponta: 0.22, vento: 0.7 });
+    e(n("Rabo", 3), { f: [3, 2.1], z: 0.3, prumo: 0.3, lim: 40, ponta: 0.2, vento: 0.7 });
+    e(n("PendA", 3), { f: [2.9, 2.3], z: 0.15, prumo: 0.9, lim: 60, ponta: 0.16, vento: 0.3, cintura: 1 });
+    e(n("PendB", 3), { f: [3.2, 2.6], z: 0.13, prumo: 0.9, lim: 60, ponta: 0.12, vento: 0.2, cintura: 1 });
   }
   criaAlmas(e) {
     this.porAlma = [];
@@ -674,13 +696,13 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
         return g.frustumCulled = false, g.renderOrder = E, g.bind(n, A.bindMatrix), A.add(g), g;
       };
       A.frustumCulled=false;
-      if(e.magma==="detona"||e.magma==="polar"||e.magma==="bufo"){
+      if(/^(detona|polar|bufo|byakuro)$/.test(e.magma)){
        A.material=A.material.clone();A.castShadow=A.receiveShadow=true;A.material.color.setScalar(e.magma==="bufo"?1.55:f==="Energia"?1.4:1.03);
        if(A.material.map){A.material.map.anisotropy=4;A.material.emissiveMap=A.material.map;A.material.emissive.setScalar(e.magma==="bufo"?.93:f==="Uniforme"?.22:.36)}
        if(e.magma==="bufo")pano21(this,A.material,f);
        let zone=((this.pecas[u]??={})[d]??={nos:[],zonas:{},info:p.userData});
        if(A.material.emissive)zone.zonas.tinta={mat:A.material};
-       if(f!=="Energia"){A.material.roughness=.69;A.material.metalness=.06;M(nf);M(Y3)}
+       if(e.magma==="byakuro"&&f==="Lamina"){A.material.roughness=.3;A.material.metalness=.25;A.material.emissive.setScalar(.5);M(nf)}else if(f==="Forro"){A.material.roughness=.8;A.material.metalness=0}else if(f!=="Energia"){A.material.roughness=.69;A.material.metalness=.06;M(e.magma==="byakuro"&&u==="manto"&&f==="Pintura"?panoBk:nf);M(Y3)}
        ((this.pecas[u]??={})[d]??={nos:[],zonas:{},info:p.userData}).nos.push(p);continue
       }
       u === "fendas" ? (A.material = new it({ fog: false }), M(by(this.cor, e.lanca?.mao || e.kits ? ".0035" : e.patina || e.imperio ? ".009" : ".02"), 2)) : f === "tinta" ? A.material = X3 : (A.material = this.pecas[u]?.[d]?.zonas[f]?.mat || $3(A, f, this.cor), A.geometry.attributes.chama || (A.castShadow = A.receiveShadow = true, M(u === "cabelo" && { vael: mD, kaelen: gD }[e.magma] || nf), M(Y3)));
@@ -724,7 +746,7 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
       let p = r.filter((x) => {
         let M = x;
         for (; M && !M.userData.slot; ) M = M.parent;
-        return (e.magma==="detona"||e.magma==="polar"||e.magma==="bufo") ? (e.magma==="bufo"?M?.userData.slot==="tracos":M?.userData.opcao==="p1") : KD.test(M?.userData.slot) && !e.magma && x.material !== X3;
+        return /^(detona|polar|bufo|byakuro)$/.test(e.magma) ? (e.magma==="byakuro"?false:e.magma==="bufo"?M?.userData.slot==="tracos":M?.userData.opcao==="p1") : KD.test(M?.userData.slot) && !e.magma && x.material !== X3;
       }), u = (x) => {
         let M = new ue();
         for (let R of ["position", "suave", "skinIndex", "skinWeight"]) {
@@ -741,7 +763,7 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
       }
       e.medidas = iy(f ? { geometry: f } : this.corpoInteiro, n, this.sk);
     }
-    e.lanca && this.montaLanca(e.lanca), e.kits && this.montaArmas(e.kits), this.vivos = [], this.estilo = this.acoes.estilo, this.firma(this.estilo), this.canais = new Float32Array(pr), this.gait = new Float32Array(pr), this.emenda = new Fv(), this.molas = new Pv(), this.pes = new Ov(), this.quer = { Left: {}, Right: {} }, this.miras = {}, this.lider = 0, this.raio = 0.64, this.nLargo = 1;
+    e.lanca && this.montaLanca(e.lanca), e.magma === "byakuro" && this.montaMaos(e.lanca), e.kits && this.montaArmas(e.kits), this.vivos = [], this.estilo = this.acoes.estilo, this.firma(this.estilo), this.canais = new Float32Array(pr), this.gait = new Float32Array(pr), this.emenda = new Fv(), this.molas = new Pv(), this.pes = new Ov(), this.quer = { Left: {}, Right: {} }, this.miras = {}, this.lider = 0, this.raio = 0.64, this.nLargo = 1;
     let c = e.clipe.tracks.filter((A) => A.name.endsWith(".quaternion")).map((A) => ({ osso: this.ossos[A.name.split(".")[0].replace(/^mixamorig:?/, "")], f: A.createInterpolant() })).filter((A) => A.osso);
     for (let { osso: A, f: p } of c) A.fechado = new Re().fromArray(p.evaluate(0));
     this.solas = ["LeftFoot", "LeftToeBase", "LeftToe_End", "RightFoot", "RightToeBase", "RightToe_End"].map((A) => {
@@ -756,7 +778,7 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
           let _ = R?.o.children.find((E) => /Hand\w+\d$/.test(E.name));
           return _ && A.copy(_.position).normalize().applyQuaternion(R.pos);
         };
-        if (M(x("Middle")[2])?.x * f < (this.estilo.desdobra || /^(kaelen|colosso|espectro|detona|polar|bufo)$/.test(e.magma) ? 0.9 : -0.5)) for (let R of ["Index", "Middle", "Ring", "Pinky", "Thumb"]) {
+        if (M(x("Middle")[2])?.x * f < (this.estilo.desdobra || /^(kaelen|colosso|espectro|detona|polar|bufo|byakuro)$/.test(e.magma) ? 0.9 : -0.5)) for (let R of ["Index", "Middle", "Ring", "Pinky", "Thumb"]) {
           let _ = new Re();
           for (let E of x(R)) {
             if (!M(E)) break;
@@ -792,7 +814,7 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
     })), this.canos = ["Left", "Right"].map((A) => this.corpo.getObjectByName(A + "Cano")).filter(Boolean).map((A, p) => ({ l: p ? -1 : 1, ...l(A.name) })), this.tombo = 0, this.bocas = e.bocas && e.bocas.canos.map(([A, p, u, d, f, x], M) => {
       let R = this.canos[M]?.o || this.ossos[e.bocas.osso].o, _ = R.matrixWorld.clone().invert();
       return { o: R, p: new s0(A, p, u).applyMatrix4(_), d: new s0(d, f, x).transformDirection(_) };
-    }), this.abreBoca = 0, this.ourica = 0, this.halo = 0, this.furia = 0, this.voz = 0, this.vozA = 0, this.corpo.getObjectByName("Cauda1") ? this.lobo = this.criaLobo() : this.mandibula = l("Mandibula"), this.corpo.getObjectByName("LeftAba") && (this.chacal = this.criaChacal()), e.magma === true && (this.magma = this.criaMagma()), /^(fossil|peste|tempestade|eclipse|almas|vael|kaelen|colosso|espectro|detona|polar|bufo)$/.test(e.magma) && (this.tres = new Nv(this, e.magma)), this.corpo.getObjectByName("MeioCapa1") && (this.capa = this.criaCapa()), e.charuto && (this.terno = new Iv(this, e.charuto)), e.magma === "estopa" && (this.estopa = new Uv(this), this.cor.frio.value.set(0.36, 0.38, 0.58), this.cor.sombra.value.set(0.2, 0.17, 0.2)), e.magma === "vael" && (this.sk.braco.Left.bolso = new s0(...jQ), this.cor.frio.value.set(0.4, 0.42, 0.56), this.cor.sombra.value.set(0.17, 0.165, 0.2)), /^(kaelen|colosso|espectro|detona|polar|bufo)$/.test(e.magma) && (this.cor.frio.value.set(0.36, 0.4, 0.54), this.cor.sombra.value.set(0.15, 0.15, 0.19)), this.t = Math.random() * 9, this.fase = 0, this.vel = 0, this.angulo = 0, this.pesoAr = 0, this.pesoAcao = 0, this.andaP = 0, this.curva = 0, this.arranca = 0, this.trocou = 0, this.volta = 0, this.cambota = 0, this.acao = null, this.tAcao = 0, this.ritmo = 1, this.luta = 0, this.pesoLuta = 0, this.vestir(t);
+    }), this.abreBoca = 0, this.ourica = 0, this.halo = 0, this.furia = 0, this.voz = 0, this.vozA = 0, this.corpo.getObjectByName("Cauda1") ? this.lobo = this.criaLobo() : this.mandibula = l("Mandibula"), this.corpo.getObjectByName("LeftAba") && (this.chacal = this.criaChacal()), e.magma === true && (this.magma = this.criaMagma()), /^(fossil|peste|tempestade|eclipse|almas|vael|kaelen|colosso|espectro|detona|polar|bufo|byakuro)$/.test(e.magma) && (this.tres = new Nv(this, e.magma)), this.corpo.getObjectByName("MeioCapa1") && (this.capa = this.criaCapa()), e.charuto && (this.terno = new Iv(this, e.charuto)), e.magma === "estopa" && (this.estopa = new Uv(this), this.cor.frio.value.set(0.36, 0.38, 0.58), this.cor.sombra.value.set(0.2, 0.17, 0.2)), e.magma === "vael" && (this.sk.braco.Left.bolso = new s0(...jQ), this.cor.frio.value.set(0.4, 0.42, 0.56), this.cor.sombra.value.set(0.17, 0.165, 0.2)), /^(kaelen|colosso|espectro|detona|polar|bufo|byakuro)$/.test(e.magma) && (this.cor.frio.value.set(0.36, 0.4, 0.54), this.cor.sombra.value.set(0.15, 0.15, 0.19)), this.t = Math.random() * 9, this.fase = 0, this.vel = 0, this.angulo = 0, this.pesoAr = 0, this.pesoAcao = 0, this.andaP = 0, this.curva = 0, this.arranca = 0, this.trocou = 0, this.volta = 0, this.cambota = 0, this.acao = null, this.tAcao = 0, this.ritmo = 1, this.luta = 0, this.pesoLuta = 0, this.vestir(t);
   }
   vestir(e) {
     this.roupa = e;
@@ -1079,7 +1101,7 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
     if (i.lanca && o.recolhe(e, D, L), o.terno?.estende(e, l, o.tAcao), i.resolve(r, { olhar: q, plantado: T, chao: o.cambota ? -9 : v }), i.lanca) {
       let I = o.ossos.Lanca, B = 1 - Un(o.pesoFolha || 0);
       I.alvo.copy(I.pre).multiply(i.local("Lanca", pa)).multiply(I.pos), I.o.position.copy(I.p0).add(sn.copy(i.lanca.u).multiplyScalar(i.lanca.p * B / I.escala).applyQuaternion(pa.copy(i.W[i.lanca.mao + "Hand"]).invert()).applyQuaternion(I.pre));
-      let V = i.lanca.bainha;
+      let V = i.lanca.bainha || i.lanca.fora?.bainha;
       if (V) {
         let G = o.ossos.Bainha;
         G.alvo.copy(G.pre).multiply(i.local("Bainha", pa)).multiply(G.pos), G.o.position.copy(G.p0).add(sn.copy(V.Us).multiplyScalar(V.recua / I.escala).applyQuaternion(pa.copy(i.W.Hips).invert()).applyQuaternion(G.pre));
@@ -1147,7 +1169,7 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
     let F = o.corBrilho || tZ, U = 0.85 + Math.sin(o.t * 2.6) * 0.15 + o.carga * 1.6;
     if (o.cor.forca.value = o.cor.aco ? U * o.cor.pressao.value : U, (o.cor.aco || o.magma || o.chacal || o.estopa || o.tres) && !o.agulha && (o.cor.pressao.value += (Math.min(1, o.pressao / 3) - o.cor.pressao.value) * Math.min(1, e * 8)), o.cor.aceso.value += (o.armadura - o.cor.aceso.value) * Math.min(1, e * 14), o.miolo && o.miolo.mat.color.copy(o.miolo.base).lerp(Uy, (o.modelo.pose ? 0.12 : 0.45) + Math.min(0.45, o.carga * 0.45)).multiplyScalar(o.cor.aco ? 0.03 + 0.97 * o.cor.pressao.value : 1), o.brilho > 0 || o.aceso) {
       o.aceso = o.brilho > 0;
-      for (let I of Object.values(o.pecas)) for (let B of Object.values(I)) if (B.mostra) for (let V of Object.values(B.zonas)) V.mat.emissive?.copy(F).multiplyScalar(o.brilho * 0.2).addScalar(V.mat.emissiveMap && /^(detona|polar)$/.test(o.modelo.magma)?o.modelo.magma==="bufo"?.82:V.mat.name==="Uniforme"?.22:.36:0);
+      for (let I of Object.values(o.pecas)) for (let B of Object.values(I)) if (B.mostra) for (let V of Object.values(B.zonas)) V.mat.emissive?.copy(F).multiplyScalar(o.brilho * 0.2).addScalar(V.mat.emissiveMap && /^(detona|polar|byakuro)$/.test(o.modelo.magma)?V.mat.name==="Uniforme"?.22:V.mat.name==="Lamina"?.5:.36:0);
     }
   }
   dedo(e, t) {
@@ -1355,8 +1377,23 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
     let o = this.armas[e];
     this.sk.lanca = o?.sk || null, this.lanca = o?.lanca || null, o && (o.sk.antes = null, o.sk.pressa = o.sk.foge = o.sk.km = 0), this.firma(this.posturas[e].estilo), this.forja = t ? 1 : 0, this.trocou = Math.max(this.trocou, 24), this.mostraArmas();
   }
+  /** Byakuro: a mesma katana presa ora na mão direita, ora na esquerda. Cada mão guarda a sua medida, e a bainha continua no quadril esquerdo. */
+  montaMaos(e) {
+    let t = this.ossos.Lanca, o = this.sk.lanca, r = (q) => ({ sk: q, lanca: this.lanca, pai: t.o.parent, pre: t.pre.clone(), pos: t.pos.clone(), p0: t.p0.clone(), escala: t.escala }), n = this.duasMaos = { Right: r(o) };
+    let s = this.ossos.LeftHand.o, i = t.o.getWorldPosition(new s0()), c = this.ossos.RightHand.o.getWorldPosition(new s0()), l = s.getWorldPosition(new s0());
+    i.set(l.x - (i.x - c.x), l.y + i.y - c.y, l.z + i.z - c.z);
+    this.sk.arma({ ...e, mao: "Left", bainha: null }), Object.assign(this.sk.lanca, { corte: true, sobe: 0, desce: 0, fora: o });
+    n.Left = { ...r(this.sk.lanca), pai: s, pre: s.getWorldQuaternion(new Re()).invert(), pos: new Re().setFromAxisAngle(HQ, Math.PI).multiply(t.pos), p0: s.worldToLocal(i) };
+    this.sk.lanca = o, this.maoDaVez = "Right";
+  }
+  passaMao(e) {
+    let t = this.duasMaos[e], o = this.ossos.Lanca;
+    if (this.maoDaVez === e) return;
+    this.maoDaVez = e, t.pai.add(o.o), Object.assign(o, { pre: t.pre, pos: t.pos, p0: t.p0, escala: t.escala }), o.o.position.copy(t.p0), o.o.quaternion.copy(t.pre).multiply(t.pos), this.sk.lanca = t.sk, this.lanca = t.lanca, Object.assign(t.sk, { antes: null, pressa: 0, foge: 0, km: 0 }), this.guardada = e === "Right" ? null : false;
+    for (let r of ["Left", "Right"]) this.sk.braco[r].haste = null, this.sk.braco[r].mira = null, this.sk.braco[r].km = 0;
+  }
   empunhar(e, t = false) {
-    this.postura = e, this.acoes = this.posturas[e], this.estilo = this.acoes.estilo, this.armas ? this.armar(e, t) : this.encarna(e, t);
+    this.postura = e, this.acoes = this.posturas[e], this.estilo = this.acoes.estilo, this.duasMaos && this.passaMao(e ? "Left" : "Right"), this.duasMaos ? (this.firma(this.estilo), t || (this.trocou = Math.max(this.trocou, 14))) : this.armas ? this.armar(e, t) : this.encarna(e, t);
   }
   encarna(e, t = false) {
     if (this.firma(this.estilo), t || (this.trocou = Math.max(this.trocou, 24)), e !== this.alma) {
@@ -1399,12 +1436,13 @@ var xi = (a46, e, t, o) => a46 < e ? a46 / e : a46 < t ? 1 : Math.max(0, 1 - (a4
       this.guardada = false, this.trocou ||= 14;
       return;
     }
-    let i = !o || this.tCorre > (this.guardada ? 0 : 0.12);
+    let i = !o || !this.duasMaos && this.tCorre > (this.guardada ? 0 : 0.12);
     i === this.guardada || !t.noChao || (this.guardada = i, this.fazer(i ? "guardar" : "sacar"), this.aoSacar?.(!i));
   }
   vivaBainha(e) {
     let t = this.sk.lanca, o = this.ossos.Lanca.o, r = this.ossos.Bainha.o, n = this.naSaya;
     t.solta > 1e-3 && (jv.multiplyMatrices(r.matrixWorld, n), t.solta < 0.999 && (o.matrixWorld.decompose(Cc, Yo, _s), jv.decompose(l5, pa, _s), jv.compose(Cc.lerp(l5, t.solta), Yo.slerp(pa, t.solta), _s)), jv.premultiply(VQ.copy(o.parent.matrixWorld).invert()).decompose(o.position, o.quaternion, _s), o.updateMatrixWorld(true));
+    if (!this.ossos.Sageo) return;
     let s = this.ossos.Sageo, i = this.corda ??= { p: null, a: new s0(), v: new s0() };
     s.o.getWorldPosition(Cc), i.p || (i.p = Cc.clone()), _s.copy(Cc).sub(i.p).divideScalar(Math.max(e, 1 / 240)), i.p.copy(Cc), _s.lengthSq() > 900 && _s.set(0, 0, 0), l5.copy(_s).multiplyScalar(-0.16).clampLength(0, 1.1), i.v.addScaledVector(l5.sub(i.a), e * 90).multiplyScalar(Math.exp(-7 * e)), i.a.addScaledVector(i.v, e).clampLength(0, 1.3), sn.set(i.a.x, -1, i.a.z).normalize(), this.raiz.getWorldQuaternion(pa).premultiply(UQ.setFromUnitVectors(BQ, sn)), s.o.quaternion.copy(s.o.parent.getWorldQuaternion(Yo).invert()).multiply(pa).multiply(s.pos), s.o.updateMatrixWorld(true);
   }

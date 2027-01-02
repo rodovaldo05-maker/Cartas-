@@ -26,8 +26,8 @@ def pano():
     def beira(c, P, N, U, V): # por trás da mão desenhada, o pano liso da beira
         k = (1 - sm(U, .085, .15)) * sm(P[..., 1], 380, 440) * (1 - sm(P[..., 1], 800, 860)); k = np.maximum(k, (1 - sm(U, .02, .035)) * (P[..., 1] > 400)); return c * (1 - k)[..., None] + np.array([.145, .148, .18]) * k[..., None]
     W = pesos_manto(P, U); k = dict(slot='manto', opcao='manto', grupo='pano'); malha('manto', P, W, v4, dens=.62, fora=None, afia=5, mexe=beira, **k)
-    q = P - np.array([0, 0, 1000.]); q[..., 1] = 0; I = P - q / np.maximum(np.linalg.norm(q, axis=2, keepdims=True), 1) * 5
-    fo = Vista('manto', (302, 190, 470, 1000), None, F, come=4); fo.em = lambda a, b, c: (a, b); malha('mantoForro', I, W, pintor=lambda P, N, U, V: fo.le(np.stack([318 + 140 * (.5 + .5 * np.sin(U * 2 * np.pi * 2.5)), 210 + 760 * V, V], -1)), tamanho=(200, 200), fora=None, **k); MALHAS[-1]['vira'] ^= True; MALHAS[-1]['N'] *= -1
+    q = normais(P, False); q *= np.sign(q[12, 30, 2]); q[..., 1] = 0; I = P - q / np.maximum(np.linalg.norm(q, axis=2, keepdims=True), 1e-6) * 7 # o forro acompanha o pano pela normal
+    fo = Vista('manto', (302, 190, 470, 1000), None, F, come=4); fo.em = lambda a, b, c: (a, b); malha('mantoForro', I, W, pintor=lambda P, N, U, V: fo.le(np.stack([318 + 140 * (.5 + .5 * np.sin(U * 2 * np.pi * 2.5)), 210 + 760 * V, V], -1)), tamanho=(200, 200), fora=None, zona='Forro', **k); MALHAS[-1]['vira'] ^= True; MALHAS[-1]['N'] *= -1
     for n, j in (('E', 0), ('D', -1)): L = np.stack([P[:, j], (P[:, j] + I[:, j]) / 2 + [0, 0, -3.5], I[:, j]], 1); malha('mantoBeira' + n, L, {a: b[:, j][:, None] for a, b in W.items()}, pintor=lambda P, N, U, V, j=j: np.broadcast_to([.14, .14, .16] if j == 0 else [.86, .86, .9], P.shape), tamanho=(4, 60), fora=1 if j == 0 else -1, **k)
 # ---------- pelo ----------
 #               y   meia larg  frente  costas

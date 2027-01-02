@@ -66,16 +66,19 @@ def pesos_braco(t, l, ombro=.5):
     a = 1 - sm(t, .47, .6); o = (1 - sm(t, 0, .16)) * ombro; w = {'LeftArm': a * (1 - o), 'LeftShoulder': a * o, 'LeftForeArm': (1 - a)}; return troca({k: v[:, None] for k, v in w.items()}, l)
 ladoB = lambda d, y, p: (p + desvio(y), y)
 def tom(c, *_): k = sm(c[..., 0], .5, .62) * sm(c[..., 0] - c[..., 2], .08, .18); return c * (1 - k)[..., None] + np.clip(c * [.975, 1.05, 1.13], 0, .97) * k[..., None]
+def so_couro(c, P, N, U, V):
+    """Topo da braçadeira: onde a folha mostra pele, fica couro (senão o cotovelo parece furar a manga)."""
+    k = ((c.max(-1) > .5) & (c.max(-1) - c.min(-1) < .3) & (V < .5)) | (V < .17); return np.where(k[..., None], couro(P, N, U, V), c)
 def bracos():
     so = [[(100, 0), (418 - 84, 200), (322, 300), (300, 350), (100, 800), (0, 800)], [(736, 0), (502, 200), (514, 300), (536, 350), (736, 800), (830, 800)]]
     st = [[(1180, 0), (1490, 200), (1484, 300), (1470, 350), (1270, 800), (1180, 800)], [(2000, 0), (1686, 200), (1692, 300), (1706, 350), (1906, 800), (2000, 800)]]
     v = tres('corpo', ladoB, sf=so, st=st, te=[ret(780, 0, 940, 1333), ret(780, 590, 1180, 1333)], se=[[(945, 215), (1060, 215), (1120, 420), (1130, 600), (960, 600), (985, 430), (945, 320)]])
     for l, s in ((1, 'E'), (-1, 'D')):
         t = np.linspace(0, .6, 16); C = eixo_braco(t, l); P = tubo(C, tab(RA, t, 1), tab(RA, t, 2), 16, (0, 0, 1)); C0 = P[:1].mean(1, keepdims=True); P = np.concatenate([C0 + (P[:1] - C0) * .05 + np.array([-16 * l, -14, 0]), C0 + (P[:1] - C0) * .62 + np.array([-9 * l, -9, 0]), P]); t = np.r_[0, 0, t]
-        malha('braco' + s, P, pesos_braco(t, l), v, dens=1.0, volta=True, mexe=tom, grupo='pele')
+        malha('braco' + s, P, pesos_braco(t, l), v, dens=1.0, volta=True, mexe=tom, grupo='pele', slot='mangas', opcao='nuas')
         # braçadeira: couro com filetes de ouro, aberta em cima
         q = np.linspace(.545, .985, 13); C = eixo_braco(q, l); r = tab([[.545, 30, 31], [.57, 29.5, 31], [.7, 25, 26.5], [.85, 21, 21.5], [.93, 20, 19.5], [.985, 20, 19]], q, 1); r2 = tab([[.545, 31], [.7, 26.5], [.85, 21.5], [.985, 19]], q); P = tubo(C, r, r2, 18, (0, 0, 1)); dentro = P[:1] * .35 + C[:1][:, None] * .65 + (C[1] - C[0]) * .6
-        malha('bracadeira' + s, np.concatenate([dentro, P]), troca({'LeftForeArm': 1.}, l), v, dens=1.25, volta=True, grupo='couro')
+        malha('bracadeira' + s, np.concatenate([dentro, P]), troca({'LeftForeArm': 1.}, l), v, dens=1.25, volta=True, mexe=so_couro, grupo='couro')
         for i, (a, rr) in enumerate([(.935, 23.5), (.99, 24)]):
             C = eixo_braco(np.array([a - .02, a - .012, a + .012, a + .02]), l); P = tubo(C, [18, rr, rr, 18], [17, rr - 1, rr - 1, 17], 16, (0, 0, 1)); malha(f'argola{i}{s}', P, troca({'LeftForeArm': .75, 'LeftHand': .25} if i else {'LeftForeArm': 1.}, l), pintor=ouro, tamanho=(48, 8), volta=True, grupo='ouro')
 OURO = np.array([[.20, .12, .04], [.50, .33, .12], [.83, .63, .28], [1., .88, .52]])

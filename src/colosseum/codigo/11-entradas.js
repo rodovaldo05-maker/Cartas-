@@ -674,6 +674,29 @@ if(corte<.035)o=.95;o=floor(o*7.+.5)/7.;vec3 c=mix(vec3(.72,.07,.006),vec3(1.,.3
       let L = b(S);
       a46.centelhas(L, 26, ["#ffffff", "#fff3d2", e.carmesim], { f: 10, t: 0.15, dir: S, d: 0.5, g: 9, alonga: 1.6, firme: 0.3 }), a46.anel(L, e.carmesim, 0.3, 1.6, 0.36, { fino: true });
     } };
+  }, tigre: (g) => {
+    // Branco: a lâmina desvia, só um risco dourado. Negro: a lâmina deitada segura o peso, com a sombra da garra por trás.
+    let negro = () => g.postura === 1, cor = () => negro() ? ["#d62839", "#0b0b10", "#ff6a72"] : ["#ffc65a", "#ffffff", "#fff3cf"], m = (b, h = 0.2) => {
+      let v = Et(), S = Et();
+      return g.gume("Right", v, S), a46.risco(v, S, b, h), t.copy(v).lerp(S, 0.45);
+    }, garra = (h, k, d) => {
+      g.osso(negro() ? "RightHand" : "LeftHand", o);
+      let x = Et().set(h.z, 0, -h.x);
+      for (let i = -1; i < 2; i++) a46.risco(o.clone().addScaledVector(x, 0.13 * i + 0.1).add(Et().set(0, 0.34 * k, 0)), o.clone().addScaledVector(x, 0.13 * i - 0.1).add(Et().set(0, -0.3 * k, 0)), cor()[0], d);
+    };
+    return { passo: R(() => {
+      let c = cor();
+      a46.estilhaca(m(c[0], 0.22), negro() ? 5 : 3, c, { f: 0.9, g: negro() ? -3 : -1.4, t: 0.08, d: 0.45, raio: 0.25 });
+    }), bate(b, h, v, S) {
+      let c = cor(), L = m(c[1 - +negro()], 0.18).addScaledVector(h, -0.08), T = M(h);
+      a46.clarao(L, c[2], S ? 0.8 : 0.5), a46.centelhas(L, S ? 18 : 11, c, { f: negro() ? 6 : 9, t: 0.12, dir: T, d: 0.36, g: 8, alonga: 1.8, raio: 0.1 }), negro() && garra(h, S ? 1.4 : 1, 0.22);
+    }, apara(b, h) {
+      let c = cor(), v = m("#ffffff", 0.3);
+      garra(h, 1.2, 0.26), a46.centelhas(v, 16, c, { f: 11, t: 0.13, dir: M(h), d: 0.4, g: 5, alonga: 2.4 });
+    }, quebra(b, h) {
+      let c = cor(), v = m(c[0]);
+      a46.centelhas(v, 24, c, { f: 10, t: 0.15, dir: h, d: 0.5, g: 9, alonga: 1.6, firme: 0.3 }), a46.anel(v, c[0], 0.3, 1.5, 0.34, { fino: true, lados: 40 });
+    } };
   }, katana: (g) => {
     let m = (b, h = 0.2) => {
       let v = Et(), S = Et();

@@ -4,7 +4,7 @@ var Vt = Aa.clamp, de = (a46 = 0, e = 0, t = 0) => new s0(a46, e, t), lt = (a46)
 }, tx = /^(soco_|chute_|forte_|habilidade|agarrar|arremessar)/, pE = /^(soco|chute|forte|habilidade|trombada|agarrar|arremessar|preso|carregado|atordoado|voo|tombo|vitoria|remate|desliga)/, p2 = new s0(0, 1, 0), ax = new W0(A0.acido), RB = new W0(A0.carmesim), SB = new W0(A0.raio), yB = new W0(A0.eter), ox = new W0(Co.fogo), ra0 = {}, rx = (a46) => {
   let e = o9(a46)?.b.visual.energia || Co.fogo;
   return ra0[e] ??= new W0(e);
-}, na0 = 2, sa0 = { fogo: [A0.golpe, A0.claro], pedra: ["#8a5a40", "#ffb27a"], acido: [A0.lodo, A0.bile], aco: ["#c8702a", "#fff0cf"], lamina: [A0.carmesim, "#ffffff"], flor: [A0.carmesim, "#ffe9e4"], eter: [A0.eter, "#e2fcff"], vapor: ["#d9863a", "#fff2d6"], trovao: [A0.cobalto, "#e2f0ff"], sombra: ["#4a1f96", "#e4d2ff"], chamas: ["#ff5a14", "#ffe08a"], tempo: ["#c9761e", "#ffe6a0"], vazio: ["#5a6070", "#ffffff"], codigo: ["#ff7a1a", "#ffe2a6"], geada: ["#6fbfe4", "#ffffff"], areia: ["#b98a45", "#fff0c8"], palha: ["#ff6a1e", "#ffdc92"], titan: ["#ff7a1a", "#ffe2a6"], fase: ["#ff7a1a", "#ffe2a6"], fossil: ["#ffb428", "#ffedc0"], peste: ["#ff2438", "#ffd0cc"], tempestade: ["#3d90ff", "#e6e2ff"], eclipse: ["#ff6a14", "#ffe08a"] }, LB = /Right|Ambos/, _B = new W0("#ff2438"), EB = /^(fossil|peste|tempestade)$/, TB = /^(Left|Right|Ambos)$/, ia0 = Math.PI * 2, Q1 = (a46, e, t) => a46 + (e - a46) * t, la = (a46) => (a46 = Vt(a46, 0, 1), a46 * a46 * (3 - 2 * a46));
+}, na0 = 2, sa0 = { fogo: [A0.golpe, A0.claro], pedra: ["#8a5a40", "#ffb27a"], acido: [A0.lodo, A0.bile], aco: ["#c8702a", "#fff0cf"], lamina: [A0.carmesim, "#ffffff"], flor: [A0.carmesim, "#ffe9e4"], tigreB: ["#ffc65a", "#ffffff"], tigreN: ["#d62839", "#0b0b10"], eter: [A0.eter, "#e2fcff"], vapor: ["#d9863a", "#fff2d6"], trovao: [A0.cobalto, "#e2f0ff"], sombra: ["#4a1f96", "#e4d2ff"], chamas: ["#ff5a14", "#ffe08a"], tempo: ["#c9761e", "#ffe6a0"], vazio: ["#5a6070", "#ffffff"], codigo: ["#ff7a1a", "#ffe2a6"], geada: ["#6fbfe4", "#ffffff"], areia: ["#b98a45", "#fff0c8"], palha: ["#ff6a1e", "#ffdc92"], titan: ["#ff7a1a", "#ffe2a6"], fase: ["#ff7a1a", "#ffe2a6"], fossil: ["#ffb428", "#ffedc0"], peste: ["#ff2438", "#ffd0cc"], tempestade: ["#3d90ff", "#e6e2ff"], eclipse: ["#ff6a14", "#ffe08a"] }, LB = /Right|Ambos/, _B = new W0("#ff2438"), EB = /^(fossil|peste|tempestade)$/, TB = /^(Left|Right|Ambos)$/, ia0 = Math.PI * 2, Q1 = (a46, e, t) => a46 + (e - a46) * t, la = (a46) => (a46 = Vt(a46, 0, 1), a46 * a46 * (3 - 2 * a46));
 function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
   let s = (g) => {
     let [m, b] = g >= 0.27 ? [4, 8] : g >= 0.12 ? [2, 4] : g === 0.035 ? [1, 2] : [0, 0];
@@ -27,9 +27,9 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
           T && e.troca(v, T, null, true);
         });
         let S = ea[m].codigo, L = S ? new i9(this, v, ...["colosso","espectro","detona","polar"].map((T, q) => new wl(r[T], { ...S.pele, energia: v.visual.energia }, ea[m].acoes.posturas[2 + q])), S, { fx: e, som: t, jogo: o, treme: s, para: i, muro: () => o.raio || Jo }) : null;
-        return L && a46.add(...L.outros.map((T) => T.raiz)), { b: v,buf:m==="bufo"?new Bobo(this,a46,e,t,o,s,r[m],b,v):null,codigo: L, protege: L ? L.guardas[0] : e.defesa(v, ea[m].guarda.com), sombra: L ? L.sombras[0] : e.sombra(v), gato: ea[m].gato ? this.criaGato(v) : null, coro: ea[m].convoca ? new P7(this, v, r[m], ea[m].acoes, { cena: a46, fx: e, som: t, jogo: o, treme: s }) : null };
+        return L && a46.add(...L.outros.map((T) => T.raiz)), { b: v,buf:m==="bufo"?new Bobo(this,a46,e,t,o,s,r[m],b,v):null,tigre:m==="byakuro"?new Tigre(this,a46,e,t,o,s,i,v):null,codigo: L, protege: L ? L.guardas[0] : e.defesa(v, ea[m].guarda.com), sombra: L ? L.sombras[0] : e.sombra(v), gato: ea[m].gato ? this.criaGato(v) : null, coro: ea[m].convoca ? new P7(this, v, r[m], ea[m].acoes, { cena: a46, fx: e, som: t, jogo: o, treme: s }) : null };
       })(new wl(r[m], b, ea[m].acoes));
-      for (let v of Object.values(this.corpos)) v.buf?.reset(),v.b.raiz.visible = false, v.sombra(false), v.gato && (v.gato.raiz.visible = false), v.coro?.limpa(), v.codigo?.esconde();
+      for (let v of Object.values(this.corpos)) v.buf?.reset(),v.tigre?.reset(),v.b.raiz.visible = false, v.sombra(false), v.gato && (v.gato.raiz.visible = false), v.coro?.limpa(), v.codigo?.esconde();
       Object.assign(this, h, { id: m, nat: ea[m], kit: Ea[m], p: h.b.raiz.position }), h.b.atleta=this,h.b.raiz.visible = true, h.b.vestir(b), this.nasce(0, 0, 0);
     }
     criaGato(m) {
@@ -38,7 +38,7 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
     }
     assume(m, b = false) {
       let h = ea[this.id].posturas[m];
-      this.postura = m, this.nat = h, this.kit = Ea[h.kit], this.codigo ? (this.codigo.encarna(m, b), this.b.raio = h.raio, this.tingeRastros()) : this.b.empunhar(m, b);
+      this.postura = m, this.nat = h, this.kit = Ea[h.kit], this.codigo ? (this.codigo.encarna(m, b), this.b.raio = h.raio, this.tingeRastros()) : (this.b.empunhar(m, b), this.tigre && this.tingeRastros());
     }
     tingeRastros() {if(this.buf){for(const rr of [this.rastro,this.rastro2,this.fuga])rr.tinge("#060000","#e5000b");return}
       let m = this.nat.calor || this.nat.pavor || this.nat.brasaLatente || this.nat.sincronia || this.nat.blindagem || this.nat.fase, b = EB.test(this.nat.estilo) && t8(this.b.visual.energia, this.nat.estilo), h = m ? Xs(this.b.visual.energia).q : (v) => v;
@@ -47,7 +47,7 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
     }
     nasce(m, b, h) {
       if (this.b.raiz.rotation.x && (this.b.raiz.rotation.x = 0), this.zonas) for (let v of this.zonas) v.fim = true;
-      this.buf?.reset(),this.coro?.limpa(), this.codigo?.limpa(), this.nat.posturas ? this.assume(0, true) : this.postura = 0, this.tingeRastros(), Object.assign(this, { focoClone:null, dir: h, chegada: null, guiado: null, hp: this.nat.vida, en: 100, firmeza: 100, vy: 0, noChao: true, mov: de(), v: de(), emp: de(), morto: false, eras: 0, agenda: [], pedido: null, via: "", etapa: 0, tCadeia: 0, acertou: false, ligou: false, arcou: false, bateu: false, nAntes: 0, juntou: false, forca: 0, tForca: 0, segura: false, tSaiu: 0, defende: false, tGuarda: 0, foraGuarda: 9, tBloq: 0, tDano: 0, tonto: 0, tonteou: false, surra: 0, escala: 1, tSurra: 0, invuln: 0, tParede: 0, tDash: 0, duraDash: 1, dirDash: de(0, 0, 1), tEsquiva: 0, risco: false, deEsquiva: de(), marcos: 0, vitima: null, pego: false, voa: false, malabares: 0, investe: null, jato: null, vulto: null, salto: null, bote: null, marcas: 0, tMarca: 0, tCorroi: 0, tPoca: 0, poca: null, sangra: 0, tSangra: 0, pressao: 0, tPressao: 0, tEscape: 0, blocos: 0, carregado: false, fendas: 0, tFenda: 0, petalas: 0, tPetala: 0, tSolta: 0, caca: null, jardim: null, sumiu: 0, fios: 0, navalha: 0, tFio: 0, frenesi: 0, saciou: false, raios: 0, tRaio: 0, descarregou: false, eletrizou: false, trovoada: null, pisou: 0, medo: 0, florada: null, tTroca: 0, embalo: 0, tAparo: 0, arsenal: null, calor: 0, tNova: 0, queima: 0, tQueima: 0, canhao: null, intimidado: 0, tEsperaH: 0, levou: [], relogio: 0, volta: null, peso: 0, preso: 0, areiaPes: 0, julgou: false, pavor: 0, tPavor: 0, tGato: 0, nTiro: 0, tirou: false, impeto: 0, tImpeto: 0, metros: 0, tReta: 0, galopa: false, infeccao: 0, tInfeccao: 0, tFebre: 0, reserva: 0, curto: null, renderam: null, zonas: [], colapso: null, consulta: null, tZona: 0, zonou: false, lerdo: 0, congelado: 0, emGelo: 0, frio: 0, tFrio: 0, tDegelo: 0, tVazio: 0, aneis: 0, tAnel: 0, harmonia: 0, tHarmonia: 0, sinc: 0, tSinc: 0, selado: 0, tNega: 0, tNegaMax: 1, tJanela: 0, tAcaso: 1, tInterna: 0, tNegado: 0, semDash: 0, guardou: false }), this.b.raiz.visible = true, this.b.cor.breu.value = 0, this.p.set(m, 0, b), this.b.zera(), this.b.raio = this.nat.raio, this.b.raiz.rotation.y = h, this.gato?.junto(this), this.gato && (this.gato.cor.breu.value = 0);
+      this.buf?.reset(),this.tigre?.reset(),this.felino=null,this.coro?.limpa(), this.codigo?.limpa(), this.nat.posturas ? this.assume(0, true) : this.postura = 0, this.tingeRastros(), Object.assign(this, { focoClone:null, dir: h, chegada: null, guiado: null, hp: this.nat.vida, en: 100, firmeza: 100, vy: 0, noChao: true, mov: de(), v: de(), emp: de(), morto: false, eras: 0, agenda: [], pedido: null, via: "", etapa: 0, tCadeia: 0, acertou: false, ligou: false, arcou: false, bateu: false, nAntes: 0, juntou: false, forca: 0, tForca: 0, segura: false, tSaiu: 0, defende: false, tGuarda: 0, foraGuarda: 9, tBloq: 0, tDano: 0, tonto: 0, tonteou: false, surra: 0, escala: 1, tSurra: 0, invuln: 0, tParede: 0, tDash: 0, duraDash: 1, dirDash: de(0, 0, 1), tEsquiva: 0, risco: false, deEsquiva: de(), marcos: 0, vitima: null, pego: false, voa: false, malabares: 0, investe: null, jato: null, vulto: null, salto: null, bote: null, marcas: 0, tMarca: 0, tCorroi: 0, tPoca: 0, poca: null, sangra: 0, tSangra: 0, pressao: 0, tPressao: 0, tEscape: 0, blocos: 0, carregado: false, fendas: 0, tFenda: 0, petalas: 0, tPetala: 0, tSolta: 0, caca: null, jardim: null, sumiu: 0, fios: 0, navalha: 0, tFio: 0, frenesi: 0, saciou: false, raios: 0, tRaio: 0, descarregou: false, eletrizou: false, trovoada: null, pisou: 0, medo: 0, florada: null, tTroca: 0, embalo: 0, tAparo: 0, arsenal: null, calor: 0, tNova: 0, queima: 0, tQueima: 0, canhao: null, intimidado: 0, tEsperaH: 0, levou: [], relogio: 0, volta: null, peso: 0, preso: 0, areiaPes: 0, julgou: false, pavor: 0, tPavor: 0, tGato: 0, nTiro: 0, tirou: false, impeto: 0, tImpeto: 0, metros: 0, tReta: 0, galopa: false, infeccao: 0, tInfeccao: 0, tFebre: 0, reserva: 0, curto: null, renderam: null, zonas: [], colapso: null, consulta: null, tZona: 0, zonou: false, lerdo: 0, congelado: 0, emGelo: 0, frio: 0, tFrio: 0, tDegelo: 0, tVazio: 0, aneis: 0, tAnel: 0, harmonia: 0, tHarmonia: 0, sinc: 0, tSinc: 0, selado: 0, tNega: 0, tNegaMax: 1, tJanela: 0, tAcaso: 1, tInterna: 0, tNegado: 0, semDash: 0, guardou: false }), this.b.raiz.visible = true, this.b.cor.breu.value = 0, this.p.set(m, 0, b), this.b.zera(), this.b.raio = this.nat.raio, this.b.raiz.rotation.y = h, this.gato?.junto(this), this.gato && (this.gato.cor.breu.value = 0);
     }
     get acao() {
       return this.b.acao && !this.b.saindo && !this.b.acao.leve ? this.b.nomeAcao : null;
@@ -138,13 +138,13 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
       return h ? (m.haste ? h.haste : m.membro === "Pe" ? "chute" : h.corpo) || b : m.haste || m.corta ? this.nat.petala ? "katana" : "haste" : m.lamina ? "lamina" : m.garra ? "garra" : b;
     }
     armaDe(m) {
-      return m ? m.foice || m.corta || m.haste && (this.nat.petala || this.nat.troca) ? "corte" : m.lamina ? "lamina" : m.garra ? "garra" : m.haste ? "haste" : void 0 : void 0;
+      return m ? m.foice || m.corta || m.haste && (this.nat.petala || this.nat.troca || this.tigre) ? "corte" : m.lamina ? "lamina" : m.garra ? "garra" : m.haste ? "haste" : void 0 : void 0;
     }
     fala(m, b = 1) {
       let h = performance.now() / 1e3;
       Math.random() > b || m !== "cai" && h - (this.falou ?? -9) < 0.32 || (this.falou = h, t("voz_" + m, this), this.b.diz(m));
     }
-    golpear(m) {this.buf?.punch(m);
+    golpear(m) {this.buf?.punch(m);this.tigre?.golpe(m);
       let b = K2(m), h = this.b.acoes[b];
       if (this.via = m, this.tCadeia = 0, this.comeca(b, this.pressa), this.encara(6), this.embalo = 0, h.forte || this.fala("golpe", 0.4), h.veu && e.veuComeca?.(this, h), this.coro && m.length === 3 && this.noChao && this.coro.ecoa(b, h), !this.noChao) {
         let L = this.distancia() - this.folga;
@@ -186,7 +186,7 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
       let b = this.cadeia, h = this.golpe;
       if (b) return !this.jato && /^habilidade/.test(this.acao || "") && (this.bote?.pego ? this.bote.pego < 4 * Xa : this.b.tAcao < h.acerto[1]) ? false : this.avanca(b);
       let v = h?.cancelaH && this.b.tAcao >= h.acerto[0] + 2 * Xa || this.corta("habilidade");
-      return !(this.solto || v && !this.travado) || !this.noChao ? false : this.tEsperaH > 0 ? (this.semEnergia?.(), null) : (this.buf?(this.en>=this.custoH||this.semEnergia?.()&&false):this.gasta(this.custoH)) ? (this.tEsperaH = this.nat.esperaH || 0, this.etapa = 0, this.tCadeia = 0, this.comeca("habilidade"), this.encara(40), this.codigo || t("carga", this), this.fala("forte"), R[this.nat.efeitos[0]]?.(this, this.golpe), true) : null;
+      return !(this.solto || v && !this.travado) || !this.noChao ? false : this.tEsperaH > 0 ? (this.semEnergia?.(), null) : (this.buf?(this.en>=this.custoH||this.semEnergia?.()&&false):this.gasta(this.custoH)) ? (this.tigre?.prepara(), this.tEsperaH = this.nat.esperaH || 0, this.etapa = 0, this.tCadeia = 0, this.comeca("habilidade"), this.encara(40), this.codigo || t("carga", this), this.fala("forte"), R[this.nat.efeitos[0]]?.(this, this.golpe), true) : null;
     }
     get custoH() {if(this.buf)return this.buf.time?0:this.buf.sale?25:35;
       return this.nat.custoH || nx.habilidade;
@@ -275,7 +275,7 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
         let X = this.nat.baluarte, J = this.p.clone().add(de(0, 1.55, 0)).addScaledVector(b, -1), n0 = X ? 0 : m / aa0, g0 = K || this.tGuarda >= (D.sobe - this.harmonia) * Xa;
         if (S && this.defende && this.tGuarda < D.aparo * Xa && !L.varre) return this.apara(b, J, w);
         if (g0) {
-          if (this.firmeza > n0 && !((L.quebra || L.quebraAlta) && this.defende)) return this.firmeza -= n0 + (L.desequilibra && !X ? 14 : 0), this.ganha(3 + (X ? m * X.energia : 0)), X && (e.absorve(J, b, m / 40, this.nat.calor ? this.nat.brilho.map(e.tinta) : this.nat.brilho), S && this.defende && this.guardaPancada(b)), this.nat.aneis && this.cresce(1), t("def_" + D.com, this, { forca: h ? 1.15 : 0.9, tom: h ? 0.9 : 1 }), this.protege.bate(J, b, m, h), this.investe || (this.emp.addScaledVector(b, (L.recuo ?? (h ? 6 : 3)) * (X ? 0.5 : 1)), this.tBloq = Math.max(this.tBloq, Math.max(4, (L.resto ?? 12) + (L.menos ?? -2)) * Xa)), D.reflete && S && !h && q && (q.perde(m * D.reflete), e.goteja(J, 5)), this.b.carga = 1, this.hp = Math.max(1, this.hp - m * (L.fura || 1 - D.reduz) * (H?.chip || 1)), i(w * 0.6), "defendeu";
+          if (this.firmeza > n0 && !((L.quebra || L.quebraAlta) && this.defende)) return this.firmeza -= n0 + (L.desequilibra && !X ? 14 : 0), this.ganha(3 + (X ? m * X.energia : 0)), X && (e.absorve(J, b, m / 40, this.nat.calor ? this.nat.brilho.map(e.tinta) : this.nat.brilho), S && this.defende && this.guardaPancada(b)), this.nat.aneis && this.cresce(1), this.tigre?.guardou(m), q?.tigre?.bloqueado(), t("def_" + D.com, this, { forca: h ? 1.15 : 0.9, tom: h ? 0.9 : 1 }), this.protege.bate(J, b, m, h), this.investe || (this.emp.addScaledVector(b, (L.recuo ?? (h ? 6 : 3)) * (X ? 0.5 : 1)), this.tBloq = Math.max(this.tBloq, Math.max(4, (L.resto ?? 12) + (L.menos ?? -2)) * Xa)), D.reflete && S && !h && q && (q.perde(m * D.reflete), e.goteja(J, 5)), this.b.carga = 1, this.hp = Math.max(1, this.hp - m * (L.fura || 1 - D.reduz) * (H?.chip || 1)), i(w * 0.6), "defendeu";
         }
         g0 && (e.clarao(J, D.cor || A0.gelo, 1.4), this.protege.quebra(J, b), t("quebra"), s(0.3), this.firmeza = 45, this.blocos = 0, h = F = true, z = Math.max(z, 1), U = false, P = 0);
       }
@@ -325,7 +325,7 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
     }
     apara(m, b, h) {
       let v = this.rival, S = this.nat.guarda;
-      this.ganha(S.rende ?? 18), this.tAparo = this.nat.troca?.janela || 0, this.firmeza = Math.min(100, this.firmeza + 25), this.tBloq = 0, this.aoAparar?.(), t("apara", this);
+      this.ganha(S.rende ?? 18), this.tAparo = this.nat.troca?.janela || 0, this.firmeza = Math.min(100, this.firmeza + 25), this.tBloq = 0, this.tigre?.aparou(), this.aoAparar?.(), t("apara", this);
       let L = e.tinge(this);
       if (e.apara(b, m.clone().negate(), this.nat.calor || this.nat.brasaLatente ? e.tinta(S.cor) : S.cor || A0.energia), this.protege.apara(b, m), this.aura.solta(this, b, m.clone().negate(), 10, 5.5), this.b.carga = 1, i(S.para ? Math.min(h, S.para) : Math.max(h, 7)), s(0.1), o.abalado = v, this.nat.sincronia ? _.acertou(this, null) : this.nat.desliza && this.codigo.esfria(v), this.nat.presenca && this.intimida(true), this.b.acoes.tapa && (this.tTapa = 0.42, this.b.fazer("tapa")), this.nat.frenesi && this.atica(), this.nat.condutor && this.eletriza(), this.nat.peso && this.pesa(2), this.nat.pavor && this.assombra(2), this.nat.impeto && this.acelera(this.nat.impeto.apara), this.nat.aneis && this.cresce(2), this.coro?.residual(), this.nat.infecta && this.infecta(1), this.nat.capacitor && this.capta(this.nat.capacitor.apara), v.pedido = v.jato = v.vulto = v.salto = v.bote = v.investe = v.trovoada = v.arsenal = v.canhao = v.colapso = v.consulta = null, v.tDano = (S.folga + (S.some ?? this.kit.S.saq[0])) * Xa, v.tCadeia = 0, v.emp.addScaledVector(m, -(S.choca || S.sopra || 4)), v.b.fazer("dano", Vt(0.36 / v.tDano, 0.5, 1.6)), S.recua && this.emp.addScaledVector(m, S.recua), this.nat.capacitor && (v.tDano = Math.max(v.tDano, this.nat.capacitor.trava * Xa), t("estala"), e.intercepta(b, m.clone().negate(), v.b)), S.choca && (t("estala"), e.estatica(b, m.clone().negate(), v.b, this.nat.brilho)), S.cega && (v.tDano = 0, v.tonto = S.cega, v.b.fazer("atordoado"), t("areia", this), e.cega(v.b, m, S.cega)), S.explode) {
         let T = m.clone().negate();
@@ -992,7 +992,7 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
       let h = this.vitima, v = this.b.acoes.arremessar.solta, S = this.nat.agarra, L = lt(this.dir), T = this.kit.danoA, q = this.pegada, D = 1.12 + this.folga * 0.6, w = () => {
         this.pego = false, this.b.segura = null, ex(h), h.p.y = 0, h.prende(), h.invuln = 0, h.defende = false;
       }, C = (B, V) => m >= B && q.fase < V && (q.fase = V, true), z = this.coro?.minhas.length ? 1.2 : 1;
-      if(S==="mordida"&&this.buf)return this.buf.grab(h,m,C,w,T,q,L);if (S === "pulso") return _.agarrao(this, h, m, b, { vez: C, solta: w, A: T, G: q, f: L, perto: D });
+      if(S==="mordida"&&this.buf)return this.buf.grab(h,m,C,w,T,q,L);if (S === "tigre") return this.tigre.agarra(h, m, b, { vez: C, solta: w, A: T, G: q, f: L, perto: D });if (S === "pulso") return _.agarrao(this, h, m, b, { vez: C, solta: w, A: T, G: q, f: L, perto: D });
       if (S === "chaveGelo") return this.codigo.agarrao(h, m, b, { vez: C, solta: w, A: T, G: q, f: L, perto: D });
       if (S === "tectonica") return this.codigo.prensa(h, m, b, { vez: C, solta: w, A: T, G: q, f: L, perto: D });
       if(S==="agarraCodigo")return codigoFx.grab(this.codigo,h,m,v,C,w,T,q,L,D);if (S === "drenoFantasma") return this.codigo.dreno(h, m, b, { vez: C, solta: w, A: T, G: q, f: L, perto: D });
@@ -1278,12 +1278,12 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
       if (this.preso > 0 && (this.emp.multiplyScalar(0.5), (this.morto || this.agarrado) && (this.preso = 0)), this.areiaPes > 0 && m && !this.morto && e.areiaNosPes(h, m), this.tDash > 0) {
         let I = b.esquiva, B = 1 - this.tDash / this.duraDash;
         this.tDash = Math.max(0, this.tDash - m), this.v.copy(this.dirDash).multiplyScalar(I.dist * (S ? 1 - this.frio * S.esquiva : 1) / this.duraDash * 2 * (1 - B)), M[I.efeito]?.(this, B), this.tDash || (this.v.multiplyScalar(0.35), h.lado = 0, this.tSaiu = 0.3);
-      } else this.buf?.fly ? this.v.copy(this.mov).multiplyScalar(8) : this.investe ? this.passoInvestida(m) : this.jato ? this.passoJato(m) : this.vulto ? this.passoVulto(m) : this.salto ? this.passoSalto() : this.bote ? this.passoBote(m) : this.caca ? this.passoCacada(m) : this.jardim ? this.passoJardim(m) : this.trovoada ? this.passoTrovoada(m) : this.arsenal ? this.passoArsenal(m) : this.canhao ? this.passoCanhao(m) : this.volta ? this.passoVolta(m) : this.curto ? this.passoCurto(m) : this.colapso ? this.passoColapso(m) : this.consulta ? this.passoConsulta(m) : this.sumiu > 0 ? (this.sumiu -= m, this.v.set(0, 0, 0)) : T?.avanca && this.noChao && !(this.preso > 0) && ai.test(L) && q < T.acerto[0] && this.distanciaMira() > this.alcance(L) + this.folga - 0.8 ? (this.encara(9), this.v.lerp(lt(this.dir).multiplyScalar(Vt((this.distanciaMira() - this.alcance(L) - this.folga + 0.9) / Math.max(0.05, T.acerto[0] - q), T.avanca * 0.7, T.avanca * 1.9)), Ga(26, m))) : (!this.morto && this.tDano <= 0 && !this.tonto && !this.voa && z.copy(this.mov).multiplyScalar(P * (pE.test(L || "") && this.brecha < 2 ? 0.06 : this.defende || this.tBloq > 0 ? 0.3 : 1)), this.v.lerp(z, Ga(this.noChao ? C ? 3 : b.desliza ? b.desliza.chao : 13 : 4, m)));
-      this.p.addScaledVector(this.v, m).addScaledVector(this.emp, m), this.emp.multiplyScalar(Math.exp(-8 * m)), !this.noChao && !this.jato && !this.salto && !this.bote && !this.caca && (this.vy -= 25 * m, b.plana && !this.voa && !this.golpe?.mergulha && (this.vy = Math.max(this.vy, -b.plana)), this.p.y += this.vy * m, this.p.y <= 0 && (this.p.y = 0, this.vy = 0, this.noChao = true, !this.voa && !this.golpe?.mergulha && t("pouso", this), e.poeira(this.p, 10), this.golpe?.mergulha ? (h.trava = 0, h.tAcao = Math.max(h.tAcao, this.golpe.acerto[0] * 0.94)) : ai.test(this.acao || "") && this.via[0] === "P" && h.soltar(), this.voa && (this.voa = false, this.tDano = 0.12, this.invuln = this.levanta, h.fazer("tombo"), h.deita(), t("queda", this), this.rival?.buf?e.soloRubro(this.p,1.34):e.anel(this.p, A0.golpe, 0.3, 1.6, 0.35, { chao: true }))));
+      } else this.buf?.fly ? this.v.copy(this.mov).multiplyScalar(8) : this.investe ? this.passoInvestida(m) : this.jato ? this.passoJato(m) : this.vulto ? this.passoVulto(m) : this.salto ? this.passoSalto() : this.bote ? this.passoBote(m) : this.caca ? this.passoCacada(m) : this.jardim ? this.passoJardim(m) : this.trovoada ? this.passoTrovoada(m) : this.arsenal ? this.passoArsenal(m) : this.canhao ? this.passoCanhao(m) : this.volta ? this.passoVolta(m) : this.curto ? this.passoCurto(m) : this.colapso ? this.passoColapso(m) : this.consulta ? this.passoConsulta(m) : this.felino ? this.tigre.passoEclipse(m) : this.sumiu > 0 ? (this.sumiu -= m, this.v.set(0, 0, 0)) : T?.avanca && this.noChao && !(this.preso > 0) && ai.test(L) && q < T.acerto[0] && this.distanciaMira() > this.alcance(L) + this.folga - 0.8 ? (this.encara(9), this.v.lerp(lt(this.dir).multiplyScalar(Vt((this.distanciaMira() - this.alcance(L) - this.folga + 0.9) / Math.max(0.05, T.acerto[0] - q), T.avanca * 0.7, T.avanca * 1.9)), Ga(26, m))) : (!this.morto && this.tDano <= 0 && !this.tonto && !this.voa && z.copy(this.mov).multiplyScalar(P * (pE.test(L || "") && this.brecha < 2 ? 0.06 : this.defende || this.tBloq > 0 ? 0.3 : 1)), this.v.lerp(z, Ga(this.noChao ? C ? 3 : b.desliza ? b.desliza.chao : 13 : 4, m)));
+      this.p.addScaledVector(this.v, m).addScaledVector(this.emp, m), this.emp.multiplyScalar(Math.exp(-8 * m)), !this.noChao && !this.jato && !this.salto && !this.bote && !this.caca && !(this.felino && this.felino.fase === "danca") && (this.vy -= 25 * m, b.plana && !this.voa && !this.golpe?.mergulha && (this.vy = Math.max(this.vy, -b.plana)), this.p.y += this.vy * m, this.p.y <= 0 && (this.p.y = 0, this.vy = 0, this.noChao = true, !this.voa && !this.golpe?.mergulha && t("pouso", this), e.poeira(this.p, 10), this.golpe?.mergulha ? (h.trava = 0, h.tAcao = Math.max(h.tAcao, this.golpe.acerto[0] * 0.94)) : ai.test(this.acao || "") && this.via[0] === "P" && h.soltar(), this.voa && (this.voa = false, this.tDano = 0.12, this.invuln = this.levanta, h.fazer("tombo"), h.deita(), t("queda", this), this.rival?.buf?e.soloRubro(this.p,1.34):e.anel(this.p, A0.golpe, 0.3, 1.6, 0.35, { chao: true }))));
       let F = this.guiado, mira20=this.miraIsca||v;
       F ? (this.p.set(F.x, 0, F.z), this.dir = F.dir, F.ja && (F.ja = false, h.raiz.rotation.y = F.dir), this.v.set(0, 0, 0), this.emp.set(0, 0, 0), this.passosDeCena(F)) : this.prende(), this.ocupado || (this.foco && mira20 && !mira20.fora && !mira20.morto ? this.dir = Math.atan2(mira20.p.x - this.p.x, mira20.p.z - this.p.z) : z.lengthSq() > 0.1 && (this.dir = Math.atan2(z.x, z.z))), h.raiz.rotation.y += Z1(this.dir, h.raiz.rotation.y) * Ga(18, m), h.luta = F ? F.luta : this.foco && !this.morto ? 1 : 0, h.armadura = this.blindado ? 1 : 0, h.tombo = this.jato || !this.noChao || this.tDash > 0 ? 1 : 0, h.erica = b.acido && /^habilidade/.test(L || "") && q < T.acerto[0] ? 1 : 0, h.acendeFixo = !!this.cena || this.carregado || this.faminto || b.fenda && v?.fendas >= b.fenda.max || b.petala && (v?.petalas >= b.petala.avisa || !!this.jardim), h.flor = b.petala ? this.jardim ? 1 : (v?.petalas || 0) / b.petala.max : 0, h.acendeFixo && !this.cena && (h.cor.acende.value.set(this.carregado ? A0.aco : b.fenda ? A0.forte : b.petala ? "#ff3626" : A0.magenta), b.fenda && m && Math.random() < 0.3 && (h.osso("RightArm", c), e.estilhaca(c, 1, b.brilho, { f: 0.7, g: -2, t: 0.08, d: 0.5, raio: 0.3 })), h.cor.acendeK.value = 0.6 + 0.25 * Math.sin(h.t * 7)), h.furia = this.nat.frenesi ? this.frenesi / this.nat.frenesi.max : 0;
       let U = Math.hypot(this.v.x, this.v.z);
-      h.quer4 = this.galopa || this.investe && b.jurassica ? 1 : 0, h.atualizar(m, { vel: F ? F.v : this.noChao ? U : 0, angulo: U > 0.3 ? Z1(Math.atan2(this.v.x, this.v.z), h.raiz.rotation.y) : 0, noChao: this.noChao, vy: this.vy, vmax: 5.6 * b.velocidade * (this.galopa ? b.quatro.veloc : 1), alvo: F ? F.alvo || null : this.foco && mira20 && !mira20.fora && (!mira20.morto || this.pego) ? mira20.b : null }), this.passoEfeitos(m, L, T, q, w), this.gato?.passo(m, this), this.coro?.passo(m),this.buf?.step(m);
+      h.quer4 = this.galopa || this.investe && b.jurassica ? 1 : 0, h.atualizar(m, { vel: F ? F.v : this.noChao ? U : 0, angulo: U > 0.3 ? Z1(Math.atan2(this.v.x, this.v.z), h.raiz.rotation.y) : 0, noChao: this.noChao, vy: this.vy, vmax: 5.6 * b.velocidade * (this.galopa ? b.quatro.veloc : 1), alvo: F ? F.alvo || null : this.foco && mira20 && !mira20.fora && (!mira20.morto || this.pego) ? mira20.b : null }), this.passoEfeitos(m, L, T, q, w), this.gato?.passo(m, this), this.coro?.passo(m),this.buf?.step(m),this.tigre?.step(m);
     }
     passosDeCena(m) {
       let b = this.b.fase < Math.PI ? 0 : 1;
@@ -1372,7 +1372,7 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
       this.acertou = true;
       let P = this.encosta(S, w, f(b)), F = this.carregado && b.escudo;
       F && (this.descarrega(), e.carrega(P, w, this.nat.brilho));
-      let U = b.carrega ? this.cheio : 0, I = 1 - (b.antes || []).reduce((V, [, G]) => V + G.dano, 0), B = S.ferir(b.dano * I * (F ? 1.4 : 1) * (1 + 0.6 * U), w, b.forte || F, P, true, { ...b, junto: this.juntou, resto: (b.dur - h) * 60 / this.b.ritmo, ...b.afasta && { empurra: Math.max(2, (b.afasta - z) * 8) }, ...this.coro?.prende && { derruba: false, mais: 16, empurra: 0.6, parede: false, lanca: 0 }, quebra: b.quebra || F || U >= 1, tonteia: F ? Math.max(0.9, b.tonteia || 0) : b.tonteia, ...U >= 1 && { hs: b.hs + 3, ...!b.lanca && { derruba: true } } });
+      let U = b.carrega ? this.cheio : 0, I = 1 - (b.antes || []).reduce((V, [, G]) => V + G.dano, 0), B = S.ferir(b.dano * I * (this.tigre?.peso(b) || 1) * (F ? 1.4 : 1) * (1 + 0.6 * U), w, b.forte || F, P, true, { ...b, junto: this.juntou, resto: (b.dur - h) * 60 / this.b.ritmo, ...b.afasta && { empurra: Math.max(2, (b.afasta - z) * 8) }, ...this.coro?.prende && { derruba: false, mais: 16, empurra: 0.6, parede: false, lanca: 0 }, quebra: b.quebra || F || U >= 1, tonteia: F ? Math.max(0.9, b.tonteia || 0) : b.tonteia, ...U >= 1 && { hs: b.hs + 3, ...!b.lanca && { derruba: true } } });
       B === "acertou" && b.ambar && (e.estouraAmbar(P, w, b.forte), t("ambar", this)), B === "acertou" && (this.conectou(b), d(this) && b.zona && !this.zonou && this.poeZona(S.p.clone(), b.zona * (1 + 0.25 * U)), this.crava(S, b, z, P, w), this.semeia(S, b, P, w));
     }
     dardo(m, b) {
@@ -1478,7 +1478,10 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
   let d = (g) => g.nat.brasaLatente, f = (g) => g.membro === "Pe" ? g.lado + "Pe" : g.membro === "Joelho" ? g.lado + "Joelho" : g.membro === "Ambos" ? "Right" : g.membro, x = (g, m) => {
     let b = lt(m);
     return g.x * b.z - g.z * b.x;
-  }, M = { arrasta(g) {
+  }, M = { tigre(g, m) {
+    let c = g.tigre.cores;
+    m > g.marcos * 0.3 + 0.03 && g.marcos < 3 && (g.marcos++, e.fantasma(g.b, [c[0], c[1]], 0.26, 0.42)), m < 0.7 && e.estilhaca(g.p.clone().setY(g.p.y + 0.7), 2, c, { f: 1.4, g: -1, t: 0.08, d: 0.35, raio: 0.5 });
+  }, arrasta(g) {
     g.noChao && e.sulco(g.b);
   }, desliza(g) {
     e.goteja(g.p.clone().setY(0.4), 1);
@@ -1524,7 +1527,9 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
     }
     m < 0.8 && e.nevoaFria(g.p.clone().setY(g.p.y + 0.25), g.dirDash.clone().negate(), 1, { f: 1.4, r: 0.17, raio: 0.3, d: 0.6 });
   };
-  let R = { galope(g) {
+  let R = { eclipseFelino(g) {
+    g.tigre.comecaEclipse();
+  }, galope(g) {
     t("galope", g), e.poeira(g.p, 16, 4), g.b.gesto("rosna");
   }, patina(g) {
     t("gelo_desliza", g), e.poDeGelo(g.p.clone().setY(0.1), 10, { f: 4, dir: g.dirDash.clone().negate(), alonga: 1.4 });
@@ -1643,7 +1648,9 @@ function qB({ cena: a46, fx: e, som: t, jogo: o, modelos: r, gato: n }) {
   };
   let _ = hz({ cena: a46, fx: e, som: t, jogo: o, treme: s, para: i });
   Object.assign(R, _.inicios), Object.assign(M, _.passos);
-  let E = { transforma(g) {
+  let E = { eclipseFelino(g) {
+    g.tigre.lancaOnda();
+  }, transforma(g) {
     g.codigo.vire();
   }, geada(g, m) {
     g.codigo.lanca(m);

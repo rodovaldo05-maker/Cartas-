@@ -230,7 +230,7 @@ var hQ = { value: 0 }, wv = (a46, e, t, o, r = 790040) => {
 attribute vec3 suave;`).replace("#include <begin_vertex>", `float dist=-(modelViewMatrix*vec4(0.,1.3,0.,1.)).z;vec3 transformed=position+suave*clamp(dist*${e},${a46},${t});`).replace("#include <project_vertex>", `#include <project_vertex>
 vec4 atras=projectionMatrix*vec4(mvPosition.xyz-vec3(0.,0.,${o}),1.);gl_Position.z=atras.z/atras.w*gl_Position.w;`);
   }, n.customProgramCacheKey = () => "traco" + [a46, e, t, o], n;
-}, nf = wv(".004", ".0013", ".016", ".0"), Y3 = wv(".0085", ".0034", ".038", ".3"), mD = wv(".0016", ".0007", ".008", ".0", 5919846), gD = wv(".0018", ".0007", ".007", ".0", 1182216);
+}, nf = wv(".004", ".0013", ".016", ".0"), Y3 = wv(".0085", ".0034", ".038", ".3"), mD = wv(".0016", ".0007", ".008", ".0", 5919846), gD = wv(".0018", ".0007", ".007", ".0", 1182216), panoBk = wv(".004", ".0013", ".016", ".09");
 function by(a46, e) {
   let t = new it({ color: 16777215, transparent: true, depthWrite: false, blending: Wr, fog: false });
   return t.onBeforeCompile = (o) => {
@@ -483,6 +483,7 @@ var MQ = new Ia(), _1 = (a46, e, t, o) => a46.setFromEuler(MQ.set(e * Ba, t * Ba
   empunha(e, t) {
     let { W: o, P: r } = this, n = this.lanca, s = n.mao, i = s === "Left" ? "Right" : "Left", c = s === "Left" ? 1 : -1, l = -c, A = s + "Hand", p = i + "Hand", u = (w) => e[T0[w]], d = this.braco[i], f = n.u, x = Ao(u("lR"), 0, 1), M = Ao(u("lw"), 0, 1), R = u("la") * Ba, _ = (u("le") + (n.foge || 0)) * Ba, E = n.bainha, g = E ? Ao(u("lb"), 0, 1) : 0, m = E ? Ao(u("lo"), 0, 1) : 0, b = (w, C, z) => z.set(C * n.pega[0], n.pega[1], n.pega[2]).applyQuaternion(o[w + "Hand"]), h = 0;
     E && this.saya(u("lv"));
+    if (n.fora) this.lanca = n.fora, this.saya(u("lv")), this.lanca = n;
     let v = this.braco[s];
     if (g > 1e-3 ? (v.kh = g, (v.haste ??= oa()).copy(E.P).addScaledVector(E.U, -E.s - u("lx"))) : E && (v.haste = null), this.mao(e, s, s[0], c, t), g > 1e-3) for (let w = 0; w < 2; w++) this.agarra(s, c, E.U), v.haste.copy(E.P).addScaledVector(E.U, -E.s - u("lx")).sub(b(s, c, hp)), this.mao(e, s, s[0], c, t);
     if (E && (n.solta = Ao(u("ls"), 0, 1), n.presa && (n.solta = Math.max(n.solta, 1 - g ** 8)), n.dentro = Math.max(n.solta, g) > 0.6, n.solta > 0 && E.livre.copy(o[A])), f.set(Math.sin(R) * Math.cos(_), Math.sin(_), Math.cos(R) * Math.cos(_)), M < 0.999 && (wr.copy(sf).applyQuaternion(o[A]), wr.dot(f) < -0.9 && wr.addScaledVector(Cv, 0.3), f.multiplyScalar(M).addScaledVector(wr, 1 - M).normalize()), n.km && n.alvo) {

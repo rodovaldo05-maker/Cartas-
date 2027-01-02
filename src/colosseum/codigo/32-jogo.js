@@ -217,7 +217,7 @@ function ZG(a46, e = _e, t = de(0, 0, 1)) {
   let { v: o } = CT(a46, e, t);
   return Ae.ultimo = o, Ae.carrega = o[0] === "F" && (e.tonto > 0.5 || e.defende || Math.random() < 0.25), Math.random() < Ae.nivel.inteiro ? o : o.slice(0, 1 + Math.floor(Math.random() * o.length));
 }
-var LW = { bufo:[.98,.88,1],kaelen: [0.9, 0.7, 1.05], vael: [0.9, 0.95, 0.95], almas: [1.05, 0.7, 1.05], eclipse: [1.2, 0.7, 0.92], original: [0.85, 0.6, 1.15], espantalho: [0.95, 0.7, 0.98], bruto: [1.7, 0.3, 0.72], behemoth: [1.6, 0.4, 0.74], septico: [1, 0.45, 1], peste: [1.15, 0.7, 0.96], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], cronos: [1.35, 0.75, 0.86], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1], anubis: [1.1, 0.85, 1], trovao: [0.9, 0.6, 1], arauto: [0.8, 0.9, 1.1], sombra: [0.95, 0.6, 1.05], chamas: [1, 0.5, 1] };
+var LW = { bufo:[.98,.88,1],byakuro:[.96,.72,1.02],kaelen: [0.9, 0.7, 1.05], vael: [0.9, 0.95, 0.95], almas: [1.05, 0.7, 1.05], eclipse: [1.2, 0.7, 0.92], original: [0.85, 0.6, 1.15], espantalho: [0.95, 0.7, 0.98], bruto: [1.7, 0.3, 0.72], behemoth: [1.6, 0.4, 0.74], septico: [1, 0.45, 1], peste: [1.15, 0.7, 0.96], vanguarda: [0.75, 0.95, 1.12], imperial: [0.8, 0.85, 1.08], automato: [0.85, 0.5, 1.08], cronos: [1.35, 0.75, 0.86], laminar: [1, 0.6, 1], lord: [0.9, 0.7, 1.1], lobisomem: [1.05, 0.5, 1], anubis: [1.1, 0.85, 1], trovao: [0.9, 0.6, 1], arauto: [0.8, 0.9, 1.1], sombra: [0.95, 0.6, 1.05], chamas: [1, 0.5, 1] };
 function os0(a46, e, t, o, r, { livre: n, ameaca: s }) {
   Ae.arma = (Ae.arma ?? 1.5) - r;
   let i = Ae.nivel, c = a46.postura;
@@ -653,6 +653,7 @@ function BT(a46) {
         D.y = c.y + (s1.y - c.y) * S, c.lerp(D, Math.min(1, S * 6)), l.lerp(_e.p.clone().addScaledVector(lt(_e.dir), Oe.morto ? 0 : s ? Vt(v * (s1.foco || 0.16), 0, 2.4) : Vt(v * 0.32, 0, 1.9)).setY(s1.mira), S), A = 9 + 14 * Math.min(1, S * 6);
       }
     }
+    A = bkCam.passo(a46, [_e, Oe], c, l, A, s);
     let _ = nt === "fim" ? xc : null, E = _ && (_.cena || _.t < _.dura + 0.3);
     if (Mu += ((E ? 1 : 0) - Mu) * Ga(E ? 11 : 4, a46), i1 += ((_ && !E && Om && !Om.morto ? 1 : 0) - i1) * Ga(3.2, a46), _) {
       let g = _.perde, m = g.rival, b = g.p.clone().sub(m.p).setY(0), h = b.length() || 1, v = h > 4, S = v ? g.p.clone() : g.p.clone().add(m.p).multiplyScalar(0.5);
@@ -1038,7 +1039,7 @@ addEventListener("visibilitychange", () => {
 var fM = async (a46, e = ez) => {
   let t = document.getElementById("m-" + a46), o = lM(t.textContent);
   return t.remove(), e(MG(o));
-}, NW = { bufo:"personagem-bufo",kaelen: OG, vael: FG, original: SG, espantalho: UG, bruto: yG, behemoth: CG, septico: LG, peste: DG, vanguarda: _G, imperial: TG, automato: qG, cronos: GG, laminar: WG, lord: EG, lobisomem: NG, anubis: wG, trovao: kG, arauto: VG, sombra: $G, chamas: jG, eclipse: PG, almas: zG }, ws0 = {};
+}, NW = { bufo:"personagem-bufo",byakuro:"personagem-byakuro",kaelen: OG, vael: FG, original: SG, espantalho: UG, bruto: yG, behemoth: CG, septico: LG, peste: DG, vanguarda: _G, imperial: TG, automato: qG, cronos: GG, laminar: WG, lord: EG, lobisomem: NG, anubis: wG, trovao: kG, arauto: VG, sombra: $G, chamas: jG, eclipse: PG, almas: zG }, ws0 = {};
 function qM(a46) {
   return ws0[a46] ??= Promise.all([fM(NW[a46]), ...a46 === "kaelen" ? [fM(IG),fM(BG),fM("personagem-detona"),fM("personagem-polar")] : []]).then(([e, t, o, detona, polar]) => {
     t && Object.assign(z4, { colosso: t, espectro: o,detona,polar });
@@ -1175,6 +1176,7 @@ zero|Do zero, outra vez.
 colosso|Aguenta o impacto?
 espectro|Acerte se puder.
 bufo|Cadê os aplausos?
+byakuro|Minha espada já escolheu.
 detona|Começou a contagem!
 polar|Congele aí.`.split('\n').forEach((line,i)=>{let [id,call]=line.split('|');people[id]={id,call,i}})
 let data={gold:0,win:0,combo:0,parry:0,seen:0,got:[],own:[0],wear:0,stage:0},key='afternoon11'
@@ -1193,5 +1195,6 @@ const feuds=[
 ['peste','septico','Achei a cura.','Já sofri mutação.'],
 ['automato','cronos','Seu relógio atrasou.','Eu decido a hora.'],
 ['arauto','eclipse','Sua luz está sumindo.','A tempestade também passa.'],
-['bufo','lobisomem','Quer buscar a bolinha?','Corra.']]
+['bufo','lobisomem','Quer buscar a bolinha?','Corra.'],
+['byakuro','lord','Uma mão basta.','Então perca a outra.']]
 function line(a,b){let f=feuds.find(x=>a!==b&&x.slice(0,2).includes(a)&&x.slice(0,2).includes(b));return f&&f[f[0]===a?2:3]}
