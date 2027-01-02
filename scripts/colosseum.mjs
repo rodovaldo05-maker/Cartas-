@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { transformSync } from 'esbuild';
 import { empacota } from './pacote.mjs';
 import { adensa } from '../src/personagem/denso.js';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), src = path.join(raiz, 'src/colosseum'), MARCA = /@@([\w./-]+)@@/g;
@@ -12,9 +13,11 @@ const MIME = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'im
 const pronto = new Map();
 /** Modelos próprios desta versão ficam em assets/colosseum; os demais são os de assets/personagem. */
 export const modelo = (nome) => ['colosseum', 'personagem'].map((d) => path.join(raiz, 'assets', d, nome + '.glb')).find(existsSync);
+/** Encurta o código (espaços, comentários e escritas longas); os nomes e a lógica ficam iguais. */
+const enxuto = (js) => transformSync(js, { minifyWhitespace: true, minifySyntax: true, legalComments: 'none', charset: 'utf8', format: 'esm', target: 'esnext' }).code;
 function poe(nome) {
   if (pronto.has(nome)) return pronto.get(nome);
-  if (nome === 'codigo') return readdirSync(path.join(src, 'codigo')).sort().map((f) => abre(readFileSync(path.join(src, 'codigo', f), 'utf8'))).join('');
+  if (nome === 'codigo') return abre(enxuto(readdirSync(path.join(src, 'codigo')).sort().map((f) => readFileSync(path.join(src, 'codigo', f), 'utf8')).join('')));
   const b = readFileSync(path.join(src, nome)), tipo = MIME[path.extname(nome).slice(1)];
   return tipo ? `data:${tipo};base64,${b.toString('base64')}` : nome.endsWith('.bin') ? adensa(b) : abre(b.toString('utf8'));
 }

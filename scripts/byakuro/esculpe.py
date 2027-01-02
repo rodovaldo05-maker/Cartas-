@@ -5,7 +5,7 @@ import corpo; corpo.corpo()
 for n in ('cabeca', 'mao', 'manto', 'armas'):
     try: __import__(n).faz()
     except ModuleNotFoundError as e: print('falta', e)
-t = time.time(); A = arruma(); print('atlas', A.shape, round(time.time() - t, 1), 's'); Image.fromarray((A * 255 + .5).astype(np.uint8)).save(sys.argv[2], quality=86, method=6)
+t = time.time(); A = arruma(); print('atlas', A.shape, round(time.time() - t, 1), 's'); Image.fromarray((A * 255 + .5).astype(np.uint8)).save(sys.argv[2], quality=80, method=6)
 dados, lista, o = [], [], 0
 def poe(a, tipo):
     global o; b = np.ascontiguousarray(a, tipo).tobytes(); b += b'\0' * (-len(b) % 4); r = [o, a.size]; dados.append(b); o += len(b); return r

@@ -319,7 +319,7 @@ ea.byakuro = {
     { postura: "Tigre Negro", kit: "byakuro_negro", estilo: "tigreN", carga: ["#d62839", "#0b0b10"], brilho: ["#d62839", "#0b0b10", "#ff8a8f"], velocidade: 0.98, mitiga: 0.14, haste: 0.56, guarda: { reduz: 0.975, aparo: 2, sobe: 6, folga: 8, cor: "#ff5a66" }, esquiva: { quadros: 17, dist: 4.4, livre: 8, cancela: true, efeito: "tigre" } },
   ],
   acoes: () => Object.assign(mo(bkArquivos.branco, Ea.byakuro_branco), { posturas: [null, mo(bkArquivos.negro, Ea.byakuro_negro)] }),
-  fixos: ["cabelo", "katana"], conjuntos: { Manto: bkVeste() }, rival: { ...bkVeste(), contra: Fr },
+  fixos: ["cabelo", "katana", "mangas"], conjuntos: { Manto: bkVeste() }, rival: { ...bkVeste(), contra: Fr },
   abas: { energia: "Aura", blusa: "Quimono", mangas: "Mangas", manto: "Manto" }, paletas: { energia: ["#ffc65a", "#ffffff", "#d62839", "#6fe6ff", "#b48cff", "#7dffb0"], "": ["#14152e", "#f2efe9", "#16171c", "#5a1a1e", "#ffc65a"] },
 };
 

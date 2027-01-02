@@ -137,7 +137,7 @@ O cenário é todo destrutível: explosões, investidas e arremessos abrem burac
 
 ## Colosseum: Afternoon Coffee (versão oficial)
 
-`Colosseum.html` é o jogo de luta oficial, num único arquivo que abre direto do disco; `Colosseum.apk` é o mesmo jogo como aplicativo Android. Nasceu da versão V21, feita em cima da Arena do Personagem (abaixo), e traz o Arlequim, as formas Detona e Polar do Kaelen, três arenas (Jardim de Akari, Ruínas do Sol e Santuário Lunar), a Carreira e menus novos.
+`Colosseum.html` é o jogo de luta oficial, num único arquivo que abre direto do disco; `Colosseum.apk` é o mesmo jogo como aplicativo Android. Nasceu da versão V21, feita em cima da Arena do Personagem (abaixo), e traz o Arlequim, o Byakuro, as formas Detona e Polar do Kaelen, três arenas (Jardim de Akari, Ruínas do Sol e Santuário Lunar), a Carreira e menus novos.
 
 ```bash
 npm run colosseum           # gera Colosseum.html
@@ -148,6 +148,16 @@ npm run apk                 # gera a página e monta Colosseum.apk
 - `src/colosseum/codigo/` é um módulo só, cortado em pedaços e colado na ordem dos números. Como a V21 chegou já montada, os nomes das variáveis são curtos; os equivalentes com nome por extenso estão em `src/personagem/`.
 - `src/colosseum/estilos/`, `arte/` e `sons/`: folhas de estilo, imagens e o banco de sons.
 - `assets/colosseum/`: modelos que mudaram ou nasceram nesta versão. Os demais são os de `assets/personagem/`.
+
+**Byakuro** (corpo próprio, duelista de duas naturezas) luta sempre com uma mão só, e quem escolhe a mão é a espada dele, não o jogador:
+
+- **Tigre Branco** (mão direita, aura branca e dourada): rápido, com janela de aparo maior. É o padrão, e volta quando o rival parte para cima.
+- **Tigre Negro** (mão esquerda, aura preta e vermelha): pesado, quebra a guarda. Entra quando o rival se fecha na defesa.
+- SOCO usa só as mãos, CHUTE só as pernas, FORTE só a lâmina. A habilidade é o Corte Duplo do Eclipse Felino.
+- A provocação é o Trono do Tigre; DEFESA ou ESQUIVA interrompe.
+- `npm run byakuro:modelo` refaz o modelo (Python com numpy, scipy e Pillow); `python3 scripts/byakuro/foto.py` refaz a foto de perfil. O código dele está nos arquivos `*-byakuro*.js`.
+
+A página precisa ficar abaixo de 32 MB para caber no artefato; por isso a montagem encurta o código (sem trocar nomes). O código em `src/` continua legível.
 
 No Kaelen, HABILIDADE transforma; DEFESA + AGARRAR passa para a forma seguinte (Zero, Colosso, Espectro, Detona, Polar); DEFESA, DEFESA, HABILIDADE volta ao normal.
 
